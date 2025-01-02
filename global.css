@@ -1,0 +1,40 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.a-button {
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.a-nav-single {
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.input-unfill {
+  background-color: #F0F0F1;
+  border-color: #F0F0F1;
+}
+
+.text-xl {
+  font-size: 20;
+}
+
+.text-lg {
+  font-size: 18;
+}
+
+.text-base {
+  font-size: 16;
+}
+
+.text-sm {
+  font-size: 14;
+}
+
+.text-xs {
+  font-size: 12;
+}

@@ -23,4 +23,18 @@ export const Colors = {
     tabIconDefault: '#9BA1A6',
     tabIconSelected: tintColorDark,
   },
+  default: {
+    primary: '#00597F',
+    secondaryBackground: '#F8F5F1',
+    secondary: '#2AC6C5',
+    orangeExtra: '#FF971A',
+    pinkExtra: '#EF6A85',
+    base: '#3F3F3F',
+    bg3: '#F0F0F1',
+    text: '#3F3F3F',
+    textExtra: '#96969E',
+    disableText: '#BABABA',
+    hover: '#E7EDEF',
+    disabledBackground: '#F1F1F1',
+  },
 };

@@ -4,6 +4,9 @@ import "react-native-reanimated";
 import { useSession } from "@/lib/session/Provider";
 import LoadingScreen from "@/components/commons/LoadingScreen";
 import { AppProvider } from "@/lib/app/Provider";
+import ScreenHeader from "@/components/commons/ScreenHeader";
+import { Colors } from "@/constants/Colors";
+import { NativeStackNavigationOptions } from "@react-navigation/native-stack";
 
 export default function RootLayout() {
   const { session, isLoading } = useSession();
@@ -18,18 +21,29 @@ export default function RootLayout() {
     return <Redirect href="/login-otp" />;
   }
 
-  return(
+  return (
     <AppProvider>
-    <Stack>
-      <Stack.Screen name="index" options={{ headerShown: false }} />
-      {/* <Stack.Screen
-      name="new-password"
-      options={{
-        headerTitle: "Tạo mật khẩu mới",
-        ...formHeaderSreenOptions,
-      }}
-    /> */}
-    </Stack>
+      <Stack>
+        <Stack.Screen name="index" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="notifications"
+          options={{
+            title: "Thông báo",
+            ...headerOptions,
+          }}
+        />
+      </Stack>
     </AppProvider>
-  )
+  );
 }
+
+const headerOptions: NativeStackNavigationOptions | undefined = {
+  headerShown: true,
+  headerStyle: {
+    backgroundColor: Colors.default.primary,
+  },
+  headerTitleStyle: {
+    color: "white",
+  },
+  headerTitleAlign: "center",
+};

@@ -4738,6 +4738,14 @@ expo-modules-core@2.1.2:
   dependencies:
     invariant "^2.2.4"
 
+expo-navigation-bar@^4.0.6:
+  version "4.0.6"
+  resolved "https://registry.yarnpkg.com/expo-navigation-bar/-/expo-navigation-bar-4.0.6.tgz#c2fdc5207374714b5c2f7fd027b672d464285041"
+  integrity sha512-T0DTTCvMC3PbTRELGbUMcx2OE11er8yxARw0SjrWHJLKMWy0eTCS8bPAgYRQcJuCfffvPAIQAfjr40cMsyRNqw==
+  dependencies:
+    "@react-native/normalize-colors" "0.76.5"
+    debug "^4.3.2"
+
 expo-router@~4.0.15:
   version "4.0.15"
   resolved "https://registry.yarnpkg.com/expo-router/-/expo-router-4.0.15.tgz#bdc00b90bd60ab5ccb35ae51f31dcbc96c179949"

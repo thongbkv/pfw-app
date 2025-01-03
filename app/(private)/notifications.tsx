@@ -19,12 +19,10 @@ import { Text } from "@/components/ui";
 import { Colors } from "@/constants/Colors";
 
 export type NotificationType =
-  | "room"
-  | "bill"
-  | "water"
-  | "renter"
-  | "contract"
-  | "deposit";
+  | "general"
+  | "reminder"
+  | "user"
+  | "report";
 
 export type Notification = {
   isRead: boolean;
@@ -181,16 +179,14 @@ function NotiStatus(props: { show: boolean }) {
 }
 
 const iconMapping = {
-  bill: "notiBill",
-  contract: "notiContract",
-  deposit: "notiDeposit",
-  renter: "notiRenter",
-  room: "notiRoom",
-  water: "notiWater",
+  general: "notiGeneral",
+  reminder: "notiReminder",
+  user: "notiUser",
+  report: "notiReport",
 };
 
 function NotiIcon(props: { type: NotificationType }) {
-  return <SvgIcon name={iconMapping[props.type] ?? "notiRoom"} />;
+  return <SvgIcon name={iconMapping[props.type] ?? "general"} />;
 }
 
 function Empty() {
@@ -206,28 +202,28 @@ function Empty() {
 const todaySample: Notification[] = [
   {
     isRead: false,
-    notiType: "room",
+    notiType: "reminder",
     content:
       "Ngày mai bạn có công việc Khảo sát phòng với người dùng Thu My - 0904683310 - Chủ đầu tư vào lúc 15:00",
     humanTime: "16:00",
   },
   {
     isRead: false,
-    notiType: "bill",
+    notiType: "user",
     content:
       "Người dùng Thu My - 0904683310 - Chủ đầu tư còn 2 ngày nữa sẽ bị nhả ra hệ thống. Hãy vào tác động ngay nhé!",
     humanTime: "14:10",
   },
   {
     isRead: false,
-    notiType: "bill",
+    notiType: "report",
     content:
       "Doanh số cá nhân của bạn đang có tỉ lệ đạt dưới 50% sau 02 tuần làm việc tháng 11/2024. Hãy cố gắng lên nhé!",
     humanTime: "08:10",
   },
   {
     isRead: false,
-    notiType: "bill",
+    notiType: "general",
     content:
       "Lịch nghỉ Tết dương lịch của công ty vào ngày 01/01/2025",
     humanTime: "08:00",
@@ -237,21 +233,21 @@ const todaySample: Notification[] = [
 const thisWeekSample: Notification[] = [
   {
     isRead: false,
-    notiType: "water",
+    notiType: "report",
     content:
       "Số phòng xuất bản của bạn đang có tỉ lệ đạt dưới 50% sau 03 tuần làm việc tháng 11/202. Hãy cố gắng lên nhé!",
     humanTime: "Hôm qua",
   },
   {
     isRead: false,
-    notiType: "renter",
+    notiType: "reminder",
     content:
       "Ngày mai bạn có công việc Khảo sát phòng với người dùng Thu My - 0904683310 - Chủ đầu tư vào lúc 15:00",
     humanTime: "2 ngày trước",
   },
   {
     isRead: true,
-    notiType: "contract",
+    notiType: "report",
     content:
       "Ngày 11/12/2024 nhóm của bạn có 70 phòng xuất bản mới, tỉ lệ đạt KPIs tháng hiện tại là 30%.",
     humanTime: "5 ngày trước",
@@ -261,35 +257,35 @@ const thisWeekSample: Notification[] = [
 const allSample: Notification[] = [
   {
     isRead: true,
-    notiType: "water",
+    notiType: "report",
     content:
       "Ngày 11/12/2024 bạn có 10 phòng xuất bản mới, tỉ lệ đạt KPIs tháng hiện tại là 30%.",
     humanTime: "19/12/2024",
   },
   {
     isRead: true,
-    notiType: "renter",
+    notiType: "report",
     content:
       "Ngày 11/12/2024 doanh số cá nhân của bạn là 0 đồng, tỉ lệ đạt KPIs tháng hiện tại là 30%.",
     humanTime: "19/12/2024",
   },
   {
     isRead: true,
-    notiType: "contract",
+    notiType: "report",
     content:
       "Ngày 11/12/2024 nhóm của bạn có 70 phòng xuất bản mới, tỉ lệ đạt KPIs tháng hiện tại là 30%.",
     humanTime: "19/12/2024",
   },
   {
     isRead: true,
-    notiType: "deposit",
+    notiType: "report",
     content:
       "Ngày 11/12/2024 doanh số của nhóm bạn là 10.000.000 đồng, tỉ lệ đạt KPIs tháng hiện tại là 30%.",
     humanTime: "19/12/2024",
   },
   {
     isRead: true,
-    notiType: "deposit",
+    notiType: "general",
     content:
       "Hệ thông tạm dừng hoạt động để nâng cấp từ 0h00 ngày 20/11/2024 đến 23:59 ngày 20/11/2024",
     humanTime: "19/12/2024",

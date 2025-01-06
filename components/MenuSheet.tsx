@@ -1,0 +1,60 @@
+import { TouchableOpacity } from "react-native";
+import CommonSheet from "./CommonSheet";
+import { HStack, SvgIcon, VStack, Text, ActionsheetItem } from "./ui";
+import { Colors } from "@/constants/Colors";
+
+export type MenuSheetProps = {
+  isOpen?: boolean;
+  onClose?: () => any;
+  items: any[];
+  title?: string | React.ReactNode;
+  onPress?: (item: any) => void;
+  defaultIcon?: string;
+}
+
+export default function MenuSheet(props: MenuSheetProps) {
+  const { items, title, onPress, defaultIcon, ...rest } = props;
+
+  const handlePress = (item: any) => {
+    onPress?.(item);
+    props.onClose?.();
+  }
+
+  return (
+    <CommonSheet {...rest}>
+      <VStack className="px-0 py-3 gap-4 w-full">
+        <HStack className="px-8 justify-between items-center">
+          { typeof title === 'string' &&
+            <Text>{title}</Text>
+          }
+
+          { typeof title !== 'string' &&
+            title
+          }
+
+          { title == null &&
+            <Text />
+          }
+
+          <TouchableOpacity onPress={props.onClose}>
+            <SvgIcon name="close" width={28} height={28} color={Colors.default.base}/>
+          </TouchableOpacity>
+        </HStack>
+
+        <VStack>
+          { items.map((item, index: number) => (
+            <ActionsheetItem key={index} onPress={() => handlePress(item)}>
+              <HStack className="px-7 py-5 gap-3 items-center">
+                { (item.icon || defaultIcon) &&
+                  <SvgIcon name={item.icon ?? defaultIcon} color={item.iconColor} width={24} height={24}/>
+                }
+
+                <Text>{item.name}</Text>
+              </HStack>
+            </ActionsheetItem>
+          ))}
+        </VStack>
+      </VStack>
+    </CommonSheet>
+  )
+}

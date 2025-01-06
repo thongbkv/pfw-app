@@ -122,4 +122,33 @@ const icons: {
   next: {
     default: require('./icons/next.svg').default,
   },
+  user: {
+    default: require('./icons/user.svg').default,
+  },
+  logout: {
+    default: require('./icons/logout.svg').default,
+  },
+  info: {
+    default: require('./icons/info.svg').default,
+    outline: require('./icons/info-outline.svg').default,
+    circleOutline: require('./icons/info-circle-outline.svg').default,
+  },
+  infoCircleOutline: {
+    default: require('./icons/info-circle-outline.svg').default,
+  },
+  unlock: {
+    default: require('./icons/unlock.svg').default,
+  },
+  edit: {
+    default: require('./icons/edit.svg').default,
+  },
+  starAdd: {
+    default: require('./icons/star-add.svg').default,
+  },
+  reminderAdd: {
+    default: require('./icons/reminder-add.svg').default,
+  },
+  jobAdd: {
+    default: require('./icons/job-add.svg').default,
+  },
 }

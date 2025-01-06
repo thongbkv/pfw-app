@@ -1,0 +1,62 @@
+import useMediaQuery from "@/hooks/useMediaQuery";
+import { Grid, GridItem, Text } from "./ui";
+import { View } from "react-native";
+import ContentContainer from "./ContentContainer";
+import EmptyList from "./commons/EmptyList";
+
+export default function (props: {
+  data: any[];
+  emptyMessage?: string;
+  header?: React.ReactNode;
+  itemProps?: any;
+  itemRenderer: React.FC<
+    {
+      item: any;
+    } & any
+  >;
+}) {
+  const {
+    data,
+    itemRenderer: ItemComponent,
+    itemProps = {},
+    header,
+    emptyMessage,
+  } = props;
+  const { isLargeScreen, isMediumScreen, isRegularScreen } = useMediaQuery();
+
+  return (
+    <View>
+      {!!header && (
+        <View className="bg-white p-3 rounded-t-xl w-fit ml-4 mr-auto items-center">
+          {header}
+        </View>
+      )}
+      <ContentContainer className="bg-white" scrollable={false}>
+        {!!data.length && (
+          <Grid
+            className={"gap-3"}
+            _extra={{
+              className: isRegularScreen ? "grid-cols-1" : "grid-cols-2",
+            }}
+          >
+            {data.map((item, index) => (
+              <GridItem
+                key={index}
+                _extra={{
+                  className: "col-span-1",
+                }}
+              >
+                <ItemComponent {...itemProps} item={item} />
+              </GridItem>
+            ))}
+          </Grid>
+        )}
+        {!data.length && (
+          <EmptyList imageSrc={require("/assets/images/empty.png")}>
+            {emptyMessage || "Không có kết quả nào"}
+          </EmptyList>
+        )}
+      </ContentContainer>
+    </View>
+  );
+}

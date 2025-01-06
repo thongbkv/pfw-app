@@ -4,7 +4,7 @@ import React from 'react';
 import { useState } from 'react';
 import { Alert, Share, Linking, Platform } from 'react-native';
 import { PHONE_REGEX } from '@/constants'
-import dayjs from 'dayjs';
+import dayjs, { Dayjs } from 'dayjs';
 import { DATE_FORMAT } from '@/constants/formats';
 const _ = require('lodash');
 
@@ -201,8 +201,30 @@ export const formatPhoneNumber = (phone: string) => {
   }
 }
 
-export const formatDate = (value: string, options?: {valueFormat?: string, outputFormat?: string}) => {
-  return value ? dayjs(value, options?.valueFormat).format(options?.outputFormat || DATE_FORMAT) : value;
+export const formatDate = (value: string | Dayjs, options?: {valueFormat?: string, outputFormat?: string}) => {
+  const date = typeof(value) === 'string' ? dayjs(value, options?.valueFormat) : value;
+
+  return value ? date.format(options?.outputFormat || DATE_FORMAT) : value;
+}
+
+// DD/MM/YYYY
+export const formatDateVi = (value: string | Dayjs) => {
+  const date = typeof(value) === 'string' ? dayjs(value, DATE_FORMAT) : value;
+  const dayOfWeek = date.day() + 1;
+  const dateString = date.format('DD/MM');
+  let dayOfWeekString = 'Thứ ';
+
+  switch (dayOfWeek) {
+    case 1:
+      dayOfWeekString = 'Chủ nhật'
+      break;
+  
+    default:
+      dayOfWeekString += dayOfWeek;
+      break;
+  }
+
+  return `${dayOfWeekString}, ${dateString}`
 }
 
 export const callNumber = (phone: string) => {

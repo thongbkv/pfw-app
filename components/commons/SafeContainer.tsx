@@ -4,7 +4,7 @@ import { twMerge } from "tailwind-merge";
 
 export default function SafeContainer(props: ViewProps & {loading?: boolean}) {
   return (
-  <SafeAreaView className={twMerge("flex-1 bg-white", props.className)} style={props.style}>
+  <SafeAreaView className={twMerge("flex-1 bg-[#F4F4F4]", props.className)} style={props.style}>
     <LoadingScreen show={!!props.loading}/>
     { props.children }
   </SafeAreaView>

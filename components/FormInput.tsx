@@ -1,0 +1,146 @@
+import { InputModeOptions, KeyboardTypeOptions, View } from "react-native";
+import {
+  FormControl,
+  FormControlLabel,
+  FormControlLabelText,
+} from "./ui/form-control";
+import { Input, InputField, InputSlot } from "./ui/input";
+import { Text } from "./ui/text";
+import { twMerge } from "tailwind-merge";
+import { numberFormat } from "@/utils";
+import { useEffect, useState } from "react";
+
+type FormInputProps = {
+  label?: string;
+  onChange?: (text: any) => any;
+  placeholder?: string;
+  placeHolderClassName?: string;
+  inputClassName?: string;
+  isRequired?: boolean;
+  type?: "text" | "password" | "number";
+  rightSlot?: React.ReactNode;
+  leftSlot?: React.ReactNode;
+  value?: any;
+  isReadOnly?: boolean;
+  isDisabled?: boolean;
+  keyboardType?: KeyboardTypeOptions;
+  className?: string;
+  inputContainerClassName?: string;
+  inputMode?: InputModeOptions;
+  isInvalid?: boolean;
+  errorMessage?: string;
+  inputStyle?: any;
+  inline?: boolean;
+};
+
+export default function FormInput(props: FormInputProps) {
+  const {
+    label,
+    onChange,
+    placeholder,
+    isRequired,
+    type: givenType = "text",
+    rightSlot,
+    leftSlot,
+    isReadOnly,
+    isInvalid,
+    inputMode,
+    isDisabled,
+    value: givenValue,
+    keyboardType: givenKeyboardType,
+    className,
+    inputContainerClassName,
+    inputStyle,
+    inline,
+  } = props;
+  const [value, setValue] = useState<any>(givenValue);
+
+  useEffect(() => {
+    setValue(givenValue);
+  }, [givenValue]);
+
+  const type = givenType === "number" ? "text" : givenType;
+  const keyboardType =
+    givenType === "number" ? "decimal-pad" : givenKeyboardType;
+
+  const handleChange = (value: string) => {
+    if (givenType === "number") {
+      const converted = parseFloat(String(value)?.replaceAll(/\D/g, ""));
+      const result = Number.isNaN(converted) ? "" : converted;
+
+      onChange?.(result);
+      setValue(result);
+    } else {
+      onChange?.(value);
+      setValue(value);
+    }
+  };
+
+  return (
+    <FormControl
+      isInvalid={isInvalid || !!props.errorMessage}
+      className={twMerge(`gap-1`, className)}
+      isRequired={isRequired}
+      isReadOnly={isReadOnly}
+      isDisabled={isDisabled}
+    >
+      <View
+        style={{
+          flexDirection: inline ? "row" : "column",
+          alignItems: inline ? "center" : "flex-start",
+        }}
+      >
+        <FormControlLabel
+          style={{
+            width: inline ? "30%" : "100%",
+          }}
+        >
+          <Text className="text-sm">{label}</Text>
+        </FormControlLabel>
+        <View
+          style={{
+            width: inline ? "70%" : "100%",
+          }}
+        >
+          <Input
+            size="lg"
+            isInvalid={isInvalid || !!props.errorMessage}
+            className={twMerge(
+              `rounded-[12px] py-3 h-fit w-full ${
+                isInvalid || !!props.errorMessage
+                  ? "border-error-0"
+                  : "input-unfill"
+              }`,
+              inputContainerClassName
+            )}
+          >
+            {!!leftSlot && <InputSlot className="ml-3">{leftSlot}</InputSlot>}
+            <InputField
+              inputMode={inputMode}
+              keyboardType={keyboardType}
+              type={type}
+              style={inputStyle}
+              className={twMerge(
+                isDisabled ? "text-text-extra" : "text-base-color",
+                props.inputClassName
+              )}
+              value={givenType === "number" ? numberFormat(value) : value}
+              placeholder={placeholder || "--"}
+              placeholderClassName={twMerge(
+                "text-base",
+                props.placeHolderClassName
+              )}
+              onChangeText={handleChange}
+            />
+            {!!rightSlot && <InputSlot className="mr-3">{rightSlot}</InputSlot>}
+          </Input>
+          {!!props.errorMessage && (
+            <Text className="text-error-0" size="sm">
+              * {props.errorMessage}
+            </Text>
+          )}
+        </View>
+      </View>
+    </FormControl>
+  );
+}

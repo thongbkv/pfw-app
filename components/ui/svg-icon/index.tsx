@@ -83,4 +83,43 @@ const icons: {
   notiGeneral: {
     default: require('./icons/noti-general.svg').default,
   },
+  tabHome: {
+    default: require('./icons/tab-home.svg').default,
+  },
+  tabCheckin: {
+    default: require('./icons/tab-checkin.svg').default,
+  },
+  tabJob: {
+    default: require('./icons/tab-job.svg').default,
+  },
+  tabMore: {
+    default: require('./icons/tab-more.svg').default,
+  },
+  tabRoom: {
+    default: require('./icons/tab-room.svg').default,
+  },
+  tabUser: {
+    default: require('./icons/tab-user.svg').default,
+  },
+  addUser: {
+    default: require('./icons/add-user.svg').default,
+  },
+  search: {
+    default: require('./icons/search.svg').default,
+  },
+  searchNotfound: {
+    default: require('./icons/search-notfound.svg').default,
+  },
+  clear: {
+    default: require('./icons/clear.svg').default,
+  },
+  dot: {
+    default: require('./icons/dot.svg').default,
+  },
+  calendar: {
+    default: require('./icons/calendar.svg').default,
+  },
+  next: {
+    default: require('./icons/next.svg').default,
+  },
 }

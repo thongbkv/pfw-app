@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 
-import { COLOR } from "@/constants/Colors";
+import { Colors } from "@/constants/Colors";
 import { Input, InputField, InputSlot } from "../input";
 import { SvgIcon } from "../svg-icon";
 import dayjs from "dayjs";
@@ -71,7 +71,7 @@ export const DateInput = (props: DateInputProps) => {
             value={props.displayFormat ? (rawValue ? rawValue.format(props.displayFormat) : '') : value}
           />
           <InputSlot onPress={() => setShowModal(true)}>
-            <SvgIcon name={props.iconName || "calendar"} color={isDisabled ? COLOR.disableText : COLOR.primary} />
+            <SvgIcon name={props.iconName || "calendar"} color={isDisabled ? Colors.default.disableText : Colors.default.primary} />
           </InputSlot>
         </Input>
       </TouchableOpacity>

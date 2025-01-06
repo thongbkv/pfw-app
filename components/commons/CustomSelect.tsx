@@ -1,0 +1,156 @@
+import { Colors } from "@/constants/Colors";
+import DropdownSelect, {
+  DropdownSelectProps,
+  DropdownSelectTriggerProps,
+} from "./DropdownSelect";
+import { HStack, Text } from "../ui";
+import { twMerge } from "tailwind-merge";
+import React, { useState } from "react";
+
+export type CustomSelectProps = Omit<
+  DropdownSelectProps,
+  "trigger" | "activeTrigger" | "items"
+> & {
+  placeholder?: string;
+  isDisabled?: boolean;
+  triggerOptions?: {
+    backgroundColor?: string;
+    inputFieldClassName?: string;
+    selectedBackgroundColor?: string;
+    selectedBorderColor?: string;
+    placeholderClassName?: string;
+    className?: string;
+  };
+  items: {
+    name: string;
+    icon?: string;
+    iconColor?: string;
+    value?: string;
+    extras?: { text: string; color: string }[];
+  }[];
+  errorMessage?: string;
+} & Pick<DropdownSelectTriggerProps, "showClear">;
+
+export default function CustomSelect(props: CustomSelectProps) {
+  const {
+    placeholder,
+    showClear,
+    triggerOptions,
+    selected,
+    items,
+    ...dropdownProps
+  } = props;
+
+  return (
+    <DropdownSelect
+      items={items}
+      isInvalid={!!props.errorMessage}
+      selected={selected}
+      renderItem={Item}
+      {...dropdownProps}
+      trigger={(props: DropdownSelectTriggerProps) => (
+        <Trigger
+          {...props}
+          {...triggerOptions}
+          placeholder={placeholder}
+        />
+      )}
+    />
+  );
+}
+
+function Trigger({
+  showClear,
+  clearable,
+  clearButton,
+  onLayout,
+  selected,
+  opened,
+  dropdownIcon,
+  containerProps,
+  placeholder,
+  backgroundColor: givenBackgroundColor,
+  inputFieldClassName,
+  placeholderClassName,
+  selectedBackgroundColor,
+  selectedBorderColor,
+  className,
+  isDisabled,
+  isInvalid,
+}: any) {
+  const backgroundColor = selected
+    ? selectedBackgroundColor || "white"
+    : givenBackgroundColor || Colors.default.bg3;
+  return (
+    <HStack
+      {...containerProps}
+      onLayout={onLayout}
+      style={{
+        borderColor: isInvalid ? '#F02D00' : (selected
+          ? selectedBorderColor || Colors.default.secondary
+          : backgroundColor),
+        backgroundColor,
+        margin: 0,
+      }}
+      className={twMerge(
+        `rounded-xl border p-3 h-fit w-full items-center justify-between`,
+        className
+      )}
+    >
+      <Field
+        value={selected?.name ?? ""}
+        item={selected}
+        placeholderClassName={placeholderClassName}
+        inputClassName={twMerge(
+          "flex-auto text-base-color",
+          inputFieldClassName
+        )}
+        placeholder={placeholder}
+      />
+
+      <HStack className="gap-2">
+        {showClear && clearButton}
+        {dropdownIcon}
+      </HStack>
+
+    </HStack>
+  );
+}
+
+const Field = (props: any) => {
+  const { item, placeholder, placeholderClassName, inputClassName } = props;
+
+  if (item) return <Text className={inputClassName}><Item textClassName={inputClassName} item={item}/></Text>;
+
+  return (
+    <Text className={twMerge("text-text-extra", placeholderClassName)}>
+      {placeholder}
+    </Text>
+  );
+};
+
+const Item = (props: {
+  textClassName?: string;
+  item: {
+    name: string;
+    value: string;
+    extras: { text: string; color: string }[];
+  };
+}) => {
+  const { item, textClassName } = props;
+
+  return (
+    <Text className="flex-wrap">
+      <Text className={textClassName}>{item.name}</Text>
+      {item.extras?.map((extra: any, index: number) => (
+        <Text key={index} className={textClassName}>
+          {" "}
+          -{" "}
+          <Text className={textClassName} style={{ color: extra.color }}>
+            {extra.text}
+          </Text>
+        </Text>
+      ))}
+    </Text>
+  );
+};

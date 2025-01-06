@@ -1,0 +1,217 @@
+import { SvgIcon } from "../ui/svg-icon";
+import { forwardRef, useEffect, useMemo, useState } from "react";
+import { Colors } from "@/constants/Colors";
+import { Input, InputField, InputSlot } from "../ui/input";
+import DropdownSelect, {
+  DropdownSelectProps,
+  DropdownSelectTriggerProps,
+} from "@/components/commons/DropdownSelect";
+import { twMerge } from "tailwind-merge";
+import { HStack, Text } from "@/components/ui";
+
+export type SearchableSelectProps = Omit<
+  DropdownSelectProps,
+  "trigger" | "showActiveTrigger" | "activeTrigger"
+> & {
+  placeholder?: string;
+  inputBackgroundColor?: string;
+  autoFocus?: boolean;
+  triggerOptions?: {
+    inputFieldClassName?: string;
+    selectedBackgroundColor?: string;
+    selectedBorderColor?: string;
+    className?: string;
+  };
+};
+
+export default function SearchableSelect(props: SearchableSelectProps) {
+  const {
+    placeholder,
+    inputBackgroundColor,
+    autoFocus,
+    triggerOptions,
+    ...dropdownProps
+  } = props;
+
+  const Trigger = useMemo(
+    () => (state: any) => (
+      <SearchInput
+        state={state}
+        placeholder={placeholder}
+        disabled={true}
+        autoFocus={false}
+        inputBackgroundColor={inputBackgroundColor}
+        showValue={true}
+        {...triggerOptions}
+      />
+    ),
+    [placeholder, inputBackgroundColor, triggerOptions]
+  );
+
+  const ActiveTrigger = useMemo(
+    () => (state: any) => (
+      <SearchInput
+        state={state}
+        placeholder={placeholder}
+        disabled={false}
+        autoFocus={props.autoFocus}
+        showValue={false}
+        {...triggerOptions}
+      />
+    ),
+    [placeholder, props.autoFocus, triggerOptions]
+  );
+
+  return (
+    <DropdownSelect
+      {...dropdownProps}
+      showActiveTrigger={true}
+      waitKeyboard={props.autoFocus}
+      trigger={Trigger}
+      renderItem={Item}
+      activeTrigger={ActiveTrigger}
+    />
+  );
+}
+
+const SearchInput = forwardRef(
+  (
+    props: {
+      placeholder?: string;
+      disabled?: boolean;
+      autoFocus?: boolean;
+      inputBackgroundColor?: string;
+      showValue: boolean;
+      state: DropdownSelectTriggerProps;
+      inputFieldClassName?: string;
+      selectedBackgroundColor?: string;
+      selectedBorderColor?: string;
+      className?: string;
+    },
+    _ref: any
+  ) => {
+    const {
+      placeholder,
+      disabled,
+      autoFocus,
+      showValue,
+      inputBackgroundColor,
+    } = props;
+    const { containerProps, selected, showClear, clearButton, onTextSearch } =
+      props.state;
+
+    const backgroundColor = !showValue
+      ? "white"
+      : selected
+        ? props.selectedBackgroundColor || "white"
+        : (inputBackgroundColor ?? Colors.default.bg3);
+
+    return (
+      <Input
+        {...containerProps}
+        style={{
+          borderWidth: 1,
+          borderColor:
+            showValue && selected
+              ? props.selectedBorderColor || Colors.default.base
+              : backgroundColor,
+          backgroundColor,
+          margin: 0,
+        }}
+        className={twMerge(`rounded-xl p-3 text-sm h-fit w-full`, props.className)}
+      >
+        <InputSlot>
+          <SvgIcon name="search" color={Colors.default.primary} />
+        </InputSlot>
+
+        <InputField
+          value={showValue ? (selected?.name ?? "") : undefined}
+          editable={!disabled}
+          autoFocus={autoFocus}
+          pointerEvents={disabled ? "none" : "auto"}
+          className={twMerge("text-sm", props.inputFieldClassName)}
+          style={{
+            color: Colors.default.text,
+          }}
+          inputMode="search"
+          type={"text"}
+          placeholder={placeholder}
+          placeholderClassName="text-sm"
+          placeholderTextColor={Colors.default.textExtra}
+          onChangeText={onTextSearch}
+        />
+        <HStack className="gap-2">
+          {showClear && showValue && clearButton}
+          <InputSlot>
+            <SvgIcon name="dropdown" color={Colors.default.primary} />
+          </InputSlot>
+        </HStack>
+      </Input>
+    );
+  }
+);
+
+const Item = (props: {
+  textClassName?: string;
+  item: {
+    name: string;
+    value: string;
+    extras: { text: string; color: string }[];
+  };
+  currentText?: string;
+}) => {
+  const { item, textClassName, currentText } = props;
+  const [textParts, setTextParts] = useState([
+    { text: item.name, isMatch: false },
+  ]);
+
+  useEffect(() => {
+    setTextParts(analystText(item.name, currentText));
+  }, [item, currentText]);
+
+  return (
+    <Text className="flex-wrap">
+      {textParts.map((part, index) => (
+        <Text
+          key={index}
+          className={textClassName}
+          style={
+            part.isMatch
+              ? { color: Colors.default.secondary, fontWeight: 500 }
+              : {}
+          }
+        >
+          {part.text}
+        </Text>
+      ))}
+    </Text>
+  );
+};
+
+const analystText = (text: string, keyword: string | null | undefined) => {
+  if (!keyword)
+    return [
+      {
+        text,
+        isMatch: false,
+      },
+    ];
+  const regex = new RegExp(`(${keyword})`, "gi");
+  let result = [];
+  let lastIndex = 0;
+
+  text.replace(regex, (match, p1, offset) => {
+    if (offset > lastIndex) {
+      result.push({ text: text.slice(lastIndex, offset), isMatch: false });
+    }
+    result.push({ text: match, isMatch: true });
+    lastIndex = offset + match.length;
+    return match;
+  });
+
+  if (lastIndex < text.length) {
+    result.push({ text: text.slice(lastIndex), isMatch: false });
+  }
+
+  return result;
+};

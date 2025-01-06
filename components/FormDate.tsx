@@ -1,0 +1,60 @@
+import { KeyboardTypeOptions } from "react-native";
+import {
+  FormControl,
+  FormControlLabel,
+  FormControlLabelText,
+} from "./ui/form-control";
+import { Text } from "./ui/text";
+import { DateInput } from "./ui";
+
+type FormInputProps = {
+  label?: string;
+  type?: "date" | "month" | "year";
+  onChange?: (text: any) => any;
+  placeholder?: string;
+  isRequired?: boolean;
+  rightSlot?: React.ReactNode;
+  leftSlot?: React.ReactNode;
+  value?: any;
+  isReadOnly?: boolean;
+  isDisabled?: boolean;
+  className?: string;
+  inputClassName?: string;
+  displayFormat?: string;
+  iconName?: 'dropdown' | 'calendar';
+  activeContainerClassName?: string;
+  errorMessage?: string;
+  isInvalid?: boolean;
+};
+
+export default function FormDate(props: FormInputProps) {
+  const {
+    label,
+    onChange,
+    placeholder,
+    isRequired,
+    type = "date",
+    isReadOnly,
+    isDisabled,
+    value,
+    className,
+    inputClassName,
+    displayFormat,
+    iconName,
+    activeContainerClassName,
+    isInvalid,
+  } = props;
+  return (
+    <FormControl isInvalid={isInvalid || !!props.errorMessage} className={`${className || ''} gap-1 `} isRequired={isRequired} isReadOnly={isReadOnly} isDisabled={isDisabled}>
+      {!!label?.length && (
+        <FormControlLabel>
+          <FormControlLabelText className="text-base font-medium">
+            <Text>{label}</Text>
+          </FormControlLabelText>
+        </FormControlLabel>
+      )}
+      <DateInput isInvalid={isInvalid || !!props.errorMessage} activeContainerClassName={activeContainerClassName} iconName={iconName} displayFormat={displayFormat} className={inputClassName} placeholder={placeholder} value={value} onChange={onChange} isDisabled={isDisabled} type={type}/>
+      {!!props.errorMessage && <Text className="text-error-0" size="sm">* {props.errorMessage}</Text>}
+    </FormControl>
+  );
+}

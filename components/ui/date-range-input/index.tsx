@@ -1,0 +1,100 @@
+import { useEffect, useState } from "react";
+import PresetModal from "./PresetModal";
+import { TouchableOpacity } from "react-native";
+import { Input, InputField, InputSlot } from "../input";
+import { SvgIcon } from "../svg-icon";
+import { twMerge } from "tailwind-merge";
+import dayjs from "dayjs";
+import { DATE_FORMAT } from "@/constants/formats";
+import { Colors } from "@/constants/Colors";
+import { ClearButton } from "@/components/commons/DropdownSelect";
+import { HStack } from "../hstack";
+
+type DateRangeInputProps = {
+  value?: string;
+  onChange?: (value: string | undefined) => void;
+  placeholder?: string;
+  isDisabled?: boolean;
+  className?: string;
+  displayFormat?: string;
+  iconName?: "dropdown" | "calendar";
+  activeContainerClassName?: string;
+  isInvalid?: boolean;
+};
+
+const DateRangeInput = (props: DateRangeInputProps) => {
+  const {
+    onChange,
+    value: givenValue,
+    placeholder,
+    isDisabled,
+    isInvalid,
+  } = props;
+  const [open, setOpen] = useState(false);
+  const [value, setValue] = useState<string | undefined>(givenValue);
+
+  useEffect(() => {
+    setValue(givenValue);
+  }, [givenValue])
+
+  const onChangeValue = (value: string | undefined) => {
+    setValue(value);
+    onChange?.(value);
+    setOpen(false);
+  };
+
+  return (
+    <>
+      <TouchableOpacity onPress={() => setOpen(true)}>
+        <Input
+          size="lg"
+          isDisabled
+          style={{
+            backgroundColor: "white",
+            borderColor: value ? Colors.default.base : "white",
+          }}
+          className={twMerge(
+            `rounded-[12px] py-3 pr-3 h-fit w-full border ${
+              isInvalid
+                ? "border-error-0"
+                : value
+                ? props.activeContainerClassName || ""
+                : ""
+            }`
+          )}
+        >
+          <InputField
+            onPress={() => setOpen(true)}
+            type={"text"}
+            className={twMerge("text-base-color text-sm", props.className)}
+            placeholderClassName="text-sm"
+            onFocus={() => setOpen(true)}
+            placeholder={placeholder || "--"}
+            value={value}
+          />
+          <HStack className="gap-2">
+            {value && <ClearButton onPress={() => onChangeValue(undefined)} />}
+            <InputSlot onPress={() => setOpen(true)}>
+              <SvgIcon
+                name={props.iconName || "calendar"}
+                color={
+                  isDisabled
+                    ? Colors.default.disableText
+                    : Colors.default.primary
+                }
+              />
+            </InputSlot>
+          </HStack>
+        </Input>
+      </TouchableOpacity>
+      <PresetModal
+        onChange={onChangeValue}
+        isOpen={open}
+        value={value}
+        onClose={() => setOpen(false)}
+      />
+    </>
+  );
+};
+
+export default DateRangeInput;

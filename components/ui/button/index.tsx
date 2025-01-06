@@ -206,7 +206,7 @@ const buttonStyle = tva({
 });
 
 const buttonTextStyle = tva({
-  base: 'text-base-color font-semibold web:select-none',
+  base: 'text-base-color font-medium web:select-none',
   parentVariants: {
     action: {
       primary:

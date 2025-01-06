@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 
-import { COLOR } from "@/constants/Colors";
+import { Colors } from "@/constants/Colors";
 import { SvgIcon, SvgIconButton } from "../svg-icon";
 import { VStack } from "../vstack";
 import { Text } from "../text";
@@ -93,17 +93,17 @@ const DatePicker = (props: DatePickFormProps) => {
           <ButtonText className="text-primary">
             Tháng {selectedDate.format("MM YYYY")}
           </ButtonText>
-          <SvgIcon name="dropdown" color={COLOR.primary} />
+          <SvgIcon name="dropdown" color={Colors.default.primary} />
         </Button>
         <HStack>
           <SvgIconButton
             name="arrowLeft"
-            color={COLOR.primary}
+            color={Colors.default.primary}
             onPress={() => changeMonth("decrease")}
           />
           <SvgIconButton
             name="arrowRight"
-            color={COLOR.primary}
+            color={Colors.default.primary}
             onPress={() => changeMonth("increase")}
           />
         </HStack>
@@ -141,7 +141,7 @@ const DatePicker = (props: DatePickFormProps) => {
                       daysInNextMonthIndex.includes(index) ||
                       daysInPreviousMonthIndex.includes(index)
                     )
-                      ? COLOR.primary
+                      ? Colors.default.primary
                       : "transparent",
                 }}
                 onPress={() => handlePick(day, index)}
@@ -152,7 +152,7 @@ const DatePicker = (props: DatePickFormProps) => {
                     color:
                       daysInNextMonthIndex.includes(index) ||
                       daysInPreviousMonthIndex.includes(index)
-                        ? COLOR.disableText
+                        ? Colors.default.disableText
                         : day === selectedDate.date()
                           ? "#fff"
                           : "#000",

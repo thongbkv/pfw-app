@@ -24,7 +24,12 @@ export default function RootLayout() {
   return (
     <AppProvider>
       <Stack>
-        <Stack.Screen name="index" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="(tabs)"
+          options={{
+            headerShown: false,
+          }}
+        />
         <Stack.Screen
           name="notifications"
           options={{
@@ -37,7 +42,7 @@ export default function RootLayout() {
   );
 }
 
-const headerOptions: NativeStackNavigationOptions | undefined = {
+export const headerOptions: NativeStackNavigationOptions = {
   headerShown: true,
   headerStyle: {
     backgroundColor: Colors.default.primary,

@@ -154,7 +154,7 @@ const checkboxLabelStyle = tva({
   parentVariants: {
     size: {
       lg: 'text-lg',
-      md: 'text-base',
+      md: 'text-sm',
       sm: 'text-sm',
     },
   },

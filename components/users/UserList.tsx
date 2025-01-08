@@ -26,18 +26,21 @@ import FormDateRange from "../FormDateRange";
 import { Colors } from "@/constants/Colors";
 import ListItems from "../ListItems";
 import MenuSheet from "../MenuSheet";
+import { useRouter } from "expo-router";
+import Container from "../commons/Container";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({});
   const [openMenuUser, setOpenMenuUser] = useState<any>();
+  const router = useRouter();
 
   return (
     <SafeContainer>
-      <ScrollView>
+      <ContentContainer>
         <VStack className="gap-6">
-          <ContentContainer scrollable={false}>
+          <Container className="pt-0">
             <VStack className="gap-6">
-              <Button action="secondary">
+              <Button action="secondary" onPress={() => router.navigate('/(private)/new-user')}>
                 <ButtonText>Tạo người dùng</ButtonText>
                 <SvgIcon name="addUser" color={"white"} />
               </Button>
@@ -185,7 +188,7 @@ export default function (props: any) {
                 />
               </VStack>
             </VStack>
-          </ContentContainer>
+          </Container>
           <ListItems
             emptyMessage="Không có kết quả nào phù hợp với bộ lọc của bạn! Hãy thử điều chỉnh các tiêu chí lọc để cải thiện kết quả."
             data={[{}, {}, {}, {}, {}, {}]}
@@ -212,7 +215,7 @@ export default function (props: any) {
             }
           />
         </VStack>
-      </ScrollView>
+      </ContentContainer>
       <UserMenu
         user={openMenuUser}
         isOpen={!!openMenuUser}

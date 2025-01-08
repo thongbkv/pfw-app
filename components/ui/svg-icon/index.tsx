@@ -151,4 +151,31 @@ const icons: {
   jobAdd: {
     default: require('./icons/job-add.svg').default,
   },
+  back: {
+    default: require('./icons/back.svg').default,
+  },
+  arrowLeft: {
+    default: require('./icons/arrow-left.svg').default,
+  },
+  arrowRight: {
+    default: require('./icons/arrow-right.svg').default,
+  },
+  upload: {
+    default: require('./icons/upload.svg').default,
+  },
+  identity: {
+    default: require('./icons/identity.svg').default,
+  },
+  image: {
+    default: require('./icons/image.svg').default,
+  },
+  camera: {
+    default: require('./icons/camera.svg').default,
+  },
+  fullScreen: {
+    default: require('./icons/full-screen.svg').default,
+  },
+  trash: {
+    default: require('./icons/trash.svg').default,
+  },
 }

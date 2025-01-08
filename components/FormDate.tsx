@@ -1,4 +1,4 @@
-import { KeyboardTypeOptions } from "react-native";
+import { KeyboardTypeOptions, View } from "react-native";
 import {
   FormControl,
   FormControlLabel,
@@ -21,7 +21,7 @@ type FormInputProps = {
   className?: string;
   inputClassName?: string;
   displayFormat?: string;
-  iconName?: 'dropdown' | 'calendar';
+  iconName?: "dropdown" | "calendar";
   activeContainerClassName?: string;
   errorMessage?: string;
   isInvalid?: boolean;
@@ -45,16 +45,51 @@ export default function FormDate(props: FormInputProps) {
     isInvalid,
   } = props;
   return (
-    <FormControl isInvalid={isInvalid || !!props.errorMessage} className={`${className || ''} gap-1 `} isRequired={isRequired} isReadOnly={isReadOnly} isDisabled={isDisabled}>
-      {!!label?.length && (
-        <FormControlLabel>
-          <FormControlLabelText className="text-base font-medium">
-            <Text>{label}</Text>
-          </FormControlLabelText>
+    <FormControl
+      isInvalid={isInvalid || !!props.errorMessage}
+      className={`${className || ""} gap-1 `}
+      isRequired={isRequired}
+      isReadOnly={isReadOnly}
+      isDisabled={isDisabled}
+    >
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+        }}
+      >
+        <FormControlLabel
+          style={{
+            width: "28%",
+          }}
+        >
+          <Text className="text-sm">{label}</Text>
         </FormControlLabel>
-      )}
-      <DateInput isInvalid={isInvalid || !!props.errorMessage} activeContainerClassName={activeContainerClassName} iconName={iconName} displayFormat={displayFormat} className={inputClassName} placeholder={placeholder} value={value} onChange={onChange} isDisabled={isDisabled} type={type}/>
-      {!!props.errorMessage && <Text className="text-error-0" size="sm">* {props.errorMessage}</Text>}
+        <View
+          style={{
+            width: "70%",
+          }}
+        >
+          <DateInput
+            isInvalid={isInvalid || !!props.errorMessage}
+            activeContainerClassName={activeContainerClassName}
+            iconName={iconName}
+            displayFormat={displayFormat}
+            className={inputClassName}
+            placeholder={placeholder}
+            value={value}
+            onChange={onChange}
+            isDisabled={isDisabled}
+            type={type}
+          />
+          {!!props.errorMessage && (
+            <Text className="text-error-0" size="sm">
+              * {props.errorMessage}
+            </Text>
+          )}
+        </View>
+      </View>
     </FormControl>
   );
 }

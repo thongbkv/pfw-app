@@ -59,12 +59,22 @@ export const DateInput = (props: DateInputProps) => {
         <Input
           size="lg"
           isDisabled
+          style={{
+            backgroundColor: Colors.default.bg1,
+            borderWidth: 1,
+            borderColor:
+              isInvalid
+                ? Colors.default.error
+                : value?.length
+                ? Colors.default.base
+                : Colors.default.bg1,
+          }}
           className={twMerge(`rounded-[12px] py-3 pr-3 h-fit w-full ${isInvalid ? 'border-error-0' : (value ? props.activeContainerClassName || 'input-unfill' : 'input-unfill')}`)}
         >
           <InputField
             onPress={() => setShowModal(true)}
             type={"text"}
-            className={twMerge("text-base-color", props.className)}
+            className={twMerge("text-base-color text-sm", props.className)}
             placeholderClassName="text-base"
             onFocus={() => setShowModal(true)}
             placeholder={placeholder || '--'}

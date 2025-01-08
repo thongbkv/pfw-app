@@ -3,6 +3,7 @@ import { Grid, GridItem, Text } from "./ui";
 import { View } from "react-native";
 import ContentContainer from "./ContentContainer";
 import EmptyList from "./commons/EmptyList";
+import Container from "./commons/Container";
 
 export default function (props: {
   data: any[];
@@ -31,7 +32,7 @@ export default function (props: {
           {header}
         </View>
       )}
-      <ContentContainer className="bg-white" scrollable={false}>
+      <Container className="bg-white">
         {!!data.length && (
           <Grid
             className={"gap-3"}
@@ -56,7 +57,7 @@ export default function (props: {
             {emptyMessage || "Không có kết quả nào"}
           </EmptyList>
         )}
-      </ContentContainer>
+      </Container>
     </View>
   );
 }

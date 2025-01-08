@@ -37,6 +37,14 @@ export default function RootLayout() {
             ...headerOptions,
           }}
         />
+        <Stack.Screen
+          name="new-user"
+          options={{
+            title: "Tạo/Sửa người dùng",
+
+            ...headerOptions,
+          }}
+        />
       </Stack>
     </AppProvider>
   );
@@ -44,11 +52,13 @@ export default function RootLayout() {
 
 export const headerOptions: NativeStackNavigationOptions = {
   headerShown: true,
-  headerStyle: {
-    backgroundColor: Colors.default.primary,
-  },
-  headerTitleStyle: {
-    color: "white",
-  },
-  headerTitleAlign: "center",
+  // headerStyle: {
+  //   backgroundColor: Colors.default.primary,
+  // },
+  // headerTitleStyle: {
+  //   color: "white",
+  // },
+  // headerTitleAlign: "center",
+  header: (props: any) => <ScreenHeader {...props} />,
+  showClose: true,
 };

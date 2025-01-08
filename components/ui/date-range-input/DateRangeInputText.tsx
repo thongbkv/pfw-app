@@ -82,7 +82,7 @@ export default function DateRangeInputText(props: DateRangeInputTextProps) {
         onChange={handleStartDateChange}
         errorMessage={startDateError}
         className="flex-1"
-        inline={false}
+        uninline
         label="Ngày bắt đầu"
       />
       <FormInput
@@ -90,7 +90,7 @@ export default function DateRangeInputText(props: DateRangeInputTextProps) {
         errorMessage={endDateError}
         onChange={handleEndDateChange}
         className="flex-1"
-        inline={false}
+        uninline
         label="Ngày kết thúc"
       />
     </HStack>

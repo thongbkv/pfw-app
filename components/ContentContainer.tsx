@@ -12,19 +12,13 @@ const ContentContainer = forwardRef((props: ScrollViewProps & {
 
   const Component = scrollable === false ? View : ScrollView;
 
-  const paddingBottomNav = avoidBottomNav ? 28 : 0;
-  const paddingFloatButton = avoidFloatButton ? 48 : 0;
-
-  // const paddingBottomContentContainerClassName = scrollable !== false ? `pb-${defaultPaddingBottom + paddingBottomNav + paddingFloatButton}` : '';
-  // const paddingBottomClassName = `pb-${defaultPaddingBottom + paddingBottomNav + paddingFloatButton}`;
-
-  const paddingBottomContentContainer = scrollable !== false ? defaultPaddingBottom + paddingBottomNav + paddingFloatButton : 0;
-  const paddingBottom = scrollable === false ? defaultPaddingBottom + paddingBottomNav + paddingFloatButton : 0;
+  const paddingBottomContentContainer = scrollable !== false ? defaultPaddingBottom : 0;
+  const paddingBottom = scrollable === false ? defaultPaddingBottom : 0;
 
   return (
     <Component
       ref={ref}
-      className={twMerge('max-w-[840px] px-4 pt-6 w-full mx-auto bg-transparent', className)}
+      className={twMerge('pt-6 w-full mx-auto bg-transparent', className)}
       showsVerticalScrollIndicator={false}
       { ...restProps }
       style={{

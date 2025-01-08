@@ -9,6 +9,7 @@ import { Text } from "./ui/text";
 import { twMerge } from "tailwind-merge";
 import { numberFormat } from "@/utils";
 import { useEffect, useState } from "react";
+import { Colors } from "@/constants/Colors";
 
 type FormInputProps = {
   label?: string;
@@ -30,7 +31,7 @@ type FormInputProps = {
   isInvalid?: boolean;
   errorMessage?: string;
   inputStyle?: any;
-  inline?: boolean;
+  uninline?: boolean;
 };
 
 export default function FormInput(props: FormInputProps) {
@@ -51,7 +52,7 @@ export default function FormInput(props: FormInputProps) {
     className,
     inputContainerClassName,
     inputStyle,
-    inline,
+    uninline,
   } = props;
   const [value, setValue] = useState<any>(givenValue);
 
@@ -86,33 +87,40 @@ export default function FormInput(props: FormInputProps) {
     >
       <View
         style={{
-          flexDirection: inline ? "row" : "column",
-          alignItems: inline ? "center" : "flex-start",
+          flexDirection: !uninline ? "row" : "column",
+          alignItems: !uninline ? "center" : "flex-start",
+          justifyContent: "space-between",
         }}
       >
         <FormControlLabel
           style={{
-            width: inline ? "30%" : "100%",
+            width: !uninline ? "28%" : "100%",
           }}
         >
           <Text className="text-sm">{label}</Text>
         </FormControlLabel>
         <View
           style={{
-            width: inline ? "70%" : "100%",
+            width: !uninline ? "70%" : "100%",
           }}
         >
           <Input
             size="lg"
             isInvalid={isInvalid || !!props.errorMessage}
             className={twMerge(
-              `rounded-[12px] py-3 h-fit w-full ${
-                isInvalid || !!props.errorMessage
-                  ? "border-error-0"
-                  : "input-unfill"
-              }`,
+              value?.length ? "border" : "border",
+              `rounded-[12px] py-3 h-fit w-full`,
               inputContainerClassName
             )}
+            style={{
+              backgroundColor: Colors.default.bg1,
+              borderColor:
+                isInvalid || !!props.errorMessage
+                  ? Colors.default.error
+                  : value?.length
+                  ? Colors.default.base
+                  : Colors.default.bg1,
+            }}
           >
             {!!leftSlot && <InputSlot className="ml-3">{leftSlot}</InputSlot>}
             <InputField
@@ -121,6 +129,7 @@ export default function FormInput(props: FormInputProps) {
               type={type}
               style={inputStyle}
               className={twMerge(
+                "text-sm",
                 isDisabled ? "text-text-extra" : "text-base-color",
                 props.inputClassName
               )}

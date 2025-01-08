@@ -37,14 +37,14 @@ export default function MenuSheet(props: MenuSheetProps) {
           }
 
           <TouchableOpacity onPress={props.onClose}>
-            <SvgIcon name="close" width={28} height={28} color={Colors.default.base}/>
+            <SvgIcon name="close" width={28} height={28} color={Colors.default.primary}/>
           </TouchableOpacity>
         </HStack>
 
         <VStack>
           { items.map((item, index: number) => (
             <ActionsheetItem key={index} onPress={() => handlePress(item)}>
-              <HStack className="px-7 py-5 gap-3 items-center">
+              <HStack className="px-7 py-3 gap-3 items-center">
                 { (item.icon || defaultIcon) &&
                   <SvgIcon name={item.icon ?? defaultIcon} color={item.iconColor} width={24} height={24}/>
                 }

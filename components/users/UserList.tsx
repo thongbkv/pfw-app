@@ -5,6 +5,7 @@ import {
   Box,
   Button,
   ButtonText,
+  Divider,
   HStack,
   SvgIcon,
   SvgIconButton,
@@ -226,81 +227,100 @@ const UserItem = (props: { onOpenMenu: (item: any) => void }) => {
   return (
     <Box className="rounded-xl border-[1.5px] p-2">
       <VStack className="gap-3">
-        <HStack className="justify-between items-center">
-          <HStack className="items-center">
-            <SvgIcon
-              width={20}
-              height={20}
-              name={"user"}
-              color={Colors.default.primary}
+        <VStack className="gap-3">
+          <HStack className="justify-between items-center">
+            <HStack className="items-center">
+              <SvgIcon
+                width={20}
+                height={20}
+                name={"user"}
+                color={Colors.default.primary}
+              />
+              <Text className="text-primary font-medium">Nguyễn Đức Anh</Text>
+            </HStack>
+            <SvgIconButton
+              name="threeDot"
+              onPress={() => onOpenMenu({ FullName: "Nguyễn Đức Anh" })}
             />
-            <Text className="text-primary font-medium">Nguyễn Đức Anh</Text>
           </HStack>
-          <SvgIconButton
-            name="threeDot"
-            onPress={() => onOpenMenu({ FullName: "Nguyễn Đức Anh" })}
-          />
-        </HStack>
-        <HStack className="items-center">
-          <Text className="w-1/3 text-text-extra text-sm">Vai trò</Text>
-          <Text className="w-fit text-sm px-2 py-1 bg-primary-0 rounded-lg text-white">
-            Chủ nhà
-          </Text>
-        </HStack>
-        <HStack className="items-center">
-          <Text className="w-1/3 text-text-extra text-sm">Nhân viên</Text>
-          <HStack>
-            <Text className="w-fit text-sm">trangvm</Text>
-            <SvgIcon name="logout" color={Colors.default.primary} />
+          <HStack className="items-center gap-3">
+            <Text className="w-1/3 text-text-extra text-sm">Vai trò</Text>
+            <Text className="w-fit text-sm px-2 py-1 bg-primary-0 rounded-lg text-white">
+              Chủ nhà
+            </Text>
           </HStack>
-        </HStack>
-        <HStack>
-          <Text className="w-1/3 text-text-extra text-sm">Nguồn</Text>
-          <Text className="w-fit text-sm">Tự tìm kiếm</Text>
-        </HStack>
-        <HStack>
-          <Text className="w-1/3 text-text-extra text-sm">Số điện thoại</Text>
-          <Text className="w-fit text-sm">0981234***</Text>
-        </HStack>
-        <HStack>
-          <Text className="w-1/3 text-text-extra text-sm">Giai đoạn</Text>
-          <Text
-            className="w-fit text-sm font-medium"
-            style={{ color: "#3CC081" }}
-          >
-            Quan tâm
-          </Text>
-        </HStack>
-        <HStack>
-          <Text className="w-1/3 text-text-extra text-sm">Trạng thái</Text>
-          <Text className="w-fit text-sm font-medium text-primary-0">
-            Đã liên hệ
-          </Text>
-        </HStack>
-        <HStack>
-          <Text className="w-1/3 text-text-extra text-sm">
-            Tác động gần nhất
-          </Text>
-          <Text className="w-fit text-sm">
-            Gọi điện {"("}Tổng: <Text className="text-sm text-error-0">50</Text>
-            {")"}
-          </Text>
-        </HStack>
-        <HStack>
-          <Text className="w-1/3 text-text-extra text-sm">Nội dung</Text>
-          <Text className="w-fit text-sm">Tư vấn về quy trình hợp tác</Text>
-        </HStack>
-        <HStack>
-          <Text className="w-1/3 text-text-extra text-sm">
-            Ngày tác động gần nhất
-          </Text>
-          <Text className="w-fit text-sm">22/11/2024 08:00</Text>
-        </HStack>
-        <HStack>
-          <Text className="w-1/3 text-text-extra text-sm">Ngày tạo</Text>
-          <Text className="w-fit text-sm">22/11/2024 08:00</Text>
-        </HStack>
-      </VStack>
+          <HStack className="items-center gap-3">
+            <Text className="w-1/3 text-text-extra text-sm">Nhân viên</Text>
+            <HStack>
+              <Text className="w-fit text-sm">trangvm</Text>
+              <SvgIcon name="logout" color={Colors.default.primary} />
+            </HStack>
+          </HStack>
+          <HStack className="gap-3">
+            <Text className="w-1/3 text-text-extra text-sm">Nguồn</Text>
+            <Text className="w-fit text-sm">Tự tìm kiếm</Text>
+          </HStack>
+          </VStack>
+          <View style={[{ height: 2, overflow: "hidden" }]}>
+            <View
+              style={[
+                {
+                  height: 1,
+                  borderWidth: 2,
+                  borderColor: Colors.default.primary,
+                  borderStyle: "dashed",
+                },
+              ]}
+            ></View>
+          </View>
+          <VStack className="gap-2">
+            <HStack className="gap-3">
+              <Text className="w-1/3 text-text-extra text-sm">
+                Số điện thoại
+              </Text>
+              <Text className="w-fit text-sm">0981234***</Text>
+            </HStack>
+            <HStack className="gap-3">
+              <Text className="w-1/3 text-text-extra text-sm">Giai đoạn</Text>
+              <Text
+                className="w-fit text-sm font-medium"
+                style={{ color: "#3CC081" }}
+              >
+                Quan tâm
+              </Text>
+            </HStack>
+            <HStack className="gap-3">
+              <Text className="w-1/3 text-text-extra text-sm">Trạng thái</Text>
+              <Text className="w-fit text-sm font-medium text-primary-0">
+                Đã liên hệ
+              </Text>
+            </HStack>
+            <HStack className="gap-3">
+              <Text className="w-1/3 text-text-extra text-sm">
+                Tác động gần nhất
+              </Text>
+              <Text className="w-fit text-sm">
+                Gọi điện {"("}Tổng:{" "}
+                <Text className="text-sm text-error-0">50</Text>
+                {")"}
+              </Text>
+            </HStack>
+            <HStack className="gap-3">
+              <Text className="w-1/3 text-text-extra text-sm">Nội dung</Text>
+              <Text className="w-fit text-sm">Tư vấn về quy trình hợp tác</Text>
+            </HStack>
+            <HStack className="gap-3">
+              <Text className="w-1/3 text-text-extra text-sm">
+                Ngày tác động gần nhất
+              </Text>
+              <Text className="w-fit text-sm">22/11/2024 08:00</Text>
+            </HStack>
+            <HStack className="gap-3">
+              <Text className="w-1/3 text-text-extra text-sm">Ngày tạo</Text>
+              <Text className="w-fit text-sm">22/11/2024 08:00</Text>
+            </HStack>
+          </VStack>
+        </VStack>
     </Box>
   );
 };

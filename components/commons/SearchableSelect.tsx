@@ -129,14 +129,16 @@ const SearchInput = forwardRef(
           editable={!disabled}
           autoFocus={autoFocus}
           pointerEvents={disabled ? "none" : "auto"}
-          className={twMerge("text-sm", props.inputFieldClassName)}
+          className={twMerge("py-0 text-sm", props.inputFieldClassName)}
           style={{
             color: Colors.default.text,
+            lineHeight: 0
           }}
+          scrollEnabled={true}
           inputMode="search"
           type={"text"}
           placeholder={placeholder}
-          placeholderClassName="text-sm"
+          placeholderClassName="text-[14px]"
           placeholderTextColor={Colors.default.textExtra}
           onChangeText={onTextSearch}
         />

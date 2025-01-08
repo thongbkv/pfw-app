@@ -27,7 +27,7 @@ export default function (props: {
   return (
     <View>
       {!!header && (
-        <View className="bg-white p-3 rounded-t-xl w-fit ml-4 mr-auto items-center">
+        <View className="bg-white p-3 m-0 rounded-t-xl w-fit ml-4 mr-auto items-center">
           {header}
         </View>
       )}

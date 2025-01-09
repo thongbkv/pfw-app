@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 
-import { COLOR } from "@/constants/Colors";
 import { SvgIcon } from "../svg-icon";
 import {
   Modal,
@@ -12,6 +11,7 @@ import {
 } from "../modal";
 import { Text } from "../text";
 import dayjs from "dayjs";
+import { Colors } from "@/constants/Colors";
 const customParseFormat = require("dayjs/plugin/customParseFormat");
 dayjs.extend(customParseFormat);
 
@@ -34,9 +34,9 @@ const PickerModal = (props: PickerModalProps) => {
       <ModalBackdrop />
       <ModalContent>
         <ModalHeader className="gap-2 items-start">
-          <Text className="font-bold">{header}</Text>
+          <Text className="font-medium text-primary-0">{header}</Text>
           <ModalCloseButton>
-            <SvgIcon name="close" color={COLOR.base} />
+            <SvgIcon name="close" color={Colors.default.primary} />
           </ModalCloseButton>
         </ModalHeader>
         <ModalBody

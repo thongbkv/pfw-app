@@ -36,5 +36,7 @@ export const Colors = {
     disableText: '#BABABA',
     hover: '#E7EDEF',
     disabledBackground: '#F1F1F1',
+    error: '#F02D00',
+    bg1: '#F8F7F6',
   },
 };

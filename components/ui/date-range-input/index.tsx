@@ -35,7 +35,7 @@ const DateRangeInput = (props: DateRangeInputProps) => {
 
   useEffect(() => {
     setValue(givenValue);
-  }, [givenValue])
+  }, [givenValue]);
 
   const onChangeValue = (value: string | undefined) => {
     setValue(value);
@@ -71,6 +71,9 @@ const DateRangeInput = (props: DateRangeInputProps) => {
             onFocus={() => setOpen(true)}
             placeholder={placeholder || "--"}
             value={value}
+            // style={{
+            //   lineHeight: 0
+            // }}
           />
           <HStack className="gap-2">
             {value && <ClearButton onPress={() => onChangeValue(undefined)} />}

@@ -90,7 +90,7 @@ const DatePicker = (props: DatePickFormProps) => {
     <VStack className="gap-6 w-full">
       <HStack className="justify-between">
         <Button onPress={() => setShowModal(true)} variant="link">
-          <ButtonText className="text-primary">
+          <ButtonText className="text-primary font-medium">
             Tháng {selectedDate.format("MM YYYY")}
           </ButtonText>
           <SvgIcon name="dropdown" color={Colors.default.primary} />

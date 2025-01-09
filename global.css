@@ -38,3 +38,11 @@
 .text-xs {
   font-size: 12;
 }
+
+.text-primary {
+  color: #00597F;
+}
+
+.text-secondary {
+  color: #2AC6C5;
+}

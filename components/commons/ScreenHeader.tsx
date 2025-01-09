@@ -6,6 +6,8 @@ import { TouchableOpacity, View } from "react-native";
 import { useNavigation } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { twMerge } from 'tailwind-merge';
+import { Colors } from "@/constants/Colors";
+import { measurePagePosition } from "@/utils";
 
 export type ScreenHeaderProps = {
   component?: React.ReactNode;
@@ -23,8 +25,7 @@ export default function ScreenHeader(props: ScreenHeaderProps) {
     <View
       style={{
         paddingBottom: props.component ? 16 : 0,
-        borderBottomLeftRadius: 12,
-        borderBottomRightRadius: 12,
+        backgroundColor: Colors.default.primary,
       }}
     >
       <VStack className="px-4"
@@ -38,6 +39,11 @@ export default function ScreenHeader(props: ScreenHeaderProps) {
               color={'white'}
               width={28}
               height={28}
+              onLayout={measurePagePosition.bind(null, (pos) =>
+                {
+                  headerPosition.leftButton = pos
+                }
+              )}
             />
           }
 
@@ -47,13 +53,13 @@ export default function ScreenHeader(props: ScreenHeaderProps) {
           {headerTitleComponent && headerTitleComponent()}
 
           {/* @ts-ignore */}
-          { (!props.options.headerRight && (!props.options.showClose || navigation.canGoBack())) && <View style={{width: 28, height: 28}}/>}
+          {/* { (!props.options.headerRight && (!props.options.showClose || navigation.canGoBack())) && <View style={{width: 28, height: 28}}/>} */}
 
-          { props.options.headerRight &&
+          {/* { props.options.headerRight &&
             <props.options.headerRight canGoBack={navigation.canGoBack()}
               {...(headerRightProps ?? {})}
             />
-          }
+          } */}
           {/* @ts-ignore */}
           { props.options.showClose && navigation.canGoBack() &&
             <SvgIconButton
@@ -62,6 +68,11 @@ export default function ScreenHeader(props: ScreenHeaderProps) {
               color={'white'}
               width={28}
               height={28}
+              onLayout={measurePagePosition.bind(null, (pos) =>
+                {
+                  headerPosition.rightButton = pos
+                }
+              )}
             />
           }
         </HStack>
@@ -71,3 +82,14 @@ export default function ScreenHeader(props: ScreenHeaderProps) {
     </View>
   );
 };
+
+export const headerPosition = {
+  leftButton: {
+    x: 0,
+    y: 0
+  },
+  rightButton: {
+    x: 0,
+    y: 0
+  },
+}

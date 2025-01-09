@@ -51,7 +51,7 @@ const TabBar = (props: BottomTabBarProps) => {
     <HStack
       style={{
         backgroundColor: 'white',
-        paddingBottom: Platform.OS === "ios" ? 26 : 0,
+        paddingBottom: Platform.OS === "ios" ? 26 : 8,
       }}
       className="justify-between px-4 pt-3"
     >
@@ -106,7 +106,7 @@ const TabBarItem = (props: {
       onPress={onPress}
       onLongPress={onLongPress}
       style={{
-        backgroundColor: isFocused ? Colors.default.primary : ''
+        backgroundColor: isFocused ? Colors.default.primary : 'white'
       }}
       className="p-2 rounded-xl"
     >

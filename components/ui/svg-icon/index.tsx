@@ -122,4 +122,63 @@ const icons: {
   next: {
     default: require('./icons/next.svg').default,
   },
+  user: {
+    default: require('./icons/user.svg').default,
+  },
+  logout: {
+    default: require('./icons/logout.svg').default,
+  },
+  info: {
+    default: require('./icons/info.svg').default,
+    outline: require('./icons/info-outline.svg').default,
+    circleOutline: require('./icons/info-circle-outline.svg').default,
+  },
+  infoCircleOutline: {
+    default: require('./icons/info-circle-outline.svg').default,
+  },
+  unlock: {
+    default: require('./icons/unlock.svg').default,
+  },
+  edit: {
+    default: require('./icons/edit.svg').default,
+  },
+  starAdd: {
+    default: require('./icons/star-add.svg').default,
+  },
+  reminderAdd: {
+    default: require('./icons/reminder-add.svg').default,
+  },
+  jobAdd: {
+    default: require('./icons/job-add.svg').default,
+  },
+  back: {
+    default: require('./icons/back.svg').default,
+  },
+  arrowLeft: {
+    default: require('./icons/arrow-left.svg').default,
+  },
+  arrowRight: {
+    default: require('./icons/arrow-right.svg').default,
+  },
+  upload: {
+    default: require('./icons/upload.svg').default,
+  },
+  identity: {
+    default: require('./icons/identity.svg').default,
+  },
+  image: {
+    default: require('./icons/image.svg').default,
+  },
+  camera: {
+    default: require('./icons/camera.svg').default,
+  },
+  fullScreen: {
+    default: require('./icons/full-screen.svg').default,
+  },
+  trash: {
+    default: require('./icons/trash.svg').default,
+  },
+  redTrash: {
+    default: require('./icons/red-trash.svg').default,
+  },
 }

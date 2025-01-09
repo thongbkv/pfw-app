@@ -22,7 +22,7 @@ export default function EmptyList(props: {
             variant="outline"
             color={Colors.default.primary}
           />
-          <Text className="text-sm ">
+          <Text>
             { children }
           </Text>
         </HStack>

@@ -2,6 +2,7 @@ import { VStack } from "../vstack";
 import { Text } from "../text";
 import {
   FlatList,
+  Platform,
   RefreshControl,
   TouchableOpacity,
   View,
@@ -377,8 +378,8 @@ const Day = (props: {
         flexBasis: "14.285%",
         backgroundColor: isInRange ? "#E8F8F4" : "white",
         borderStartStartRadius: isRoundedLeft ? 9999 : 0,
-        borderEndStartRadius: isRoundedLeft ? 9999 : 0,
-        borderStartEndRadius: isRoundedRight ? 9999 : 0,
+        [`border${Platform.OS === "ios" ? "EndStart" : "StartEnd"}Radius`]: isRoundedLeft ? 9999 : 0,
+        [`border${Platform.OS === "ios" ? "StartEnd" : "EndStart"}Radius`]: isRoundedRight ? 9999 : 0,
         borderEndEndRadius: isRoundedRight ? 9999 : 0,
       }}
     >

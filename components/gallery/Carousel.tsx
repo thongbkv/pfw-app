@@ -1,0 +1,316 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  View,
+  ScrollView,
+  TouchableOpacity,
+  TouchableWithoutFeedback,
+  Pressable,
+  StyleSheet,
+  Button,
+  Dimensions,
+} from "react-native";
+import {
+  Image,
+  Heading,
+  HStack,
+  SvgIcon,
+  VStack,
+  Text,
+  Modal,
+  ModalContent,
+  ModalBody,
+  ModalBackdrop,
+  ModalFooter,
+  ModalHeader,
+  ModalCloseButton,
+  Center,
+} from "@/components/ui";
+import React from "react";
+import { measureSize } from "@/utils";
+import {
+  Audio,
+  InterruptionModeAndroid,
+  InterruptionModeIOS,
+  ResizeMode,
+  Video,
+} from "expo-av";
+import { Colors } from "@/constants/Colors";
+import { headerPosition } from "../commons/ScreenHeader";
+
+type CarouselProps = {
+  open?: boolean;
+  onClose?: () => void;
+  closePosition?: {
+    x: number;
+    y: number;
+  };
+  activeMediaIndex?: null | number;
+  disabledControl?: boolean;
+  data: { uri: string; type: "image" | "video" }[];
+};
+
+export default function Carousel(props: CarouselProps) {
+  const {
+    open,
+    onClose,
+    closePosition = { x: 342, y: 56 },
+    activeMediaIndex,
+    data,
+    disabledControl,
+  } = props;
+  const [currentIndex, setCurrentIndex] = useState(activeMediaIndex || 0);
+  const refScrollView = useRef<ScrollView>(null);
+  const [miniImageSize, setMiniImageSize] = useState<any>({ width: 50 });
+  const video = useRef(null);
+  const [startTouchX, setStartTouchX] = useState(-1);
+
+  useEffect(() => {
+    setCurrentIndex(activeMediaIndex || 0);
+
+    if (activeMediaIndex) {
+      refScrollView.current?.scrollTo({
+        x: (activeMediaIndex || 0) * (miniImageSize.width + 8),
+        animated: true,
+      });
+    }
+  }, [activeMediaIndex]);
+
+  const onPressPagination = (index: number) => {
+    setCurrentIndex(index);
+  };
+
+  const handleNext = () => {
+    let newIndex = 0;
+    if (currentIndex + 1 < data.length) {
+      newIndex = currentIndex + 1;
+    }
+    setCurrentIndex(newIndex);
+
+    refScrollView.current?.scrollTo({
+      x: newIndex * (miniImageSize.width + 8),
+      animated: true,
+    });
+  };
+
+  const handlePrev = () => {
+    let newIndex = data.length - 1;
+    if (currentIndex !== 0) {
+      newIndex = currentIndex - 1;
+    }
+    setCurrentIndex(newIndex);
+    refScrollView.current?.scrollTo({
+      x: newIndex * (miniImageSize.width + 8),
+      animated: true,
+    });
+  };
+
+  return (
+    <Modal isOpen={open} size="full" className="border-none" onClose={onClose}>
+      <ModalBackdrop opacity={0.8} />
+      <ModalContent className={"relative border-0 p-0 h-full bg-transparent"}>
+        <ModalBody
+          className="m-0"
+          contentContainerStyle={{
+            height: "100%",
+          }}
+        >
+          <View
+            onTouchStart={(e) => {
+              setStartTouchX(e.nativeEvent.pageX);
+            }}
+            onTouchEnd={(e) => {
+              if (startTouchX > 0) {
+                if (startTouchX - e.nativeEvent.pageX > 20) {
+                  handleNext();
+                } else if (e.nativeEvent.pageX - startTouchX > 20) {
+                  handlePrev();
+                }
+              }
+            }}
+            className="items-center justify-center flex-1 relative"
+            style={{ height: "100%" }}
+          >
+            {!disabledControl && (
+              <TouchableOpacity
+                onPress={handlePrev}
+                className="absolute transform -translate-y-1/2 p-1 ml-4 left-0 bg-white rounded z-50 top-1/2"
+              >
+                <SvgIcon name="arrowLeft" color="white" />
+              </TouchableOpacity>
+            )}
+
+            {open && data[currentIndex || 0].type === "image" && (
+              <Image
+                alt="Image"
+                resizeMode="contain"
+                className="w-full h-full"
+                source={data[currentIndex || 0].uri}
+              />
+            )}
+            {open && data[currentIndex || 0].type === "video" && (
+              <VideoView source={data[currentIndex || 0]} />
+            )}
+            {!disabledControl && (
+              <TouchableOpacity
+                onPress={handleNext}
+                className="absolute transform -translate-y-1/2 p-1 mr-4 bg-white rounded right-0 top-1/2"
+              >
+                <SvgIcon name="arrowRight" color="white" />
+              </TouchableOpacity>
+            )}
+            {!disabledControl && (
+              <Heading className="absolute bottom-4 z-50 text-white right-4 font-mon-bold">
+                {currentIndex + 1}/{data.length}
+              </Heading>
+            )}
+          </View>
+        </ModalBody>
+        <TouchableOpacity
+          onPress={onClose}
+          className={`absolute`}
+          style={{ left: headerPosition.rightButton.x, top: headerPosition.rightButton.y }}
+        >
+          <SvgIcon width={28} height={28} name={"close"} color={"white"} />
+        </TouchableOpacity>
+        {!disabledControl && (
+          <ModalFooter className="bg-primary-0 pb-6">
+            <HStack className="">
+              <View className=" justify-center">
+                <VStack className="items-center px-3 gap-1">
+                  <SvgIcon name="image" color={"white"} />
+                  <Text
+                    className="text-white font-medium"
+                    style={{ fontSize: 14, lineHeight: 18 }}
+                  >
+                    Thư viện
+                  </Text>
+                </VStack>
+              </View>
+              <ScrollView
+                horizontal
+                ref={refScrollView}
+                showsHorizontalScrollIndicator={false}
+              >
+                <HStack className="justify-center gap-2 p-2 pt-5">
+                  {data.map((item, index) => (
+                    <TouchableOpacity
+                      key={index}
+                      className="rounded-md overflow-hidden h-[50px] w-[70px]"
+                      onLayout={measureSize.bind(
+                        null,
+                        (size) => index === 0 && setMiniImageSize(size)
+                      )}
+                      style={{
+                        borderWidth: 1,
+                        borderColor:
+                          currentIndex === index ? "white" : "transparent",
+                      }}
+                      onPress={() => onPressPagination(index)}
+                    >
+                      {item.type === "image" ? (
+                        <Image
+                          alt="image"
+                          resizeMode="cover"
+                          source={item.uri}
+                        />
+                      ) : (
+                        <VideoThumbnail source={item} />
+                      )}
+                    </TouchableOpacity>
+                  ))}
+                </HStack>
+              </ScrollView>
+            </HStack>
+          </ModalFooter>
+        )}
+      </ModalContent>
+    </Modal>
+  );
+}
+
+type VideoProps = {
+  source: any;
+  shouldPlay?: boolean;
+};
+
+export const VideoView = (props: VideoProps) => {
+  const video = useRef<any>(null);
+  const width = Dimensions.get("window").width;
+  const [status, setStatus] = useState<any>({});
+
+  return (
+    <View style={styles.videoViewcontainer} className="relative">
+      {!status.isPlaying && (
+        <TouchableOpacity
+          onPress={() =>
+            status.isPlaying
+              ? video.current.pauseAsync()
+              : video.current.playAsync()
+          }
+          className="absolute top-1/2 left-1/2 z-50 transform -translate-x-1/2 -translate-y-1/2 rounded-md p-1"
+          style={{ backgroundColor: "rgba(255, 255, 255, 0.8)" }}
+        >
+          <SvgIcon
+            name="video"
+            width={40}
+            height={40}
+            color={Colors.default.secondary}
+          />
+        </TouchableOpacity>
+      )}
+      <Video
+        ref={video}
+        onPlaybackStatusUpdate={(status) => setStatus(() => status)}
+        style={{ width: width, height: "100%" }}
+        source={props.source}
+        useNativeControls
+        resizeMode={ResizeMode.CONTAIN}
+        isLooping
+        shouldPlay={props.shouldPlay}
+      />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  emptyContainer: {
+    alignSelf: "stretch",
+  },
+  videoViewcontainer: {
+    flex: 1,
+    flexDirection: "column",
+    justifyContent: "space-between",
+    alignItems: "center",
+    alignSelf: "stretch",
+  },
+  buttons: {
+    padding: 10,
+  },
+});
+
+export const VideoThumbnail = ({ source }: { source: any }) => {
+  const video = useRef<any>(null);
+  return (
+    <View style={styles.videoViewcontainer} className="relative">
+      <Center
+        className="absolute top-1/2 left-1/2 z-50 transform -translate-x-1/2 -translate-y-1/2 rounded-md p-1"
+        style={{ backgroundColor: "rgba(255, 255, 255, 0.8)" }}
+      >
+        <SvgIcon
+          name="video"
+          width={14}
+          height={14}
+          color={Colors.default.secondary}
+        />
+      </Center>
+      <Video
+        ref={video}
+        style={{ width: "100%", height: "100%" }}
+        source={source}
+        useNativeControls={false}
+        shouldPlay={false}
+        resizeMode={ResizeMode.COVER}
+      />
+    </View>
+  );
+};

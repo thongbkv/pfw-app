@@ -231,7 +231,7 @@ const buttonTextStyle = tva({
       md: 'text-base',
       lg: 'text-lg',
       xl: 'text-xl',
-      default: 'text-lg'
+      default: 'text-base'
     },
   },
   parentCompoundVariants: [

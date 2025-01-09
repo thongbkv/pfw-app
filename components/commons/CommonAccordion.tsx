@@ -38,7 +38,7 @@ export default function CommonAccordion (props: CommonAccordionProps) {
                   borderBottomLeftRadius: isExpanded ? 0 : 12,
                   borderBottomRightRadius: isExpanded ? 0 : 12,
                 }}
-                className="w-[90%] bg-white items-center mx-auto p-3 justify-between"
+                className="mx-4 bg-white items-center p-3 justify-between"
               >
                 <AccordionTitleText className="text-xl text-primary-0 font-semibold">{title}</AccordionTitleText>
                 {isExpanded ? (

@@ -334,8 +334,11 @@ const UserMenu = (props: {
   user?: any;
 }) => {
   const { user } = props;
+  const router = useRouter()
 
-  const handlePress = (item: any) => {};
+  const handlePress = (item: any) => {
+    if (item.to) router.navigate(item.to);
+  };
 
   const items = [
     {
@@ -361,6 +364,7 @@ const UserMenu = (props: {
     {
       name: "Tạo mật khẩu mới",
       icon: "key",
+      to: '/(private)/new-password'
     },
     {
       name: "Khoá",

@@ -178,4 +178,7 @@ const icons: {
   trash: {
     default: require('./icons/trash.svg').default,
   },
+  redTrash: {
+    default: require('./icons/red-trash.svg').default,
+  },
 }

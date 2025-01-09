@@ -1,6 +1,8 @@
 import CommonAccordion from "@/components/commons/CommonAccordion";
 import Container from "@/components/commons/Container";
-import SafeContainer from "@/components/commons/SafeContainer";
+import SafeContainer, {
+  FormContainer,
+} from "@/components/commons/SafeContainer";
 import ContentContainer from "@/components/ContentContainer";
 import FormCheckbox from "@/components/FormCheckbox";
 import FormDate from "@/components/FormDate";
@@ -22,12 +24,26 @@ import {
   HStack,
   VStack,
   Text,
+  ButtonGroup,
+  Button,
+  ButtonText,
+  SvgIcon,
+  Avatar,
+  AvatarImage,
 } from "@/components/ui";
 import { Colors } from "@/constants/Colors";
 import { UserSources } from "@/constants/user";
 import { useAddress } from "@/hooks/useAddress";
 import { useState } from "react";
 import { View } from "react-native";
+import { Image } from "expo-image";
+import ConfirmAvatar from "@/components/users/ConfirmAvatar";
+import { headerOptions } from "./_layout";
+import { useNavigation } from "expo-router";
+import useToast from "@/hooks/useToast";
+import { uploadMedia } from "@/api/main/uploader";
+import { UploadSourceActionSheet } from "@/components/upload";
+import CommonActionSheet from "@/components/CommonActionSheet";
 
 export default function NewUser() {
   const [item, setItem] = useState<any>({});
@@ -37,9 +53,74 @@ export default function NewUser() {
     idToCity,
     loading: addressLoading,
   } = useAddress();
+  const navigation = useNavigation();
+  const [showConfirmAvatar, setShowConfirmAvatar] = useState<any>();
+  const [selectedImage, setSelectedImage] = useState<string | undefined>(
+    undefined
+  );
+  const [showActionSheet, setShowActionSheet] = useState(false);
+  const [showConfirmDeleteAvatar, setShowConfirmDeleteAvatar] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const { show: showToast } = useToast();
+
+  const handleDeleteAvatar = () => {
+    setShowConfirmDeleteAvatar(false);
+    setSelectedImage(undefined);
+    setItem({...item, 'avatar': null});
+    // handleUpdate({done: () => {
+    //   // reload();
+    // }})
+  };
+
+  const handleShowConfirmAvatar = (image: any) => {
+    navigation.setOptions({
+      ...headerOptions,
+      headerShown: false,
+    });
+    setShowConfirmAvatar(image);
+  };
+
+  const handleCloseConfirmAvatar = () => {
+    navigation.setOptions({
+      ...headerOptions,
+      headerShown: true,
+    });
+    setShowConfirmAvatar(null);
+  };
+
+  const handleSubmitConfirmAvatar = (image: any) => {
+    setSelectedImage(image);
+    handleCloseConfirmAvatar();
+    setUploading(true);
+    uploadMedia(image)
+      .then((response: any) => {
+        setUploading(false);
+        if (response.Urls[0]) {
+          setItem({ ...item, avatar: response.Urls[0].Url });
+          // handleChange('Avatar', response.Urls[0].Url);
+          // handleUpdate({done: () => {
+          //   // reload();
+          // }})
+        }
+      })
+      .catch((e) => {
+        setUploading(false);
+        showToast({ message: e.message });
+      });
+  };
+
+  if (showConfirmAvatar) {
+    return (
+      <ConfirmAvatar
+        imageAsset={showConfirmAvatar}
+        onClose={handleCloseConfirmAvatar}
+        onSubmit={(image: any) => handleSubmitConfirmAvatar(image)}
+      />
+    );
+  }
 
   return (
-    <SafeContainer>
+    <FormContainer>
       <ContentContainer>
         <VStack className="gap-6">
           <CommonAccordion title={"Thông tin cá nhân"}>
@@ -176,15 +257,98 @@ export default function NewUser() {
                     setItem(newItem);
                   }}
                 />
+                <FormSelect
+                  label="Nguồn"
+                  inputBackgroundColor={Colors.default.bg1}
+                  selectedBackgroundColor={Colors.default.bg1}
+                  selections={Object.keys(UserSources).map((key) => {
+                    return {
+                      value: key,
+                      name: UserSources[key].name,
+                    };
+                  })}
+                  value={item.source}
+                  placeholder="Chọn nguồn"
+                  clearable
+                  onChange={(selected) => {
+                    const newItem = {
+                      ...item,
+                      source: selected?.value,
+                    };
+                    setItem(newItem);
+                  }}
+                />
               </VStack>
             </Container>
           </CommonAccordion>
           <CommonAccordion title={"Thông tin tài khoản"}>
             <Container>
               <VStack className="gap-6">
-              <FormInput label="Tên đăng nhập" isRequired />
-              <FormInput type="password" label="Mật khẩu" isRequired />
-              <FormRadio
+                <FormInput label="Tên đăng nhập" isRequired />
+                <FormInput type="password" label="Mật khẩu" isRequired />
+                <FormControl className={`gap-1 `}>
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                    }}
+                  >
+                    <FormControlLabel
+                      style={{
+                        width: "28%",
+                      }}
+                    >
+                      <Text className="text-sm">Ảnh đại diện</Text>
+                    </FormControlLabel>
+                    <View
+                      style={{
+                        width: "70%",
+                      }}
+                    >
+                      {item.avatar ? (
+                        <HStack className="justify-between">
+                          <Image
+                            source={item.avatar}
+                            style={{
+                              width: 44,
+                              height: 44,
+                              borderRadius: 12,
+                            }}
+                          />
+                          <HStack className="gap-6">
+                            <Button
+                              variant="link"
+                              onPress={() => setShowActionSheet(true)}
+                            >
+                              <ButtonText className="underline">
+                                Tải ảnh khác
+                              </ButtonText>
+                            </Button>
+                            <Button onPress={() => setShowConfirmDeleteAvatar(true)} action="negative" variant="link">
+                              <ButtonText className="underline">Xoá</ButtonText>
+                            </Button>
+                          </HStack>
+                        </HStack>
+                      ) : (
+                        <Button
+                          variant="outline"
+                          className="flex-1 py-3"
+                          onPress={() => setShowActionSheet(true)}
+                        >
+                          <ButtonText className="font-medium">
+                            Tải ảnh lên
+                          </ButtonText>
+                          <SvgIcon
+                            name="upload"
+                            color={Colors.default.primary}
+                          />
+                        </Button>
+                      )}
+                    </View>
+                  </View>
+                </FormControl>
+                <FormRadio
                   label="Trạng thái hoạt động"
                   isRequired
                   selections={[
@@ -203,6 +367,76 @@ export default function NewUser() {
           </CommonAccordion>
         </VStack>
       </ContentContainer>
-    </SafeContainer>
+      <UploadSourceActionSheet
+        show={showActionSheet}
+        close={() => setShowActionSheet(false)}
+        onSelectImage={(image) => {
+          handleShowConfirmAvatar(image);
+        }}
+        title="Tải ảnh lên"
+      />
+      <CommonActionSheet
+        actionType="negative"
+        icon={"redTrash"}
+        isOpen={showConfirmDeleteAvatar}
+        onClose={() => setShowConfirmDeleteAvatar(false)}
+        actionContent="Xoá"
+        onActionPress={handleDeleteAvatar}
+      >
+        <ConfirmDeleteContent
+          currentAvatarUri={{ uri: item.avatar }}
+        />
+      </CommonActionSheet>
+      <View
+        className="mt-auto bg-white"
+        style={{
+          boxShadow: "0px -2px 4px 0px #0000000D",
+        }}
+      >
+        <ContentContainer scrollable={false}>
+          <Container className="py-0">
+            <HStack className="gap-2">
+              <Button className="flex-1 py-3">
+                <ButtonText className="font-medium">Lưu</ButtonText>
+              </Button>
+              <Button variant="outline" className="flex-1 py-3">
+                <ButtonText className="font-medium">Huỷ</ButtonText>
+              </Button>
+            </HStack>
+          </Container>
+        </ContentContainer>
+      </View>
+    </FormContainer>
   );
 }
+
+const ConfirmDeleteContent = (props: any) => {
+  return (
+      <VStack className="justify-center w-full gap-7">
+        <HStack className="items-center justify-center gap-4">
+          <Avatar size="xl" className="rounded-3xl">
+            <AvatarImage
+              alt="avatar"
+              source={props.currentAvatarUri}
+              resizeMode="stretch"
+              className="rounded-3xl"
+            />
+          </Avatar>
+          <SvgIcon name="next" color={Colors.default.primary} />
+
+          <Avatar size="xl" className="rounded-3xl">
+            <AvatarImage
+              alt="avatar"
+              source={require("assets/images/default-avatar.png")}
+              resizeMode="stretch"
+              className="rounded-3xl"
+            />
+          </Avatar>
+        </HStack>
+        <Text>
+          Bạn có chắc chắn muốn xóa ảnh đại diện hiện tại? Ảnh đại diện mới của
+          bạn sẽ là ảnh đại diện mặc định của Phòngtốt.
+        </Text>
+      </VStack>
+  );
+};

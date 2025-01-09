@@ -41,7 +41,13 @@ export default function RootLayout() {
           name="new-user"
           options={{
             title: "Tạo/Sửa người dùng",
-
+            ...headerOptions,
+          }}
+        />
+        <Stack.Screen
+          name="new-password"
+          options={{
+            title: "Tạo mật khẩu mới",
             ...headerOptions,
           }}
         />
@@ -60,5 +66,6 @@ export const headerOptions: NativeStackNavigationOptions = {
   // },
   // headerTitleAlign: "center",
   header: (props: any) => <ScreenHeader {...props} />,
+  // @ts-ignore
   showClose: true,
 };

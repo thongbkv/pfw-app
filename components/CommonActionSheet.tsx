@@ -1,6 +1,6 @@
 import { GestureResponderEvent, TouchableOpacity, View } from "react-native";
 import CommonSheet, { CommonSheetProps } from "./CommonSheet";
-import { HStack, SvgIcon, VStack, Text } from "./ui";
+import { HStack, SvgIcon, VStack, Text, Button, ButtonText } from "./ui";
 import { Colors } from "@/constants/Colors";
 
 export default function CommonActionSheet(props: CommonSheetProps & {
@@ -9,8 +9,9 @@ export default function CommonActionSheet(props: CommonSheetProps & {
   title?: React.ReactNode;
   onActionPress?: (event: GestureResponderEvent) => void;
   closeIconColor?: string;
+  actionType?: "disabled" | "default" | "primary" | "secondary" | "positive" | "negative" | undefined;
 }) {
-  const { isOpen, onClose, title, icon, actionContent, children, closeIconColor } = props;
+  const { isOpen, onClose, title, icon, actionContent, children, closeIconColor, actionType } = props;
 
   return (
     <CommonSheet isOpen={isOpen} onClose={onClose}>
@@ -25,13 +26,9 @@ export default function CommonActionSheet(props: CommonSheetProps & {
 
         { children }
 
-        <TouchableOpacity className="px-6 py-3 bg-primary-0 rounded-xl mt-3"
-          onPress={props.onActionPress}
-        >
-          <Text className="text-white font-medium text-center">
-            { actionContent }
-          </Text>
-        </TouchableOpacity>
+        <Button onPress={props.onActionPress} className="mt-3" action={actionType || "primary"}>
+          <ButtonText>{ actionContent }</ButtonText>
+        </Button>
       </VStack>
     </CommonSheet>
   )

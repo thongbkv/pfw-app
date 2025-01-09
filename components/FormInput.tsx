@@ -10,6 +10,7 @@ import { twMerge } from "tailwind-merge";
 import { numberFormat } from "@/utils";
 import { useEffect, useState } from "react";
 import { Colors } from "@/constants/Colors";
+import { SvgIcon } from "./ui";
 
 type FormInputProps = {
   label?: string;
@@ -32,6 +33,8 @@ type FormInputProps = {
   errorMessage?: string;
   inputStyle?: any;
   uninline?: boolean;
+  allowShowTextPassword?: boolean;
+  bgColor?: string;
 };
 
 export default function FormInput(props: FormInputProps) {
@@ -53,8 +56,11 @@ export default function FormInput(props: FormInputProps) {
     inputContainerClassName,
     inputStyle,
     uninline,
+    allowShowTextPassword,
+    bgColor,
   } = props;
   const [value, setValue] = useState<any>(givenValue);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     setValue(givenValue);
@@ -75,6 +81,12 @@ export default function FormInput(props: FormInputProps) {
       onChange?.(value);
       setValue(value);
     }
+  };
+
+  const toggleShowPassword = () => {
+    setShowPassword((showState) => {
+      return !showState;
+    });
   };
 
   return (
@@ -113,20 +125,20 @@ export default function FormInput(props: FormInputProps) {
               inputContainerClassName
             )}
             style={{
-              backgroundColor: Colors.default.bg1,
+              backgroundColor: bgColor || Colors.default.bg1,
               borderColor:
                 isInvalid || !!props.errorMessage
                   ? Colors.default.error
                   : value?.length
                   ? Colors.default.base
-                  : Colors.default.bg1,
+                  : bgColor || Colors.default.bg1,
             }}
           >
             {!!leftSlot && <InputSlot className="ml-3">{leftSlot}</InputSlot>}
             <InputField
               inputMode={inputMode}
               keyboardType={keyboardType}
-              type={type}
+              type={showPassword ? 'text' : type}
               style={inputStyle}
               className={twMerge(
                 "text-sm",
@@ -142,6 +154,16 @@ export default function FormInput(props: FormInputProps) {
               onChangeText={handleChange}
             />
             {!!rightSlot && <InputSlot className="mr-3">{rightSlot}</InputSlot>}
+            {allowShowTextPassword && <InputSlot className="mr-3" onPress={toggleShowPassword}>
+              {showPassword ? (
+                <SvgIcon name="eye" color={value ? Colors.default.primary : Colors.default.textExtra} />
+              ) : (
+                <SvgIcon
+                  name="eyeOff"
+                  color={value ? Colors.default.primary : Colors.default.textExtra}
+                />
+              )}
+            </InputSlot>}
           </Input>
           {!!props.errorMessage && (
             <Text className="text-error-0" size="sm">

@@ -174,8 +174,6 @@ export default function NewUser() {
                     setItem({ ...item });
                   }}
                   value={item.CityId}
-                  inputBackgroundColor={Colors.default.bg1}
-                  selectedBackgroundColor={Colors.default.bg1}
                 />
                 <FormSearchableSelect
                   label="Quận/Huyện"
@@ -186,8 +184,6 @@ export default function NewUser() {
                       value: district.Id,
                     })
                   )}
-                  inputBackgroundColor={Colors.default.bg1}
-                  selectedBackgroundColor={Colors.default.bg1}
                   onChange={(selected) => {
                     item.DistrictId = selected?.value;
                     item.WardId = null;
@@ -200,8 +196,6 @@ export default function NewUser() {
                   selections={idToDistrict[item.DistrictId]?.wards?.map(
                     (ward: any) => ({ name: ward.Name, value: ward.Id })
                   )}
-                  inputBackgroundColor={Colors.default.bg1}
-                  selectedBackgroundColor={Colors.default.bg1}
                   onChange={(selected) => {
                     setItem({ ...item, WardId: selected?.value });
                   }}
@@ -212,8 +206,6 @@ export default function NewUser() {
                   selections={idToDistrict[item.DistrictId]?.wards?.map(
                     (ward: any) => ({ name: ward.Name, value: ward.Id })
                   )}
-                  inputBackgroundColor={Colors.default.bg1}
-                  selectedBackgroundColor={Colors.default.bg1}
                   onChange={(selected) => {
                     setItem({ ...item, WardId: selected?.value });
                   }}
@@ -238,8 +230,6 @@ export default function NewUser() {
                 />
                 <FormSelect
                   label="Nguồn"
-                  inputBackgroundColor={Colors.default.bg1}
-                  selectedBackgroundColor={Colors.default.bg1}
                   selections={Object.keys(UserSources).map((key) => {
                     return {
                       value: key,
@@ -259,8 +249,6 @@ export default function NewUser() {
                 />
                 <FormSelect
                   label="Nguồn"
-                  inputBackgroundColor={Colors.default.bg1}
-                  selectedBackgroundColor={Colors.default.bg1}
                   selections={Object.keys(UserSources).map((key) => {
                     return {
                       value: key,

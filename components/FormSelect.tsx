@@ -91,9 +91,7 @@ export default function FormSelect(props: FormSelectProps) {
             placeholder={placeholder || "--"}
             triggerOptions={{
               placeholderClassName: 'text-[14px] leading-[16px]',
-              backgroundColor: isInvalid
-                ? "white"
-                : inputBackgroundColor || "white",
+              backgroundColor: inputBackgroundColor || Colors.default.bg1,
               inputFieldClassName: `text-[14px] leading-[16px] ${
                 isDisabled ? "text-text-extra" : "text-base-color"
               }`,
@@ -101,9 +99,7 @@ export default function FormSelect(props: FormSelectProps) {
                 "text-base-color rounded-[12px]",
                 props.inputClassName
               ),
-              selectedBackgroundColor: isInvalid
-                ? "white"
-                : selectedBackgroundColor || "white",
+              selectedBackgroundColor: selectedBackgroundColor || Colors.default.bg1,
               selectedBorderColor: selectedBorderColor || Colors.default.base,
             }}
           />

@@ -43,136 +43,145 @@ export default function (props: any) {
       <ContentContainer>
         <VStack className="gap-6">
           <Container className="pt-0">
-            <VStack className="gap-2">
-              <FormSearchableSelect
-                label="Người dùng"
-                selections={users.map((user) => ({
-                  name: `${user.FullName} - ${user.PhoneNumber}`,
-                  value: user.UserName,
-                }))}
-                value={searchParams.user}
-                placeholder="Tìm theo họ tên, số điện thoại, tên đăng nhập"
-                clearable
-                onChange={(selected) => {
-                  const newSearchParams = {
-                    ...searchParams,
-                    user: selected?.value,
-                  };
-                  setSearchParams(newSearchParams);
-                }}
-                selectedBackgroundColor="white"
-                inputBackgroundColor="white"
-              />
-              <FormSearchableSelect
-                label="Nhân viên"
-                selections={users.map((user) => ({
-                  name: `${user.FullName} - ${user.PhoneNumber}`,
-                  value: user.UserName,
-                }))}
-                value={searchParams.staff}
-                placeholder="Tìm theo họ tên, số điện thoại, tên đăng nhập"
-                clearable
-                onChange={(selected) => {
-                  const newSearchParams = {
-                    ...searchParams,
-                    staff: selected?.value,
-                  };
-                  setSearchParams(newSearchParams);
-                }}
-                selectedBackgroundColor="white"
-                inputBackgroundColor="white"
-              />
-              <FormSelect
-                label="Vai trò"
-                selections={Object.keys(UserRoles).map((key) => {
-                  return {
-                    value: key,
-                    name: UserRoles[key].name,
-                    icon: "dot",
-                    iconColor: UserRoles[key].color,
-                  };
-                })}
-                value={searchParams.role}
-                placeholder="Chọn vai trò"
-                clearable
-                onChange={(selected) => {
-                  const newSearchParams = {
-                    ...searchParams,
-                    role: selected?.value,
-                  };
-                  setSearchParams(newSearchParams);
-                }}
-                selectedBackgroundColor="white"
-                inputBackgroundColor="white"
-              />
-              <FormSelect
-                label="Loại công việc"
-                selections={Object.keys(JobTypes).map((key) => {
-                  return {
-                    value: key,
-                    name: JobTypes[key].name,
-                  };
-                })}
-                value={searchParams.jobType}
-                placeholder="Chọn loại công việc"
-                clearable
-                onChange={(selected) => {
-                  const newSearchParams = {
-                    ...searchParams,
-                    jobType: selected?.value,
-                  };
-                  setSearchParams(newSearchParams);
-                }}
-                selectedBackgroundColor="white"
-                inputBackgroundColor="white"
-              />
-              <FormSelect
-                label="Trạng thái xử lý"
-                selections={Object.keys(ReminderStatuses).map((key) => {
-                  return {
-                    value: key,
-                    name: ReminderStatuses[key].name,
-                    icon: "dot",
-                    iconColor: ReminderStatuses[key].color,
-                  };
-                })}
-                selectedBackgroundColor="white"
-                inputBackgroundColor="white"
-                value={searchParams.status}
-                placeholder="Chọn trạng thái"
-                clearable
-                onChange={(selected) => {
-                  const newSearchParams = {
-                    ...searchParams,
-                    status: selected?.value,
-                  };
-                  setSearchParams(newSearchParams);
-                }}
-              />
-              <FormDateRange
-                label="Hạn hoàn thành"
-                onChange={(value) => {
-                  const newSearchParams = {
-                    ...searchParams,
-                    deadline: value,
-                  };
-                  setSearchParams(newSearchParams);
-                }}
-                placeholder="Chọn khoảng thời gian"
-                value={searchParams.deadline}
-              />
-              <FormDateRange
-                onChange={(value) => {
-                  const newSearchParams = {
-                    ...searchParams,
-                    createdRange: value,
-                  };
-                  setSearchParams(newSearchParams);
-                }}
-                value={searchParams.createdRange}
-                label="Ngày tạo"
-                placeholder="Chọn khoảng thời gian"
-              />
+            <VStack className="gap-6">
+              <Button
+                action="secondary"
+                onPress={() => router.navigate("/(private)/new-user")}
+              >
+                <ButtonText>Tạo nhắc lịch</ButtonText>
+                <SvgIcon name="addReminder" color={"white"} />
+              </Button>
+              <VStack className="gap-2">
+                <FormSearchableSelect
+                  label="Người dùng"
+                  selections={users.map((user) => ({
+                    name: `${user.FullName} - ${user.PhoneNumber}`,
+                    value: user.UserName,
+                  }))}
+                  value={searchParams.user}
+                  placeholder="Tìm theo họ tên, số điện thoại, tên đăng nhập"
+                  clearable
+                  onChange={(selected) => {
+                    const newSearchParams = {
+                      ...searchParams,
+                      user: selected?.value,
+                    };
+                    setSearchParams(newSearchParams);
+                  }}
+                  selectedBackgroundColor="white"
+                  inputBackgroundColor="white"
+                />
+                <FormSearchableSelect
+                  label="Nhân viên"
+                  selections={users.map((user) => ({
+                    name: `${user.FullName} - ${user.PhoneNumber}`,
+                    value: user.UserName,
+                  }))}
+                  value={searchParams.staff}
+                  placeholder="Tìm theo họ tên, số điện thoại, tên đăng nhập"
+                  clearable
+                  onChange={(selected) => {
+                    const newSearchParams = {
+                      ...searchParams,
+                      staff: selected?.value,
+                    };
+                    setSearchParams(newSearchParams);
+                  }}
+                  selectedBackgroundColor="white"
+                  inputBackgroundColor="white"
+                />
+                <FormSelect
+                  label="Vai trò"
+                  selections={Object.keys(UserRoles).map((key) => {
+                    return {
+                      value: key,
+                      name: UserRoles[key].name,
+                      icon: "dot",
+                      iconColor: UserRoles[key].color,
+                    };
+                  })}
+                  value={searchParams.role}
+                  placeholder="Chọn vai trò"
+                  clearable
+                  onChange={(selected) => {
+                    const newSearchParams = {
+                      ...searchParams,
+                      role: selected?.value,
+                    };
+                    setSearchParams(newSearchParams);
+                  }}
+                  selectedBackgroundColor="white"
+                  inputBackgroundColor="white"
+                />
+                <FormSelect
+                  label="Loại công việc"
+                  selections={Object.keys(JobTypes).map((key) => {
+                    return {
+                      value: key,
+                      name: JobTypes[key].name,
+                    };
+                  })}
+                  value={searchParams.jobType}
+                  placeholder="Chọn loại công việc"
+                  clearable
+                  onChange={(selected) => {
+                    const newSearchParams = {
+                      ...searchParams,
+                      jobType: selected?.value,
+                    };
+                    setSearchParams(newSearchParams);
+                  }}
+                  selectedBackgroundColor="white"
+                  inputBackgroundColor="white"
+                />
+                <FormSelect
+                  label="Trạng thái xử lý"
+                  selections={Object.keys(ReminderStatuses).map((key) => {
+                    return {
+                      value: key,
+                      name: ReminderStatuses[key].name,
+                      icon: "dot",
+                      iconColor: ReminderStatuses[key].color,
+                    };
+                  })}
+                  selectedBackgroundColor="white"
+                  inputBackgroundColor="white"
+                  value={searchParams.status}
+                  placeholder="Chọn trạng thái"
+                  clearable
+                  onChange={(selected) => {
+                    const newSearchParams = {
+                      ...searchParams,
+                      status: selected?.value,
+                    };
+                    setSearchParams(newSearchParams);
+                  }}
+                />
+                <FormDateRange
+                  label="Hạn hoàn thành"
+                  onChange={(value) => {
+                    const newSearchParams = {
+                      ...searchParams,
+                      deadline: value,
+                    };
+                    setSearchParams(newSearchParams);
+                  }}
+                  placeholder="Chọn khoảng thời gian"
+                  value={searchParams.deadline}
+                />
+                <FormDateRange
+                  onChange={(value) => {
+                    const newSearchParams = {
+                      ...searchParams,
+                      createdRange: value,
+                    };
+                    setSearchParams(newSearchParams);
+                  }}
+                  value={searchParams.createdRange}
+                  label="Ngày tạo"
+                  placeholder="Chọn khoảng thời gian"
+                />
+              </VStack>
             </VStack>
           </Container>
           <ListItems
@@ -240,19 +249,17 @@ const ReminderItem = (props: { onOpenMenu: (item: any) => void }) => {
           </HStack>
           <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Tòa nhà</Text>
-            <HStack>
-              <Text className="w-fit text-sm">AT Cozy House Tân Bình</Text>
-            </HStack>
+            <Text className="flex-1 text-sm">AT Cozy House Tân Bình</Text>
           </HStack>
           <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Nội dung</Text>
-            <Text className="w-fit text-sm">Hẹn đến chụp ảnh phòng</Text>
+            <Text className="flex-1 text-sm">Hẹn đến chụp ảnh phòng</Text>
           </HStack>
           <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">
               Hạn hoàn thành
             </Text>
-            <Text className="w-fit text-sm">18/01/2025 10:00</Text>
+            <Text className="flex-1 text-sm">18/01/2025 10:00</Text>
           </HStack>
           <HStack className="gap-3 items-center">
             <Text className="w-1/3 text-text-extra text-sm">
@@ -271,7 +278,7 @@ const ReminderItem = (props: { onOpenMenu: (item: any) => void }) => {
           </HStack>
           <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Người dùng</Text>
-            <VStack className="gap-1">
+            <VStack className="gap-1 flex-1">
               <HStack className="gap-1 items-center">
                 <Text className="text-sm">Trần Anh Tuấn - 0988833236</Text>
                 <SvgIcon name="logout" color={Colors.default.primary} />
@@ -289,7 +296,7 @@ const ReminderItem = (props: { onOpenMenu: (item: any) => void }) => {
           </HStack>
           <HStack className="items-center gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Nhân viên</Text>
-            <HStack className="gap-1">
+            <HStack className="gap-1 flex-1">
               <Text className="w-fit text-sm">trangvm</Text>
               <SvgIcon name="logout" color={Colors.default.primary} />
             </HStack>
@@ -310,7 +317,7 @@ const ReminderItem = (props: { onOpenMenu: (item: any) => void }) => {
         <VStack className="gap-2">
           <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Ngày tạo</Text>
-            <Text className="w-fit text-sm">22/11/2024 08:00</Text>
+            <Text className=" flex-1 text-sm">22/11/2024 08:00</Text>
           </HStack>
         </VStack>
       </VStack>

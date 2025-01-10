@@ -181,4 +181,37 @@ const icons: {
   redTrash: {
     default: require('./icons/red-trash.svg').default,
   },
+  star: {
+    default: require('./icons/star.svg').default,
+  },
+  staff: {
+    default: require('./icons/staff.svg').default,
+  },
+  revenue: {
+    default: require('./icons/revenue.svg').default,
+  },
+  report: {
+    default: require('./icons/report.svg').default,
+  },
+  reminder: {
+    default: require('./icons/reminder.svg').default,
+  },
+  myAccount: {
+    default: require('./icons/my-account.svg').default,
+  },
+  kpi: {
+    default: require('./icons/kpi.svg').default,
+  },
+  building: {
+    default: require('./icons/building.svg').default,
+  },
+  groupUser: {
+    default: require('./icons/group-user.svg').default,
+  },
+  addUserMenu: {
+    default: require('./icons/add-user-menu.svg').default,
+  },
+  addReminder: {
+    default: require('./icons/add-reminder.svg').default,
+  },
 }

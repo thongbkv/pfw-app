@@ -25,3 +25,14 @@ export const users = [
     UserName: '16'
   },
 ]
+
+export const buildings = [
+  {
+    Name: 'AT Cozy House Quận 2',
+    Id: 1
+  },
+  {
+    Name: 'AT Cozy House Quận 3',
+    Id: 2
+  },
+]

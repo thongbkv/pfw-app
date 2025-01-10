@@ -51,7 +51,7 @@ export default function CommonAccordion (props: CommonAccordionProps) {
           }}
         </AccordionTrigger>
       </AccordionHeader>
-      <AccordionContent className="mt-0 pt-2 bg-white">
+      <AccordionContent className="mt-0 pt-2 bg-white w-full">
         {children}
       </AccordionContent>
     </AccordionItem>

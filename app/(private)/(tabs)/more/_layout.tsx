@@ -1,0 +1,21 @@
+import React from "react";
+import { Stack } from "expo-router";
+import { headerOptions } from "../../_layout";
+
+export const unstable_settings = {
+  initialRouteName: "building-list",
+};
+
+export default function BuildingLayout() {
+  return (
+    <Stack>
+      <Stack.Screen
+        name="reminder-list"
+        options={{
+          ...headerOptions,
+          headerTitle: 'Danh sách nhắc lịch',
+        }}
+      />
+    </Stack>
+  );
+}

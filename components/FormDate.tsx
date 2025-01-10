@@ -25,6 +25,7 @@ type FormInputProps = {
   activeContainerClassName?: string;
   errorMessage?: string;
   isInvalid?: boolean;
+  bgColor?: string;
 };
 
 export default function FormDate(props: FormInputProps) {
@@ -43,6 +44,7 @@ export default function FormDate(props: FormInputProps) {
     iconName,
     activeContainerClassName,
     isInvalid,
+    bgColor,
   } = props;
   return (
     <FormControl
@@ -82,6 +84,7 @@ export default function FormDate(props: FormInputProps) {
             onChange={onChange}
             isDisabled={isDisabled}
             type={type}
+            bgColor={bgColor}
           />
           {!!props.errorMessage && (
             <Text className="text-error-0" size="sm">

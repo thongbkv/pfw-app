@@ -5,7 +5,7 @@ import { Colors } from "@/constants/Colors";
 
 export default function CommonActionSheet(props: CommonSheetProps & {
   icon?: string;
-  actionContent: string;
+  actionContent?: string;
   title?: React.ReactNode;
   onActionPress?: (event: GestureResponderEvent) => void;
   closeIconColor?: string;
@@ -26,9 +26,9 @@ export default function CommonActionSheet(props: CommonSheetProps & {
 
         { children }
 
-        <Button onPress={props.onActionPress} className="mt-3" action={actionType || "primary"}>
+        {!!actionContent && <Button onPress={props.onActionPress} className="mt-3" action={actionType || "primary"}>
           <ButtonText>{ actionContent }</ButtonText>
-        </Button>
+        </Button>}
       </VStack>
     </CommonSheet>
   )

@@ -73,7 +73,7 @@ export default function FormCheckbox(props: FormInputProps) {
               _extra={{
                 className: "grid-cols-2",
               }}
-              className="gap-2"
+              // className="gap-2"
             >
               {selections?.map((selection, index) => (
                 <GridItem
@@ -81,6 +81,7 @@ export default function FormCheckbox(props: FormInputProps) {
                   _extra={{
                     className: "col-span-1",
                   }}
+                  className="mb-2"
                 >
                   <Checkbox value={selection.value}>
                     <CheckboxIndicator>

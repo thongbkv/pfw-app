@@ -32,32 +32,34 @@ export default function (props: {
           {header}
         </View>
       )}
-      <Container className="bg-white">
-        {!!data.length && (
-          <Grid
-            className={"gap-3"}
-            _extra={{
-              className: isRegularScreen ? "grid-cols-1" : "grid-cols-2",
-            }}
-          >
-            {data.map((item, index) => (
-              <GridItem
-                key={index}
-                _extra={{
-                  className: "col-span-1",
-                }}
-              >
-                <ItemComponent {...itemProps} item={item} />
-              </GridItem>
-            ))}
-          </Grid>
-        )}
-        {!data.length && (
-          <EmptyList imageSrc={require("/assets/images/empty.png")}>
-            {emptyMessage || "Không có kết quả nào"}
-          </EmptyList>
-        )}
-      </Container>
+      <View className="w-full bg-white">
+        <Container className="bg-white">
+          {!!data.length && (
+            <Grid
+              className={"gap-3"}
+              _extra={{
+                className: isRegularScreen ? "grid-cols-1" : "grid-cols-2",
+              }}
+            >
+              {data.map((item, index) => (
+                <GridItem
+                  key={index}
+                  _extra={{
+                    className: "col-span-1",
+                  }}
+                >
+                  <ItemComponent {...itemProps} item={item} />
+                </GridItem>
+              ))}
+            </Grid>
+          )}
+          {!data.length && (
+            <EmptyList imageSrc={require("/assets/images/empty.png")}>
+              {emptyMessage || "Không có kết quả nào"}
+            </EmptyList>
+          )}
+        </Container>
+      </View>
     </View>
   );
 }

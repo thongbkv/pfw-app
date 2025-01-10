@@ -1,21 +1,38 @@
-import { Button, HStack, SvgIcon, VStack } from "@/components/ui";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionHeader,
+  AccordionIcon,
+  AccordionItem,
+  AccordionTitleText,
+  AccordionTrigger,
+  Button,
+  ChevronDownIcon,
+  ChevronUpIcon,
+  Grid,
+  GridItem,
+  HStack,
+  SvgIcon,
+  VStack,
+  Text,
+} from "@/components/ui";
 import { Colors } from "@/constants/Colors";
 import { BottomTabBarProps } from "@react-navigation/bottom-tabs";
-import { Tabs } from "expo-router";
+import { Href, router, Tabs } from "expo-router";
 import {
   Platform,
   Pressable,
+  ScrollView,
   TouchableOpacity,
   View,
-  Text,
 } from "react-native";
 import { headerOptions } from "../_layout";
+import CommonActionSheet from "@/components/CommonActionSheet";
+import { useState } from "react";
 
 export default function TabLayout() {
   return (
-    <Tabs
-      tabBar={(props) => <TabBar {...props} />}
-    >
+    <Tabs tabBar={(props) => <TabBar {...props} />}>
       <Tabs.Screen
         name="index"
         options={{
@@ -25,32 +42,25 @@ export default function TabLayout() {
       <Tabs.Screen
         name="users"
         options={{
-          ...headerOptions as any,
-          headerTitle: 'Danh sách người dùng'
+          ...(headerOptions as any),
+          headerTitle: "Danh sách người dùng",
         }}
       />
-      <Tabs.Screen
-        name="jobs"
-      />
-      <Tabs.Screen
-        name="rooms"
-      />
-      <Tabs.Screen
-        name="checkin"
-      />
-      <Tabs.Screen
-        name="more"
-      />
+      <Tabs.Screen name="jobs" />
+      <Tabs.Screen name="rooms" />
+      <Tabs.Screen name="checkin" />
+      <Tabs.Screen name="more" options={{ headerShown: false }} />
     </Tabs>
   );
 }
 
 const TabBar = (props: BottomTabBarProps) => {
   const { state, descriptors, navigation } = props;
+  const [openMenu, setOpenMenu] = useState(false);
   return (
     <HStack
       style={{
-        backgroundColor: 'white',
+        backgroundColor: "white",
         paddingBottom: Platform.OS === "ios" ? 26 : 8,
       }}
       className="justify-between px-4 pt-3"
@@ -62,10 +72,12 @@ const TabBar = (props: BottomTabBarProps) => {
             route={route}
             navigation={navigation}
             options={descriptors[route.key].options}
+            onOpenMenu={() => setOpenMenu(true)}
             isFocused={state.routes[state.index].name === route.name}
           />
         );
       })}
+      <MoreActionSheet isOpen={openMenu} onClose={() => setOpenMenu(false)} />
     </HStack>
   );
 };
@@ -75,8 +87,9 @@ const TabBarItem = (props: {
   route: any;
   navigation: any;
   isFocused: boolean;
+  onOpenMenu: () => void;
 }) => {
-  const { isFocused, route, options, navigation } = props;
+  const { isFocused, route, options, navigation, onOpenMenu } = props;
 
   const onPress = () => {
     const event = navigation.emit({
@@ -85,8 +98,12 @@ const TabBarItem = (props: {
       canPreventDefault: true,
     });
 
-    if (!isFocused && !event.defaultPrevented) {
-      navigation.navigate(route.name, route.params);
+    if (!event.defaultPrevented) {
+      if (route.name === "more") {
+        onOpenMenu();
+      } else if (!isFocused) {
+        navigation.navigate(route.name, route.params);
+      }
     }
   };
 
@@ -106,7 +123,7 @@ const TabBarItem = (props: {
       onPress={onPress}
       onLongPress={onLongPress}
       style={{
-        backgroundColor: isFocused ? Colors.default.primary : 'white'
+        backgroundColor: isFocused ? Colors.default.primary : "white",
       }}
       className="p-2 rounded-xl"
     >
@@ -122,11 +139,169 @@ const TabBarItem = (props: {
   );
 };
 
+const MoreActionSheet = (props: { isOpen: boolean; onClose: () => void }) => {
+  const { isOpen, onClose } = props;
+  return (
+    <CommonActionSheet
+      title={
+        <Text className="font-medium text-base color-primary-0">Mở rộng</Text>
+      }
+      isOpen={isOpen}
+      onClose={onClose}
+    >
+      <ScrollView className="h-[75vh]">
+        <VStack className=" gap-4">
+          {moreMenuData.map((group, index) => (
+            <MenuGroup
+              key={index}
+              onCloseMenu={onClose}
+              title={group.title}
+              menus={group.menus}
+            />
+          ))}
+        </VStack>
+      </ScrollView>
+    </CommonActionSheet>
+  );
+};
+
+const moreMenuData: {
+  title: string;
+  menus: { icon: string; name: string; to: Href }[];
+}[] = [
+  {
+    title: "Báo cáo",
+    menus: [{ icon: "report", name: "Báo cáo", to: "/" }],
+  },
+  {
+    title: "Người dùng",
+    menus: [
+      {
+        icon: "tabUser",
+        name: "Danh sách người dùng",
+        to: "/(private)/(tabs)/users",
+      },
+      { icon: "addUserMenu", name: "Nhận người dùng", to: "/" },
+    ],
+  },
+  {
+    title: "Công việc",
+    menus: [
+      { icon: "tabJob", name: "Danh sách công việc", to: "/" },
+      {
+        icon: "reminder",
+        name: "Danh sách nhắc lịch",
+        to: "/(private)/(tabs)/more/reminder-list",
+      },
+    ],
+  },
+  {
+    title: "Cơ hội",
+    menus: [
+      { icon: "star", name: "Danh sách cơ hội", to: "/" },
+      { icon: "revenue", name: "Danh sách tiền thu", to: "/" },
+    ],
+  },
+  {
+    title: "Phòng",
+    menus: [
+      { icon: "tabRoom", name: "Danh sách phòng", to: "/" },
+      { icon: "building", name: "Danh sách toà nhà", to: "/" },
+    ],
+  },
+  {
+    title: "Nhân viên",
+    menus: [
+      { icon: "myAccount", name: "Tài khoản của tôi", to: "/" },
+      { icon: "tabCheckin", name: "Chấm công", to: "/" },
+      { icon: "staff", name: "Danh sách nhân viên", to: "/" },
+      { icon: "kpi", name: "DS Chỉ tiêu (KPIs)", to: "/" },
+      { icon: "groupUser", name: "Danh sách nhóm", to: "/" },
+    ],
+  },
+];
+
+const MenuGroup = (props: {
+  title: string;
+  menus: { icon: string; name: string; to: Href }[];
+  onCloseMenu: () => void;
+}) => {
+  const { title, menus, onCloseMenu } = props;
+
+  const handlePress = (menu: any) => {
+    router.navigate(menu.to);
+    onCloseMenu();
+  };
+  return (
+    <Accordion className=" bg-transparent" type="single" variant="unfilled">
+      <AccordionItem value="a" className="p-0 bg-transparent gap-2">
+        <AccordionHeader>
+          <AccordionTrigger className="p-0">
+            {({ isExpanded }) => {
+              return (
+                <HStack className="items-center justify-between">
+                  <AccordionTitleText className="text-base text-primary-0 font-medium">
+                    {title}
+                  </AccordionTitleText>
+                  {isExpanded ? (
+                    <AccordionIcon
+                      as={ChevronUpIcon}
+                      color={Colors.default.primary}
+                    />
+                  ) : (
+                    <AccordionIcon
+                      as={ChevronDownIcon}
+                      color={Colors.default.primary}
+                    />
+                  )}
+                </HStack>
+              );
+            }}
+          </AccordionTrigger>
+        </AccordionHeader>
+        <AccordionContent className="mt-0 pt-1 bg-white w-full">
+          <Grid
+            _extra={{
+              className: "grid-cols-2 ",
+            }}
+            className="gap-2"
+          >
+            {menus.map((menu, index) => (
+              <GridItem
+                key={index}
+                _extra={{
+                  className: "grid-cols-2",
+                }}
+              >
+                <TouchableOpacity
+                  className="px-3 py-2 items-center rounded-xl"
+                  style={{ backgroundColor: "#E7EDEF" }}
+                  onPress={() => handlePress(menu)}
+                >
+                  <HStack className="gap-1 items-center">
+                    <SvgIcon
+                      name={menu.icon}
+                      color={Colors.default.primary}
+                      width={32}
+                      height={32}
+                    />
+                    <Text className="text-sm flex-1">{menu.name}</Text>
+                  </HStack>
+                </TouchableOpacity>
+              </GridItem>
+            ))}
+          </Grid>
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  );
+};
+
 const iconMapping: any = {
   index: "tabHome",
   users: "tabUser",
   jobs: "tabJob",
   rooms: "tabRoom",
   checkin: "tabCheckin",
-  more: 'tabMore'
+  more: "tabMore",
 };

@@ -23,6 +23,7 @@ type DateInputProps = {
   iconName?: 'dropdown' | 'calendar';
   activeContainerClassName?: string;
   isInvalid?: boolean;
+  bgColor?: string;
 };
 
 export const getFormat = (type: string) => {
@@ -32,7 +33,7 @@ export const getFormat = (type: string) => {
 }
 
 export const DateInput = (props: DateInputProps) => {
-  const { type, onChange, value: givenValue, placeholder, isDisabled, isInvalid } = props;
+  const { type, onChange, value: givenValue, placeholder, isDisabled, isInvalid, bgColor } = props;
   const valueFormat = getFormat(type);
   const [showModal, setShowModal] = React.useState(false);
   const [value, setValue] = useState<string | undefined>(givenValue);
@@ -60,14 +61,14 @@ export const DateInput = (props: DateInputProps) => {
           size="lg"
           isDisabled
           style={{
-            backgroundColor: Colors.default.bg1,
+            backgroundColor: bgColor || Colors.default.bg1,
             borderWidth: 1,
             borderColor:
               isInvalid
                 ? Colors.default.error
                 : value?.length
                 ? Colors.default.base
-                : Colors.default.bg1,
+                : bgColor || Colors.default.bg1,
           }}
           className={twMerge(`rounded-[12px] py-3 pr-3 h-fit w-full ${isInvalid ? 'border-error-0' : (value ? props.activeContainerClassName || 'input-unfill' : 'input-unfill')}`)}
         >

@@ -167,6 +167,7 @@ export default function NewUser() {
                     name: city.Name,
                     value: city.Id,
                   }))}
+                  clearable
                   onChange={(selected) => {
                     item.CityId = selected?.value;
                     item.DistrictId = null;
@@ -174,20 +175,17 @@ export default function NewUser() {
                     setItem({ ...item });
                   }}
                   value={item.CityId}
-                  inputBackgroundColor={Colors.default.bg1}
-                  selectedBackgroundColor={Colors.default.bg1}
                 />
                 <FormSearchableSelect
                   label="Quận/Huyện"
                   value={item.DistrictId}
+                  clearable
                   selections={idToCity[item.CityId]?.districts?.map(
                     (district: any) => ({
                       name: district.Name,
                       value: district.Id,
                     })
                   )}
-                  inputBackgroundColor={Colors.default.bg1}
-                  selectedBackgroundColor={Colors.default.bg1}
                   onChange={(selected) => {
                     item.DistrictId = selected?.value;
                     item.WardId = null;
@@ -200,11 +198,10 @@ export default function NewUser() {
                   selections={idToDistrict[item.DistrictId]?.wards?.map(
                     (ward: any) => ({ name: ward.Name, value: ward.Id })
                   )}
-                  inputBackgroundColor={Colors.default.bg1}
-                  selectedBackgroundColor={Colors.default.bg1}
                   onChange={(selected) => {
                     setItem({ ...item, WardId: selected?.value });
                   }}
+                  clearable
                 />
                 <FormSearchableSelect
                   label="Đường/Phố"
@@ -212,8 +209,7 @@ export default function NewUser() {
                   selections={idToDistrict[item.DistrictId]?.wards?.map(
                     (ward: any) => ({ name: ward.Name, value: ward.Id })
                   )}
-                  inputBackgroundColor={Colors.default.bg1}
-                  selectedBackgroundColor={Colors.default.bg1}
+                  clearable
                   onChange={(selected) => {
                     setItem({ ...item, WardId: selected?.value });
                   }}
@@ -238,8 +234,6 @@ export default function NewUser() {
                 />
                 <FormSelect
                   label="Nguồn"
-                  inputBackgroundColor={Colors.default.bg1}
-                  selectedBackgroundColor={Colors.default.bg1}
                   selections={Object.keys(UserSources).map((key) => {
                     return {
                       value: key,
@@ -259,8 +253,6 @@ export default function NewUser() {
                 />
                 <FormSelect
                   label="Nguồn"
-                  inputBackgroundColor={Colors.default.bg1}
-                  selectedBackgroundColor={Colors.default.bg1}
                   selections={Object.keys(UserSources).map((key) => {
                     return {
                       value: key,
@@ -395,7 +387,7 @@ export default function NewUser() {
       >
         <ContentContainer scrollable={false}>
           <Container className="py-0">
-            <HStack className="gap-2">
+            <HStack className="gap-2 w-full">
               <Button className="flex-1 py-3">
                 <ButtonText className="font-medium">Lưu</ButtonText>
               </Button>

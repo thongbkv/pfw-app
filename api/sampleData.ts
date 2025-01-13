@@ -36,3 +36,44 @@ export const buildings = [
     Id: 2
   },
 ]
+
+export const staffs = [
+  {
+    FullName: 'Đinh Thuý An',
+    UserName: 'andt'
+  },
+  {
+    FullName: 'Đinh Thuý An',
+    UserName: 'andt'
+  },
+  {
+    FullName: 'Đinh Thuý An',
+    UserName: 'andt'
+  },
+  {
+    FullName: 'Đinh Thuý An',
+    UserName: 'andt'
+  },
+  {
+    FullName: 'Đinh Thuý An',
+    UserName: 'andt'
+  },
+]
+
+export const offices = [
+  {
+    name: 'Bình Thạnh',
+    id: '1'
+  },
+  {
+    name: 'Gò Vấp',
+    id: '1'
+  },
+]
+
+export const groups = [
+  {
+    name: 'Ngân Hà',
+    id: '1'
+  },
+]

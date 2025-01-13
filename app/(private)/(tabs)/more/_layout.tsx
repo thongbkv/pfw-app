@@ -16,6 +16,13 @@ export default function BuildingLayout() {
           headerTitle: 'Danh sách nhắc lịch',
         }}
       />
+      <Stack.Screen
+        name="staff-list"
+        options={{
+          ...headerOptions,
+          headerTitle: 'Danh sách nhân viên',
+        }}
+      />
     </Stack>
   );
 }

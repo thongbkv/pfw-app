@@ -55,11 +55,11 @@ export const UserStatuses: any = {
   },
   lienHeLaiSau: {
     name: "Liên hệ lại sau",
-    color: "#356DF1",
+    color: "#FF971A",
   },
   daLienHe: {
     name: "Đã liên hệ",
-    color: "#FF971A",
+    color: "#00597F",
   },
   dangXemXet: {
     name: "Đang xem xét",

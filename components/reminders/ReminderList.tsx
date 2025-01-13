@@ -32,6 +32,7 @@ import Container from "../commons/Container";
 import { JobTypes } from "@/constants/job";
 import { ReminderStatuses } from "@/constants/reminder";
 import DropdownSelect from "../commons/DropdownSelect";
+import { XDivider } from "../Divider";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({});
@@ -224,8 +225,7 @@ export default function (props: any) {
   );
 }
 
-const ReminderItem = (props: { onOpenMenu: (item: any) => void }) => {
-  const { onOpenMenu } = props;
+const ReminderItem = (props: any) => {
   return (
     <Box className="rounded-xl border-[1.5px] p-2">
       <VStack className="gap-3">
@@ -302,18 +302,7 @@ const ReminderItem = (props: { onOpenMenu: (item: any) => void }) => {
             </HStack>
           </HStack>
         </VStack>
-        <View style={[{ height: 2, overflow: "hidden" }]}>
-          <View
-            style={[
-              {
-                height: 1,
-                borderWidth: 2,
-                borderColor: Colors.default.primary,
-                borderStyle: "dashed",
-              },
-            ]}
-          ></View>
-        </View>
+        <XDivider/>
         <VStack className="gap-2">
           <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Ngày tạo</Text>

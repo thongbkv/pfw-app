@@ -425,7 +425,7 @@ const ConfirmDeleteContent = (props: any) => {
             />
           </Avatar>
         </HStack>
-        <Text>
+        <Text className="text-base">
           Bạn có chắc chắn muốn xóa ảnh đại diện hiện tại? Ảnh đại diện mới của
           bạn sẽ là ảnh đại diện mặc định của Phòngtốt.
         </Text>

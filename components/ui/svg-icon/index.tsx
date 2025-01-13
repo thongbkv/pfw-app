@@ -186,6 +186,8 @@ const icons: {
   },
   staff: {
     default: require('./icons/staff.svg').default,
+    bold: require('./icons/staff-bold.svg').default,
+    filled: require('./icons/staff-filled.svg').default,
   },
   revenue: {
     default: require('./icons/revenue.svg').default,
@@ -213,5 +215,29 @@ const icons: {
   },
   addReminder: {
     default: require('./icons/add-reminder.svg').default,
+  },
+  menuCheckin: {
+    default: require('./icons/menu-checkin.svg').default,
+  },
+  kpiBold: {
+    default: require('./icons/kpi-bold.svg').default,
+  },
+  copy: {
+    default: require('./icons/copy.svg').default,
+  },
+  react: {
+    default: require('./icons/react.svg').default,
+  },
+  filter: {
+    default: require('./icons/filter.svg').default,
+  },
+  reminderBold: {
+    default: require('./icons/reminder-bold.svg').default,
+  },
+  starBold: {
+    default: require('./icons/star-bold.svg').default,
+  },
+  jobBold: {
+    default: require('./icons/job-bold.svg').default,
   },
 }

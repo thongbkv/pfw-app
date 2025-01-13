@@ -12,7 +12,7 @@ import {
   Text,
   VStack,
 } from "../ui";
-import { users } from "@/api/sampleData";
+import { staffs, users } from "@/api/sampleData";
 import {
   UserLevels,
   UserRoles,
@@ -28,6 +28,7 @@ import ListItems from "../ListItems";
 import MenuSheet from "../MenuSheet";
 import { useRouter } from "expo-router";
 import Container from "../commons/Container";
+import { XDivider } from "../Divider";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({});
@@ -70,12 +71,12 @@ export default function (props: any) {
                 />
                 <FormSearchableSelect
                   label="Nhân viên"
-                  selections={users.map((user) => ({
-                    name: `${user.FullName} - ${user.PhoneNumber}`,
+                  selections={staffs.map((user) => ({
+                    name: `${user.UserName} - ${user.FullName}`,
                     value: user.UserName,
                   }))}
                   value={searchParams.staff}
-                  placeholder="Tìm theo họ tên, số điện thoại, tên đăng nhập"
+                  placeholder="Tìm theo họ tên, tên đăng nhập"
                   clearable
                   onChange={(selected) => {
                     const newSearchParams = {
@@ -279,18 +280,7 @@ const UserItem = (props: { onOpenMenu: (item: any) => void }) => {
             <Text className="w-fit text-sm">Tự tìm kiếm</Text>
           </HStack>
         </VStack>
-        <View style={[{ height: 2, overflow: "hidden" }]}>
-          <View
-            style={[
-              {
-                height: 1,
-                borderWidth: 2,
-                borderColor: Colors.default.primary,
-                borderStyle: "dashed",
-              },
-            ]}
-          ></View>
-        </View>
+        <XDivider/>
         <VStack className="gap-2">
           <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Số điện thoại</Text>
@@ -357,6 +347,7 @@ const UserMenu = (props: {
     {
       name: "Thông tin",
       icon: "infoCircleOutline",
+      to: "/(private)/detail-user",
     },
     {
       name: "Tạo công việc",

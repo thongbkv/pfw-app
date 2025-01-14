@@ -23,6 +23,13 @@ export default function BuildingLayout() {
           headerTitle: 'Danh sách nhân viên',
         }}
       />
+      <Stack.Screen
+        name="opportunity-list"
+        options={{
+          ...headerOptions,
+          headerTitle: 'Danh sách cơ hội',
+        }}
+      />
     </Stack>
   );
 }

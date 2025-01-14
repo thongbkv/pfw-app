@@ -72,6 +72,13 @@ export default function RootLayout() {
             ...headerOptions,
           }}
         />
+        <Stack.Screen
+          name="match-code-price"
+          options={{
+            title: "Khớp/sửa mã tiền thu",
+            ...headerOptions,
+          }}
+        />
       </Stack>
     </AppProvider>
   );

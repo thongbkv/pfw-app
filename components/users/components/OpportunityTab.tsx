@@ -8,6 +8,7 @@ import {
 import { XDivider } from "@/components/Divider";
 import FormSelect from "@/components/FormSelect";
 import Carousel from "@/components/gallery/Carousel";
+import MenuSheet from "@/components/MenuSheet";
 import { StatusSelect } from "@/components/reminders/ReminderList";
 import {
   HStack,
@@ -25,11 +26,12 @@ import {
   opportunityPriceStatus,
 } from "@/constants/opportunity";
 import { UserStatuses } from "@/constants/user";
-import { router } from "expo-router";
+import { router, useRouter } from "expo-router";
 import { useState } from "react";
 import { SectionList, TouchableOpacity, View } from "react-native";
 
 export const OpportunityTab = () => {
+
   return (
     <VStack className="py-6 w-full gap-6">
       <HStack className="items-center gap-2">
@@ -71,12 +73,15 @@ export const OpportunityTab = () => {
           <Text className="font-medium mb-3">{title}</Text>
         )}
       />
+      
     </VStack>
   );
 };
 
-export const Item = (props: { item: any }) => {
+export const Item = (props: { item: any; showUser?: boolean }) => {
+  const { showUser } = props;
   const item = props.item;
+  const [openMenu, setOpenMenu] = useState(false);
 
   return (
     <Box className="rounded-xl border-[1.5px] p-2">
@@ -97,7 +102,7 @@ export const Item = (props: { item: any }) => {
               <SvgIcon
                 name="threeDot"
                 color={Colors.default.primary}
-                // onPress={() => router.navigate("/(private)/new-reminder")}
+                onPress={() => setOpenMenu(true)}
               />
             </TouchableOpacity>
           </HStack>
@@ -174,6 +179,22 @@ export const Item = (props: { item: any }) => {
               </HStack>
             </>
           )}
+          {showUser && (
+            <HStack className="gap-3">
+              <Text className="w-1/3 text-text-extra text-sm">Người dùng</Text>
+              <VStack className="flex-1 gap-1">
+                <HStack className="gap-1">
+                  <Text className="w-fit text-sm">{`${item.user.fullname} - ${item.user.phone}`}</Text>
+                  <SvgIcon name="logout" color={Colors.default.primary} />
+                </HStack>
+                <HStack>
+                  <Text className="py-1 px-2 rounded-lg bg-secondary-0 text-sm text-white">
+                    {item.user.role}
+                  </Text>
+                </HStack>
+              </VStack>
+            </HStack>
+          )}
 
           <HStack className="items-center gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Nhân viên</Text>
@@ -191,6 +212,68 @@ export const Item = (props: { item: any }) => {
           </HStack>
         </VStack>
       </VStack>
+      <OpportunityMenu
+        item={item}
+        isOpen={openMenu}
+        onClose={() => setOpenMenu(false)}
+      />
     </Box>
+  );
+};
+
+const OpportunityMenu = (props: {
+  isOpen?: boolean;
+  onClose?: () => any;
+  item?: any;
+}) => {
+  const { item } = props;
+  const router = useRouter();
+
+  const handlePress = (item: any) => {
+    if (item.to) router.navigate(item.to);
+  };
+
+  const items = [
+    {
+      name: "Khớp mã tiền thu",
+      icon: "plug",
+      to: '/(private)/match-code-price'
+    },
+    {
+      name: "Sửa cơ hội",
+      icon: "edit",
+      to: "/(private)/new-opportunity",
+    },
+    {
+      name: "Sửa mã tiền thu",
+      icon: "edit",
+      to: '/(private)/match-code-price'
+    },
+    {
+      name: "Xem cơ hội",
+      icon: "eye",
+    },
+    {
+      name: "Duyệt",
+      icon: "sign",
+    },
+    {
+      name: "Xoá cơ hội",
+      icon: "trash",
+    },
+  ];
+
+  return (
+    <MenuSheet
+      {...props}
+      title={
+        <HStack className="gap-1 items-center">
+          <SvgIcon name="star" color={Colors.default.primary} />
+          <Text className="font-medium text-primary-0">{item?.code}</Text>
+        </HStack>
+      }
+      items={items}
+      onPress={handlePress}
+    />
   );
 };

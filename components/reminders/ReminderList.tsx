@@ -190,7 +190,6 @@ export default function (props: any) {
             data={[{}, {}, {}, {}, {}, {}]}
             itemRenderer={ReminderItem}
             itemProps={{
-              onOpenMenu: (user: any) => setOpenMenuUser(user),
             }}
             header={
               <HStack className="items-center gap-2">
@@ -216,11 +215,6 @@ export default function (props: any) {
           />
         </VStack>
       </ContentContainer>
-      <UserMenu
-        user={openMenuUser}
-        isOpen={!!openMenuUser}
-        onClose={() => setOpenMenuUser(null)}
-      />
     </SafeContainer>
   );
 }

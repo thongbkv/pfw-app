@@ -37,6 +37,17 @@ export const buildings = [
   },
 ]
 
+export const apartments = [
+  {
+    Name: '101',
+    Id: 1
+  },
+  {
+    Name: '102',
+    Id: 2
+  },
+]
+
 export const staffs = [
   {
     FullName: 'Đinh Thuý An',
@@ -288,6 +299,11 @@ export const oppData: any = [
         estimatedTimeStar: "18/01/2025 10:00",
         staff: "trangvm",
         createdAt: "18/01/2025 10:00",
+        user: {
+          fullname: 'Hà My',
+          phone: '0904233221',
+          role: 'Khách thuê'
+        }
       },
       {
         type: "coHoi",
@@ -298,6 +314,11 @@ export const oppData: any = [
         estimatedTimeStar: "18/01/2025 10:00",
         staff: "trangvm",
         createdAt: "18/01/2025 10:00",
+        user: {
+          fullname: 'Anh Võ',
+          phone: '0904233221',
+          role: 'Khách thuê'
+        }
       },
       {
         type: "coHoi",
@@ -309,6 +330,11 @@ export const oppData: any = [
         estimatedTimeStar: "18/01/2025 10:00",
         staff: "trangvm",
         createdAt: "18/01/2025 10:00",
+        user: {
+          fullname: 'Tuấn Anh',
+          phone: '0904233221',
+          role: 'Khách thuê'
+        }
       },
     ],
   },

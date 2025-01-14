@@ -4,12 +4,14 @@ import { View } from "react-native";
 import ContentContainer from "./ContentContainer";
 import EmptyList from "./commons/EmptyList";
 import Container from "./commons/Container";
+import React from "react";
 
 export default function (props: {
   data: any[];
   emptyMessage?: string;
   header?: React.ReactNode;
   itemProps?: any;
+  contentHeader?: React.ReactNode;
   itemRenderer: React.FC<
     {
       item: any;
@@ -22,6 +24,7 @@ export default function (props: {
     itemProps = {},
     header,
     emptyMessage,
+    contentHeader,
   } = props;
   const { isLargeScreen, isMediumScreen, isRegularScreen } = useMediaQuery();
 
@@ -34,6 +37,7 @@ export default function (props: {
       )}
       <View className="w-full bg-white">
         <Container className="bg-white">
+          {contentHeader}
           {!!data.length && (
             <Grid
               className={"gap-3"}

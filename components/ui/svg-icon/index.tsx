@@ -240,6 +240,9 @@ const icons: {
   starBold: {
     default: require('./icons/star-bold.svg').default,
   },
+  starFilled: {
+    default: require('./icons/star-filled.svg').default,
+  },
   jobBold: {
     default: require('./icons/job-bold.svg').default,
   },
@@ -251,5 +254,23 @@ const icons: {
   },
   vnd: {
     default: require('./icons/vnd.svg').default,
+  },
+  estRevenueBig: {
+    default: require('./icons/est-revenue-big.svg').default,
+  },
+  oppBig: {
+    default: require('./icons/opp-big.svg').default,
+  },
+  revenueBig: {
+    default: require('./icons/revenue-big.svg').default,
+  },
+  successBig: {
+    default: require('./icons/success-big.svg').default,
+  },
+  plug: {
+    default: require('./icons/plug.svg').default,
+  },
+  sign: {
+    default: require('./icons/sign.svg').default,
   },
 }

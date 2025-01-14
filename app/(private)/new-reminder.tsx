@@ -39,7 +39,7 @@ import { View } from "react-native";
 import { Image } from "expo-image";
 import ConfirmAvatar from "@/components/users/ConfirmAvatar";
 import { headerOptions } from "./_layout";
-import { useNavigation } from "expo-router";
+import { useLocalSearchParams, useNavigation } from "expo-router";
 import useToast from "@/hooks/useToast";
 import { uploadMedia } from "@/api/main/uploader";
 import { UploadSourceActionSheet } from "@/components/upload";
@@ -57,6 +57,7 @@ export default function NewReminder() {
     loading: addressLoading,
   } = useAddress();
   const navigation = useNavigation();
+  const params: any = useLocalSearchParams()
 
   const { show: showToast } = useToast();
 
@@ -145,6 +146,7 @@ export default function NewReminder() {
               selectedBackgroundColor="white"
               inputBackgroundColor="white"
             />
+            {!params.hideStaff && <FormInput label="Nhân viên" isRequired isDisabled value={'trangvm'} bgColor="white"/>}
 
           </VStack>
         </Container>

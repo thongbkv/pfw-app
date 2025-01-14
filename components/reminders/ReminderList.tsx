@@ -47,7 +47,7 @@ export default function (props: any) {
             <VStack className="gap-6">
               <Button
                 action="secondary"
-                onPress={() => router.navigate("/(private)/new-user")}
+                onPress={() => router.navigate({pathname: "/(private)/new-reminder", params: {hideStaff: 1}})}
               >
                 <ButtonText>Tạo nhắc lịch</ButtonText>
                 <SvgIcon name="addReminder" color={"white"} />
@@ -225,7 +225,7 @@ export default function (props: any) {
   );
 }
 
-const ReminderItem = (props: any) => {
+export const ReminderItem = (props: any) => {
   return (
     <Box className="rounded-xl border-[1.5px] p-2">
       <VStack className="gap-3">
@@ -276,7 +276,7 @@ const ReminderItem = (props: any) => {
               />
             </View>
           </HStack>
-          <HStack className="gap-3">
+          {!props.disableUser && <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Người dùng</Text>
             <VStack className="gap-1 flex-1">
               <HStack className="gap-1 items-center">
@@ -293,7 +293,7 @@ const ReminderItem = (props: any) => {
                 </Text>
               </HStack>
             </VStack>
-          </HStack>
+          </HStack>}
           <HStack className="items-center gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Nhân viên</Text>
             <HStack className="gap-1 flex-1">
@@ -373,7 +373,7 @@ const UserMenu = (props: {
   );
 };
 
-function StatusSelect(props: {
+export function StatusSelect(props: {
   status: any;
   onSelect: (selected: string) => any;
 }) {

@@ -59,7 +59,7 @@ export const UserStatuses: any = {
   },
   daLienHe: {
     name: "Đã liên hệ",
-    color: "#00597F",
+    color: "#356DF1",
   },
   dangXemXet: {
     name: "Đang xem xét",

@@ -125,6 +125,9 @@ const icons: {
   user: {
     default: require('./icons/user.svg').default,
   },
+  userDiamond: {
+    default: require('./icons/user-diamond.svg').default,
+  },
   logout: {
     default: require('./icons/logout.svg').default,
   },
@@ -239,5 +242,14 @@ const icons: {
   },
   jobBold: {
     default: require('./icons/job-bold.svg').default,
+  },
+  video: {
+    default: require('./icons/video.svg').default,
+  },
+  eyeImage: {
+    default: require('./icons/eye-image.svg').default,
+  },
+  vnd: {
+    default: require('./icons/vnd.svg').default,
   },
 }

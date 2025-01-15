@@ -282,4 +282,7 @@ const icons: {
   trashOutline: {
     default: require('./icons/trash-outline.svg').default,
   },
+  groupBold: {
+    default: require('./icons/group-bold.svg').default,
+  },
 }

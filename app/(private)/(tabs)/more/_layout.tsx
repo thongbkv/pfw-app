@@ -44,6 +44,13 @@ export default function BuildingLayout() {
           headerTitle: 'Danh sách người dùng từ Phongtot.com',
         }}
       />
+      <Stack.Screen
+        name="group-list"
+        options={{
+          ...headerOptions,
+          headerTitle: 'Danh sách nhóm',
+        }}
+      />
     </Stack>
   );
 }

@@ -216,7 +216,7 @@ const moreMenuData: {
       { icon: "tabCheckin", name: "Chấm công", to: "/" },
       { icon: "staff", name: "Danh sách nhân viên", to: "/(private)/(tabs)/more/staff-list" },
       { icon: "kpi", name: "DS Chỉ tiêu (KPIs)", to: "/" },
-      { icon: "groupUser", name: "Danh sách nhóm", to: "/" },
+      { icon: "groupUser", name: "Danh sách nhóm", to: "/(private)/(tabs)/more/group-list" },
     ],
   },
 ];

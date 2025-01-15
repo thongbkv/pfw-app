@@ -45,6 +45,13 @@ export default function RootLayout() {
           }}
         />
         <Stack.Screen
+          name="new-staff"
+          options={{
+            title: "Tạo/Sửa nhân viên",
+            ...headerOptions,
+          }}
+        />
+        <Stack.Screen
           name="detail-user"
           options={{
             title: "Thông tin người dùng",
@@ -83,6 +90,13 @@ export default function RootLayout() {
           name="new-revenue"
           options={{
             title: "Tạo/sửa mã tiền thu",
+            ...headerOptions,
+          }}
+        />
+        <Stack.Screen
+          name="new-group"
+          options={{
+            title: "Tạo/sửa nhóm",
             ...headerOptions,
           }}
         />

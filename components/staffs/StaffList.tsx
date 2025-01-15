@@ -43,7 +43,7 @@ export default function (props: any) {
             <VStack className="gap-6">
               <Button
                 action="secondary"
-                onPress={() => router.navigate("/(private)/new-user")}
+                onPress={() => router.navigate("/(private)/new-staff")}
               >
                 <ButtonText>Tạo nhân viên</ButtonText>
                 <SvgIcon

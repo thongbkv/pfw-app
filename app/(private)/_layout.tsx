@@ -79,6 +79,13 @@ export default function RootLayout() {
             ...headerOptions,
           }}
         />
+        <Stack.Screen
+          name="new-revenue"
+          options={{
+            title: "Tạo/sửa mã tiền thu",
+            ...headerOptions,
+          }}
+        />
       </Stack>
     </AppProvider>
   );

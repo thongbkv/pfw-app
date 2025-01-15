@@ -30,6 +30,13 @@ export default function BuildingLayout() {
           headerTitle: 'Danh sách cơ hội',
         }}
       />
+      <Stack.Screen
+        name="revenue-list"
+        options={{
+          ...headerOptions,
+          headerTitle: 'Danh sách tiền thu',
+        }}
+      />
     </Stack>
   );
 }

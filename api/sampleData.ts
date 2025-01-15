@@ -339,3 +339,31 @@ export const oppData: any = [
     ],
   },
 ];
+
+export const revData = [
+  {
+    code: 'TT000016',
+    paymentMethod: 'tcb',
+    paymentMethodName: 'Tài khoản công ty - Techcombank',
+    note: 'TK 19129642960011 So tien GD:+4,000,000 \n IBFT NGUYEN XUAN THANH chuyen tien',
+    value: 5000000,
+    revDate: '20/11/2024 15:00',
+    status: 'daKhop',
+    oppCode: 'CH000001',
+    user: {
+      fullname: 'Tuấn Anh',
+      phone: '0904233221',
+      role: 'Khách thuê'
+    },
+    staff: 'trangvm'
+  },
+  {
+    code: 'TT000016',
+    paymentMethod: 'tcb',
+    paymentMethodName: 'Tài khoản công ty - Techcombank',
+    note: 'TK 19129642960011 So tien GD:+4,000,000 \n IBFT NGUYEN XUAN THANH chuyen tien',
+    value: 5000000,
+    revDate: '20/11/2024 15:00',
+    status: 'chuaKhop',
+  },
+]

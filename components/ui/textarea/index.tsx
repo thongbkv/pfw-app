@@ -108,7 +108,7 @@ const TextareaInput = React.forwardRef<
       ref={ref}
       {...props}
       onChangeText={(text) => {
-        if (maxLength && text.length <= maxLength) {
+        if (!maxLength || maxLength && text.length <= maxLength) {
           setvalue(text);
           props.onChangeText && props.onChangeText(text);
         }

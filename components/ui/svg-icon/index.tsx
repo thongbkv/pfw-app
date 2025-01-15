@@ -264,6 +264,12 @@ const icons: {
   revenueBig: {
     default: require('./icons/revenue-big.svg').default,
   },
+  revenueBold: {
+    default: require('./icons/revenue-bold.svg').default,
+  },
+  revenueFilled: {
+    default: require('./icons/revenue-filled.svg').default,
+  },
   successBig: {
     default: require('./icons/success-big.svg').default,
   },
@@ -272,5 +278,8 @@ const icons: {
   },
   sign: {
     default: require('./icons/sign.svg').default,
+  },
+  trashOutline: {
+    default: require('./icons/trash-outline.svg').default,
   },
 }

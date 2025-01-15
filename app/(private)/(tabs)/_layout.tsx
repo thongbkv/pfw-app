@@ -199,7 +199,7 @@ const moreMenuData: {
     title: "Cơ hội",
     menus: [
       { icon: "star", name: "Danh sách cơ hội", to: "/(private)/(tabs)/more/opportunity-list" },
-      { icon: "revenue", name: "Danh sách tiền thu", to: "/" },
+      { icon: "revenue", name: "Danh sách tiền thu", to: "/(private)/(tabs)/more/revenue-list" },
     ],
   },
   {

@@ -3,7 +3,7 @@ import { View } from "react-native";
 
 export function XDivider() {
   return (
-    <View style={[{ height: 2, overflow: "hidden" }]}>
+    <View className="w-full" style={[{ height: 2, overflow: "hidden" }]}>
       <View
         style={[
           {

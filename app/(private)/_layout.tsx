@@ -59,6 +59,13 @@ export default function RootLayout() {
           }}
         />
         <Stack.Screen
+          name="detail-staff"
+          options={{
+            title: "Thông tin nhân viên",
+            ...headerOptions,
+          }}
+        />
+        <Stack.Screen
           name="new-password"
           options={{
             title: "Tạo mật khẩu mới",

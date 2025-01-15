@@ -303,6 +303,7 @@ const UserMenu = (props: {
     {
       name: "Thông tin",
       icon: "infoCircleOutline",
+      to: "/(private)/detail-staff",
     },
     {
       name: "Xem KPI",
@@ -315,6 +316,7 @@ const UserMenu = (props: {
     {
       name: "Chỉnh sửa",
       icon: "edit",
+      to: "/(private)/new-staff",
     },
     {
       name: "Tạo mật khẩu mới",

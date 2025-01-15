@@ -6,6 +6,7 @@ import { Alert, Share, Linking, Platform } from 'react-native';
 import { PHONE_REGEX } from '@/constants'
 import dayjs, { Dayjs } from 'dayjs';
 import { DATE_FORMAT } from '@/constants/formats';
+import * as Clipboard from 'expo-clipboard';
 const _ = require('lodash');
 
 /**
@@ -252,4 +253,8 @@ export const validateEmail = (email: string) => {
     .match(
       /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|.(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
     );
+};
+
+export const copyToClipboard = async (text: string) => {
+  await Clipboard.setStringAsync(text);
 };

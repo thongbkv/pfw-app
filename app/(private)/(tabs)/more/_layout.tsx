@@ -16,6 +16,27 @@ export default function BuildingLayout() {
           headerTitle: 'Danh sách nhắc lịch',
         }}
       />
+      <Stack.Screen
+        name="staff-list"
+        options={{
+          ...headerOptions,
+          headerTitle: 'Danh sách nhân viên',
+        }}
+      />
+      <Stack.Screen
+        name="opportunity-list"
+        options={{
+          ...headerOptions,
+          headerTitle: 'Danh sách cơ hội',
+        }}
+      />
+      <Stack.Screen
+        name="revenue-list"
+        options={{
+          ...headerOptions,
+          headerTitle: 'Danh sách tiền thu',
+        }}
+      />
     </Stack>
   );
 }

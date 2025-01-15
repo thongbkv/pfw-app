@@ -125,6 +125,9 @@ const icons: {
   user: {
     default: require('./icons/user.svg').default,
   },
+  userDiamond: {
+    default: require('./icons/user-diamond.svg').default,
+  },
   logout: {
     default: require('./icons/logout.svg').default,
   },
@@ -186,6 +189,8 @@ const icons: {
   },
   staff: {
     default: require('./icons/staff.svg').default,
+    bold: require('./icons/staff-bold.svg').default,
+    filled: require('./icons/staff-filled.svg').default,
   },
   revenue: {
     default: require('./icons/revenue.svg').default,
@@ -213,5 +218,68 @@ const icons: {
   },
   addReminder: {
     default: require('./icons/add-reminder.svg').default,
+  },
+  menuCheckin: {
+    default: require('./icons/menu-checkin.svg').default,
+  },
+  kpiBold: {
+    default: require('./icons/kpi-bold.svg').default,
+  },
+  copy: {
+    default: require('./icons/copy.svg').default,
+  },
+  react: {
+    default: require('./icons/react.svg').default,
+  },
+  filter: {
+    default: require('./icons/filter.svg').default,
+  },
+  reminderBold: {
+    default: require('./icons/reminder-bold.svg').default,
+  },
+  starBold: {
+    default: require('./icons/star-bold.svg').default,
+  },
+  starFilled: {
+    default: require('./icons/star-filled.svg').default,
+  },
+  jobBold: {
+    default: require('./icons/job-bold.svg').default,
+  },
+  video: {
+    default: require('./icons/video.svg').default,
+  },
+  eyeImage: {
+    default: require('./icons/eye-image.svg').default,
+  },
+  vnd: {
+    default: require('./icons/vnd.svg').default,
+  },
+  estRevenueBig: {
+    default: require('./icons/est-revenue-big.svg').default,
+  },
+  oppBig: {
+    default: require('./icons/opp-big.svg').default,
+  },
+  revenueBig: {
+    default: require('./icons/revenue-big.svg').default,
+  },
+  revenueBold: {
+    default: require('./icons/revenue-bold.svg').default,
+  },
+  revenueFilled: {
+    default: require('./icons/revenue-filled.svg').default,
+  },
+  successBig: {
+    default: require('./icons/success-big.svg').default,
+  },
+  plug: {
+    default: require('./icons/plug.svg').default,
+  },
+  sign: {
+    default: require('./icons/sign.svg').default,
+  },
+  trashOutline: {
+    default: require('./icons/trash-outline.svg').default,
   },
 }

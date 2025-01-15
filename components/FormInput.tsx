@@ -129,7 +129,7 @@ export default function FormInput(props: FormInputProps) {
               borderColor:
                 isInvalid || !!props.errorMessage
                   ? Colors.default.error
-                  : value?.length
+                  : ((value?.toString() || '').length && !isDisabled)
                   ? Colors.default.base
                   : bgColor || Colors.default.bg1,
             }}

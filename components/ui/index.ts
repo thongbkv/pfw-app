@@ -24,3 +24,4 @@ export * from './fab';
 export * from './accordion';
 export * from './textarea';
 export * from './toast';
+export * from './badge';

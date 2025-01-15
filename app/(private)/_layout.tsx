@@ -45,6 +45,13 @@ export default function RootLayout() {
           }}
         />
         <Stack.Screen
+          name="detail-user"
+          options={{
+            title: "Thông tin người dùng",
+            ...headerOptions,
+          }}
+        />
+        <Stack.Screen
           name="new-password"
           options={{
             title: "Tạo mật khẩu mới",
@@ -55,6 +62,27 @@ export default function RootLayout() {
           name="new-reminder"
           options={{
             title: "Tạo/sửa nhắc lịch",
+            ...headerOptions,
+          }}
+        />
+        <Stack.Screen
+          name="new-opportunity"
+          options={{
+            title: "Tạo/sửa cơ hội",
+            ...headerOptions,
+          }}
+        />
+        <Stack.Screen
+          name="match-code-price"
+          options={{
+            title: "Khớp/sửa mã tiền thu",
+            ...headerOptions,
+          }}
+        />
+        <Stack.Screen
+          name="new-revenue"
+          options={{
+            title: "Tạo/sửa mã tiền thu",
             ...headerOptions,
           }}
         />

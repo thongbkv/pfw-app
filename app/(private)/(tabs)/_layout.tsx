@@ -198,8 +198,8 @@ const moreMenuData: {
   {
     title: "Cơ hội",
     menus: [
-      { icon: "star", name: "Danh sách cơ hội", to: "/" },
-      { icon: "revenue", name: "Danh sách tiền thu", to: "/" },
+      { icon: "star", name: "Danh sách cơ hội", to: "/(private)/(tabs)/more/opportunity-list" },
+      { icon: "revenue", name: "Danh sách tiền thu", to: "/(private)/(tabs)/more/revenue-list" },
     ],
   },
   {
@@ -214,7 +214,7 @@ const moreMenuData: {
     menus: [
       { icon: "myAccount", name: "Tài khoản của tôi", to: "/" },
       { icon: "tabCheckin", name: "Chấm công", to: "/" },
-      { icon: "staff", name: "Danh sách nhân viên", to: "/" },
+      { icon: "staff", name: "Danh sách nhân viên", to: "/(private)/(tabs)/more/staff-list" },
       { icon: "kpi", name: "DS Chỉ tiêu (KPIs)", to: "/" },
       { icon: "groupUser", name: "Danh sách nhóm", to: "/" },
     ],

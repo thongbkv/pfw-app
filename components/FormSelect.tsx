@@ -75,10 +75,10 @@ export default function FormSelect(props: FormSelectProps) {
         }}
         className="items-center"
       >
-        <FormControlLabel className="w-[30%]">
+        {label && <FormControlLabel className="w-[30%]">
           <Text className="text-sm">{label}</Text>
-        </FormControlLabel>
-        <View className="w-[70%]">
+        </FormControlLabel>}
+        <View style={{width: label ? '70%' : '100%'}}>
           <CustomSelect
             selected={value}
             items={selections || []}

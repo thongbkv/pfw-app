@@ -62,15 +62,17 @@ export const DateInput = (props: DateInputProps) => {
           isDisabled
           style={{
             backgroundColor: bgColor || Colors.default.bg1,
-            borderWidth: 1,
+            borderWidth: value?.length ? 1 : 0,
             borderColor:
               isInvalid
                 ? Colors.default.error
                 : value?.length
                 ? Colors.default.base
                 : bgColor || Colors.default.bg1,
+            paddingBottom: 14,
+            paddingTop: 14,
           }}
-          className={twMerge(`rounded-[12px] py-3 pr-3 h-fit w-full ${isInvalid ? 'border-error-0' : (value ? props.activeContainerClassName || 'input-unfill' : 'input-unfill')}`)}
+          className={twMerge(`rounded-[12px] pr-3 h-fit w-full ${isInvalid ? 'border-error-0' : (value ? props.activeContainerClassName || 'input-unfill' : 'input-unfill')}`)}
         >
           <InputField
             onPress={() => setShowModal(true)}

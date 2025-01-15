@@ -100,6 +100,13 @@ export default function RootLayout() {
             ...headerOptions,
           }}
         />
+        <Stack.Screen
+          name="new-kpi"
+          options={{
+            title: "Tạo/sửa chỉ tiêu (KPIs)",
+            ...headerOptions,
+          }}
+        />
       </Stack>
     </AppProvider>
   );

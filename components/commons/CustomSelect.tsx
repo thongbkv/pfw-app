@@ -91,8 +91,11 @@ function Trigger({
           : backgroundColor),
         backgroundColor,
         margin: 0,
+        paddingBottom: 14,
+        paddingTop: 14,
       }}
       className={twMerge(
+        selected ? "border" : "border-0",
         `rounded-xl border p-3 h-fit w-full items-center justify-between`,
         className
       )}

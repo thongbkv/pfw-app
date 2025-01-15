@@ -78,7 +78,11 @@ export default function FormTagInput(props: FormInputProps) {
       )}
       <Input
         size="lg"
-        className={"rounded-[12px] p-3 h-fit w-full input-unfill"}
+        style={{
+          paddingBottom: 14,
+          paddingTop: 14,
+        }}
+        className={"rounded-[12px] px-3 h-fit w-full input-unfill"}
       >
         {!!leftSlot && <InputSlot>{leftSlot}</InputSlot>}
         <HStack className="flex-wrap gap-1 overflow-auto items-center">

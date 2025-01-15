@@ -51,6 +51,13 @@ export default function BuildingLayout() {
           headerTitle: 'Danh sách nhóm',
         }}
       />
+      <Stack.Screen
+        name="kpi-list"
+        options={{
+          ...headerOptions,
+          headerTitle: 'Danh sách chỉ tiêu (KPIs)',
+        }}
+      />
     </Stack>
   );
 }

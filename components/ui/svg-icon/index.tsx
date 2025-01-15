@@ -321,4 +321,7 @@ const icons: {
   award: {
     default: require('./icons/award.svg').default,
   },
+  kpiFilled: {
+    default: require('./icons/kpi-filled.svg').default,
+  },
 }

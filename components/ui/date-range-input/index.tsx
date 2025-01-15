@@ -52,9 +52,11 @@ const DateRangeInput = (props: DateRangeInputProps) => {
           style={{
             backgroundColor: "white",
             borderColor: value ? Colors.default.base : "white",
+            paddingBottom: 14,
+            paddingTop: 14,
           }}
           className={twMerge(
-            `rounded-[12px] py-3 pr-3 h-fit w-full border ${
+            `rounded-[12px] pr-3 h-fit w-full border ${
               isInvalid
                 ? "border-error-0"
                 : value

@@ -85,7 +85,7 @@ export default function FormTextarea(props: FormTextareaProps) {
         >
           <Textarea
             className={twMerge(
-              value?.length ? "border" : "border",
+              value?.length ? "border" : "border-0",
               `rounded-[12px] py-0 h-fit w-full`,
               inputContainerClassName
             )}

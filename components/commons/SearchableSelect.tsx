@@ -110,15 +110,17 @@ const SearchInput = forwardRef(
       <Input
         {...containerProps}
         style={{
-          borderWidth: 1,
+          borderWidth: selected ? 1 : 0,
           borderColor:
             showValue && selected
               ? props.selectedBorderColor || Colors.default.base
               : backgroundColor,
           backgroundColor,
           margin: 0,
+          paddingBottom: 14,
+          paddingTop: 14,
         }}
-        className={twMerge(`rounded-xl p-3 text-sm h-fit w-full`, props.className)}
+        className={twMerge(`rounded-xl px-3 text-sm h-fit w-full`, props.className)}
       >
         <InputSlot>
           <SvgIcon name="search" color={Colors.default.primary} />

@@ -120,8 +120,8 @@ export default function FormInput(props: FormInputProps) {
             size="lg"
             isInvalid={isInvalid || !!props.errorMessage}
             className={twMerge(
-              value?.length ? "border" : "border",
-              `rounded-[12px] py-3 h-fit w-full`,
+              value?.length ? "border" : "border-0",
+              `rounded-[12px] h-fit w-full`,
               inputContainerClassName
             )}
             style={{
@@ -132,6 +132,8 @@ export default function FormInput(props: FormInputProps) {
                   : ((value?.toString() || '').length && !isDisabled)
                   ? Colors.default.base
                   : bgColor || Colors.default.bg1,
+              paddingBottom: 14,
+              paddingTop: 14,
             }}
           >
             {!!leftSlot && <InputSlot className="ml-3">{leftSlot}</InputSlot>}

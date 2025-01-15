@@ -12,7 +12,11 @@ export default function Search(props: {
   return (
     <Input
       size="lg"
-      className={`rounded-xl p-4 h-fit w-full ${isFocus ? 'bg-white' : 'bg-bg-3'} border-none`}
+      style={{
+        paddingBottom: 14,
+        paddingTop: 14,
+      }}
+      className={`rounded-xl px-3 h-fit w-full ${isFocus ? 'bg-white' : 'bg-bg-3'} border-none`}
     >
       <InputSlot>
         <SvgIcon

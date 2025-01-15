@@ -78,8 +78,10 @@ function Trigger({
         borderColor: selected ? (selectedBorderColor || Colors.default.base) : backgroundColor,
         backgroundColor,
         margin: 0,
+        paddingBottom: 14,
+        paddingTop: 14,
       }}
-      className={twMerge(`rounded-xl border-[1.5px] h-fit py-3 pr-3 w-full`, className, active && activeClassName)}
+      className={twMerge(`rounded-xl border-[1.5px] h-fit pr-3 w-full`, className, active && activeClassName)}
     >
       <InputField
         focusable={false}

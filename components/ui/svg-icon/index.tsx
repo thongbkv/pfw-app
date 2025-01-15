@@ -285,4 +285,40 @@ const icons: {
   groupBold: {
     default: require('./icons/group-bold.svg').default,
   },
+  notification: {
+    default: require('./icons/notification.svg').default,
+  },
+  work: {
+    default: require('./icons/work.svg').default,
+  },
+  reportCustomers: {
+    default: require('./icons/report-customers.svg').default,
+  },
+  reportKpi: {
+    default: require('./icons/report-kpi.svg').default,
+  },
+  reportLead: {
+    default: require('./icons/report-lead.svg').default,
+  },
+  reportMissing: {
+    default: require('./icons/report-missing.svg').default,
+  },
+  reportOpportunity: {
+    default: require('./icons/report-opportunity.svg').default,
+  },
+  reportReality: {
+    default: require('./icons/report-reality.svg').default,
+  },
+  reportSuccess: {
+    default: require('./icons/report-success.svg').default,
+  },
+  reportWork: {
+    default: require('./icons/report-work.svg').default,
+  },
+  wallet: {
+    default: require('./icons/wallet.svg').default,
+  },
+  award: {
+    default: require('./icons/award.svg').default,
+  },
 }

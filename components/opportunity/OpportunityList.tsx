@@ -51,8 +51,7 @@ export default function (props: any) {
                 action="secondary"
                 onPress={() =>
                   router.navigate({
-                    pathname: "/(private)/new-reminder",
-                    params: { hideStaff: 1 },
+                    pathname: "/(private)/new-opportunity",
                   })
                 }
               >

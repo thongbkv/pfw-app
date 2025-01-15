@@ -33,7 +33,7 @@ import { SectionList, TouchableOpacity, View } from "react-native";
 export const OpportunityTab = () => {
 
   return (
-    <VStack className="py-6 w-full gap-6">
+    <VStack className="w-full gap-6">
       <HStack className="items-center gap-2">
         <SvgIcon name="starBold" color={Colors.default.primary} />
         <Text className="text-lg text-primary-0 font-semibold">Cơ hội</Text>

@@ -15,7 +15,7 @@ export const ReactTab = () => {
   const [openCarousel, setOpenCarousel] = useState<any>(null);
 
   return (
-    <VStack className="py-6 w-full gap-6">
+    <VStack className="w-full gap-6">
       <HStack className="items-center gap-2">
         <SvgIcon name="react" color={Colors.default.primary} />
         <Text className="text-lg text-primary-0 font-semibold">Tác động</Text>

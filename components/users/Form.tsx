@@ -126,7 +126,7 @@ export default function UserForm(props: { type: "tenant" | "staff" }) {
       <ContentContainer>
         <VStack className="gap-6">
           <CommonAccordion title={"Thông tin cá nhân"}>
-            <Container>
+            <Container className="py-6">
               <VStack className="gap-6">
                 <FormInput label="Họ và tên" isRequired />
                 {type === "staff" && (
@@ -323,7 +323,7 @@ export default function UserForm(props: { type: "tenant" | "staff" }) {
             </Container>
           </CommonAccordion>
           <CommonAccordion title={"Thông tin tài khoản"}>
-            <Container>
+            <Container className="py-6">
               <VStack className="gap-6">
                 <FormInput label="Tên đăng nhập" isRequired />
                 <FormInput type="password" label="Mật khẩu" isRequired />
@@ -437,7 +437,7 @@ export default function UserForm(props: { type: "tenant" | "staff" }) {
         }}
       >
         <ContentContainer scrollable={false}>
-          <Container className="py-0">
+          <Container>
             <HStack className="gap-2 w-full">
               <Button className="flex-1 py-3">
                 <ButtonText className="font-medium">Lưu</ButtonText>

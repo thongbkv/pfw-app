@@ -40,7 +40,7 @@ export default function () {
   return (
     <SafeContainer className="bg-white">
       <ContentContainer className="bg-[#F4F4F4]">
-        <VStack>
+        <VStack className="gap-6">
           <Container className="flex-1">
             <View
               className="px-3 py-6 bg-white rounded-xl w-full"
@@ -126,7 +126,7 @@ export default function () {
             </View>
           </Container>
 
-          <VStack className="w-full max-w-[840px] mx-auto px-4 py-6 bg-white">
+          <VStack className="w-full max-w-[840px] mx-auto px-4 gap-6 py-6 bg-white">
             <Tabs
               activeTab={activeTab}
               onChangeTab={(tab) => setActiveTab(tab)}

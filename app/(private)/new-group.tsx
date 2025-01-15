@@ -17,7 +17,7 @@ export default function NewPassword() {
   return (
     <FormContainer>
       <ContentContainer>
-        <Container className="pt-0">
+        <Container>
           <VStack className="gap-6">
             <FormInput
               isRequired
@@ -50,7 +50,7 @@ export default function NewPassword() {
         }}
       >
         <ContentContainer scrollable={false}>
-          <Container className="py-0">
+          <Container>
             <HStack className="w-full gap-2">
               <Button className="flex-1 py-3">
                 <ButtonText className="font-medium">Lưu</ButtonText>

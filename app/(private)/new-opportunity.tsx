@@ -126,7 +126,7 @@ export default function NewOpportunity() {
       <ContentContainer>
         <VStack className="gap-6">
           <CommonAccordion title={"Thông tin cơ hội"}>
-            <Container>
+            <Container className="py-6">
               <VStack className="gap-6">
                 <FormInput label="Mã cơ hội" isDisabled value={"CH000102"} />
                 <FormSearchableSelect
@@ -195,7 +195,7 @@ export default function NewOpportunity() {
             </Container>
           </CommonAccordion>
           <CommonAccordion title={"Nhu cầu người dùng"}>
-            <Container>
+            <Container className="py-6">
               <VStack className="gap-6">
                 <FormSelect
                   label="Số người ở"
@@ -221,7 +221,7 @@ export default function NewOpportunity() {
         }}
       >
         <ContentContainer scrollable={false}>
-          <Container className="py-0">
+          <Container>
             <HStack className="gap-2 w-full">
               <Button className="flex-1 py-3">
                 <ButtonText className="font-medium">Lưu</ButtonText>

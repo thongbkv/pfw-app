@@ -39,7 +39,7 @@ export default function (props: any) {
     <SafeContainer>
       <ContentContainer>
         <VStack className="gap-6">
-          <Container className="pt-0">
+          <Container>
             <VStack className="gap-6">
               <Button
                 action="secondary"

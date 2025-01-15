@@ -36,7 +36,7 @@ export default function (props: {
         </View>
       )}
       <View className="w-full bg-white">
-        <Container className="bg-white">
+        <Container className="bg-white py-6">
           {contentHeader}
           {!!data.length && (
             <Grid

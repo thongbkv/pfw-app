@@ -159,7 +159,7 @@ export default function NewReminder() {
         }}
       >
         <ContentContainer scrollable={false}>
-          <Container className="py-0">
+          <Container>
             <HStack className="gap-2 w-full">
               <Button className="flex-1 py-3">
                 <ButtonText className="font-medium">Lưu</ButtonText>

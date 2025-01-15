@@ -35,7 +35,7 @@ import { SectionList, TouchableOpacity, View } from "react-native";
 
 export const InfoTab = () => {
   return (
-    <VStack className="py-6 w-full gap-6">
+    <VStack className="w-full gap-6">
       <HStack className="gap-2 items-center">
         <SvgIcon
           name="info"

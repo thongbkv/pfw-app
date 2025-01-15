@@ -17,7 +17,7 @@ export const ReminderTab = () => {
   const [openCarousel, setOpenCarousel] = useState<any>(null);
 
   return (
-    <VStack className="py-6 w-full gap-6">
+    <VStack className="w-full gap-6">
       <HStack className="gap-2 items-center">
         <SvgIcon name="reminderBold" color={Colors.default.primary} />
         <Text className="text-lg text-primary-0 font-semibold">Nhắc lịch</Text>

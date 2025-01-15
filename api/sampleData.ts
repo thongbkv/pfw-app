@@ -367,3 +367,54 @@ export const revData = [
     status: 'chuaKhop',
   },
 ]
+
+export const userImportData = [
+  {
+    name: 'Nguyễn Đức Anh',
+    phone: '0923423***',
+    role: 'chuNha',
+    status: 'chuaNhan',
+    source: 'goiHotline',
+    createdAt: '22/11/2024 08:00',
+  },
+  {
+    name: 'Nguyễn Đức Anh',
+    phone: '0923423***',
+    role: 'khachThue',
+    status: 'daNhan',
+    source: 'fb',
+    createdAt: '22/11/2024 08:00',
+  },
+  {
+    name: 'Nguyễn Đức Anh',
+    phone: '0923423***',
+    role: 'chuNha',
+    status: 'chuaNhan',
+    source: 'goiHotline',
+    createdAt: '22/11/2024 08:00',
+  },
+  {
+    name: 'Nguyễn Đức Anh',
+    phone: '0923423***',
+    role: 'chuNha',
+    status: 'chuaNhan',
+    source: 'goiHotline',
+    createdAt: '22/11/2024 08:00',
+  },
+  {
+    name: 'Nguyễn Đức Anh',
+    phone: '0923423***',
+    role: 'chuNha',
+    status: 'chuaNhan',
+    source: 'goiHotline',
+    createdAt: '22/11/2024 08:00',
+  },
+  {
+    name: 'Nguyễn Đức Anh',
+    phone: '0923423***',
+    role: 'chuNha',
+    status: 'chuaNhan',
+    source: 'goiHotline',
+    createdAt: '22/11/2024 08:00',
+  },
+]

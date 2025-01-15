@@ -95,3 +95,14 @@ export const UserSources: any = {
     name: "Giới thiệu",
   },
 }
+
+export const ImportUserStatus: any = {
+  chuaNhan: {
+    name: 'Chưa nhận',
+    color: '#EF6A85',
+  },
+  daNhan: {
+    name: 'Đã nhận',
+    color: '#2AC6C5'
+  },
+}

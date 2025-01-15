@@ -37,6 +37,13 @@ export default function BuildingLayout() {
           headerTitle: 'Danh sách tiền thu',
         }}
       />
+      <Stack.Screen
+        name="import-user"
+        options={{
+          ...headerOptions,
+          headerTitle: 'Danh sách người dùng từ Phongtot.com',
+        }}
+      />
     </Stack>
   );
 }

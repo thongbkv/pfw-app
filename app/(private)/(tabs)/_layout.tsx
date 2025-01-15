@@ -181,7 +181,7 @@ const moreMenuData: {
         name: "Danh sách người dùng",
         to: "/(private)/(tabs)/users",
       },
-      { icon: "addUserMenu", name: "Nhận người dùng", to: "/" },
+      { icon: "addUserMenu", name: "Nhận người dùng", to: "/(private)/(tabs)/more/import-user" },
     ],
   },
   {

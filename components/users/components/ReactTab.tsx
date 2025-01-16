@@ -7,7 +7,7 @@ import { HStack, SvgIcon, VStack, Text, Box } from "@/components/ui";
 import { Colors } from "@/constants/Colors";
 import { JobTypes } from "@/constants/job";
 import { opportunityLevels } from "@/constants/opportunity";
-import { UserStatuses } from "@/constants/user";
+import { UserRoles, UserStatuses } from "@/constants/user";
 import { useState } from "react";
 import { SectionList, TouchableOpacity, View } from "react-native";
 
@@ -116,7 +116,7 @@ const itemSchema: any = {
   },
 };
 
-export const Item = (props: { item: any; openCarousel: (data: any) => void }) => {
+export const Item = (props: { item: any; openCarousel: (data: any) => void, showUser?: boolean }) => {
   const { openCarousel } = props;
   const item = props.item;
   const schema = itemSchema[item.type];
@@ -171,6 +171,24 @@ export const Item = (props: { item: any; openCarousel: (data: any) => void }) =>
               onOpenCarousel={openCarousel}
             />
           ))}
+          {props.showUser && <HStack className="gap-3">
+            <Text className="w-1/3 text-text-extra text-sm">Người dùng</Text>
+            <VStack className="gap-1 flex-1">
+              <HStack className="gap-1 items-center">
+                <Text className="text-sm">{item.user.FullName} - {item.user.PhoneNumber}</Text>
+                <SvgIcon name="logout" color={Colors.default.primary} />
+              </HStack>
+
+              <HStack>
+                <Text
+                  style={{ backgroundColor: UserRoles[item.user.role].color }}
+                  className="w-fit text-sm text-white  py-1 px-2 rounded-lg"
+                >
+                  {UserRoles[item.user.role].name}
+                </Text>
+              </HStack>
+            </VStack>
+          </HStack>}
 
           <HStack className="items-center gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Nhân viên</Text>

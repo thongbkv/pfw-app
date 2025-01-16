@@ -324,4 +324,7 @@ const icons: {
   kpiFilled: {
     default: require('./icons/kpi-filled.svg').default,
   },
+  jobFilled: {
+    default: require('./icons/job-filled.svg').default,
+  },
 }

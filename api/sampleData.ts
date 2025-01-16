@@ -190,6 +190,11 @@ export const jobData: any = [
         checkin: "Số 12, đường Nguyễn Kế Bính, Phường 2, Quận 3, Hồ Chí Minh ",
         staff: "trangvm",
         createdAt: "18/01/2025 10:00",
+        user: {
+          FullName: 'Nguyễn Khánh',
+          PhoneNumber: '0904233221',
+          role: 'chuDauTu',
+        }
       },
       {
         type: "goiDien",
@@ -198,6 +203,11 @@ export const jobData: any = [
         images: [],
         staff: "trangvm",
         createdAt: "18/01/2025 10:00",
+        user: {
+          FullName: 'Nguyễn Khánh',
+          PhoneNumber: '0904233221',
+          role: 'quanLyToaNha',
+        }
       },
       {
         type: "nhanTin",
@@ -206,6 +216,11 @@ export const jobData: any = [
         images: [],
         staff: "trangvm",
         createdAt: "18/01/2025 10:00",
+        user: {
+          FullName: 'Nguyễn Khánh',
+          PhoneNumber: '0904233221',
+          role: 'chuNha',
+        }
       },
       {
         type: "ghiChu",
@@ -214,6 +229,11 @@ export const jobData: any = [
         images: [],
         staff: "trangvm",
         createdAt: "18/01/2025 10:00",
+        user: {
+          FullName: 'Nguyễn Khánh',
+          PhoneNumber: '0904233221',
+          role: 'khachThue',
+        }
       },
       {
         type: "danKhachXemPhong",
@@ -224,6 +244,11 @@ export const jobData: any = [
         checkin: "Số 12, đường Nguyễn Kế Bính, Phường 2, Quận 3, Hồ Chí Minh ",
         staff: "trangvm",
         createdAt: "18/01/2025 10:00",
+        user: {
+          FullName: 'Nguyễn Khánh',
+          PhoneNumber: '0904233221',
+          role: 'quanLyToaNha',
+        }
       },
     ],
   },

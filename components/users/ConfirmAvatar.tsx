@@ -75,7 +75,7 @@ export default function ConfirmAvatar(props: any) {
         show={openUploadActionSheet}
         close={() => setOpenUploadActionSheet(false)}
         onSelectImage={(image) => {
-          setImageAsset(image)
+          setImageAsset(image[0])
         }}
         title="Tải ảnh lên"
       />

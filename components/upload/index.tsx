@@ -31,9 +31,10 @@ export const UploadSourceActionSheet = (props: {
   aspect?: [number, number];
   allowsEditing?: boolean;
   title?: string;
-  onSelectImage?: (asset: ImagePicker.ImagePickerAsset) => void;
+  onSelectImage?: (asset: ImagePicker.ImagePickerAsset[]) => void;
+  multiple?: boolean;
 }) => {
-  const { show = false, close, onSelectImage, aspect = [1, 1], allowsEditing = true, title } = props;
+  const { show = false, close, onSelectImage, aspect = [1, 1], allowsEditing = true, title, multiple } = props;
   const [showCameraPermissionRequest, setShowCameraPermissionRequest] =
     useState(false);
 
@@ -42,14 +43,15 @@ export const UploadSourceActionSheet = (props: {
 
   const pickImageAsync = async () => {
     let result = await ImagePicker.launchImageLibraryAsync({
+      allowsMultipleSelection: multiple,
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing,
+      allowsEditing: multiple ? false : allowsEditing,
       quality: 1,
       aspect,
     });
 
     if (!result.canceled) {
-      onSelectImage && onSelectImage(result.assets[0]);
+      onSelectImage && onSelectImage(result.assets);
     }
   };
 
@@ -81,7 +83,7 @@ export const UploadSourceActionSheet = (props: {
     });
 
     if (!result.canceled) {
-      onSelectImage && onSelectImage(result.assets[0]);
+      onSelectImage && onSelectImage(result.assets);
     }
   };
 

@@ -52,11 +52,11 @@ export default function FormImage(props: FormImageProps) {
   const [uploading, setUploading] = useState(false);
   const { show: showToast } = useToast();
 
-  const onSelectImage = async (asset: ImagePicker.ImagePickerAsset) => {
+  const onSelectImage = async (asset: ImagePicker.ImagePickerAsset[]) => {
     setUploading(true);
 
     try {
-      const response: any = await uploadMedia(asset);
+      const response: any = await uploadMedia(asset[0]);
       setUploading(false);
       onChange?.(response.Urls[0].Url);
     } catch (error: any) {

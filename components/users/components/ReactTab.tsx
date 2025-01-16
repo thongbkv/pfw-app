@@ -8,6 +8,7 @@ import { Colors } from "@/constants/Colors";
 import { JobTypes } from "@/constants/job";
 import { opportunityLevels } from "@/constants/opportunity";
 import { UserRoles, UserStatuses } from "@/constants/user";
+import { router } from "expo-router";
 import { useState } from "react";
 import { SectionList, TouchableOpacity, View } from "react-native";
 
@@ -141,7 +142,7 @@ export const Item = (props: { item: any; openCarousel: (data: any) => void, show
                 <SvgIcon
                   name="edit"
                   color={Colors.default.primary}
-                  // onPress={() => router.navigate("/(private)/new-reminder")}
+                  onPress={() => router.navigate("/(private)/new-job")}
                 />
               </TouchableOpacity>
             ) : schema.action === "view" ? (

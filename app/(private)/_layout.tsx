@@ -114,6 +114,13 @@ export default function RootLayout() {
             ...headerOptions,
           }}
         />
+        <Stack.Screen
+          name="new-job"
+          options={{
+            title: "Tạo/sửa công việc",
+            ...headerOptions,
+          }}
+        />
       </Stack>
     </AppProvider>
   );

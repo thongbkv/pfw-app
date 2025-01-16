@@ -416,7 +416,7 @@ export default function UserForm(props: { type: "tenant" | "staff" }) {
         show={showActionSheet}
         close={() => setShowActionSheet(false)}
         onSelectImage={(image) => {
-          handleShowConfirmAvatar(image);
+          handleShowConfirmAvatar(image[0]);
         }}
         title="Tải ảnh lên"
       />

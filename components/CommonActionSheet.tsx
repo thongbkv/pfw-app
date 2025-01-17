@@ -9,9 +9,10 @@ export default function CommonActionSheet(props: CommonSheetProps & {
   title?: React.ReactNode;
   onActionPress?: (event: GestureResponderEvent) => void;
   closeIconColor?: string;
+  disabledAction?: boolean;
   actionType?: "disabled" | "default" | "primary" | "secondary" | "positive" | "negative" | undefined;
 }) {
-  const { isOpen, onClose, title, icon, actionContent, children, closeIconColor, actionType } = props;
+  const { isOpen, disabledAction, onClose, title, icon, actionContent, children, closeIconColor, actionType } = props;
 
   return (
     <CommonSheet isOpen={isOpen} onClose={onClose}>
@@ -26,7 +27,7 @@ export default function CommonActionSheet(props: CommonSheetProps & {
 
         { children }
 
-        {!!actionContent && <Button onPress={props.onActionPress} className="mt-3" action={actionType || "primary"}>
+        {!!actionContent && <Button disabled={disabledAction} onPress={props.onActionPress} className="mt-3" action={disabledAction ? 'disabled' : (actionType || "primary")}>
           <ButtonText>{ actionContent }</ButtonText>
         </Button>}
       </VStack>

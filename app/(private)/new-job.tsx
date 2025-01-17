@@ -11,6 +11,7 @@ import FormInput from "@/components/FormInput";
 import FormSearchableSelect from "@/components/FormSearchableSelect";
 import FormSelect from "@/components/FormSelect";
 import Carousel from "@/components/gallery/Carousel";
+import CurrentLocationActionSheet from "@/components/location/CurrentLocationActionSheet";
 import {
   Button,
   ButtonText,
@@ -43,6 +44,7 @@ export default function NewJob() {
   const [uploading, setUploading] = useState(false);
   const { show: showToast } = useToast();
   const [openCarousel, setOpenCarousel] = useState<string>();
+  const [openLocation, setOpenLocation] = useState(false);
 
   const onSelectImage = async (assets: ImagePicker.ImagePickerAsset[]) => {
     setUploading(true);
@@ -120,56 +122,93 @@ export default function NewJob() {
             <FormCustom label="Hình ảnh" isRequired>
               <TouchableOpacity onPress={() => setShowActionSheet(true)}>
                 <HStack className="gap-1 items-center">
-                  <SvgIcon name="upload" color={item.images?.length ? Colors.default.primary : Colors.default.secondary} />
-                  <Text style={{color: item.images?.length ? Colors.default.primary : Colors.default.secondary}} className="text-secondary-0 underline font-medium text-base">
-                    {!item.images?.length ? 'Nhấp vào đây để đăng ảnh' : 'Đăng thêm ảnh'}
+                  <SvgIcon
+                    name="upload"
+                    color={
+                      item.images?.length
+                        ? Colors.default.primary
+                        : Colors.default.secondary
+                    }
+                  />
+                  <Text
+                    style={{
+                      color: item.images?.length
+                        ? Colors.default.primary
+                        : Colors.default.secondary,
+                    }}
+                    className="text-secondary-0 underline font-medium text-base"
+                  >
+                    {!item.images?.length
+                      ? "Nhấp vào đây để đăng ảnh"
+                      : "Đăng thêm ảnh"}
                   </Text>
                 </HStack>
               </TouchableOpacity>
             </FormCustom>
-            {!!item.images?.length && <Grid
-              className="gap-2"
-              _extra={{
-                className: "grid-cols-3",
-              }}
-            >
-              {item.images?.map((image: any, index: number) => (
-                <GridItem
-                  key={index}
-                  className="relative"
-                  _extra={{
-                    className: "col-span-1",
-                  }}
-                >
-                  <TouchableOpacity
-                    onPress={() => setOpenCarousel(image.Url)}
-                    className="absolute z-10 rounded p-1 bg-white"
-                    style={{ bottom: 12, left: 12 }}
+            {!!item.images?.length && (
+              <Grid
+                className="gap-2"
+                _extra={{
+                  className: "grid-cols-3",
+                }}
+              >
+                {item.images?.map((image: any, index: number) => (
+                  <GridItem
+                    key={index}
+                    className="relative"
+                    _extra={{
+                      className: "col-span-1",
+                    }}
                   >
-                    <SvgIcon name="fullScreen" color={Colors.default.primary} />
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    // onPress={() => onChange?.(undefined)}
-                    className="absolute z-10 rounded p-1 bg-white"
-                    style={{ right: 12, bottom: 12 }}
-                  >
-                    <SvgIcon name="trash" color={Colors.default.primary} />
-                  </TouchableOpacity>
-                  <Image
-                    className="aspect-square w-full"
-                    size="none"
-                    alt="job image"
-                    source={{ uri: image.Url }}
-                  />
-                </GridItem>
-              ))}
-            </Grid>}
-            
+                    <TouchableOpacity
+                      onPress={() => setOpenCarousel(image.Url)}
+                      className="absolute z-10 rounded p-1 bg-white"
+                      style={{ bottom: 12, left: 12 }}
+                    >
+                      <SvgIcon
+                        name="fullScreen"
+                        color={Colors.default.primary}
+                      />
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      // onPress={() => onChange?.(undefined)}
+                      className="absolute z-10 rounded p-1 bg-white"
+                      style={{ right: 12, bottom: 12 }}
+                    >
+                      <SvgIcon name="trash" color={Colors.default.primary} />
+                    </TouchableOpacity>
+                    <Image
+                      className="aspect-square w-full rounded-lg"
+                      size="none"
+                      alt="job image"
+                      source={{ uri: image.Url }}
+                    />
+                  </GridItem>
+                ))}
+              </Grid>
+            )}
+
             {item.jobType === "khaoSatPhong" && (
-              <FormCustom label="Check-in" isRequired>
-                <Text className="text-secondary-0 underline font-medium text-base">
-                  Nhấp vào đây
-                </Text>
+              <FormCustom vCenter label="Check-in" isRequired>
+                <TouchableOpacity onPress={() => setOpenLocation(true)}>
+                  <Text
+                    style={{
+                      color: item.address
+                        ? Colors.default.primary
+                        : Colors.default.secondary,
+                    }}
+                    className="text-secondary-0 underline font-medium text-base"
+                  >
+                    {!item.address ? "Nhấp vào đây" : item.address}
+                  </Text>
+                </TouchableOpacity>
+                <CurrentLocationActionSheet
+                  title="Check-in"
+                  actionLabel="Check-in"
+                  onChange={(address) => setItem({ ...item, address })}
+                  isOpen={openLocation}
+                  onClose={() => setOpenLocation(false)}
+                />
               </FormCustom>
             )}
             <FormInput
@@ -190,12 +229,12 @@ export default function NewJob() {
         title="Tải ảnh lên"
       />
       <Carousel
-              open={!!openCarousel}
-              // closePosition={rightHeaderPosition}
-              onClose={() => setOpenCarousel(null)}
-              disabledControl
-              data={[{ type: "image", uri: openCarousel || '' }]}
-            />
+        open={!!openCarousel}
+        // closePosition={rightHeaderPosition}
+        onClose={() => setOpenCarousel(null)}
+        disabledControl
+        data={[{ type: "image", uri: openCarousel || "" }]}
+      />
       <View
         className="mt-auto bg-white"
         style={{

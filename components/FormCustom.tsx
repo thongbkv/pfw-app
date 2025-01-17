@@ -32,6 +32,7 @@ type FormCustomProps = {
   bgColor?: string;
   inputComponent?: React.ReactNode;
   children?: React.ReactNode;
+  vCenter?: boolean;
 };
 
 export default function FormCustom(props: FormCustomProps) {
@@ -47,6 +48,7 @@ export default function FormCustom(props: FormCustomProps) {
     uninline,
     inputComponent,
     children,
+    vCenter,
   } = props;
   const [value, setValue] = useState<any>(givenValue);
   const [showPassword, setShowPassword] = useState(false);
@@ -71,7 +73,7 @@ export default function FormCustom(props: FormCustomProps) {
       <View
         style={{
           flexDirection: !uninline ? "row" : "column",
-          alignItems: !uninline ? "center" : "flex-start",
+          alignItems: vCenter ? 'flex-start' : !uninline ? "center" : "flex-start",
           justifyContent: "space-between",
         }}
       >

@@ -327,4 +327,7 @@ const icons: {
   jobFilled: {
     default: require('./icons/job-filled.svg').default,
   },
+  location: {
+    default: require('./icons/location.svg').default,
+  },
 }

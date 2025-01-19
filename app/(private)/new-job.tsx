@@ -1,6 +1,6 @@
 import { uploadMedia } from "@/api/main/uploader";
 import { buildings, staffs, users } from "@/api/sampleData";
-import CommonAccordion from "@/components/commons/CommonAccordion";
+import CommonActionSheet from "@/components/CommonActionSheet";
 import Container from "@/components/commons/Container";
 import SafeContainer, {
   FormContainer,
@@ -26,16 +26,11 @@ import {
 import { UploadSourceActionSheet } from "@/components/upload";
 import { Colors } from "@/constants/Colors";
 import { JobTypes } from "@/constants/job";
-import {
-  groupOptions,
-  monthFilter,
-  officesOptions,
-  yearFilter,
-} from "@/constants/kpi";
 import useToast from "@/hooks/useToast";
+import { ConfirmDeleteButton } from "@/utils";
 import * as ImagePicker from "expo-image-picker";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import { TouchableOpacity, View } from "react-native";
 
 export default function NewJob() {
@@ -45,6 +40,7 @@ export default function NewJob() {
   const { show: showToast } = useToast();
   const [openCarousel, setOpenCarousel] = useState<string>();
   const [openLocation, setOpenLocation] = useState(false);
+  const [showDeleteImageConfirm, setShowDeleteImageConfirm] = useState<number | null>(null);
 
   const onSelectImage = async (assets: ImagePicker.ImagePickerAsset[]) => {
     setUploading(true);
@@ -58,6 +54,12 @@ export default function NewJob() {
       showToast({ message: error.message });
     }
   };
+
+  const onDeleteImage = () => {
+    item.images = item.images.filter((img: any, index: number) => index !== showDeleteImageConfirm);
+    setItem({...item});
+    setShowDeleteImageConfirm(null)
+  }
 
   return (
     <FormContainer>
@@ -171,7 +173,7 @@ export default function NewJob() {
                       />
                     </TouchableOpacity>
                     <TouchableOpacity
-                      // onPress={() => onChange?.(undefined)}
+                      onPress={() => setShowDeleteImageConfirm(index)}
                       className="absolute z-10 rounded p-1 bg-white"
                       style={{ right: 12, bottom: 12 }}
                     >
@@ -235,6 +237,26 @@ export default function NewJob() {
         disabledControl
         data={[{ type: "image", uri: openCarousel || "" }]}
       />
+      <CommonActionSheet
+        actionType="negative"
+        icon={"redTrash"}
+        isOpen={showDeleteImageConfirm !== null}
+        onClose={() => setShowDeleteImageConfirm(null)}
+        actionContent={'Xoá'}
+        onActionPress={onDeleteImage}
+      >
+        <Container >
+          <VStack className="gap-6">
+            <Text>Bạn có chắc chắn muốn xóa hình ảnh này?</Text>
+            <Image
+              className="aspect-square w-full"
+              size="none"
+              alt="job image"
+              source={showDeleteImageConfirm !== null && item.images && {uri: item.images[showDeleteImageConfirm]?.Url}}
+            />
+          </VStack>
+        </Container>
+      </CommonActionSheet>
       <View
         className="mt-auto bg-white"
         style={{
@@ -243,14 +265,22 @@ export default function NewJob() {
       >
         <ContentContainer scrollable={false}>
           <Container>
-            <HStack className="w-full gap-2">
-              <Button className="flex-1 py-3">
-                <ButtonText className="font-medium">Lưu</ButtonText>
-              </Button>
-              <Button variant="outline" className="flex-1 py-3">
-                <ButtonText className="font-medium">Huỷ</ButtonText>
-              </Button>
-            </HStack>
+            <VStack className="gap-2">
+              <HStack className="w-full gap-2">
+                <Button className="flex-1 py-3">
+                  <ButtonText className="font-medium">Lưu</ButtonText>
+                </Button>
+                <Button variant="outline" className="flex-1 py-3">
+                  <ButtonText className="font-medium">Huỷ</ButtonText>
+                </Button>
+              </HStack>
+              <HStack className="justify-center">
+                <ConfirmDeleteButton
+                  // onConfirm={onDelete}
+                  message="Bạn có chắc chắn muốn xóa công việc này?"
+                />
+              </HStack>
+            </VStack>
           </Container>
         </ContentContainer>
       </View>

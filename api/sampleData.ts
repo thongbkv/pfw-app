@@ -443,3 +443,90 @@ export const userImportData = [
     createdAt: '22/11/2024 08:00',
   },
 ]
+
+export const checkinData: any = [
+  {
+    title: "Ngày 10-12-2024",
+    data: [
+      {
+        fullname: 'Minh Trang',
+        username: 'trangvm',
+        roles: [
+          'Digman',
+          'Salesman',
+          'Leader'
+        ],
+        type: 'office',
+        checkInTime: '08:10',
+        checkout: '17:36',
+        workCount: 1
+      },
+      {
+        fullname: 'Minh Trang',
+        username: 'trangvm',
+        roles: [
+          'Digman',
+          'Salesman',
+          'Leader'
+        ],
+        type: 'remote',
+        checkInTime: '08:10',
+        checkout: '17:36',
+        workCount: 1
+      },
+      {
+        fullname: 'Minh Trang',
+        username: 'trangvm',
+        roles: [
+          'Digman',
+          'Salesman',
+          'Leader'
+        ],
+        type: 'offline',
+        reason: 'Bận việc gia đình'
+      },
+    ]
+  },
+  {
+    title: "Ngày 10-12-2024",
+    data: [
+      {
+        fullname: 'Minh Trang',
+        username: 'trangvm',
+        roles: [
+          'Digman',
+          'Salesman',
+          'Leader'
+        ],
+        type: 'office',
+        checkInTime: '08:10',
+        checkoutTime: '17:36',
+        workCount: 1
+      },
+      {
+        fullname: 'Minh Trang',
+        username: 'trangvm',
+        roles: [
+          'Digman',
+          'Salesman',
+          'Leader'
+        ],
+        type: 'remote',
+        checkInTime: '08:10',
+        checkoutTime: '17:36',
+        workCount: 1
+      },
+      {
+        fullname: 'Minh Trang',
+        username: 'trangvm',
+        roles: [
+          'Digman',
+          'Salesman',
+          'Leader'
+        ],
+        type: 'offline',
+        reason: 'Bận việc gia đình'
+      },
+    ]
+  }
+]

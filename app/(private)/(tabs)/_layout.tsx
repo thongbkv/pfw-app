@@ -54,7 +54,12 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen name="rooms" />
-      <Tabs.Screen name="checkin" />
+      <Tabs.Screen name="checkin"
+        options={{
+          ...(headerOptions as any),
+          headerTitle: "Chấm công",
+        }}
+      />
       <Tabs.Screen name="more" options={{ headerShown: false }} />
     </Tabs>
   );
@@ -193,7 +198,7 @@ const moreMenuData: {
   {
     title: "Công việc",
     menus: [
-      { icon: "tabJob", name: "Danh sách công việc", to: "/" },
+      { icon: "tabJob", name: "Danh sách công việc", to: "/(private)/(tabs)/jobs" },
       {
         icon: "reminder",
         name: "Danh sách nhắc lịch",
@@ -219,7 +224,7 @@ const moreMenuData: {
     title: "Nhân viên",
     menus: [
       { icon: "myAccount", name: "Tài khoản của tôi", to: "/" },
-      { icon: "tabCheckin", name: "Chấm công", to: "/" },
+      { icon: "tabCheckin", name: "Chấm công", to: "/(private)/(tabs)/checkin" },
       { icon: "staff", name: "Danh sách nhân viên", to: "/(private)/(tabs)/more/staff-list" },
       { icon: "kpi", name: "DS Chỉ tiêu (KPIs)", to: "/(private)/(tabs)/more/kpi-list" },
       { icon: "groupUser", name: "Danh sách nhóm", to: "/(private)/(tabs)/more/group-list" },

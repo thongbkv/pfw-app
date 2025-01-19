@@ -2,6 +2,7 @@ import { GestureResponderEvent, TouchableOpacity, View } from "react-native";
 import CommonSheet, { CommonSheetProps } from "./CommonSheet";
 import { HStack, SvgIcon, VStack, Text, Button, ButtonText } from "./ui";
 import { Colors } from "@/constants/Colors";
+import Container from "./commons/Container";
 
 export default function CommonActionSheet(props: CommonSheetProps & {
   icon?: string;
@@ -27,9 +28,11 @@ export default function CommonActionSheet(props: CommonSheetProps & {
 
         { children }
 
-        {!!actionContent && <Button disabled={disabledAction} onPress={props.onActionPress} className="mt-3" action={disabledAction ? 'disabled' : (actionType || "primary")}>
-          <ButtonText>{ actionContent }</ButtonText>
-        </Button>}
+        <Container>
+          {!!actionContent && <Button disabled={disabledAction} onPress={props.onActionPress} className="mt-3" action={disabledAction ? 'disabled' : (actionType || "primary")}>
+            <ButtonText>{ actionContent }</ButtonText>
+          </Button>}
+        </Container>
       </VStack>
     </CommonSheet>
   )

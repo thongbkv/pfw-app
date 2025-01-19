@@ -330,4 +330,19 @@ const icons: {
   location: {
     default: require('./icons/location.svg').default,
   },
+  badgeCountP: {
+    default: require('./icons/badge-count-p.svg').default,
+  },
+  badgeCountH: {
+    default: require('./icons/badge-count-h.svg').default,
+  },
+  badgeCountX: {
+    default: require('./icons/badge-count-x.svg').default,
+  },
+  badgeCountCheckin: {
+    default: require('./icons/badge-count-checkin.svg').default,
+  },
+  badgeCountStaff: {
+    default: require('./icons/badge-count-staff.svg').default,
+  },
 }

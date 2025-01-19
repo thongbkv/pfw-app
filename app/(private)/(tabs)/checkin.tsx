@@ -1,5 +1,5 @@
-import { Text } from '@/components/ui'
+import CheckInList from '@/components/checkin/CheckInList'
 
 export default function () {
-  return <Text>check in screen</Text>
+  return <CheckInList/>
 }

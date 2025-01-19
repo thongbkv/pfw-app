@@ -198,7 +198,7 @@ export default function (props: Props) {
         <Text className="text-primary-0 font-medium text-base">{title}</Text>
       }
     >
-      <View className="h-[60vh]">
+      <View>
         <VStack className="gap-6">
           <MapView
             style={{

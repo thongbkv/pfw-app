@@ -1,4 +1,4 @@
-import { Button, ButtonText, SvgIcon } from '@/components/ui';
+import { Button, ButtonText, Text, SvgIcon } from '@/components/ui';
 import * as WebBrowser from 'expo-web-browser';
 import React from 'react';
 import { useState } from 'react';
@@ -7,6 +7,7 @@ import { PHONE_REGEX } from '@/constants'
 import dayjs, { Dayjs } from 'dayjs';
 import { DATE_FORMAT } from '@/constants/formats';
 import * as Clipboard from 'expo-clipboard';
+import CommonActionSheet from '@/components/CommonActionSheet';
 const _ = require('lodash');
 
 /**
@@ -257,4 +258,27 @@ export const validateEmail = (email: string) => {
 
 export const copyToClipboard = async (text: string) => {
   await Clipboard.setStringAsync(text);
+};
+
+export const ConfirmDeleteButton = (props: { onConfirm?: () => void; message?: string, triggerLabel?: string }) => {
+  const { message, onConfirm, triggerLabel } = props;
+  const [show, setShow] = useState(false)
+
+  return (
+    <>
+      <Button className="py-3" variant="link" onPress={() => setShow(true)}>
+        <ButtonText className="underline font-medium text-error-0">{triggerLabel || 'Xoá'}</ButtonText>
+      </Button>
+      <CommonActionSheet
+        actionType="negative"
+        icon={"redTrash"}
+        isOpen={show}
+        onClose={() => setShow(false)}
+        actionContent={triggerLabel || 'Xoá'}
+        onActionPress={onConfirm}
+      >
+        <Text>{message}</Text>
+      </CommonActionSheet>
+    </>
+  );
 };

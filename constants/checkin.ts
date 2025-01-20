@@ -12,3 +12,18 @@ export const checkinTypes: any = {
     color: '#EF6A85'
   }
 }
+
+export const checkinKinds: any = {
+  checkin: {
+    name: 'Check-in',
+    color: '#2AC6C5'
+  },
+  checkout: {
+    name: 'Check-out',
+    color: '#00597F'
+  },
+  offline: {
+    name: 'Nghỉ phép',
+    color: '#EF6A85'
+  }
+}

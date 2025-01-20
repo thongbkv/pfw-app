@@ -35,6 +35,7 @@ type FormInputProps = {
   uninline?: boolean;
   allowShowTextPassword?: boolean;
   bgColor?: string;
+  multiline?: boolean;
 };
 
 export default function FormInput(props: FormInputProps) {
@@ -58,6 +59,7 @@ export default function FormInput(props: FormInputProps) {
     uninline,
     allowShowTextPassword,
     bgColor,
+    multiline,
   } = props;
   const [value, setValue] = useState<any>(givenValue);
   const [showPassword, setShowPassword] = useState(false);
@@ -138,6 +140,7 @@ export default function FormInput(props: FormInputProps) {
           >
             {!!leftSlot && <InputSlot className="ml-3">{leftSlot}</InputSlot>}
             <InputField
+              multiline={multiline}
               inputMode={inputMode}
               keyboardType={keyboardType}
               type={showPassword ? 'text' : type}

@@ -121,6 +121,13 @@ export default function RootLayout() {
             ...headerOptions,
           }}
         />
+        <Stack.Screen
+          name="new-checkin"
+          options={{
+            title: "Chấm công",
+            ...headerOptions,
+          }}
+        />
       </Stack>
     </AppProvider>
   );

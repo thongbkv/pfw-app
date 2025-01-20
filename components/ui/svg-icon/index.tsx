@@ -345,4 +345,10 @@ const icons: {
   badgeCountStaff: {
     default: require('./icons/badge-count-staff.svg').default,
   },
+  badgeCountJob: {
+    default: require('./icons/badge-count-job.svg').default,
+  },
+  newCheckin: {
+    default: require('./icons/new-checkin.svg').default,
+  },
 }

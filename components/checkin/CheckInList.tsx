@@ -145,7 +145,7 @@ const CountBadge = (props: {
 
   return (
     <HStack
-      className="py-3 pr-3 flex-1 rounded-lg"
+      className="py-3 pr-3 flex-1 items-center rounded-lg"
       style={{
         backgroundColor: bgColor,
       }}
@@ -172,11 +172,54 @@ const CheckInTab = () => {
       <Button
         action="secondary"
         className="flex-1"
-        onPress={() => router.navigate("/(private)/new-kpi")}
+        onPress={() => router.navigate("/(private)/new-checkin")}
       >
         <ButtonText>Chấm công</ButtonText>
-        <SvgIcon name="kpiBold" width={20} height={20} color={"white"} />
+        <SvgIcon name="newCheckin" width={20} height={20} color={"white"} />
       </Button>
+      <VStack className="gap-2">
+        <HStack className="gap-2">
+          <CountBadge
+            text={"Tổng ngày công"}
+            metric={"22"}
+            color={"#00597F"}
+            bgColor={"#CCD6DA4D"}
+            icon={"badgeCountJob"}
+          />
+        </HStack>
+        <HStack className="gap-2">
+          <CountBadge
+            text={"Tổng ngày công chuẩn"}
+            metric={"26"}
+            color={"#00597F"}
+            bgColor={"#CCD6DA4D"}
+            icon={"badgeCountCheckin"}
+          />
+          <CountBadge
+            text={"Ngày công tại công ty (X)"}
+            metric={"50"}
+            color={"#356DF1"}
+            bgColor={"#EBF5FF"}
+            icon={"badgeCountX"}
+          />
+        </HStack>
+        <HStack className="gap-2">
+          <CountBadge
+            text={"Ngày công làm từ xa (H)"}
+            metric={"60"}
+            color={"#FF971A"}
+            bgColor={"#FFF7ED"}
+            icon={"badgeCountH"}
+          />
+          <CountBadge
+            text={"Ngày nghỉ phép (P)"}
+            metric={"60"}
+            color={"#EF6A85"}
+            bgColor={"#FFF3FC"}
+            icon={"badgeCountP"}
+          />
+        </HStack>
+      </VStack>
     </VStack>
   );
 };

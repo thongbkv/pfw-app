@@ -1,4 +1,10 @@
-import { ScrollView, SectionList, TouchableOpacity, View } from "react-native";
+import {
+  Platform,
+  ScrollView,
+  SectionList,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import SafeContainer from "../commons/SafeContainer";
 import ContentContainer from "../ContentContainer";
 import {
@@ -40,6 +46,12 @@ import FormDate from "../FormDate";
 import { Image } from "expo-image";
 import { checkinTypes } from "@/constants/checkin";
 import { XDivider } from "../Divider";
+import {
+  daysOfWeek,
+  generateDaysInMonth,
+} from "../ui/date-range-input/DateRangePicker";
+import dayjs from "dayjs";
+import { DATE_FORMAT } from "@/constants/formats";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({});
@@ -72,7 +84,7 @@ export default function (props: any) {
             </VStack>
           </Container>
           <View className="bg-white">
-            <Container className="pt-3">
+            <Container className="pt-3 pb-6">
               <VStack className="gap-6">
                 <HStack className="gap-2 mb-3">
                   <TouchableOpacity
@@ -166,6 +178,71 @@ const CountBadge = (props: {
   );
 };
 
+const Calendar = () => {
+  const today = dayjs();
+  const data = generateDaysInMonth(today);
+  const todayStr = today.format(DATE_FORMAT);
+
+  return (
+    <View className="box-border flex-row flex-wrap justify-start">
+      {daysOfWeek.map((day) => (
+        <View
+          key={day}
+          style={{
+            flexBasis: "14.285%",
+            backgroundColor: '#E7EDEF',
+            paddingVertical: 8
+          }}
+        >
+          <Text className="text-center">{day}</Text>
+        </View>
+      ))}
+
+      {data?.days.map((day, index) => (
+        <Day
+          key={index}
+          isToday={todayStr === day.dayValue && day.month === data.monthStr}
+          month={data.monthStr}
+          day={day}
+        />
+      ))}
+    </View>
+  );
+};
+
+const Day = (props: {
+  isToday: boolean;
+  month: string;
+  day: { day: number; month: string; dayValue: string };
+}) => {
+  const { day, month, isToday } = props;
+  return (
+    <View
+      style={{
+        paddingVertical: 8,
+        marginTop: 5,
+        flexBasis: "14.285%",
+        borderWidth: isToday ? 1 : 0,
+        borderColor: "#96969E",
+        borderRadius: 8,
+        backgroundColor: isToday ? "#FFF7ED" : "white",
+      }}
+    >
+      <VStack className=" items-center">
+        <Text
+          style={{
+            textAlign: "center",
+            color: day.month !== month ? Colors.default.disableText : "#000",
+          }}
+        >
+          {day.day || ""}
+        </Text>
+        {<Text style={{ color: "#FF971A" }}>{day.month === month && isToday && "0.5H"}</Text>}
+      </VStack>
+    </View>
+  );
+};
+
 const CheckInTab = () => {
   return (
     <VStack className="gap-6">
@@ -177,6 +254,7 @@ const CheckInTab = () => {
         <ButtonText>Chấm công</ButtonText>
         <SvgIcon name="newCheckin" width={20} height={20} color={"white"} />
       </Button>
+      <Calendar />
       <VStack className="gap-2">
         <HStack className="gap-2">
           <CountBadge
@@ -377,6 +455,14 @@ const Item = (props: { item: any }) => {
             <HStack className="gap-3 justify-between">
               <Text className=" text-text-extra text-sm">Lý do</Text>
               <Text className="text-sm">{item.reason}</Text>
+            </HStack>
+            <HStack>
+              <Button action="disabled" className="flex-1 rounded">
+                <SvgIcon name="trash" color={Colors.default.primary} />
+                <ButtonText className="text-primary-0 text-sm font-medium">
+                  Xoá
+                </ButtonText>
+              </Button>
             </HStack>
           </VStack>
         )}

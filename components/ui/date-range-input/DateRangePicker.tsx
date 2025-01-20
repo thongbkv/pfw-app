@@ -15,7 +15,7 @@ import { formatDate } from "@/utils";
 import { Spinner } from "../spinner";
 import { twMerge } from 'tailwind-merge'
 
-const daysOfWeek = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+export const daysOfWeek = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
 let monthHeight: number;
 
 type MonthData = {
@@ -416,7 +416,7 @@ const Day = (props: {
 const buildDate = (day: number, monthStr: string) =>
   `${String(day).padStart(2, "0")}/${monthStr}`;
 
-const generateDaysInMonth = (month: Dayjs) => {
+export const generateDaysInMonth = (month: Dayjs) => {
   const startOfMonth = month.startOf("month").day();
   const endOfMonth = month.endOf("month").day();
   const daysInMonth = month.daysInMonth();

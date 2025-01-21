@@ -1,4 +1,5 @@
 import { jobData, mediaData, reactData, staffs } from "@/api/sampleData";
+import DropdownSelect from "@/components/commons/DropdownSelect";
 import { XDivider } from "@/components/Divider";
 import FormSelect from "@/components/FormSelect";
 import Carousel from "@/components/gallery/Carousel";
@@ -24,16 +25,17 @@ import {
   ChevronDownIcon,
   AccordionContent,
   AccordionContentText,
+  Input,
 } from "@/components/ui";
 import { Colors } from "@/constants/Colors";
 import { JobTypes } from "@/constants/job";
 import { opportunityLevels } from "@/constants/opportunity";
 import { StaffStatuses } from "@/constants/staff";
-import { UserStatuses } from "@/constants/user";
+import { UserLevels, UserSources, UserStatuses } from "@/constants/user";
 import { useState } from "react";
 import { SectionList, TouchableOpacity, View } from "react-native";
 
-export const InfoTab = () => {
+export const InfoTab = (props: {type: 'user' | 'staff'}) => {
   return (
     <VStack className="w-full gap-6">
       <HStack className="gap-2 items-center">
@@ -86,6 +88,56 @@ export const InfoTab = () => {
           </AccordionHeader>
           <AccordionContent>
             <VStack className="gap-2">
+              {props.type === 'user' && <HStack className="gap-3 items-center">
+                <Text className="flex-1 text-text-extra text-sm">Nguồn</Text>
+                <View className="flex-1">
+                  <CustomSelect
+                    selected={UserSources["goiHotline"]}
+                    selections={Object.keys(UserSources).map((key) => ({
+                      name: UserSources[key].name,
+                      value: key,
+                    }))}
+                    triggerOptions={{
+                      bgColor: '#E7EDEF'
+                    }}
+                    onSelect={() => {}}
+                  />
+                </View>
+              </HStack>}
+              {props.type === 'user' && <HStack className="gap-3 items-center">
+                <Text className="flex-1 text-text-extra text-sm">Giai đoạn</Text>
+                <View className="flex-1">
+                  <CustomSelect
+                    selected={UserLevels["quanTam"]}
+                    selections={Object.keys(UserLevels).map((key) => ({
+                      name: UserLevels[key].name,
+                      value: key,
+                      color: UserLevels[key].color
+                    }))}
+                    triggerOptions={{
+                      bgColor: '#EBF5FF'
+                    }}
+                    onSelect={() => {}}
+                  />
+                </View>
+              </HStack>}
+              {props.type === 'user' && <HStack className="gap-3 items-center">
+                <Text className="flex-1 text-text-extra text-sm">Trạng thái</Text>
+                <View className="flex-1">
+                  <CustomSelect
+                    selected={UserStatuses["chuaLienHeDuoc"]}
+                    selections={Object.keys(UserStatuses).map((key) => ({
+                      name: UserStatuses[key].name,
+                      value: key,
+                      color: UserStatuses[key].color
+                    }))}
+                    triggerOptions={{
+                      bgColor: '#FFF7ED'
+                    }}
+                    onSelect={() => {}}
+                  />
+                </View>
+              </HStack>}
               <HStack className="gap-3">
                 <Text className="flex-1 text-text-extra text-sm">
                   Tên đăng nhập
@@ -101,7 +153,7 @@ export const InfoTab = () => {
                   Trạng thái hoạt động
                 </Text>
                 <Text
-                  className=" flex-1 text-sm"
+                  className=" flex-1 text-sm font-medium"
                   style={{ color: StaffStatuses.hoatDong.color }}
                 >
                   {StaffStatuses.hoatDong.name}
@@ -227,3 +279,60 @@ export const InfoTab = () => {
     </VStack>
   );
 };
+
+function CustomSelect(props: {
+  selected: { name: string; value: string; color?: string };
+  selections: { name: string; value: string; color?: string }[];
+  onSelect: (selected: any) => any;
+  className?: string;
+  menuAutoWidth?: boolean;
+  showActiveTrigger?: boolean;
+  textClassName?: string;
+  triggerOptions?: {
+    textClassName?: string;
+    bgColor?: string;
+  };
+}) {
+  const {
+    selected,
+    onSelect,
+    selections,
+    menuAutoWidth,
+    triggerOptions,
+    textClassName,
+    showActiveTrigger,
+  } = props;
+
+  return (
+    <DropdownSelect
+      items={selections}
+      clearable={false}
+      onSelect={onSelect}
+      textClassName={textClassName}
+      showBackdrop={true}
+      menuAutoWidth={menuAutoWidth}
+      showActiveTrigger={showActiveTrigger}
+      trigger={({ containerProps }) => (
+        <Input {...containerProps} className="border-0">
+          <HStack
+            className={"justify-between rounded-xl items-center p-2"}
+            style={{
+              backgroundColor: triggerOptions?.bgColor,
+            }}
+          >
+            <Text
+              className={"text-sm text-white font-medium"}
+              style={{ color: selected?.color || Colors.default.text }}
+            >
+              {selected?.name}
+            </Text>
+            <SvgIcon name="dropdown" color={selected?.color || Colors.default.text} />
+          </HStack>
+        </Input>
+      )}
+      renderIcon={({ item }) => (
+        item.color && <SvgIcon name="dot" color={item.color} />
+      )}
+    />
+  );
+}

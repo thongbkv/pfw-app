@@ -252,6 +252,7 @@ const OpportunityMenu = (props: {
     {
       name: "Xem cơ hội",
       icon: "eye",
+      to: '/(private)/detail-opportunity'
     },
     {
       name: "Duyệt",

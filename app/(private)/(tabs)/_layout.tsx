@@ -53,7 +53,13 @@ export default function TabLayout() {
           headerTitle: "Danh sách công việc",
         }}
       />
-      <Tabs.Screen name="rooms" />
+      <Tabs.Screen
+        name="rooms"
+        options={{
+          ...(headerOptions as any),
+          headerTitle: "Danh sách phòng",
+        }}
+      />
       <Tabs.Screen name="checkin"
         options={{
           ...(headerOptions as any),

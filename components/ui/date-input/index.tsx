@@ -62,7 +62,7 @@ export const DateInput = (props: DateInputProps) => {
           isDisabled
           style={{
             backgroundColor: bgColor || Colors.default.bg1,
-            borderWidth: value?.length ? 1 : 0,
+            borderWidth: !isDisabled && value?.length ? 1 : 0,
             borderColor:
               isInvalid
                 ? Colors.default.error
@@ -77,7 +77,7 @@ export const DateInput = (props: DateInputProps) => {
           <InputField
             onPress={() => setShowModal(true)}
             type={"text"}
-            className={twMerge("text-base-color text-sm", props.className)}
+            className={twMerge(" text-sm", isDisabled ? "text-disabled-text" : "text-base-color", props.className)}
             placeholderClassName="text-base"
             onFocus={() => setShowModal(true)}
             placeholder={placeholder || '--'}

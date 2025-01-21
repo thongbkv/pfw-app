@@ -1,21 +1,24 @@
 {
   "expo": {
-    "name": "phongtotfw",
+    "name": "Phòngtốt for Work",
     "slug": "phongtotfw",
-    "version": "1.0.0",
+    "version": "2.25.0121",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "myapp",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.phongtot.forwork",
+      "buildNumber": "2"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
-      }
+      },
+      "package": "com.phongtot.forwork"
     },
     "web": {
       "bundler": "metro",
@@ -36,6 +39,14 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "ac48f4d2-a7ba-492b-ab55-b10021d58adb"
+      }
     }
   }
 }

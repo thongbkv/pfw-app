@@ -47,6 +47,8 @@ type CarouselProps = {
   activeMediaIndex?: null | number;
   disabledControl?: boolean;
   data: { uri: string; type: "image" | "video" }[];
+  rightActionIcon?: string;
+  onRightActionPress?: (image: {uri: string; type: "image" | "video" }) => void;
 };
 
 export default function Carousel(props: CarouselProps) {
@@ -57,6 +59,8 @@ export default function Carousel(props: CarouselProps) {
     activeMediaIndex,
     data,
     disabledControl,
+    rightActionIcon,
+    onRightActionPress,
   } = props;
   const [currentIndex, setCurrentIndex] = useState(activeMediaIndex || 0);
   const refScrollView = useRef<ScrollView>(null);
@@ -168,10 +172,29 @@ export default function Carousel(props: CarouselProps) {
         <TouchableOpacity
           onPress={onClose}
           className={`absolute`}
-          style={{ left: headerPosition.rightButton.x, top: headerPosition.rightButton.y }}
+          style={{
+            left: rightActionIcon
+              ? headerPosition.leftButton.x
+              : headerPosition.rightButton.x,
+            top: rightActionIcon
+              ? headerPosition.leftButton.y
+              : headerPosition.rightButton.y,
+          }}
         >
           <SvgIcon width={28} height={28} name={"close"} color={"white"} />
         </TouchableOpacity>
+        {rightActionIcon && (
+          <TouchableOpacity
+            onPress={() => onRightActionPress?.(data[currentIndex])}
+            className={`absolute`}
+            style={{
+              left: headerPosition.rightButton.x,
+              top: headerPosition.rightButton.y,
+            }}
+          >
+            <SvgIcon width={28} height={28} name={rightActionIcon} color={"white"} />
+          </TouchableOpacity>
+        )}
         {!disabledControl && (
           <ModalFooter className="bg-primary-0 pb-6">
             <HStack className="">

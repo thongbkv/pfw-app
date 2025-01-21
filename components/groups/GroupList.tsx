@@ -117,6 +117,7 @@ const GroupItem = (props: { item: any }) => {
           <TouchableOpacity>
             <SvgIcon
               name="edit"
+              color={Colors.default.primary}
               onPress={navigateToDetail}
             />
           </TouchableOpacity>

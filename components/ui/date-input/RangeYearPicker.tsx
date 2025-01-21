@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 
-import { COLOR } from "@/constants/Colors";
+import { Colors } from "@/constants/Colors";
 import { SvgIcon, SvgIconButton } from "../svg-icon";
 import { VStack } from "../vstack";
 import { Text } from "../text";
@@ -55,12 +55,12 @@ const YearSetPicker = (props: YearPickerFormProps) => {
       <HStack className="justify-between">
         <SvgIconButton
           name="arrowLeft"
-          color={COLOR.primary}
+          color={Colors.default.primary}
           onPress={() => changeYearSetPage(-1)}
         />
         <SvgIconButton
           name="arrowRight"
-          color={COLOR.primary}
+          color={Colors.default.primary}
           onPress={() => changeYearSetPage(1)}
         />
       </HStack>
@@ -81,7 +81,7 @@ const YearSetPicker = (props: YearPickerFormProps) => {
                 className="rounded-full p-3"
                 style={{
                   backgroundColor:
-                    yearSet === selectedYearSet ? COLOR.primary : "transparent",
+                    yearSet === selectedYearSet ? Colors.default.primary : "transparent",
                 }}
                 onPress={() => handlePick(yearSet)}
               >

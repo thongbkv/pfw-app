@@ -12,6 +12,7 @@ import { UserStatuses } from "@/constants/user";
 import { useState } from "react";
 import { SectionList, TouchableOpacity, View } from "react-native";
 import { Item } from "./ReactTab";
+import { router } from "expo-router";
 
 export const JobTab = () => {
   const [openCarousel, setOpenCarousel] = useState<any>(null);
@@ -24,7 +25,7 @@ export const JobTab = () => {
       </HStack>
       <Button
         action="secondary"
-        // onPress={() => router.navigate("/(private)/new-user")}
+        onPress={() => router.navigate("/(private)/new-job")}
       >
         <ButtonText>Tạo công việc</ButtonText>
         <SvgIcon name="jobAdd" color={"white"} />

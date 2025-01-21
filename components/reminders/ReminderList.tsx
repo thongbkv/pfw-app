@@ -394,7 +394,7 @@ export function StatusSelect(props: {
               backgroundColor: status.color,
             }}
           >
-            <Text className="text-sm text-white">{status.name}</Text>
+            <Text className="text-sm text-white font-medium">{status.name}</Text>
             <SvgIcon name="dropdown" color={"white"} />
           </HStack>
         </Input>

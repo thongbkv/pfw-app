@@ -351,4 +351,40 @@ const icons: {
   newCheckin: {
     default: require('./icons/new-checkin.svg').default,
   },
+  dot1: {
+    default: require('./icons/dot-1.svg').default,
+  },
+  advanceFilter: {
+    default: require('./icons/advance-filter.svg').default,
+  },
+  roomFilled: {
+    default: require('./icons/room-filled.svg').default,
+  },
+  commission: {
+    default: require('./icons/commission.svg').default,
+  },
+  share: {
+    default: require('./icons/share.svg').default,
+  },
+  map: {
+    default: require('./icons/map.svg').default,
+  },
+  browser: {
+    default: require('./icons/browser2.svg').default,
+  },
+  up: {
+    default: require('./icons/up.svg').default,
+  },
+  no: {
+    default: require('./icons/no.svg').default,
+  },
+  checked: {
+    default: require('./icons/checked.svg').default,
+  },
+  download: {
+    default: require('./icons/download.svg').default,
+  },
+  maxUser: {
+    default: require('./icons/max-user.svg').default,
+  },
 }

@@ -329,7 +329,7 @@ const RevItem = (props: { item: any }) => {
             </Text>
             <Text className="flex-1 text-sm">{item.paymentMethodName}</Text>
           </HStack>
-          <HStack className="items-center gap-3">
+          <HStack className=" gap-3">
             <Text className="w-1/3 text-text-extra text-sm">
               Ghi chú tiền thu
             </Text>
@@ -412,12 +412,12 @@ const RevMenu = (props: {
     {
       name: "Tạo cơ hội",
       icon: "starAdd",
-      to: "/(private)/match-code-price",
+      to: "/(private)/new-opportunity",
     },
     {
       name: "Sửa",
       icon: "edit",
-      to: "/(private)/new-opportunity",
+      to: "/(private)/new-revenue",
     },
 
     {

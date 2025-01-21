@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 
-import { COLOR } from "@/constants/Colors";
+import { Colors } from "@/constants/Colors";
 import { SvgIcon, SvgIconButton } from "../svg-icon";
 import { VStack } from "../vstack";
 import { Text } from "../text";
@@ -67,17 +67,17 @@ const YearPicker = (props: YearPickerFormProps) => {
       <HStack className="justify-between">
         <Button variant="link" onPress={() => setShowModal(true)}>
           <ButtonText className="text-primary">{yearSet}</ButtonText>
-          <SvgIcon name="dropdown" color={COLOR.primary} />
+          <SvgIcon name="dropdown" color={Colors.default.primary} />
         </Button>
         <HStack>
           <SvgIconButton
             name="arrowLeft"
-            color={COLOR.primary}
+            color={Colors.default.primary}
             onPress={() => changeYearSet(-1)}
           />
           <SvgIconButton
             name="arrowRight"
-            color={COLOR.primary}
+            color={Colors.default.primary}
             onPress={() => changeYearSet(1)}
           />
         </HStack>
@@ -100,7 +100,7 @@ const YearPicker = (props: YearPickerFormProps) => {
                 style={{
                   backgroundColor:
                     year === selectedYear.year()
-                      ? COLOR.primary
+                      ? Colors.default.primary
                       : "transparent",
                 }}
                 onPress={() => handlePick(year, index)}
@@ -108,7 +108,7 @@ const YearPicker = (props: YearPickerFormProps) => {
                 <Text
                   style={{
                     textAlign: "center",
-                    color: index === 11 ? COLOR.disableText : (year === selectedYear.year() ? "#fff" : "#000"),
+                    color: index === 11 ? Colors.default.disableText : (year === selectedYear.year() ? "#fff" : "#000"),
                   }}
                 >
                   {year}

@@ -147,7 +147,7 @@ export default function FormInput(props: FormInputProps) {
               style={inputStyle}
               className={twMerge(
                 "text-sm",
-                isDisabled ? "text-text-extra" : "text-base-color",
+                isDisabled ? "text-disabled-text" : "text-base-color",
                 props.inputClassName
               )}
               value={givenType === "number" ? numberFormat(value) : value}

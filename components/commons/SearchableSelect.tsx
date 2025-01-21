@@ -97,7 +97,7 @@ const SearchInput = forwardRef(
       showValue,
       inputBackgroundColor,
     } = props;
-    const { containerProps, selected, showClear, clearButton, onTextSearch } =
+    const { containerProps, selected, showClear, clearButton, isDisabled, onTextSearch } =
       props.state;
 
     const backgroundColor = !showValue
@@ -110,7 +110,7 @@ const SearchInput = forwardRef(
       <Input
         {...containerProps}
         style={{
-          borderWidth: selected ? 1 : 0,
+          borderWidth: !isDisabled && selected ? 1 : 0,
           borderColor:
             showValue && selected
               ? props.selectedBorderColor || Colors.default.base
@@ -122,19 +122,19 @@ const SearchInput = forwardRef(
         }}
         className={twMerge(`rounded-xl px-3 text-sm h-fit w-full`, props.className)}
       >
-        <InputSlot>
+        {!isDisabled && <InputSlot>
           <SvgIcon name="search" color={Colors.default.primary} />
-        </InputSlot>
+        </InputSlot>}
 
         <InputField
           value={showValue ? (selected?.name ?? "") : undefined}
           editable={!disabled}
           autoFocus={autoFocus}
           pointerEvents={disabled ? "none" : "auto"}
-          className={twMerge("py-0 text-sm", props.inputFieldClassName)}
+          className={twMerge("py-0 text-sm", isDisabled ? "px-0" : "", props.inputFieldClassName)}
           style={{
-            color: Colors.default.text,
-            lineHeight: 0
+            color: isDisabled ? Colors.default.disableText : Colors.default.text,
+            lineHeight: 0,
           }}
           scrollEnabled={true}
           inputMode="search"
@@ -145,10 +145,10 @@ const SearchInput = forwardRef(
           onChangeText={onTextSearch}
         />
         <HStack className="gap-2">
-          {showClear && showValue && clearButton}
-          <InputSlot>
+          {!isDisabled && showClear && showValue && clearButton}
+          {!isDisabled && <InputSlot>
             <SvgIcon name="dropdown" color={Colors.default.primary} />
-          </InputSlot>
+          </InputSlot>}
         </HStack>
       </Input>
     );

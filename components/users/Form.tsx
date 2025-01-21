@@ -300,25 +300,6 @@ export default function UserForm(props: { type: "tenant" | "staff" }) {
                     setItem(newItem);
                   }}
                 />
-                <FormSelect
-                  label="Nguồn"
-                  selections={Object.keys(UserSources).map((key) => {
-                    return {
-                      value: key,
-                      name: UserSources[key].name,
-                    };
-                  })}
-                  value={item.source}
-                  placeholder="Chọn nguồn"
-                  clearable
-                  onChange={(selected) => {
-                    const newItem = {
-                      ...item,
-                      source: selected?.value,
-                    };
-                    setItem(newItem);
-                  }}
-                />
               </VStack>
             </Container>
           </CommonAccordion>

@@ -2,6 +2,7 @@ import Container from '@/components/commons/Container'
 import SafeContainer from '@/components/commons/SafeContainer'
 import { Avatar, AvatarImage, HStack, SvgIcon, Text, VStack } from '@/components/ui'
 import AlertBadge from '@/components/ui/alert-badge'
+import { router } from 'expo-router'
 import { FlatList, ScrollView, TouchableOpacity, View } from 'react-native'
 
 export default function () {
@@ -50,13 +51,13 @@ const HomeHeader = () => {
           </HStack>
         </VStack>
 
-        <View>
+        <TouchableOpacity onPress={() => router.navigate("/notifications")}>
           <SvgIcon name='notification'/>
           <AlertBadge
             number={99}
             offsetX={30}
           />
-        </View>
+        </TouchableOpacity>
       </HStack>
     </Container>
   )

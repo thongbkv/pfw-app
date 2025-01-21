@@ -1,0 +1,25 @@
+{
+  "cli": {
+    "version": ">= 10.2.1"
+  },
+"build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal"
+    },
+    "preview": {
+      "android": {
+        "buildType": "apk"
+      },
+      "distribution": "internal"
+    },
+    "production": {
+      "env": {
+        "NODE_OPTIONS": "--max-old-space-size=4096"
+      }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}

@@ -8,13 +8,13 @@ import { OpportunityTab } from "./OpportunityTab";
 import { InfoTab } from "./InfoTab";
 import { useState } from "react";
 
-export default function () {
+export default function (props: {type: 'user'  | 'staff'}) {
   const [activeTab, setActiveTab] = useState("tacDong");
   const TabComponent = TabComponents[activeTab];
   return (
     <VStack className="w-full max-w-[840px] mx-auto px-4 gap-6 py-6 bg-white">
       <Tabs activeTab={activeTab} onChangeTab={(tab) => setActiveTab(tab)} />
-      {TabComponent && <TabComponent key={activeTab} />}
+      {TabComponent && <TabComponent {...props} key={activeTab} />}
     </VStack>
   );
 }

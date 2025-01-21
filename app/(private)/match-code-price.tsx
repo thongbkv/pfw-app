@@ -66,7 +66,7 @@ export default function MatchCodePrice() {
       <ContentContainer>
         <VStack className="gap-6">
           <CommonAccordion title={"Thông tin cơ hội & mã tiền thu"}>
-            <Container>
+            <Container className="pt-3 pb-6">
               <VStack className="gap-6">
                 <FormInput label="Mã cơ hội" isDisabled value={"CH000102"} />
                 <FormInput
@@ -80,6 +80,7 @@ export default function MatchCodePrice() {
                   label="Giá trị tiền thu"
                   value={3800000}
                   className="flex-1"
+                  isDisabled
                   type="number"
                   rightSlot={
                     <SvgIcon name="vnd" color={Colors.default.disableText} />

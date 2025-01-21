@@ -1,5 +1,5 @@
-import { Text } from '@/components/ui'
+import RoomList from '@/components/room/RoomList'
 
 export default function () {
-  return <Text>room screen</Text>
+  return <RoomList/>
 }

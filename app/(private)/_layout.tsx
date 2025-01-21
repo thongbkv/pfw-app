@@ -87,6 +87,13 @@ export default function RootLayout() {
           }}
         />
         <Stack.Screen
+          name="detail-opportunity"
+          options={{
+            title: "Chi tiết cơ hội",
+            ...headerOptions,
+          }}
+        />
+        <Stack.Screen
           name="match-code-price"
           options={{
             title: "Khớp/sửa mã tiền thu",
@@ -125,6 +132,13 @@ export default function RootLayout() {
           name="new-checkin"
           options={{
             title: "Chấm công",
+            ...headerOptions,
+          }}
+        />
+        <Stack.Screen
+          name="detail-room"
+          options={{
+            title: "Chi tiết phòng",
             ...headerOptions,
           }}
         />

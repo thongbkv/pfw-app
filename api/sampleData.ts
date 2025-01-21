@@ -306,6 +306,16 @@ export const mediaData: { type: "video" | "image"; uri: string }[] = [
   { type: "image", uri: require("/assets/images/screen-shot-3.png") },
 ];
 
+export const mediaData2: { type: "video" | "image"; uri: string }[] = [
+  { type: "image", uri: require("/assets/images/room-1.png") },
+  { type: "image", uri: require("/assets/images/room-2.jpeg") },
+  { type: "image", uri: require("/assets/images/room-1.png") },
+  { type: "image", uri: require("/assets/images/room-2.jpeg") },
+  { type: "image", uri: require("/assets/images/room-1.png") },
+  { type: "image", uri: require("/assets/images/room-2.jpeg") },
+  { type: "image", uri: require("/assets/images/room-1.png") },
+];
+
 export const oppData: any = [
   {
     title: "Tháng 10/2024",
@@ -529,4 +539,28 @@ export const checkinData: any = [
       },
     ]
   }
+]
+
+export const roomData: any = [
+  {
+    statusCode: 'trong',
+    statusStr: 'Đang trống',
+    commission: 1000000,
+  },
+  {
+    statusCode: 'sapTrong',
+    statusStr: 'Sắp trống (23/08)',
+    commission: 1000000,
+  },
+  {
+    statusCode: 'dangO',
+    statusStr: 'Đang ở',
+    commission: 1000000,
+  },
+  {
+    statusCode: 'dangCoc',
+    statusStr: 'Đang cọc',
+    commission: 1000000,
+  },
+
 ]

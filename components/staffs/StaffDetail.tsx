@@ -131,7 +131,7 @@ export default function () {
             </View>
           </Container>
 
-          <TabsComponent />
+          <TabsComponent type="staff"/>
         </VStack>
       </ContentContainer>
     </SafeContainer>

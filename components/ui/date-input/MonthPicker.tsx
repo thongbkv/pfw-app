@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { COLOR } from "@/constants/Colors";
+import { Colors } from "@/constants/Colors";
 import { SvgIcon, SvgIconButton } from "../svg-icon";
 import { VStack } from "../vstack";
 import { Text } from "../text";
@@ -42,17 +42,17 @@ const MonthPicker = (props: MonthPickerProps) => {
           <ButtonText className="text-primary">
             {selectedMonth.format("YYYY")}
           </ButtonText>
-          <SvgIcon name="dropdown" color={COLOR.primary} />
+          <SvgIcon name="dropdown" color={Colors.default.primary} />
         </Button>
         <HStack>
           <SvgIconButton
             name="arrowLeft"
-            color={COLOR.primary}
+            color={Colors.default.primary}
             onPress={() => changeYear("decrease")}
           />
           <SvgIconButton
             name="arrowRight"
-            color={COLOR.primary}
+            color={Colors.default.primary}
             onPress={() => changeYear("increase")}
           />
         </HStack>
@@ -75,7 +75,7 @@ const MonthPicker = (props: MonthPickerProps) => {
                 style={{
                   backgroundColor:
                     month === selectedMonth.month() + 1
-                      ? COLOR.primary
+                      ? Colors.default.primary
                       : "transparent",
                 }}
                 onPress={() => handlePick(month - 1)}

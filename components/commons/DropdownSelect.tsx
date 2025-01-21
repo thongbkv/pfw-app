@@ -25,6 +25,7 @@ export type DropdownSelectTriggerProps = {
   dropdownIcon: React.ReactNode;
   selected: any;
   opened: boolean;
+  isDisabled?: boolean;
   clearable: boolean;
   isInvalid?: boolean;
   active?: boolean;
@@ -286,8 +287,9 @@ export default function DropdownSelect(props: DropdownSelectProps) {
           selected={selected}
           opened={opened}
           isInvalid={isInvalid}
+          isDisabled={isDisabled}
           onLayout={(event) => onTriggerLayout?.(event) }
-          dropdownIcon={<DropdownIcon color={isDisabled ? Colors.default.disableText : Colors.default.primary}/>}
+          dropdownIcon={isDisabled ? null : <DropdownIcon color={isDisabled ? Colors.default.disableText : Colors.default.primary}/>}
           onTextSearch={onTextSearch}
           containerProps={{
             ref: inputRef,

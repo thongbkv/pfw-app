@@ -57,7 +57,7 @@ export default function NotificationsScreen() {
   };
 
   return (
-    <SafeContainer>
+    <SafeContainer className="bg-white">
       <ContentContainer
         className="px-0 pt-0 flex-1"
         scrollable={false}

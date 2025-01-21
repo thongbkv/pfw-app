@@ -146,7 +146,7 @@ export default function NewReminder() {
               selectedBackgroundColor="white"
               inputBackgroundColor="white"
             />
-            {!params.hideStaff && <FormInput label="Nhân viên" isRequired isDisabled value={'trangvm'} bgColor="white"/>}
+            <FormInput label="Nhân viên" isRequired isDisabled value={'trangvm'} bgColor="white"/>
 
           </VStack>
         </Container>

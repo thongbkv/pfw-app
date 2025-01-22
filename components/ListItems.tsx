@@ -1,5 +1,5 @@
 import useMediaQuery from "@/hooks/useMediaQuery";
-import { Grid, GridItem, Text } from "./ui";
+import { Button, ButtonText, Grid, GridItem, SvgIcon, Text } from "./ui";
 import { View } from "react-native";
 import ContentContainer from "./ContentContainer";
 import EmptyList from "./commons/EmptyList";
@@ -17,6 +17,7 @@ export default function (props: {
       item: any;
     } & any
   >;
+  loadMore?: boolean;
 }) {
   const {
     data,
@@ -25,6 +26,7 @@ export default function (props: {
     header,
     emptyMessage,
     contentHeader,
+    loadMore,
   } = props;
   const { isLargeScreen, isMediumScreen, isRegularScreen } = useMediaQuery();
 
@@ -38,7 +40,7 @@ export default function (props: {
       <View className="w-full bg-white">
         <Container className="bg-white py-6">
           {contentHeader}
-          {!!data.length && (
+          {!!data.length && (<>
             <Grid
               className={"gap-3"}
               _extra={{
@@ -56,7 +58,8 @@ export default function (props: {
                 </GridItem>
               ))}
             </Grid>
-          )}
+            {loadMore && <Button variant="outline" className="mt-6 mr-2"><ButtonText>Xem thêm</ButtonText><SvgIcon name="arrowRight"/></Button>}
+          </>)}
           {!data.length && (
             <EmptyList imageSrc={require("/assets/images/empty.png")}>
               {emptyMessage || "Không có kết quả nào"}

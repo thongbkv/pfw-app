@@ -142,6 +142,13 @@ export default function RootLayout() {
             ...headerOptions,
           }}
         />
+        <Stack.Screen
+          name="estimate-com"
+          options={{
+            title: "Thu nhập tạm tính",
+            ...headerOptions,
+          }}
+        />
       </Stack>
     </AppProvider>
   );

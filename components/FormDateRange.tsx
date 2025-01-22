@@ -25,6 +25,7 @@ type FormInputProps = {
   activeContainerClassName?: string;
   errorMessage?: string;
   isInvalid?: boolean;
+  bgColor?: string;
 };
 
 export default function FormDateRange(props: FormInputProps) {
@@ -42,6 +43,7 @@ export default function FormDateRange(props: FormInputProps) {
     iconName,
     activeContainerClassName,
     isInvalid,
+    bgColor,
   } = props;
   return (
     <FormControl
@@ -57,10 +59,12 @@ export default function FormDateRange(props: FormInputProps) {
         }}
         className="items-center gap-2"
       >
-        <FormControlLabel className="flex-1">
+       {!!label?.length &&  <FormControlLabel className="flex-1">
           <Text className="text-sm">{label}</Text>
-        </FormControlLabel>
-        <View className="w-[70%]">
+        </FormControlLabel>}
+        <View style={{
+          width: !!label?.length ? '70%' : '100%'
+        }}>
           <DateRangeInput
             isInvalid={isInvalid || !!props.errorMessage}
             activeContainerClassName={activeContainerClassName}
@@ -69,6 +73,7 @@ export default function FormDateRange(props: FormInputProps) {
             className={inputClassName}
             placeholder={placeholder}
             value={value}
+            bgColor={bgColor}
             onChange={onChange}
             isDisabled={isDisabled}
           />

@@ -166,7 +166,7 @@ export default function (props: any) {
           <ListItems
             emptyMessage="Không có kết quả nào phù hợp với bộ lọc của bạn! Hãy thử điều chỉnh các tiêu chí lọc để cải thiện kết quả."
             data={userImportData}
-            itemRenderer={UserItem}
+            itemRenderer={ImportUserItem}
             itemProps={{
             }}
             header={
@@ -198,7 +198,7 @@ export default function (props: any) {
   );
 }
 
-const UserItem = (props: { item: any }) => {
+export const ImportUserItem = (props: { item: any }) => {
   const { item } = props;
   return (
     <Box className="rounded-xl border-[1.5px] p-2">

@@ -20,6 +20,8 @@ type DateRangeInputProps = {
   iconName?: "dropdown" | "calendar";
   activeContainerClassName?: string;
   isInvalid?: boolean;
+  bgColor?: string;
+  clearable?: boolean;
 };
 
 const DateRangeInput = (props: DateRangeInputProps) => {
@@ -29,6 +31,8 @@ const DateRangeInput = (props: DateRangeInputProps) => {
     placeholder,
     isDisabled,
     isInvalid,
+    clearable,
+    bgColor,
   } = props;
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState<string | undefined>(givenValue);
@@ -50,7 +54,7 @@ const DateRangeInput = (props: DateRangeInputProps) => {
           size="lg"
           isDisabled
           style={{
-            backgroundColor: "white",
+            backgroundColor: bgColor ?? "white",
             borderColor: value ? Colors.default.base : "white",
             paddingBottom: 14,
             paddingTop: 14,
@@ -78,7 +82,7 @@ const DateRangeInput = (props: DateRangeInputProps) => {
             // }}
           />
           <HStack className="gap-2">
-            {value && <ClearButton onPress={() => onChangeValue(undefined)} />}
+            {value && clearable && <ClearButton onPress={() => onChangeValue(undefined)} />}
             <InputSlot onPress={() => setOpen(true)}>
               <SvgIcon
                 name={props.iconName || "calendar"}

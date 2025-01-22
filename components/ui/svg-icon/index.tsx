@@ -441,4 +441,40 @@ const icons: {
   decrease: {
     default: require('./icons/decrease.svg').default,
   },
+  twoUser: {
+    default: require('./icons/two-user.svg').default,
+  },
+  reminderFilled: {
+    default: require('./icons/reminder-filled.svg').default,
+  },
+  rank: {
+    default: require('./icons/rank.svg').default,
+  },
+  top1: {
+    default: require('./icons/top-1.svg').default,
+  },
+  top2: {
+    default: require('./icons/top-2.svg').default,
+  },
+  top3: {
+    default: require('./icons/top-3.svg').default,
+  },
+  groupFilled: {
+    default: require('./icons/group-filled.svg').default,
+  },
+  reportMiss: {
+    default: require('./icons/report-miss.svg').default,
+  },
+  reportHostGreen: {
+    default: require('./icons/report-host-green.svg').default,
+  },
+  checkinBold: {
+    default: require('./icons/checkin-bold.svg').default,
+  },
+  extraSalary: {
+    default: require('./icons/extra-salary.svg').default,
+  },
+  bonus: {
+    default: require('./icons/bonus.svg').default,
+  },
 }

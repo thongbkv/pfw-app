@@ -79,6 +79,7 @@ const TabBar = (props: BottomTabBarProps) => {
       style={{
         backgroundColor: "white",
         paddingBottom: Platform.OS === "ios" ? 26 : 8,
+        boxShadow: "0px -2px 4px 0px #0000000D",
       }}
       className="justify-between px-4 pt-3"
     >
@@ -188,7 +189,7 @@ const moreMenuData: {
 }[] = [
   {
     title: "Báo cáo",
-    menus: [{ icon: "report", name: "Báo cáo", to: "/" }],
+    menus: [{ icon: "report", name: "Báo cáo", to: "/(private)/(tabs)/more/report" }],
   },
   {
     title: "Người dùng",

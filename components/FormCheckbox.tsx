@@ -27,6 +27,7 @@ type FormInputProps = {
   errorMessage?: string;
   isInvalid?: boolean;
   selections?: { name: string; value: string }[];
+  containerItemStyle?: any;
 };
 
 export default function FormCheckbox(props: FormInputProps) {
@@ -40,6 +41,7 @@ export default function FormCheckbox(props: FormInputProps) {
     className,
     isInvalid,
     selections,
+    containerItemStyle,
   } = props;
   return (
     <FormControl
@@ -56,16 +58,16 @@ export default function FormCheckbox(props: FormInputProps) {
           justifyContent: "space-between",
         }}
       >
-        <FormControlLabel
+        {!!label?.length && <FormControlLabel
           style={{
             width: "28%",
           }}
         >
           <Text className="text-sm">{label}</Text>
-        </FormControlLabel>
+        </FormControlLabel>}
         <View
           style={{
-            width: "70%",
+            width: !label?.length ? "100%" : "70%",
           }}
         >
           <CheckboxGroup value={value || []} onChange={onChange}>
@@ -81,6 +83,7 @@ export default function FormCheckbox(props: FormInputProps) {
                   _extra={{
                     className: "col-span-1",
                   }}
+                  style={containerItemStyle}
                   className="mb-2"
                 >
                   <Checkbox value={selection.value}>

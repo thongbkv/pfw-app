@@ -72,6 +72,13 @@ export default function BuildingLayout() {
           headerTitle: 'Sơ đồ toà nhà',
         }}
       />
+      <Stack.Screen
+        name="report"
+        options={{
+          ...headerOptions,
+          headerTitle: 'Báo cáo',
+        }}
+      />
     </Stack>
   );
 }

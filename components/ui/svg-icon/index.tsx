@@ -393,4 +393,52 @@ const icons: {
   level: {
     default: require('./icons/level.svg').default,
   },
+  reportBuildingPosted: {
+    default: require('./icons/report-building-posted.svg').default,
+  },
+  reportBuildingPublished: {
+    default: require('./icons/report-building-published.svg').default,
+  },
+  reportCom: {
+    default: require('./icons/report-com.svg').default,
+  },
+  reportCustomer: {
+    default: require('./icons/report-customer.svg').default,
+  },
+  reportHost: {
+    default: require('./icons/report-host.svg').default,
+  },
+  reportJob: {
+    default: require('./icons/report-job.svg').default,
+  },
+  reportManager: {
+    default: require('./icons/report-manager.svg').default,
+  },
+  reportOppSuccess: {
+    default: require('./icons/report-opp-success.svg').default,
+  },
+  reportOpp: {
+    default: require('./icons/report-opp.svg').default,
+  },
+  reportOwner: {
+    default: require('./icons/report-owner.svg').default,
+  },
+  reportRev: {
+    default: require('./icons/report-rev.svg').default,
+  },
+  reportRoomPosted: {
+    default: require('./icons/report-room-posted.svg').default,
+  },
+  reportRoomPublished: {
+    default: require('./icons/report-room-published.svg').default,
+  },
+  reportStaff: {
+    default: require('./icons/report-staff.svg').default,
+  },
+  increase: {
+    default: require('./icons/increase.svg').default,
+  },
+  decrease: {
+    default: require('./icons/decrease.svg').default,
+  },
 }

@@ -387,4 +387,10 @@ const icons: {
   maxUser: {
     default: require('./icons/max-user.svg').default,
   },
+  buildingFilled: {
+    default: require('./icons/building-filled.svg').default,
+  },
+  level: {
+    default: require('./icons/level.svg').default,
+  },
 }

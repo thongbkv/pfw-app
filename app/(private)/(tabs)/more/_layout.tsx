@@ -58,6 +58,20 @@ export default function BuildingLayout() {
           headerTitle: 'Danh sách chỉ tiêu (KPIs)',
         }}
       />
+      <Stack.Screen
+        name="building-list"
+        options={{
+          ...headerOptions,
+          headerTitle: 'Danh sách toà nhà',
+        }}
+      />
+      <Stack.Screen
+        name="building-map"
+        options={{
+          ...headerOptions,
+          headerTitle: 'Sơ đồ toà nhà',
+        }}
+      />
     </Stack>
   );
 }

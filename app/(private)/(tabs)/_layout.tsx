@@ -222,8 +222,8 @@ const moreMenuData: {
   {
     title: "Phòng",
     menus: [
-      { icon: "tabRoom", name: "Danh sách phòng", to: "/" },
-      { icon: "building", name: "Danh sách toà nhà", to: "/" },
+      { icon: "tabRoom", name: "Danh sách phòng", to: "/(private)/(tabs)/rooms" },
+      { icon: "building", name: "Danh sách toà nhà", to: "/(private)/(tabs)/more/building-list" },
     ],
   },
   {

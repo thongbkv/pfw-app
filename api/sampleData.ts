@@ -564,3 +564,161 @@ export const roomData: any = [
   },
 
 ]
+
+export const buildingData = {
+  data: [
+    {
+      id: 1,
+      name: 'AT Cozy House Bình Thạnh',
+      address: '143 Lê Quang Đạo, phường 14, quận Bình Thạnh, Hồ Chí Minh',
+      levels: [
+        {
+          id: 11,
+          name: 'Tầng 1',
+          rooms: [
+            {
+              id: 111,
+              name: 'P101',
+              status: 'trong',
+            },
+            {
+              id: 112,
+              name: 'P102',
+              status: 'trong',
+            },
+            {
+              id: 113,
+              name: 'P103',
+              status: 'dangO',
+            },
+            {
+              id: 114,
+              name: 'P104',
+              status: 'dangCoc',
+            },
+            {
+              id: 115,
+              name: 'P105',
+              status: 'sapTrong',
+            },
+          ]
+        },
+        {
+          id: 12,
+          name: 'Tầng 2',
+          rooms: [
+            {
+              id: 121,
+              name: 'P201',
+              status: 'trong',
+            },
+            {
+              id: 122,
+              name: 'P202',
+              status: 'trong',
+            },
+            {
+              id: 123,
+              name: 'P203',
+              status: 'dangO',
+            },
+            {
+              id: 124,
+              name: 'P204',
+              status: 'dangCoc',
+            },
+            {
+              id: 125,
+              name: 'P205',
+              status: 'sapTrong',
+            },
+          ]
+        },
+        {
+          id: 13,
+          name: 'Tầng 3',
+          rooms: [
+            {
+              id: 131,
+              name: 'P301',
+              status: 'trong',
+            },
+            {
+              id: 132,
+              name: 'P302',
+              status: 'trong',
+            },
+            {
+              id: 133,
+              name: 'P303',
+              status: 'dangO',
+            },
+            {
+              id: 134,
+              name: 'P304',
+              status: 'dangCoc',
+            },
+            {
+              id: 135,
+              name: 'P305',
+              status: 'sapTrong',
+            },
+          ]
+        },
+        {
+          id: 14,
+          name: 'Tầng 4',
+          rooms: [
+            {
+              id: 141,
+              name: 'P401',
+              status: 'trong',
+            },
+            {
+              id: 142,
+              name: 'P402',
+              status: 'trong',
+            },
+            {
+              id: 143,
+              name: 'P403',
+              status: 'dangO',
+            },
+            {
+              id: 144,
+              name: 'P404',
+              status: 'dangCoc',
+            },
+            {
+              id: 145,
+              name: 'P405',
+              status: 'sapTrong',
+            },
+          ]
+        }
+      ],
+      meta: {
+        allTotal: 20,
+        trongTotal: 5,
+        sapTrongTotal: 6,
+        dangOTotal: 7,
+        dangCocTotal: 1
+      }
+    },
+    {
+      id: 2,
+      name: 'AT Cozy House Tân Bình',
+      levels: [],
+    },
+    {
+      id: 3,
+      name: 'AT Cozy House Quận Hai Bà Trưng',
+      levels: [],
+    },
+    {
+      id: 4,
+      name: 'AT Cozy House Quận 2',
+      levels: [],
+    },
+  ]
+}

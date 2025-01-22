@@ -4,7 +4,7 @@
     "slug": "phongtotfw",
     "version": "2.25.0121",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/icon-1.png",
     "scheme": "myapp",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -31,9 +31,12 @@
         "expo-splash-screen",
         {
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff"
+          "dark": {
+            "backgroundColor": "#ffffff"
+          },
+          "backgroundColor": "#ffffff",
+          "imageWidth": 300
         }
       ]
     ],

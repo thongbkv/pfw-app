@@ -46,12 +46,13 @@ import FormInput from "../FormInput";
 import FormRadio from "../FormRadio";
 import FormDateRange from "../FormDateRange";
 import { useAddress } from "@/hooks/useAddress";
+import { currencyFormat } from "@/utils";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({});
   const [openMenuUser, setOpenMenuUser] = useState<any>();
   const router = useRouter();
-  const [showAdvancedFilter, setShowAdvancedFilter] = useState(true);
+  const [showAdvancedFilter, setShowAdvancedFilter] = useState(false);
 
   return (
     <SafeContainer>
@@ -213,8 +214,8 @@ const BuildingAdvancedFilter = (props: {
   const [searchParams, setSearchParams] = useState<any>(givenSearchParams);
 
   useEffect(() => {
-    setSearchParams(givenSearchParams)
-  }, [givenSearchParams])
+    setSearchParams(givenSearchParams);
+  }, [givenSearchParams]);
 
   const handleSearchParams = () => {
     submitSearchParams({ ...searchParams });
@@ -395,43 +396,7 @@ const BuildingAdvancedFilter = (props: {
             inputBackgroundColor="white"
           />
         </VStack>
-        <VStack className="gap-3">
-          <FormRadio
-            containerItemStyle={{ marginTop: 12 }}
-            multiline
-            uninline
-            label="Giá phòng"
-            selections={priceRange}
-          />
-          <HStack className="gap-3">
-            <FormInput
-              value={"0đ"}
-              className="flex-1"
-              bgColor="white"
-              leftSlot={<Text className="text-sm">Từ</Text>}
-            />
-            <FormInput
-              value={"20.000.000đ"}
-              className="flex-1"
-              bgColor="white"
-              leftSlot={<Text className="text-sm">Đến</Text>}
-            />
-          </HStack>
-          <HStack className="mt-3">
-            <Slider
-              defaultValue={30}
-              size="md"
-              orientation="horizontal"
-              isDisabled={false}
-              // isReversed={false}
-            >
-              <SliderTrack>
-                <SliderFilledTrack />
-              </SliderTrack>
-              <SliderThumb />
-            </Slider>
-          </HStack>
-        </VStack>
+        <PriceFilter />
         <FormSelect
           label="Diện tích"
           selections={areaOptions}
@@ -468,6 +433,162 @@ const BuildingAdvancedFilter = (props: {
         />
       </VStack>
     </AdvancedFilter>
+  );
+};
+
+export const PriceFilter = () => {
+  const [data, setData] = useState<any>({
+    pricePreset: "all",
+    from: 0,
+    to: 20000000,
+  });
+
+  const handleRangeSliderChange = (from: number, to: number) => {
+    setData({
+      pricePreset: "custom",
+      from,
+      to,
+    });
+  };
+
+  const handleChangePreset = (value: string) => {
+    const newSearchParams = {
+      ...data,
+      pricePreset: value,
+    };
+    if (value === "all") {
+      newSearchParams.from = 0;
+      newSearchParams.to = 20000000;
+    } else if (value === "custom") {
+    } else {
+      const [from, to] = value.split("-");
+      newSearchParams.from = parseInt(from);
+      newSearchParams.to = parseInt(to);
+    }
+    setData(newSearchParams);
+  };
+
+  return (
+    <VStack className="gap-3">
+      <FormRadio
+        containerItemStyle={{ marginTop: 12 }}
+        multiline
+        uninline
+        label="Giá phòng"
+        value={data.pricePreset}
+        selections={priceRange}
+        onChange={handleChangePreset}
+      />
+      <HStack className="gap-3">
+        <FormInput
+          value={currencyFormat(data.from)}
+          className="flex-1"
+          bgColor="white"
+          leftSlot={<Text className="text-sm">Từ</Text>}
+        />
+        <FormInput
+          value={currencyFormat(data.to)}
+          className="flex-1"
+          bgColor="white"
+          leftSlot={<Text className="text-sm">Đến</Text>}
+        />
+      </HStack>
+      <SliderRange
+        min={0}
+        max={20000000}
+        from={data.from}
+        to={data.to}
+        onChange={handleRangeSliderChange}
+      />
+    </VStack>
+  );
+};
+
+const SliderRange = (props: {
+  min?: number;
+  max?: number;
+  from: number;
+  to: number;
+  onChange: (from: number, to: number) => void;
+}) => {
+  const { min = 0, max = 100, onChange, from, to } = props;
+  const [range, setRange] = useState([0, 100]);
+  useEffect(() => {
+    if ((from === 0 || from) && (to === 0 || to))
+      setRange([Math.round((from * 100) / max), Math.round((to * 100) / max)]);
+  }, [from, to]);
+
+  const handleChange = (index: number, value: number) => {
+    if (
+      (index === 0 && range[1] <= value) ||
+      (index === 1 && range[0] >= value)
+    )
+      return;
+    const newRange = [...range];
+    newRange[index] = value;
+    setRange(newRange);
+    onChange?.(
+      Math.round((max * newRange[0]) / 100),
+      Math.round((max * newRange[1]) / 100)
+    );
+  };
+  return (
+    <HStack className="mt-3 relative w-full">
+      <Box className="absolute w-full h-1 rounded-full bg-[#96969E]" />
+      <Box
+        style={{
+          left: `${range[0]}%`,
+          right: `${100 - range[1]}%`,
+        }}
+        className="absolute h-1 bg-[#2AC6C5] rounded-full"
+      />
+      <Slider
+        defaultValue={30}
+        size="md"
+        className=" absolute flex-1"
+        value={range[0]}
+        orientation="horizontal"
+        isDisabled={false}
+        onChange={(value) => handleChange(0, value)}
+        isReversed={false}
+        style={{
+          top: 0,
+        }}
+      >
+        <SliderTrack className="opacity-0">
+          <SliderFilledTrack />
+        </SliderTrack>
+        <SliderThumb
+          style={{
+            top: -6,
+            backgroundColor: "#2AC6C5",
+            zIndex: 50,
+          }}
+        />
+      </Slider>
+      <Slider
+        defaultValue={30}
+        size="md"
+        orientation="horizontal"
+        value={range[1]}
+        className="absolute flex-1"
+        onChange={(value) => handleChange(1, value)}
+        isDisabled={false}
+        style={{
+          top: 0,
+        }}
+      >
+        <SliderTrack className="opacity-0">
+          <SliderFilledTrack />
+        </SliderTrack>
+        <SliderThumb
+          style={{
+            backgroundColor: "#2AC6C5",
+            top: -6,
+          }}
+        />
+      </Slider>
+    </HStack>
   );
 };
 

@@ -44,7 +44,7 @@ export default function FormCheckbox(props: FormInputProps) {
     isRequired,
     isReadOnly,
     isDisabled,
-    value,
+    value: givenValue,
     className,
     isInvalid,
     selections,
@@ -56,10 +56,19 @@ export default function FormCheckbox(props: FormInputProps) {
   const [maxShow, setMaxShow] = useState<number | null | undefined>(
     givenMaxShow
   );
+  const [value, setValue] = useState(givenValue);
+  useEffect(() => {
+    setValue(givenValue)
+  }, [givenValue])
 
   useEffect(() => {
     setMaxShow(givenMaxShow);
   }, [givenMaxShow]);
+
+  const handleChange = (values: string[]) => {
+    setValue(values);
+    onChange?.(values);
+  }
 
   const options =
     (maxShow
@@ -100,7 +109,7 @@ export default function FormCheckbox(props: FormInputProps) {
             width: !label?.length || uninline ? "100%" : "70%",
           }}
         >
-          <CheckboxGroup value={value || []} onChange={onChange}>
+          <CheckboxGroup value={value || []} onChange={handleChange}>
             <Grid
               _extra={{
                 className: `grid-cols-${colspan || 2}`,

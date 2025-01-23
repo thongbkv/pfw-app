@@ -70,6 +70,7 @@ import { revStatus } from "@/constants/rev";
 import FormRadio from "../FormRadio";
 import FormInput from "../FormInput";
 import FormCheckbox from "../FormCheckbox";
+import { PriceFilter } from "../building/BuildingList";
 const tags = [
   "Hồ Chí Minh",
   "Bình Thạnh",
@@ -86,7 +87,7 @@ const tags = [
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({});
   const [openMenuUser, setOpenMenuUser] = useState<any>();
-  const [showAdvancedFilter, setShowAdvancedFilter] = useState(true);
+  const [showAdvancedFilter, setShowAdvancedFilter] = useState(false);
   const {
     cities,
     idToDistrict,
@@ -607,43 +608,7 @@ const RoomAdvancedFilter = (props: {
             inputBackgroundColor="white"
           />
         </VStack>
-        <VStack className="gap-3">
-          <FormRadio
-            containerItemStyle={{ marginTop: 12 }}
-            multiline
-            uninline
-            label="Giá phòng"
-            selections={priceRange}
-          />
-          <HStack className="gap-3">
-            <FormInput
-              value={"0đ"}
-              className="flex-1"
-              bgColor="white"
-              leftSlot={<Text className="text-sm">Từ</Text>}
-            />
-            <FormInput
-              value={"20.000.000đ"}
-              className="flex-1"
-              bgColor="white"
-              leftSlot={<Text className="text-sm">Đến</Text>}
-            />
-          </HStack>
-          <HStack className="mt-3">
-            <Slider
-              defaultValue={30}
-              size="md"
-              orientation="horizontal"
-              isDisabled={false}
-              // isReversed={false}
-            >
-              <SliderTrack>
-                <SliderFilledTrack />
-              </SliderTrack>
-              <SliderThumb />
-            </Slider>
-          </HStack>
-        </VStack>
+        <PriceFilter/>
         <FormSelect
           label="Diện tích"
           selections={areaOptions}

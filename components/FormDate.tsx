@@ -24,6 +24,7 @@ type FormInputProps = {
   iconName?: "dropdown" | "calendar";
   activeContainerClassName?: string;
   errorMessage?: string;
+  uninline?: boolean;
   isInvalid?: boolean;
   bgColor?: string;
 };
@@ -44,6 +45,7 @@ export default function FormDate(props: FormInputProps) {
     iconName,
     activeContainerClassName,
     isInvalid,
+    uninline,
     bgColor,
   } = props;
   return (
@@ -56,21 +58,21 @@ export default function FormDate(props: FormInputProps) {
     >
       <View
         style={{
-          flexDirection: "row",
-          alignItems: "center",
+          flexDirection: !uninline ? "row" : "column",
+          alignItems: !uninline ? "center" : "flex-start",
           justifyContent: "space-between",
         }}
       >
-        <FormControlLabel
+        {!!label?.length && <FormControlLabel
           style={{
-            width: "28%",
+            width: !uninline ? "28%" : "100%",
           }}
         >
           <Text className="text-sm">{label}</Text>
-        </FormControlLabel>
+        </FormControlLabel>}
         <View
           style={{
-            width: "70%",
+            width: !uninline ? "70%" : "100%",
           }}
         >
           <DateInput

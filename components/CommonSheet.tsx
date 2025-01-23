@@ -1,18 +1,20 @@
 import { Actionsheet, ActionsheetBackdrop, ActionsheetContent } from "./ui";
+import { twMerge } from "tailwind-merge";
 
 export type CommonSheetProps = {
   isOpen?: boolean;
   onClose?: () => any;
   children?: React.ReactNode;
+  contentClassName?: string;
 }
 
 export default function CommonSheet(props: CommonSheetProps) {
-  const { isOpen, onClose } = props;
+  const { isOpen, onClose, contentClassName } = props;
 
   return (
     <Actionsheet isOpen={isOpen} onClose={onClose} trapFocus>
       <ActionsheetBackdrop />
-      <ActionsheetContent className="pt-6 pb-10 px-0">
+      <ActionsheetContent className={twMerge("pt-6 pb-10 px-0", contentClassName)}>
         { props.children }
       </ActionsheetContent>
     </Actionsheet>

@@ -119,6 +119,7 @@ const WorkResult = () => {
         <VStack className="gap-5">
           <HStack className="gap-2">
             <FormDateRange
+              value={'01/12/2024 - 31/12/2024'}
               activeContainerClassName={"border-0"}
               bgColor="#F0F0F1"
               className=" flex-1"
@@ -417,6 +418,7 @@ const RankTable = () => {
         <VStack className="gap-5">
           <HStack>
             <FormDateRange
+              value={'01/12/2024 - 31/12/2024'}
               activeContainerClassName={"border-0"}
               bgColor="#F0F0F1"
               className="flex-1"
@@ -652,6 +654,7 @@ const GroupResult = () => {
           </HStack>
           <HStack className="gap-2">
             <FormDateRange
+              value={'01/12/2024 - 31/12/2024'}
               activeContainerClassName={"border-0"}
               bgColor="#F0F0F1"
               className="flex-1"

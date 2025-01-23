@@ -18,6 +18,10 @@ import {
   Text,
   Grid,
   GridItem,
+  Button,
+  ButtonText,
+  RadioLabel,
+  Switch,
 } from "../ui";
 import FormCustom from "../FormCustom";
 import { XDivider } from "../Divider";
@@ -29,21 +33,26 @@ import FormCheckbox from "../FormCheckbox";
 import { createRef, useEffect, useRef, useState } from "react";
 import { measurePageY } from "@/utils";
 import { useHeaderHeight } from "@react-navigation/elements";
+import CommonActionSheet from "../CommonActionSheet";
+import CommonSheet from "../CommonSheet";
+import FormDate from "../FormDate";
 
-const DateFilter = (props: { onLayout?: any }) => {
+const DateFilter = (props: { onLayout?: any; onPress?: any }) => {
   return (
-    <HStack
-      onLayout={props.onLayout}
-      className="p-3 rounded-xl border justify-between items-center"
-    >
-      <VStack>
-        <Text className="text-sm">01/11/2024 - 30/11/2024</Text>
-        <Text className="text-text-extra text-xs">
-          So sánh với: 01/10/2024 - 31/10/2024
-        </Text>
-      </VStack>
-      <SvgIcon name="calendar" color={Colors.default.primary} />
-    </HStack>
+    <TouchableOpacity onPress={props.onPress}>
+      <HStack
+        onLayout={props.onLayout}
+        className="p-3 rounded-xl border justify-between items-center"
+      >
+        <VStack>
+          <Text className="text-sm">01/11/2024 - 30/11/2024</Text>
+          <Text className="text-text-extra text-xs">
+            So sánh với: 01/10/2024 - 31/10/2024
+          </Text>
+        </VStack>
+        <SvgIcon name="calendar" color={Colors.default.primary} />
+      </HStack>
+    </TouchableOpacity>
   );
 };
 
@@ -52,8 +61,9 @@ const StickyDateFilter = (props: {
   show: boolean;
   headerHeight?: number;
   stickyRef: React.MutableRefObject<any>;
+  onPress?: any;
 }) => {
-  const { show, filterY } = props;
+  const { show, filterY, onPress } = props;
   const [headerHeight, setHeaderHeight] = useState(props.headerHeight ?? 0);
 
   const opacity = useRef(new Animated.Value(show ? 1 : 0)).current;
@@ -143,7 +153,7 @@ const StickyDateFilter = (props: {
       }}
     >
       <View className="p-3">
-        <DateFilter />
+        <DateFilter onPress={onPress}/>
       </View>
     </Animated.View>
   );
@@ -153,11 +163,13 @@ export default function Report() {
   const [dateFilterY, setDateFilterY] = useState(0);
   const headerHeight = useHeaderHeight();
   const [openSettingFields, setOpenSettingFields] = useState(false);
+  const [openDateFilter, setOpenDateFilter] = useState(false);
   const stickyRef = createRef<any>();
 
   return (
     <SafeContainer>
       <StickyDateFilter
+        onPress={() => setOpenDateFilter(true)}
         filterY={dateFilterY}
         show={false}
         stickyRef={stickyRef}
@@ -183,6 +195,11 @@ export default function Report() {
                     <Text className="text-sm">Thời gian</Text>
                     <DateFilter
                       onLayout={measurePageY.bind(null, setDateFilterY)}
+                      onPress={() => setOpenDateFilter(true)}
+                    />
+                    <ReportDateRange
+                      isOpen={openDateFilter}
+                      onClose={() => setOpenDateFilter(false)}
                     />
                   </VStack>
                   <FormCustom label="Gửi khách thuê">
@@ -693,3 +710,286 @@ const reportData2 = [
     code: "soCongViec",
   },
 ];
+
+const ReportDateRange = (props: { isOpen: boolean; onClose: any }) => {
+  const { isOpen, onClose } = props;
+  const [activeTab, setActiveTab] = useState("day");
+
+  const TabContent = DateRangeTabMap[activeTab];
+
+  return (
+    <CommonSheet isOpen={isOpen} onClose={onClose} contentClassName="h-[70vh]">
+      <VStack className="px-8 py-3 gap-3 w-full border-b border-primary-0">
+        <HStack className="justify-between items-center">
+          <Text className="text-primary font-medium">
+            Chọn khoảng thời gian
+          </Text>
+          <TouchableOpacity onPress={() => onClose?.()}>
+            <SvgIcon
+              name={"close"}
+              width={28}
+              height={28}
+              color={Colors.default.primary}
+            />
+          </TouchableOpacity>
+        </HStack>
+        <HStack className="gap-2">
+          <DateRangeTab
+            active={activeTab === "day"}
+            onPress={() => setActiveTab("day")}
+            label={"Ngày"}
+          />
+          <DateRangeTab
+            active={activeTab === "week"}
+            onPress={() => setActiveTab("week")}
+            label={"Tuần"}
+          />
+          <DateRangeTab
+            active={activeTab === "month"}
+            onPress={() => setActiveTab("month")}
+            label={"Tháng"}
+          />
+          <DateRangeTab
+            active={activeTab === "custom"}
+            onPress={() => setActiveTab("custom")}
+            label={"Tuỳ chọn"}
+          />
+        </HStack>
+      </VStack>
+      <TabContent />
+      <Container
+        className="px-8 pt-6"
+        style={{
+          boxShadow: "0px -2px 4px 0px #0000000D",
+        }}
+      >
+        <Button onPress={onClose} className="mt-3">
+          <ButtonText>Lưu</ButtonText>
+        </Button>
+      </Container>
+    </CommonSheet>
+  );
+};
+
+const DayTab = () => {
+  const [isCompare, setIsCompare] = useState(false);
+
+  return (
+    <VStack className="pb-8">
+      <RadioGroup>
+        <VStack>
+          <DateRangeRadio label="Hôm qua" value="Thứ 7, 28/12" />
+          <DateRangeRadio label="Hôm nay" value="Chủ nhật, 29/12" />
+        </VStack>
+      </RadioGroup>
+      <HStack className="py-3 gap-3 w-full px-8 justify-between items-center">
+        <Text className="font-medium text-primary-0">So sánh</Text>
+        <Switch
+          size="sm"
+          value={isCompare}
+          onValueChange={(value) => setIsCompare(value)}
+          isDisabled={false}
+          trackColor={{ false: "#F0F0F1", true: "#356DF1" }}
+          thumbColor={"white"}
+          // activeThumbColor={'white'}
+          // ios_backgroundColor={colors.neutral[300]}
+        />
+      </HStack>
+      {isCompare && (
+        <RadioGroup>
+          <VStack>
+            <DateRangeRadio label="Ngày liền trước" value="Thứ 6, 27/12" />
+            <DateRangeRadio
+              label="Cùng ngày tuần trước"
+              value="Chủ nhật, 29/12"
+            />
+            <DateRangeRadio
+              label="Cùng ngày năm trước"
+              value="Thứ 5, 28/12/2023"
+            />
+            <DateRangeRadio
+              label="Cùng ngày của tuần năm trước"
+              value="Thứ 7, 30/12/2023"
+            />
+          </VStack>
+        </RadioGroup>
+      )}
+    </VStack>
+  );
+};
+
+const WeekTab = () => {
+  const [isCompare, setIsCompare] = useState(false);
+  return (
+    <VStack className="pb-8">
+      <RadioGroup>
+        <VStack>
+          <DateRangeRadio label="7 ngày trước" value="29/11 - 28/12" />
+          <DateRangeRadio label="Tuần này" value="23/12 - 29/12" />
+          <DateRangeRadio label="Tuần trước" value="16/12 - 22/12" />
+        </VStack>
+      </RadioGroup>
+      <HStack className="py-3 gap-3 w-full px-8 justify-between items-center">
+        <Text className="font-medium text-primary-0">So sánh</Text>
+        <Switch
+          size="sm"
+          value={isCompare}
+          onValueChange={(value) => setIsCompare(value)}
+          isDisabled={false}
+          trackColor={{ false: "#F0F0F1", true: "#356DF1" }}
+          thumbColor={"white"}
+          // activeThumbColor={'white'}
+          // ios_backgroundColor={colors.neutral[300]}
+        />
+      </HStack>
+      {isCompare && (
+        <RadioGroup>
+          <VStack>
+            <DateRangeRadio label="Cùng kỳ liền trước" value="15/12 - 21/12" />
+            <DateRangeRadio label="4 tuần trước" value="24/11 - 30/11" />
+            <DateRangeRadio
+              label="Cùng kỳ năm trước"
+              value="22/12/2023 - 28/12/2023"
+            />
+            <DateRangeRadio
+              label="52 tuần trước"
+              value="24/12/2023 - 30/12/2023"
+            />
+          </VStack>
+        </RadioGroup>
+      )}
+    </VStack>
+  );
+};
+
+const MonthTab = () => {
+  const [isCompare, setIsCompare] = useState(false);
+  return (
+    <VStack className="pb-8">
+      <RadioGroup>
+        <VStack>
+          <DateRangeRadio label="30 ngày trước" value="29/11 - 28/12" />
+          <DateRangeRadio label="Tháng này" value="Tháng 12" />
+          <DateRangeRadio label="Tháng trước" value="Tháng 11" />
+        </VStack>
+      </RadioGroup>
+      <HStack className="py-3 gap-3 w-full px-8 justify-between items-center">
+        <Text className="font-medium text-primary-0">So sánh</Text>
+        <Switch
+          size="sm"
+          value={isCompare}
+          onValueChange={(value) => setIsCompare(value)}
+          isDisabled={false}
+          trackColor={{ false: "#F0F0F1", true: "#356DF1" }}
+          thumbColor={"white"}
+          // activeThumbColor={'white'}
+          // ios_backgroundColor={colors.neutral[300]}
+        />
+      </HStack>
+      {isCompare && (
+        <RadioGroup>
+          <VStack>
+            <DateRangeRadio label="Cùng kỳ liền trước" value="15/12 - 21/12" />
+            <DateRangeRadio label="4 tuần trước" value="24/11 - 30/11" />
+            <DateRangeRadio
+              label="Cùng kỳ năm trước"
+              value="22/12/2023 - 28/12/2023"
+            />
+            <DateRangeRadio
+              label="52 tuần trước"
+              value="24/12/2023 - 30/12/2023"
+            />
+          </VStack>
+        </RadioGroup>
+      )}
+    </VStack>
+  );
+};
+
+const CustomTab = () => {
+  const [isCompare, setIsCompare] = useState(false);
+  return (
+    <VStack className="pb-8">
+      <VStack className="gap-8 py-3 px-8">
+        <FormDate uninline label="Ngày bắt đầu" />
+        <FormDate uninline label="Ngày kết thúc" />
+      </VStack>
+      <HStack className="py-3 gap-3 w-full px-8 justify-between items-center">
+        <Text className="font-medium text-primary-0">So sánh</Text>
+        <Switch
+          size="sm"
+          value={isCompare}
+          onValueChange={(value) => setIsCompare(value)}
+          isDisabled={false}
+          trackColor={{ false: "#F0F0F1", true: "#356DF1" }}
+          thumbColor={"white"}
+        />
+      </HStack>
+      {isCompare && (
+        <RadioGroup>
+          <VStack>
+            <DateRangeRadio label="Cùng kỳ liền trước" value="15/12 - 21/12" />
+            <DateRangeRadio
+              label="Cùng kỳ năm trước"
+              value="22/12/2023 - 28/12/2023"
+            />
+          </VStack>
+        </RadioGroup>
+      )}
+    </VStack>
+  );
+};
+const DateRangeTab = (props: {
+  active: boolean;
+  label: string;
+  onPress: any;
+}) => {
+  const { active, label, onPress } = props;
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      style={{
+        borderColor: active ? "#00597F" : "#96969E",
+        backgroundColor: active ? "#E7EDEF" : "white",
+      }}
+      className="border rounded-lg py-3 flex-1"
+    >
+      <Text
+        className="text-center"
+        style={{ color: active ? "#00597F" : "#96969E" }}
+      >
+        {label}
+      </Text>
+    </TouchableOpacity>
+  );
+};
+
+const DateRangeRadio = (props: { label: string; value: string }) => {
+  const { label, value } = props;
+
+  return (
+    <Radio
+      value={value}
+      size="md"
+      className="py-4 px-8 data-[checked=true]:bg-[#E7EDEF]"
+      isInvalid={false}
+      isDisabled={false}
+    >
+      <HStack className="justify-between">
+        <HStack className="w-1/2 gap-2 items-center">
+          <RadioIndicator>
+            <RadioIcon as={CircleIcon} />
+          </RadioIndicator>
+          <RadioLabel className="text-base">{label}</RadioLabel>
+        </HStack>
+        <RadioLabel className="flex-1 text-base text-right">{value}</RadioLabel>
+      </HStack>
+    </Radio>
+  );
+};
+const DateRangeTabMap: any = {
+  day: DayTab,
+  week: WeekTab,
+  month: MonthTab,
+  custom: CustomTab,
+};

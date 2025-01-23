@@ -1,4 +1,4 @@
-import { KeyboardTypeOptions, View } from "react-native";
+import { KeyboardTypeOptions, TouchableOpacity, View } from "react-native";
 import {
   FormControl,
   FormControlLabel,
@@ -14,7 +14,11 @@ import {
   CheckIcon,
   Grid,
   GridItem,
+  HStack,
+  SvgIcon,
 } from "./ui";
+import { Colors } from "@/constants/Colors";
+import { useEffect, useState } from "react";
 
 type FormInputProps = {
   label?: string;
@@ -28,6 +32,9 @@ type FormInputProps = {
   isInvalid?: boolean;
   selections?: { name: string; value: string }[];
   containerItemStyle?: any;
+  uninline?: boolean;
+  colspan?: number;
+  maxShow?: number;
 };
 
 export default function FormCheckbox(props: FormInputProps) {
@@ -41,8 +48,29 @@ export default function FormCheckbox(props: FormInputProps) {
     className,
     isInvalid,
     selections,
+    uninline,
     containerItemStyle,
+    colspan,
+    maxShow: givenMaxShow,
   } = props;
+  const [maxShow, setMaxShow] = useState<number | null | undefined>(
+    givenMaxShow
+  );
+
+  useEffect(() => {
+    setMaxShow(givenMaxShow);
+  }, [givenMaxShow]);
+
+  const options =
+    (maxShow
+      ? selections?.filter((_, index) => index < maxShow)
+      : selections) || [];
+  const containCount = selections
+    ? maxShow
+      ? selections.length - options.length
+      : 0
+    : 0;
+
   return (
     <FormControl
       isInvalid={isInvalid || !!props.errorMessage}
@@ -53,31 +81,33 @@ export default function FormCheckbox(props: FormInputProps) {
     >
       <View
         style={{
-          flexDirection: "row",
-          alignItems: "center",
+          flexDirection: !uninline ? "row" : "column",
+          alignItems: !uninline ? "center" : "flex-start",
           justifyContent: "space-between",
         }}
       >
-        {!!label?.length && <FormControlLabel
-          style={{
-            width: "28%",
-          }}
-        >
-          <Text className="text-sm">{label}</Text>
-        </FormControlLabel>}
+        {!!label?.length && (
+          <FormControlLabel
+            style={{
+              width: !uninline ? "28%" : "100%",
+            }}
+          >
+            <Text className="text-sm">{label}</Text>
+          </FormControlLabel>
+        )}
         <View
           style={{
-            width: !label?.length ? "100%" : "70%",
+            width: !label?.length || uninline ? "100%" : "70%",
           }}
         >
           <CheckboxGroup value={value || []} onChange={onChange}>
             <Grid
               _extra={{
-                className: "grid-cols-2",
+                className: `grid-cols-${colspan || 2}`,
               }}
               // className="gap-2"
             >
-              {selections?.map((selection, index) => (
+              {options.map((selection, index) => (
                 <GridItem
                   key={index}
                   _extra={{
@@ -90,11 +120,24 @@ export default function FormCheckbox(props: FormInputProps) {
                     <CheckboxIndicator>
                       <CheckboxIcon as={CheckIcon} />
                     </CheckboxIndicator>
-                    <CheckboxLabel>{selection.name}</CheckboxLabel>
+                    <CheckboxLabel className="flex-1">{selection.name}</CheckboxLabel>
                   </Checkbox>
                 </GridItem>
               ))}
             </Grid>
+            {!!containCount && (
+              <TouchableOpacity
+                className="mt-2"
+                onPress={() => setMaxShow(null)}
+              >
+                <HStack className="gap-1">
+                  <SvgIcon name="dropdown" color={Colors.default.primary} />
+                  <Text className="text-primary underline text-sm font-medium">
+                    Xem thêm {containCount} mục khác
+                  </Text>
+                </HStack>
+              </TouchableOpacity>
+            )}
           </CheckboxGroup>
           {!!props.errorMessage && (
             <Text className="text-error-0" size="sm">

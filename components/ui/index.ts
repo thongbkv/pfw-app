@@ -25,3 +25,4 @@ export * from './accordion';
 export * from './textarea';
 export * from './toast';
 export * from './badge';
+export * from './slider';

@@ -2,7 +2,7 @@ import { forwardRef } from "react";
 import { ScrollView, View, ScrollViewProps } from "react-native";
 import { twMerge } from 'tailwind-merge'
 
-const defaultPaddingBottom = 36;
+const defaultPaddingBottom = 40;
 const ContentContainer = forwardRef((props: ScrollViewProps & {
   scrollable?: boolean;
   avoidBottomNav?: boolean;

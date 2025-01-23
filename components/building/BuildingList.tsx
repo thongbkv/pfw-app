@@ -1,9 +1,21 @@
-import { View, Text as ReactText } from "react-native";
+import { View, Text as ReactText, TouchableOpacity } from "react-native";
 import SafeContainer from "../commons/SafeContainer";
 import ContentContainer from "../ContentContainer";
-import { Box, Button, ButtonText, HStack, SvgIcon, Text, VStack } from "../ui";
+import {
+  Box,
+  Button,
+  ButtonText,
+  HStack,
+  Slider,
+  SliderFilledTrack,
+  SliderThumb,
+  SliderTrack,
+  SvgIcon,
+  Text,
+  VStack,
+} from "../ui";
 import { buildings, revData, users } from "@/api/sampleData";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import FormSelect from "../FormSelect";
 import FormSearchableSelect from "../FormSearchableSelect";
 import { Colors } from "@/constants/Colors";
@@ -13,12 +25,33 @@ import { router, useRouter } from "expo-router";
 import Container from "../commons/Container";
 import { XDivider } from "../Divider";
 import { BuildingFilterRoomStatus } from "@/constants/building";
-import { RoomStatus } from "@/constants/room";
+import {
+  areaOptions,
+  chinhSachOptions,
+  huongNhinOption,
+  levelOptions,
+  noiThatOptions,
+  priceRange,
+  roomOrderOptions,
+  RoomStatus,
+  roomTypeOptions,
+  soNguoiOToiDaOptions,
+  soPhongTamOptions,
+  tienIchChungOptions,
+  tienNghiOptions,
+} from "@/constants/room";
+import AdvancedFilter from "../commons/AdvancedFilter";
+import FormCheckbox from "../FormCheckbox";
+import FormInput from "../FormInput";
+import FormRadio from "../FormRadio";
+import FormDateRange from "../FormDateRange";
+import { useAddress } from "@/hooks/useAddress";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({});
   const [openMenuUser, setOpenMenuUser] = useState<any>();
   const router = useRouter();
+  const [showAdvancedFilter, setShowAdvancedFilter] = useState(true);
 
   return (
     <SafeContainer>
@@ -108,15 +141,25 @@ export default function (props: any) {
                   inputBackgroundColor="white"
                 />
               </VStack>
-              <HStack className="gap-1">
-                <SvgIcon name="advanceFilter" color={Colors.default.primary} />
-                <Text className="underline text-primary-0 font-medium">
-                  Mở rộng điều kiện lọc
-                </Text>
-              </HStack>
+              <TouchableOpacity onPress={() => setShowAdvancedFilter(true)}>
+                <HStack className="gap-1">
+                  <SvgIcon
+                    name="advanceFilter"
+                    color={Colors.default.primary}
+                  />
+                  <Text className="underline text-primary-0 font-medium">
+                    Mở rộng điều kiện lọc
+                  </Text>
+                </HStack>
+              </TouchableOpacity>
             </VStack>
           </Container>
-
+          <BuildingAdvancedFilter
+            isOpen={showAdvancedFilter}
+            onClose={() => setShowAdvancedFilter(false)}
+            searchParams={searchParams}
+            submitSearchParams={setSearchParams}
+          />
           <ListItems
             emptyMessage="Không có kết quả nào phù hợp với bộ lọc của bạn! Hãy thử điều chỉnh các tiêu chí lọc để cải thiện kết quả."
             contentHeader={<BuildingSummary />}
@@ -148,6 +191,285 @@ export default function (props: any) {
     </SafeContainer>
   );
 }
+
+const BuildingAdvancedFilter = (props: {
+  isOpen: boolean;
+  onClose: () => void;
+  searchParams: any;
+  submitSearchParams: any;
+}) => {
+  const {
+    isOpen,
+    onClose,
+    searchParams: givenSearchParams,
+    submitSearchParams,
+  } = props;
+  const {
+    cities,
+    idToDistrict,
+    idToCity,
+    loading: addressLoading,
+  } = useAddress();
+  const [searchParams, setSearchParams] = useState<any>(givenSearchParams);
+
+  useEffect(() => {
+    setSearchParams(givenSearchParams)
+  }, [givenSearchParams])
+
+  const handleSearchParams = () => {
+    submitSearchParams({ ...searchParams });
+    onClose();
+  };
+
+  return (
+    <AdvancedFilter
+      onSubmit={handleSearchParams}
+      onReset={() => setSearchParams({})}
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Bộ lọc toà nhà"
+    >
+      <VStack className="gap-6">
+        <VStack className="gap-3">
+          <FormSearchableSelect
+            label={"Toà nhà"}
+            selections={buildings.map((item: any) => ({
+              name: item.Name,
+              value: item.Id,
+            }))}
+            clearable
+            placeholder="Tìm theo tên tòa nhà, địa chỉ"
+            onChange={(selected) => {
+              const newSearchParams = {
+                ...searchParams,
+                building: selected?.value,
+              };
+              setSearchParams(newSearchParams);
+            }}
+            value={searchParams.building}
+            selectedBackgroundColor="white"
+            inputBackgroundColor="white"
+          />
+          <FormSelect
+            label="Toà nhà có"
+            clearable
+            selections={Object.keys(BuildingFilterRoomStatus).map((key) => {
+              return {
+                value: key,
+                name: BuildingFilterRoomStatus[key].name,
+              };
+            })}
+            value={searchParams.roomStatus}
+            placeholder="Chọn trạng thái toà nhà"
+            onChange={(selected) => {
+              const newItem = {
+                ...searchParams,
+                roomStatus: selected?.value,
+              };
+              setSearchParams(newItem);
+            }}
+            selectedBackgroundColor="white"
+            inputBackgroundColor="white"
+          />
+          <FormSearchableSelect
+            label="Người dùng"
+            selections={users.map((user) => ({
+              name: `${user.FullName} - ${user.PhoneNumber}`,
+              value: user.UserName,
+            }))}
+            value={searchParams.user}
+            placeholder="Tìm theo họ tên, số điện thoại, tên đăng nhập"
+            clearable
+            onChange={(selected) => {
+              const newSearchParams = {
+                ...searchParams,
+                user: selected?.value,
+              };
+              setSearchParams(newSearchParams);
+            }}
+            selectedBackgroundColor="white"
+            inputBackgroundColor="white"
+          />
+          <FormSearchableSelect
+            label="Nhân viên"
+            selections={users.map((user) => ({
+              name: `${user.FullName} - ${user.PhoneNumber}`,
+              value: user.UserName,
+            }))}
+            value={searchParams.staff}
+            placeholder="Tìm theo họ tên, số điện thoại, tên đăng nhập"
+            clearable
+            onChange={(selected) => {
+              const newSearchParams = {
+                ...searchParams,
+                staff: selected?.value,
+              };
+              setSearchParams(newSearchParams);
+            }}
+            selectedBackgroundColor="white"
+            inputBackgroundColor="white"
+          />
+          <FormSearchableSelect
+            label="Tỉnh/TP"
+            selections={cities.map((city: any) => ({
+              name: city.Name,
+              value: city.Id,
+            }))}
+            clearable
+            placeholder="Chọn tỉnh/TP"
+            onChange={(selected) => {
+              searchParams.CityId = selected?.value;
+              searchParams.DistrictId = null;
+              searchParams.WardId = null;
+              setSearchParams({ ...searchParams });
+            }}
+            value={searchParams.CityId}
+            selectedBackgroundColor="white"
+            inputBackgroundColor="white"
+          />
+          <FormSearchableSelect
+            label="Quận/Huyện"
+            placeholder="Chọn quận/huyện"
+            value={searchParams.DistrictId}
+            clearable
+            selections={idToCity[searchParams.CityId]?.districts?.map(
+              (district: any) => ({
+                name: district.Name,
+                value: district.Id,
+              })
+            )}
+            onChange={(selected) => {
+              searchParams.DistrictId = selected?.value;
+              searchParams.WardId = null;
+              setSearchParams({ ...searchParams });
+            }}
+            selectedBackgroundColor="white"
+            inputBackgroundColor="white"
+          />
+          <FormSearchableSelect
+            label="Phường/Xã"
+            placeholder="Chọn phường/xã"
+            value={searchParams.WardId}
+            selections={idToDistrict[searchParams.DistrictId]?.wards?.map(
+              (ward: any) => ({ name: ward.Name, value: ward.Id })
+            )}
+            onChange={(selected) => {
+              setSearchParams({ ...searchParams, WardId: selected?.value });
+            }}
+            clearable
+            selectedBackgroundColor="white"
+            inputBackgroundColor="white"
+          />
+          <FormSearchableSelect
+            label="Đường/Phố"
+            value={searchParams.WardId}
+            selections={idToDistrict[searchParams.DistrictId]?.wards?.map(
+              (ward: any) => ({ name: ward.Name, value: ward.Id })
+            )}
+            clearable
+            placeholder="Chọn đường/phố"
+            selectedBackgroundColor="white"
+            inputBackgroundColor="white"
+            onChange={(selected) => {
+              setSearchParams({ ...searchParams, WardId: selected?.value });
+            }}
+          />
+
+          <FormSearchableSelect
+            label="ID toà nhà"
+            selections={["2212", "2213", "2214"].map((ch) => ({
+              name: ch,
+              value: ch,
+            }))}
+            value={searchParams.ch}
+            placeholder="Tìm theo số ID"
+            clearable
+            onChange={(selected) => {
+              const newSearchParams = {
+                ...searchParams,
+                ch: selected?.value,
+              };
+              setSearchParams(newSearchParams);
+            }}
+            selectedBackgroundColor="white"
+            inputBackgroundColor="white"
+          />
+        </VStack>
+        <VStack className="gap-3">
+          <FormRadio
+            containerItemStyle={{ marginTop: 12 }}
+            multiline
+            uninline
+            label="Giá phòng"
+            selections={priceRange}
+          />
+          <HStack className="gap-3">
+            <FormInput
+              value={"0đ"}
+              className="flex-1"
+              bgColor="white"
+              leftSlot={<Text className="text-sm">Từ</Text>}
+            />
+            <FormInput
+              value={"20.000.000đ"}
+              className="flex-1"
+              bgColor="white"
+              leftSlot={<Text className="text-sm">Đến</Text>}
+            />
+          </HStack>
+          <HStack className="mt-3">
+            <Slider
+              defaultValue={30}
+              size="md"
+              orientation="horizontal"
+              isDisabled={false}
+              // isReversed={false}
+            >
+              <SliderTrack>
+                <SliderFilledTrack />
+              </SliderTrack>
+              <SliderThumb />
+            </Slider>
+          </HStack>
+        </VStack>
+        <FormSelect
+          label="Diện tích"
+          selections={areaOptions}
+          value={searchParams.order}
+          placeholder="Chọn khoảng diện tích"
+          onChange={(selected) => {
+            const newItem = {
+              ...searchParams,
+              order: selected?.value,
+            };
+            setSearchParams(newItem);
+          }}
+          selectedBackgroundColor="white"
+          inputBackgroundColor="white"
+        />
+        <FormCheckbox
+          uninline
+          containerItemStyle={{ marginTop: 12 }}
+          label="Loại phòng"
+          selections={roomTypeOptions}
+        />
+        <FormCheckbox
+          uninline
+          containerItemStyle={{ marginTop: 12 }}
+          label="Chính sách"
+          selections={chinhSachOptions}
+        />
+        <FormCheckbox
+          uninline
+          containerItemStyle={{ marginTop: 12 }}
+          label="Tiện ích chung"
+          maxShow={4}
+          selections={tienIchChungOptions}
+        />
+      </VStack>
+    </AdvancedFilter>
+  );
+};
 
 const formatNumber = (value: number | string | undefined) =>
   !value ? "0" : value.toString().padStart(2, "0");

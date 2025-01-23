@@ -106,16 +106,16 @@ export default function FormInput(props: FormInputProps) {
           justifyContent: "space-between",
         }}
       >
-        <FormControlLabel
+        {!!label?.length && <FormControlLabel
           style={{
             width: !uninline ? "28%" : "100%",
           }}
         >
           <Text className="text-sm">{label}</Text>
-        </FormControlLabel>
+        </FormControlLabel>}
         <View
           style={{
-            width: !uninline ? "70%" : "100%",
+            width: !uninline && !!label?.length ? "70%" : "100%",
           }}
         >
           <Input

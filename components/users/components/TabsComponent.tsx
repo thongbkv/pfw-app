@@ -7,6 +7,7 @@ import { ReminderTab } from "./ReminderTab";
 import { OpportunityTab } from "./OpportunityTab";
 import { InfoTab } from "./InfoTab";
 import { useState } from "react";
+import { BuildingTab } from "./BuildingTab";
 
 export default function (props: {type: 'user'  | 'staff'}) {
   const [activeTab, setActiveTab] = useState("tacDong");
@@ -25,6 +26,7 @@ const TabComponents: any = {
   nhacLich: ReminderTab,
   coHoi: OpportunityTab,
   thongTin: InfoTab,
+  toaNha: BuildingTab,
 };
 
 const Tabs = (props: {

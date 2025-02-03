@@ -911,8 +911,8 @@ const CustomTab = () => {
   return (
     <VStack className="pb-8">
       <VStack className="gap-8 py-3 px-8">
-        <FormDate uninline label="Ngày bắt đầu" />
-        <FormDate uninline label="Ngày kết thúc" />
+        <FormDate type="date" uninline label="Ngày bắt đầu" />
+        <FormDate type="date" uninline label="Ngày kết thúc" />
       </VStack>
       <HStack className="py-3 gap-3 w-full px-8 justify-between items-center">
         <Text className="font-medium text-primary-0">So sánh</Text>

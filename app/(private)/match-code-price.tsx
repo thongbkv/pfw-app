@@ -90,7 +90,7 @@ export default function MatchCodePrice() {
                   label="Ngày thu tiền thực tế"
                   isRequired
                   isDisabled
-                  value={"18/11/2024"}
+                  value={"18/11/2024 10:10"}
                 />
                 <FormSearchableSelect
                   isRequired

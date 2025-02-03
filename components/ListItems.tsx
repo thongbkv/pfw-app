@@ -4,6 +4,7 @@ import { View } from "react-native";
 import ContentContainer from "./ContentContainer";
 import EmptyList from "./commons/EmptyList";
 import Container from "./commons/Container";
+import { twMerge } from "tailwind-merge";
 import React from "react";
 
 export default function (props: {
@@ -18,6 +19,7 @@ export default function (props: {
     } & any
   >;
   loadMore?: boolean;
+  containerClassName?: string;
 }) {
   const {
     data,
@@ -27,6 +29,7 @@ export default function (props: {
     emptyMessage,
     contentHeader,
     loadMore,
+    containerClassName,
   } = props;
   const { isLargeScreen, isMediumScreen, isRegularScreen } = useMediaQuery();
 
@@ -38,7 +41,7 @@ export default function (props: {
         </View>
       )}
       <View className="w-full bg-white">
-        <Container className="bg-white py-6">
+        <Container className={twMerge("bg-white py-6", containerClassName)}>
           {contentHeader}
           {!!data.length && (<>
             <Grid

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Phòngtốt fW",
     "slug": "phongtotfw",
-    "version": "2.25.0121",
+    "version": "2.25.0123",
     "orientation": "portrait",
     "icon": "./assets/images/icon-1.png",
     "scheme": "myapp",
@@ -11,11 +11,11 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.phongtot.forwork",
-      "buildNumber": "2"
+      "buildNumber": "3"
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "foregroundImage": "./assets/images/icon-1.png",
         "backgroundColor": "#ffffff"
       },
       "package": "com.phongtot.forwork"
@@ -36,7 +36,15 @@
             "backgroundColor": "#ffffff"
           },
           "backgroundColor": "#ffffff",
-          "imageWidth": 300
+          "imageWidth": 300,
+          "android": {
+            "image": "./assets/images/splash-icon.png",
+            "dark": {
+              "backgroundColor": "#ffffff"
+            },
+            "backgroundColor": "#ffffff",
+            "imageWidth": 150
+          }
         }
       ]
     ],

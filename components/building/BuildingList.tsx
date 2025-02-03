@@ -597,7 +597,7 @@ const formatNumber = (value: number | string | undefined) =>
 const getPercent = (value: number, total: number) =>
   Math.round((value * 100) / total);
 
-function BuildingSummary(props: any) {
+export function BuildingSummary(props: any) {
   const data = props.data || {};
   const apartmentSummaryPercent: any = {
     trong: data.apartmentTotal
@@ -696,7 +696,7 @@ function BuildingSummarySecondItem(props: {
     </VStack>
   );
 }
-const Item = (props: { item: any }) => {
+export const Item = (props: { item: any }) => {
   const item = props.item;
   const navigateToBuildingDetail = (params?: any) => {
     router.navigate({ pathname: "/(private)/(tabs)/more/building-map" });
@@ -807,7 +807,13 @@ const Item = (props: { item: any }) => {
           <HStack className="gap-3 items-center justify-between">
             <Text className="text-sm w-1/3 text-text-extra">Người dùng</Text>
             <HStack className="gap-1 flex-1">
-              <Text className="text-sm">Tuấn Anh, Hà My, Anh Tú</Text>
+              <Text className="text-sm">Tuấn Anh</Text>
+              <SvgIcon name="logout" color={Colors.default.primary} />
+              <Text>{" "}</Text>
+              <Text className="text-sm">Hà My</Text>
+              <SvgIcon name="logout" color={Colors.default.primary} />
+              <Text>{" "}</Text>
+              <Text className="text-sm">Anh Tú</Text>
               <SvgIcon name="logout" color={Colors.default.primary} />
             </HStack>
           </HStack>

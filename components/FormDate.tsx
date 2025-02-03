@@ -35,7 +35,7 @@ export default function FormDate(props: FormInputProps) {
     onChange,
     placeholder,
     isRequired,
-    type = "date",
+    type = "time",
     isReadOnly,
     isDisabled,
     value,

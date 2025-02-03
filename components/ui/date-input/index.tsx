@@ -5,15 +5,16 @@ import { Input, InputField, InputSlot } from "../input";
 import { SvgIcon } from "../svg-icon";
 import dayjs from "dayjs";
 import PickerModal from "./PickerModal";
-import { DATE_FORMAT, MONTH_FORMAT, YEAR_FORMAT } from "@/constants/formats";
+import { DATE_FORMAT, DATETIME_FORMAT, MONTH_FORMAT, YEAR_FORMAT } from "@/constants/formats";
 import DatePickerModal from "./DatePicker";
 import { Pressable, TouchableOpacity } from "react-native";
 import MonthPickerModal from "./MonthPicker";
 import YearPickerModal from "./YearPicker";
+import TimePickerModal from "./TimePicker";
 import { twMerge } from 'tailwind-merge';
 
 type DateInputProps = {
-  type: "date" | "month" | "year";
+  type: "time"| "date" | "month" | "year";
   value?: string;
   onChange?: (value: string) => void;
   placeholder?: string;
@@ -27,6 +28,7 @@ type DateInputProps = {
 };
 
 export const getFormat = (type: string) => {
+  if (type === 'time') return DATETIME_FORMAT;
   if (type === 'date') return DATE_FORMAT;
   if (type === 'month') return MONTH_FORMAT;
   if (type === 'year') return YEAR_FORMAT;
@@ -89,6 +91,12 @@ export const DateInput = (props: DateInputProps) => {
         </Input>
       </TouchableOpacity>
       {type === 'date' && showModal && <DatePickerModal
+        value={value}
+        open={showModal}
+        onClose={() => setShowModal(false)}
+        onPick={handleChange}
+      />}
+      {type === 'time' && showModal && <TimePickerModal
         value={value}
         open={showModal}
         onClose={() => setShowModal(false)}

@@ -45,6 +45,8 @@ import { UploadSourceActionSheet } from "@/components/upload";
 import CommonActionSheet from "@/components/CommonActionSheet";
 import { headerOptions } from "@/app/(private)/_layout";
 import { StaffRoles } from "@/constants/staff";
+import { formatDate } from "@/utils";
+import { DATE_FORMAT, DATETIME_FORMAT } from "@/constants/formats";
 
 export default function UserForm(props: { type: "tenant" | "staff" }) {
   const { type } = props;
@@ -191,7 +193,10 @@ export default function UserForm(props: { type: "tenant" | "staff" }) {
                 <FormPhone label="Số điện thoại chính" isRequired />
                 <FormPhone label="Số điện thoại phụ" />
                 <FormInput label="Email" keyboardType="email-address" />
-                <FormDate label="Ngày sinh" />
+                <FormDate
+                  value={item.birthday}
+                  type="date"
+                  label="Ngày sinh" onChange={(time) => setItem({...item, birthday: time})} />
                 <FormRadio
                   label="Giới tính"
                   isRequired
@@ -265,7 +270,7 @@ export default function UserForm(props: { type: "tenant" | "staff" }) {
                 />
                 <FormInput label="Số nhà" />
                 <FormInput label="Số CCCD" />
-                <FormDate label="Ngày cấp" />
+                <FormDate label="Ngày cấp" type="date"/>
                 <FormInput label="Nơi cấp" />
                 <FormImage
                   value={item.CCCC1}

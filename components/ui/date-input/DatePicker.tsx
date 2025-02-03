@@ -21,7 +21,7 @@ type DatePickFormProps = {
   changeMonth: Function;
   onPick: (date: dayjs.Dayjs) => void;
 };
-const DatePicker = (props: DatePickFormProps) => {
+export const DatePicker = (props: DatePickFormProps) => {
   const { selectedDate, setSelectedDate, changeMonth, onPick } = props;
   const [showModal, setShowModal] = React.useState(false);
 
@@ -109,27 +109,25 @@ const DatePicker = (props: DatePickFormProps) => {
         </HStack>
       </HStack>
       <View>
-        <Grid
-          _extra={{
-            className: "grid-cols-7",
-          }}
+        <View
+          className="flex-row flex-wrap justify-start"
         >
           {daysOfWeek.map((day) => (
-            <GridItem
+            <View
               key={day}
-              _extra={{
-                className: "col-span-1",
+              style={{
+                flexBasis: "14.285%"
               }}
             >
               <Text className="text-center">{day}</Text>
-            </GridItem>
+            </View>
           ))}
 
           {days.map((day, index) => (
-            <GridItem
+            <View
               key={index}
-              _extra={{
-                className: "col-span-1",
+              style={{
+                flexBasis: "14.285%"
               }}
             >
               <TouchableOpacity
@@ -161,9 +159,9 @@ const DatePicker = (props: DatePickFormProps) => {
                   {day || ""}
                 </Text>
               </TouchableOpacity>
-            </GridItem>
+            </View>
           ))}
-        </Grid>
+        </View>
       </View>
       {showModal && <MonthPickerModal
         value={selectedDate.format(DATE_FORMAT)}

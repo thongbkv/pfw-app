@@ -60,7 +60,7 @@ export default function NewCheckin() {
             ) : (
               <FormInput
                 label="Ngày"
-                value={"12/12/2024"}
+                value={"12/12/2024 10:15"}
                 isDisabled
                 isRequired
                 rightSlot={<SvgIcon name="calendar" color={"#CDCDCF"} />}

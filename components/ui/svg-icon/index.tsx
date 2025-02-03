@@ -477,4 +477,7 @@ const icons: {
   bonus: {
     default: require('./icons/bonus.svg').default,
   },
+  buildings: {
+    default: require('./icons/buildings.svg').default,
+  },
 }

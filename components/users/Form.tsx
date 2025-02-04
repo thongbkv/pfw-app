@@ -47,6 +47,8 @@ import { headerOptions } from "@/app/(private)/_layout";
 import { StaffRoles } from "@/constants/staff";
 import { formatDate } from "@/utils";
 import { DATE_FORMAT, DATETIME_FORMAT } from "@/constants/formats";
+import FormSearchableMultiSelect from "../FormSearchableMultiSelect";
+import { staffs } from "@/api/sampleData";
 
 export default function UserForm(props: { type: "tenant" | "staff" }) {
   const { type } = props;
@@ -285,6 +287,13 @@ export default function UserForm(props: { type: "tenant" | "staff" }) {
                   label="Ảnh CCCD Mặt sau"
                   blankIcon="identity"
                   buttonLabel="Tải ảnh lên"
+                />
+                <FormSearchableMultiSelect
+                  value={item.staffs}
+                  onChange={(selected) => setItem({...item, staffs: selected.map((sel: any) => sel.value)})}
+                  selections={staffs.map(staff => ({name: `${staff.UserName}`, value: staff.UserName}))}
+                  label="Nhân viên quản lý"
+                  isRequired
                 />
                 <FormSelect
                   label="Nguồn"

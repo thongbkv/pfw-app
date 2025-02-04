@@ -140,13 +140,13 @@ export default function DropdownSelect(props: DropdownSelectProps) {
       const selecteds: any[] = [];
       if (givenSelected) {
         givenSelected.forEach((item: any) => {
-          const selectedObject = (item && typeof(item) === 'object' && Object.keys(item).length) ? item : itemMapReady ? itemsMap[item] : {value: item, name: item};
+          const selectedObject = (item && typeof(item) === 'object' && Object.keys(item).length) ? item : itemMapReady ? itemsMap[item] : undefined;
           selecteds.push(selectedObject);
         })
       }
       setSelected(selecteds);
     } else {
-      const selectedObject = (givenSelected && typeof(givenSelected) === 'object' && Object.keys(givenSelected).length) ? givenSelected : itemMapReady ? itemsMap[givenSelected] : {value: givenSelected, name: givenSelected};
+      const selectedObject = (givenSelected && typeof(givenSelected) === 'object' && Object.keys(givenSelected).length) ? givenSelected : itemMapReady ? itemsMap[givenSelected] : undefined;
       setSelected(selectedObject);
     }
 

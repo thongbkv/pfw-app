@@ -36,12 +36,14 @@ import { useHeaderHeight } from "@react-navigation/elements";
 import CommonActionSheet from "../CommonActionSheet";
 import CommonSheet from "../CommonSheet";
 import FormDate from "../FormDate";
-import dayjs from "dayjs";
+import dayjs, { Dayjs } from "dayjs";
 import { DATE_FORMAT } from "@/constants/formats";
-import isoWeek from 'dayjs/plugin/isoWeek';
+import isoWeek from "dayjs/plugin/isoWeek";
 dayjs.extend(isoWeek);
 
-const DateFilter = (props: { onLayout?: any; onPress?: any }) => {
+const DateFilter = (props: { onLayout?: any; onPress?: any, date: any, compare: any }) => {
+  const {date, compare} = props;
+
   return (
     <TouchableOpacity onPress={props.onPress}>
       <HStack
@@ -49,9 +51,9 @@ const DateFilter = (props: { onLayout?: any; onPress?: any }) => {
         className="p-3 rounded-xl border justify-between items-center"
       >
         <VStack>
-          <Text className="text-sm">01/11/2024 - 30/11/2024</Text>
+          <Text className="text-sm">{date?.value || '--'}</Text>
           <Text className="text-text-extra text-xs">
-            So sánh với: 01/10/2024 - 31/10/2024
+            So sánh với: {compare?.value || '--'}
           </Text>
         </VStack>
         <SvgIcon name="calendar" color={Colors.default.primary} />
@@ -66,8 +68,10 @@ const StickyDateFilter = (props: {
   headerHeight?: number;
   stickyRef: React.MutableRefObject<any>;
   onPress?: any;
+  date: any;
+  compare: any;
 }) => {
-  const { show, filterY, onPress } = props;
+  const { show, filterY, onPress, date, compare } = props;
   const [headerHeight, setHeaderHeight] = useState(props.headerHeight ?? 0);
 
   const opacity = useRef(new Animated.Value(show ? 1 : 0)).current;
@@ -157,7 +161,7 @@ const StickyDateFilter = (props: {
       }}
     >
       <View className="p-3">
-        <DateFilter onPress={onPress}/>
+        <DateFilter date={date} compare={compare} onPress={onPress} />
       </View>
     </Animated.View>
   );
@@ -169,10 +173,14 @@ export default function Report() {
   const [openSettingFields, setOpenSettingFields] = useState(false);
   const [openDateFilter, setOpenDateFilter] = useState(false);
   const stickyRef = createRef<any>();
+  const [dateFilter, setDateFilter] = useState<{date: {value: string; type: string} | null, compare: {value: string; type: string} | null}>({date: null, compare: null})
+  const [activeTabDateFilter, setActiveTabDateFilter] = useState('day');
 
   return (
     <SafeContainer>
       <StickyDateFilter
+        date={dateFilter.date}
+        compare={dateFilter.compare}
         onPress={() => setOpenDateFilter(true)}
         filterY={dateFilterY}
         show={false}
@@ -198,11 +206,17 @@ export default function Report() {
                   <VStack className="gap-2">
                     <Text className="text-sm">Thời gian</Text>
                     <DateFilter
+                      date={dateFilter.date}
+                      compare={dateFilter.compare}
                       onLayout={measurePageY.bind(null, setDateFilterY)}
                       onPress={() => setOpenDateFilter(true)}
                     />
                     <ReportDateRange
+                      activeTab={activeTabDateFilter}
+                      setActiveTab={setActiveTabDateFilter}
                       isOpen={openDateFilter}
+                      dateFilter={dateFilter}
+                      onDateFilterChanged={(val) => setDateFilter(val)}
                       onClose={() => setOpenDateFilter(false)}
                     />
                   </VStack>
@@ -716,11 +730,46 @@ const reportData2 = [
   },
 ];
 
-const ReportDateRange = (props: { isOpen: boolean; onClose: any }) => {
-  const { isOpen, onClose } = props;
-  const [activeTab, setActiveTab] = useState("day");
+type TabContentProps = {
+  selectedTime: { value: string; type: string } | null;
+  onSelectedTimeChange: (value: { value: string; type: string }) => void;
+  selectedCompareTime: { value: string; type: string } | null;
+  onSelectedCompareTimeChange: (value: { value: string; type: string }) => void;
+};
+
+const ReportDateRange = (props: {activeTab: string; setActiveTab: any; isOpen: boolean; onClose: any, onDateFilterChanged: (value: any) => void, dateFilter: {date: {value: string; type: string} | null, compare: {value: string; type: string} | null} }) => {
+  const { isOpen, onClose, dateFilter, onDateFilterChanged, activeTab: givenActiveTab, setActiveTab: onTabChange } = props;
+  const [activeTab, setActiveTab] = useState(givenActiveTab)
+  const [selectedTime, setSelectedTime] = useState<{
+    value: string;
+    type: string;
+  } | null>(dateFilter.date);
+  const [selectedCompareTime, setSelectedCompareTime] = useState<{
+    value: string;
+    type: string;
+  } | null>(dateFilter.compare);
+
+  useEffect(() => {
+    if (isOpen) {
+      setSelectedTime(dateFilter.date);
+      setSelectedCompareTime(dateFilter.compare);
+      setActiveTab(givenActiveTab)
+    }
+  }, [isOpen])
 
   const TabContent = DateRangeTabMap[activeTab];
+
+  const handleSubmit = () => {
+    onDateFilterChanged({date: selectedTime, compare: selectedCompareTime});
+    onTabChange(activeTab);
+    onClose();
+  }
+
+  const handleChangeTab = (tab: string) => {
+    setSelectedTime(null);
+    setSelectedCompareTime(null);
+    setActiveTab(tab);
+  }
 
   return (
     <CommonSheet isOpen={isOpen} onClose={onClose} contentClassName="h-[70vh]">
@@ -741,34 +790,43 @@ const ReportDateRange = (props: { isOpen: boolean; onClose: any }) => {
         <HStack className="gap-2">
           <DateRangeTab
             active={activeTab === "day"}
-            onPress={() => setActiveTab("day")}
+            onPress={() => handleChangeTab("day")}
             label={"Ngày"}
           />
           <DateRangeTab
             active={activeTab === "week"}
-            onPress={() => setActiveTab("week")}
+            onPress={() => handleChangeTab("week")}
             label={"Tuần"}
           />
           <DateRangeTab
             active={activeTab === "month"}
-            onPress={() => setActiveTab("month")}
+            onPress={() => handleChangeTab("month")}
             label={"Tháng"}
           />
           <DateRangeTab
             active={activeTab === "custom"}
-            onPress={() => setActiveTab("custom")}
+            onPress={() => handleChangeTab("custom")}
             label={"Tuỳ chọn"}
           />
         </HStack>
       </VStack>
-      <TabContent />
+      <TabContent
+        selectedTime={selectedTime}
+        onSelectedTimeChange={(value: { value: string; type: string }) =>
+          setSelectedTime(value)
+        }
+        selectedCompareTime={selectedCompareTime}
+        onSelectedCompareTimeChange={(value: { value: string; type: string }) =>
+          setSelectedCompareTime(value)
+        }
+      />
       <Container
         className="px-8 pt-6"
         style={{
           boxShadow: "0px -2px 4px 0px #0000000D",
         }}
       >
-        <Button onPress={onClose} className="mt-3">
+        <Button onPress={handleSubmit} disabled={!selectedTime} action={!selectedTime ? 'disabled' : 'primary'} className="mt-3">
           <ButtonText>Lưu</ButtonText>
         </Button>
       </Container>
@@ -776,42 +834,60 @@ const ReportDateRange = (props: { isOpen: boolean; onClose: any }) => {
   );
 };
 
-const DayTab = () => {
-  const [isCompare, setIsCompare] = useState(false);
+const DayTab = (props: TabContentProps) => {
+  const {onSelectedCompareTimeChange, onSelectedTimeChange, selectedCompareTime, selectedTime}  = props;
+  const [isCompare, setIsCompare] = useState(!!selectedCompareTime);
   const today = dayjs();
-  const [firstTime, setFirstTime] = useState<string>(today.subtract(1, 'day').format(DATE_FORMAT));
-  const [secondTime, setSecondTime] = useState<string | undefined>();
-
+  const [firstTime, setFirstTime] = useState<string>(
+    selectedTime ? `${selectedTime.value} - ${selectedTime.type}` : `${today.subtract(1, "day").format(DATE_FORMAT)} - yesterday`
+  );
+  const [secondTime, setSecondTime] = useState<string | undefined>(selectedCompareTime ? `${selectedCompareTime.value} - ${selectedCompareTime.type}` : undefined);
 
   const firstTimeObject = useMemo(() => {
-    return dayjs(firstTime, DATE_FORMAT)
-
-  }, [firstTime])
+    return dayjs(firstTime, DATE_FORMAT);
+  }, [firstTime]);
 
   const daySameWeekAgo = useMemo(() => {
     const currentWeek = firstTimeObject.isoWeek();
-    return firstTimeObject.subtract(1, 'year').isoWeek(currentWeek).isoWeekday(firstTimeObject.day())
-  }, [firstTimeObject])
+    return firstTimeObject
+      .subtract(1, "year")
+      .isoWeek(currentWeek)
+      .isoWeekday(firstTimeObject.day());
+  }, [firstTimeObject]);
   const sameDayLastYear = useMemo(() => {
-    return firstTimeObject.subtract(1, 'year');
-  }, [firstTimeObject])
+    return firstTimeObject.subtract(1, "year");
+  }, [firstTimeObject]);
   const sameDayLastWeek = useMemo(() => {
-    return firstTimeObject.subtract(1, 'week');
-  }, [firstTimeObject])
-
+    return firstTimeObject.subtract(1, "week");
+  }, [firstTimeObject]);
 
   useEffect(() => {
-    if (isCompare && firstTimeObject) {
-      setSecondTime(firstTimeObject.subtract(1, 'day').format(DATE_FORMAT))
+    if (isCompare && firstTimeObject && !secondTime) {
+      setSecondTime(firstTimeObject.subtract(1, "day").format(DATE_FORMAT));
     }
-  }, [isCompare, firstTimeObject])
+  }, [isCompare, firstTimeObject]);
 
   return (
     <VStack className="pb-8">
-      <RadioGroup value={firstTime} onChange={(isSelected) => setFirstTime(isSelected)}>
+      <RadioGroup
+        value={firstTime}
+        onChange={(isSelected) => {
+          const [day, type] = isSelected.split(' - ');
+          setFirstTime(isSelected);
+          onSelectedTimeChange({value: day, type})
+        }}
+      >
         <VStack>
-          <DateRangeRadio label="Hôm qua" value={today.subtract(1, 'day').format(DATE_FORMAT)} textValue={formatDateVi(today.subtract(1, 'day'))} />
-          <DateRangeRadio label="Hôm nay" value={today.format(DATE_FORMAT)} textValue={formatDateVi(today)} />
+          <DateRangeRadio
+            label="Hôm qua"
+            value={`${today.subtract(1, "day").format(DATE_FORMAT)} - yesterday`}
+            textValue={formatDateVi(today.subtract(1, "day"))}
+          />
+          <DateRangeRadio
+            label="Hôm nay"
+            value={`${today.format(DATE_FORMAT)} - today`}
+            textValue={formatDateVi(today)}
+          />
         </VStack>
       </RadioGroup>
       <HStack className="py-3 gap-3 w-full px-8 justify-between items-center">
@@ -828,23 +904,34 @@ const DayTab = () => {
         />
       </HStack>
       {isCompare && (
-        <RadioGroup value={secondTime} onChange={(isSelected) => setSecondTime(isSelected)}>
+        <RadioGroup
+          value={secondTime}
+          onChange={(isSelected) => {
+            const [day, type] = isSelected.split(' - ');
+            setSecondTime(isSelected);
+            onSelectedCompareTimeChange({value: day, type})
+          }}
+        >
           <VStack>
-            <DateRangeRadio label="Ngày liền trước" value={firstTimeObject.subtract(1, 'day').format(DATE_FORMAT)} textValue={formatDateVi(firstTimeObject.subtract(1, 'day'))} />
+            <DateRangeRadio
+              label="Ngày liền trước"
+              value={`${firstTimeObject.subtract(1, "day").format(DATE_FORMAT)} - lastDay`}
+              textValue={formatDateVi(firstTimeObject.subtract(1, "day"))}
+            />
             <DateRangeRadio
               label="Cùng ngày tuần trước"
-              value={sameDayLastWeek.format(DATE_FORMAT)}
+              value={`${sameDayLastWeek.format(DATE_FORMAT)} - sameDayWeekAgo`}
               textValue={formatDateVi(sameDayLastWeek)}
             />
             <DateRangeRadio
               label="Cùng ngày năm trước"
-              value={sameDayLastYear.format(DATE_FORMAT)}
-              textValue={formatDateVi(sameDayLastYear)}
+              value={`${sameDayLastYear.format(DATE_FORMAT)} - sameDayYearAgo`}
+              textValue={formatDateVi(sameDayLastYear, { showYear: true })}
             />
             <DateRangeRadio
               label="Cùng ngày của tuần năm trước"
-              value={daySameWeekAgo.format(DATE_FORMAT)}
-              textValue={formatDateVi(daySameWeekAgo)}
+              value={`${daySameWeekAgo.format(DATE_FORMAT)}- sameDayWeekYearAgo`}
+              textValue={formatDateVi(daySameWeekAgo, { showYear: true })}
             />
           </VStack>
         </RadioGroup>
@@ -853,15 +940,153 @@ const DayTab = () => {
   );
 };
 
-const WeekTab = () => {
-  const [isCompare, setIsCompare] = useState(false);
+const WeekTab = (props: TabContentProps) => {
+  const {onSelectedCompareTimeChange, onSelectedTimeChange, selectedCompareTime, selectedTime}  = props;
+
+  const [isCompare, setIsCompare] = useState(!!selectedCompareTime);
+  const today = useMemo(() => dayjs(), []);
+
+  const sevenDaysAgo = useMemo(() => {
+    const endDay = today.subtract(1, "day");
+    const startDay = endDay.subtract(6, "days");
+    return {
+      textValue: `${startDay.format("DD/MM")} - ${endDay.format("DD/MM")}`,
+      value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
+        DATE_FORMAT
+      )} - last7Days`,
+    };
+  }, [today]);
+
+  const [firstTime, setFirstTime] = useState<string>(selectedTime ? `${selectedTime?.value} - ${selectedTime?.type}` : sevenDaysAgo.value);
+  const [secondTime, setSecondTime] = useState<string | undefined>(selectedCompareTime ? `${selectedCompareTime?.value} - ${selectedCompareTime?.type}` : undefined);
+
+  const thisWeek = useMemo(() => {
+    const startDay = today.startOf("isoWeek");
+    const endDay = today.endOf("isoWeek");
+    return {
+      textValue: `${startDay.format("DD/MM")} - ${endDay.format("DD/MM")}`,
+      value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
+        DATE_FORMAT
+      )} - thisWeek`,
+    };
+  }, [today]);
+
+  const lastWeek = useMemo(() => {
+    const startDay = today.subtract(1, "week").startOf("isoWeek");
+    const endDay = startDay.endOf("isoWeek");
+    return {
+      textValue: `${startDay.format("DD/MM")} - ${endDay.format("DD/MM")}`,
+      value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
+        DATE_FORMAT
+      )} - lastWeek`,
+    };
+  }, [today]);
+
+  const sameCycleAgo = useMemo(() => {
+    const [startFirstTime, endFirstTime] = firstTime.split(" - ");
+    const startFirstTimeObject = dayjs(startFirstTime, DATE_FORMAT);
+    const endDay = startFirstTimeObject.subtract(1, "day");
+    const startDay = endDay.subtract(6, "days");
+
+    return {
+      textValue: `${startDay.format("DD/MM")} - ${endDay.format("DD/MM")}`,
+      value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(DATE_FORMAT)} - cycleAgo`,
+    };
+  }, [firstTime]);
+
+  const fourWeekAgo = useMemo(() => {
+    const [startFirstTime, endFirstTime] = firstTime.split(" - ");
+    const startFirstTimeObject = dayjs(startFirstTime, DATE_FORMAT);
+    const endFirstTimeObject = dayjs(endFirstTime, DATE_FORMAT);
+    const startDay = startFirstTimeObject.subtract(4, "weeks");
+    const endDay = endFirstTimeObject.subtract(4, "weeks");
+
+    return {
+      textValue: `${startDay.format("DD/MM")} - ${endDay.format("DD/MM")}`,
+      value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(DATE_FORMAT)} - fourWeekAgo`,
+    };
+  }, [firstTime]);
+
+  const sameCycleYearAgo = useMemo(() => {
+    const [startFirstTime, endFirstTime, type] = firstTime.split(" - ");
+    const startFirstTimeObject = dayjs(startFirstTime, DATE_FORMAT);
+    const endFirstTimeObject = dayjs(endFirstTime, DATE_FORMAT);
+    if (type === "last7Days") {
+      const startDay = startFirstTimeObject.subtract(1, "year");
+      const endDay = endFirstTimeObject.subtract(1, "year");
+
+      return {
+        textValue: `${startDay.format("DD/MM/YYYY")} - ${endDay.format(
+          "DD/MM/YYYY"
+        )}`,
+        value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
+          DATE_FORMAT
+        )} - cycleYearAgo`,
+      };
+    } else {
+      const currentWeekNumber = startFirstTimeObject.isoWeek();
+      const week = startFirstTimeObject
+        .subtract(1, "year")
+        .isoWeek(currentWeekNumber);
+      const startDay = week.startOf("isoWeek");
+      const endDay = week.endOf("isoWeek");
+
+      return {
+        textValue: `${startDay.format("DD/MM/YYYY")} - ${endDay.format(
+          "DD/MM/YYYY"
+        )}`,
+        value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
+          DATE_FORMAT
+        )} - cycleYearAgo`,
+      };
+    }
+  }, [firstTime]);
+
+  const fiftyTwoWeekAgo = useMemo(() => {
+    const [startFirstTime, endFirstTime] = firstTime.split(" - ");
+    const startFirstTimeObject = dayjs(startFirstTime, DATE_FORMAT);
+    const endFirstTimeObject = dayjs(endFirstTime, DATE_FORMAT);
+    const startDay = startFirstTimeObject.subtract(52, "weeks");
+    const endDay = endFirstTimeObject.subtract(52, "weeks");
+
+    return {
+      textValue: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
+        DATE_FORMAT
+      )}`,
+      value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(DATE_FORMAT)} - fiftyTwoWeekAgo`,
+    };
+  }, [firstTime]);
+
+  useEffect(() => {
+    if (!secondTime) setSecondTime(sameCycleAgo.value);
+  }, [firstTime, isCompare]);
+
   return (
     <VStack className="pb-8">
-      <RadioGroup>
+      <RadioGroup
+        value={firstTime}
+        onChange={(isSelected) => {
+          const [startTime, endTime, type] = isSelected.split(' - ');
+          setFirstTime(isSelected);
+          onSelectedTimeChange({value: `${startTime} - ${endTime}`, type})
+        }}
+      >
         <VStack>
-          <DateRangeRadio label="7 ngày trước" value="29/11 - 28/12" />
-          <DateRangeRadio label="Tuần này" value="23/12 - 29/12" />
-          <DateRangeRadio label="Tuần trước" value="16/12 - 22/12" />
+          <DateRangeRadio
+            label="7 ngày trước"
+            textValue={sevenDaysAgo.textValue}
+            value={sevenDaysAgo.value}
+          />
+          <DateRangeRadio
+            label="Tuần này"
+            value={thisWeek.value}
+            textValue={thisWeek.textValue}
+          />
+          <DateRangeRadio
+            label="Tuần trước"
+            value={lastWeek.value}
+            textValue={lastWeek.textValue}
+          />
         </VStack>
       </RadioGroup>
       <HStack className="py-3 gap-3 w-full px-8 justify-between items-center">
@@ -878,17 +1103,34 @@ const WeekTab = () => {
         />
       </HStack>
       {isCompare && (
-        <RadioGroup>
+        <RadioGroup
+          value={secondTime}
+          onChange={(isSelected) => {
+            const [startTime, endTime, type] = isSelected.split(' - ');
+            setSecondTime(isSelected);
+            onSelectedCompareTimeChange({value: `${startTime} - ${endTime}`, type})
+          }}
+        >
           <VStack>
-            <DateRangeRadio label="Cùng kỳ liền trước" value="15/12 - 21/12" />
-            <DateRangeRadio label="4 tuần trước" value="24/11 - 30/11" />
+            <DateRangeRadio
+              label="Cùng kỳ liền trước"
+              value={sameCycleAgo.value}
+              textValue={sameCycleAgo.textValue}
+            />
+            <DateRangeRadio
+              label="4 tuần trước"
+              value={fourWeekAgo.value}
+              textValue={fourWeekAgo.textValue}
+            />
             <DateRangeRadio
               label="Cùng kỳ năm trước"
-              value="22/12/2023 - 28/12/2023"
+              value={sameCycleYearAgo.value}
+              textValue={sameCycleYearAgo.textValue}
             />
             <DateRangeRadio
               label="52 tuần trước"
-              value="24/12/2023 - 30/12/2023"
+              value={fiftyTwoWeekAgo.value}
+              textValue={fiftyTwoWeekAgo.textValue}
             />
           </VStack>
         </RadioGroup>
@@ -897,15 +1139,159 @@ const WeekTab = () => {
   );
 };
 
-const MonthTab = () => {
-  const [isCompare, setIsCompare] = useState(false);
+const MonthTab = (props: TabContentProps) => {
+  const {onSelectedCompareTimeChange, onSelectedTimeChange, selectedCompareTime, selectedTime}  = props;
+  const [isCompare, setIsCompare] = useState(!!selectedCompareTime);
+  const today = useMemo(() => dayjs(), []);
+
+  const thirtyDaysAgo = useMemo(() => {
+    const endDay = today.subtract(1, "day");
+    const startDay = endDay.subtract(29, "days");
+    return {
+      textValue: `${startDay.format("DD/MM")} - ${endDay.format("DD/MM")}`,
+      value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
+        DATE_FORMAT
+      )} - last30Days`,
+    };
+  }, [today]);
+
+  const [firstTime, setFirstTime] = useState<string>(selectedTime ? `${selectedTime?.value} - ${selectedTime?.type}` : thirtyDaysAgo.value);
+  const [secondTime, setSecondTime] = useState<string | undefined>(selectedCompareTime ? `${selectedCompareTime?.value} - ${selectedCompareTime?.type}` : undefined);
+
+  const thisMonth = useMemo(() => {
+    const startDay = today.startOf("month");
+    const endDay = today.endOf("month");
+    return {
+      textValue: `Tháng ${startDay.month() + 1}`,
+      value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
+        DATE_FORMAT
+      )} - thisMonth`,
+    };
+  }, [today]);
+
+  const lastMonth = useMemo(() => {
+    const startDay = today.subtract(1, "month").startOf("month");
+    const endDay = startDay.endOf("month");
+    return {
+      textValue: `Tháng ${startDay.month() + 1}`,
+      value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
+        DATE_FORMAT
+      )} - lastMonth`,
+    };
+  }, [today]);
+
+  const sameCycleAgo = useMemo(() => {
+    const [startFirstTime, endFirstTime, type] = firstTime.split(" - ");
+    const startFirstTimeObject = dayjs(startFirstTime, DATE_FORMAT);
+    let endDay: Dayjs;
+    let startDay: Dayjs;
+    if (type === "last30Days") {
+      endDay = startFirstTimeObject.subtract(1, "day");
+      startDay = endDay.subtract(29, "days");
+    } else {
+      startDay = startFirstTimeObject.subtract(1, "month");
+      endDay = startDay.endOf("month");
+    }
+
+    return {
+      textValue: `${startDay.format("DD/MM")} - ${endDay.format("DD/MM")}`,
+      value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(DATE_FORMAT)} - cycleAgo`,
+    };
+  }, [firstTime]);
+
+  const fourWeekAgo = useMemo(() => {
+    const [startFirstTime, endFirstTime] = firstTime.split(" - ");
+    const startFirstTimeObject = dayjs(startFirstTime, DATE_FORMAT);
+    const endFirstTimeObject = dayjs(endFirstTime, DATE_FORMAT);
+    const startDay = startFirstTimeObject.subtract(4, "weeks");
+    const endDay = endFirstTimeObject.subtract(4, "weeks");
+
+    return {
+      textValue: `${startDay.format("DD/MM")} - ${endDay.format("DD/MM")}`,
+      value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(DATE_FORMAT)} - fourWeekAgo`,
+    };
+  }, [firstTime]);
+
+  const sameCycleYearAgo = useMemo(() => {
+    const [startFirstTime, endFirstTime, type] = firstTime.split(" - ");
+    const startFirstTimeObject = dayjs(startFirstTime, DATE_FORMAT);
+    const endFirstTimeObject = dayjs(endFirstTime, DATE_FORMAT);
+    if (type === "last30Days") {
+      const startDay = startFirstTimeObject.subtract(1, "year");
+      const endDay = endFirstTimeObject.subtract(1, "year");
+
+      return {
+        textValue: `${startDay.format("DD/MM/YYYY")} - ${endDay.format(
+          "DD/MM/YYYY"
+        )}`,
+        value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
+          DATE_FORMAT
+        )} - cycleYearAgo`,
+      };
+    } else {
+      const currentMonthNumber = startFirstTimeObject.month();
+      const month = startFirstTimeObject
+        .subtract(1, "year")
+        .month(currentMonthNumber);
+      const startDay = month.startOf("month");
+      const endDay = month.endOf("month");
+
+      return {
+        textValue: `${startDay.format("DD/MM/YYYY")} - ${endDay.format(
+          "DD/MM/YYYY"
+        )}`,
+        value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
+          DATE_FORMAT
+        )} - cycleYearAgo`,
+      };
+    }
+  }, [firstTime]);
+
+  const fiftyTwoWeekAgo = useMemo(() => {
+    const [startFirstTime, endFirstTime] = firstTime.split(" - ");
+    const startFirstTimeObject = dayjs(startFirstTime, DATE_FORMAT);
+    const endFirstTimeObject = dayjs(endFirstTime, DATE_FORMAT);
+    const startDay = startFirstTimeObject.subtract(52, "weeks");
+    const endDay = endFirstTimeObject.subtract(52, "weeks");
+
+    return {
+      textValue: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
+        DATE_FORMAT
+      )}`,
+      value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(DATE_FORMAT)} - fiftyTwoWeekAgo`,
+    };
+  }, [firstTime]);
+
+  useEffect(() => {
+    if (!secondTime) setSecondTime(sameCycleAgo.value);
+  }, [firstTime, isCompare]);
+
   return (
     <VStack className="pb-8">
-      <RadioGroup>
+      <RadioGroup
+        value={firstTime}
+        onChange={(isSelected) => {
+          const [startTime, endTime, type] = isSelected.split(' - ');
+          setFirstTime(isSelected)
+          onSelectedTimeChange({value: `${startTime} - ${endTime}`, type})
+        }}
+      >
         <VStack>
-          <DateRangeRadio label="30 ngày trước" value="29/11 - 28/12" />
-          <DateRangeRadio label="Tháng này" value="Tháng 12" />
-          <DateRangeRadio label="Tháng trước" value="Tháng 11" />
+          <DateRangeRadio
+            label="30 ngày trước"
+            textValue={thirtyDaysAgo.textValue}
+            value={thirtyDaysAgo.value}
+          />
+          <DateRangeRadio
+            label="Tháng này"
+            textValue={thisMonth.textValue}
+            value={thisMonth.value}
+          />
+          <DateRangeRadio
+            label="Tháng trước"
+            textValue={lastMonth.textValue}
+            value={lastMonth.value}
+          />
         </VStack>
       </RadioGroup>
       <HStack className="py-3 gap-3 w-full px-8 justify-between items-center">
@@ -922,17 +1308,34 @@ const MonthTab = () => {
         />
       </HStack>
       {isCompare && (
-        <RadioGroup>
+        <RadioGroup
+          value={secondTime}
+          onChange={(isSelected) => {
+            const [startTime, endTime, type] = isSelected.split(' - ');
+            setSecondTime(isSelected)
+            onSelectedCompareTimeChange({value: `${startTime} - ${endTime}`, type})
+          }}
+        >
           <VStack>
-            <DateRangeRadio label="Cùng kỳ liền trước" value="15/12 - 21/12" />
-            <DateRangeRadio label="4 tuần trước" value="24/11 - 30/11" />
+            <DateRangeRadio
+              label="Cùng kỳ liền trước"
+              textValue={sameCycleAgo.textValue}
+              value={sameCycleAgo.value}
+            />
+            <DateRangeRadio
+              label="4 tuần trước"
+              textValue={fourWeekAgo.textValue}
+              value={fourWeekAgo.value}
+            />
             <DateRangeRadio
               label="Cùng kỳ năm trước"
-              value="22/12/2023 - 28/12/2023"
+              textValue={sameCycleYearAgo.textValue}
+              value={sameCycleYearAgo.value}
             />
             <DateRangeRadio
               label="52 tuần trước"
-              value="24/12/2023 - 30/12/2023"
+              textValue={fiftyTwoWeekAgo.textValue}
+              value={fiftyTwoWeekAgo.value}
             />
           </VStack>
         </RadioGroup>
@@ -941,13 +1344,99 @@ const MonthTab = () => {
   );
 };
 
-const CustomTab = () => {
-  const [isCompare, setIsCompare] = useState(false);
+const customFormatDate = (value: string | Dayjs) => {
+  const date = typeof value === "string" ? dayjs(value, DATE_FORMAT) : value;
+  const dayOfWeek = date.day() + 1;
+  const dateString = date.format("DD/MM/YYYY");
+  let dayOfWeekString = "Thứ ";
+
+  switch (dayOfWeek) {
+    case 1:
+      dayOfWeekString = "Chủ nhật";
+      break;
+
+    default:
+      dayOfWeekString += dayOfWeek;
+      break;
+  }
+
+  return `${dayOfWeekString}, ${dateString}`;
+};
+
+const CustomTab = (props: TabContentProps) => {
+  const {
+    selectedTime,
+    onSelectedCompareTimeChange,
+    selectedCompareTime,
+    onSelectedTimeChange,
+  } = props;
+  const [isCompare, setIsCompare] = useState(!!selectedCompareTime);
+  const [startTime, setStartTime] = useState<string | null | undefined>(selectedTime?.value?.split(' - ')?.[0]);
+  const [endTime, setEndTime] = useState<string | null | undefined>(selectedTime?.value?.split(' - ')?.[1]);
+  const [secondTime, setSecondTime] = useState<string | undefined>([selectedCompareTime?.value, selectedCompareTime?.type].join(' - '));
+  
+  const sameCycleAgo = useMemo(() => {
+    if (!startTime || !endTime) return null;
+
+    const startFirstTimeObject = dayjs(startTime, DATE_FORMAT);
+    const endFirstTimeObject = dayjs(endTime, DATE_FORMAT);
+    const diffDays = endFirstTimeObject.diff(startFirstTimeObject, "days");
+    const endDay = startFirstTimeObject.subtract(1, "day");
+    const startDay = endDay.subtract(diffDays, "days");
+
+    return {
+      textValue: `${startDay.format("DD/MM")} - ${endDay.format("DD/MM")}`,
+      value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(DATE_FORMAT)} - cycleAgo`,
+    };
+  }, [startTime, endTime]);
+
+  const sameCycleYearAgo = useMemo(() => {
+    if (!startTime || !endTime) return null;
+
+    const startFirstTimeObject = dayjs(startTime, DATE_FORMAT);
+    const endFirstTimeObject = dayjs(endTime, DATE_FORMAT);
+    const startDay = startFirstTimeObject.subtract(1, "year");
+    const endDay = endFirstTimeObject.subtract(1, "year");
+
+    return {
+      textValue: `${startDay.format("DD/MM/YYYY")} - ${endDay.format(
+        "DD/MM/YYYY"
+      )}`,
+      value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(DATE_FORMAT)} - cycleYearAgo`,
+    };
+  }, [startTime, endTime]);
+
   return (
     <VStack className="pb-8">
       <VStack className="gap-8 py-3 px-8">
-        <FormDate type="date" uninline label="Ngày bắt đầu" />
-        <FormDate type="date" uninline label="Ngày kết thúc" />
+        <FormDate
+          displayFormat={customFormatDate}
+          value={startTime}
+          onChange={(day) => {
+            setStartTime(day);
+            if (endTime) onSelectedTimeChange({
+              value: `${day} - ${endTime}`,
+              type: 'custom'
+            })
+          }}
+          type="date"
+          uninline
+          label="Ngày bắt đầu"
+        />
+        <FormDate
+          displayFormat={customFormatDate}
+          value={endTime}
+          onChange={(day) => {
+            setEndTime(day);
+            if (startTime) onSelectedTimeChange({
+              value: `${startTime} - ${day}`,
+              type: 'custom'
+            })
+          }}
+          type="date"
+          uninline
+          label="Ngày kết thúc"
+        />
       </VStack>
       <HStack className="py-3 gap-3 w-full px-8 justify-between items-center">
         <Text className="font-medium text-primary-0">So sánh</Text>
@@ -961,12 +1450,29 @@ const CustomTab = () => {
         />
       </HStack>
       {isCompare && (
-        <RadioGroup>
+        <RadioGroup
+          value={secondTime}
+          onChange={(isSelected) => {
+            const [beginTime, endTime, type] = isSelected.split(' - ');
+            setSecondTime(isSelected);
+            onSelectedCompareTimeChange({
+              value: `${beginTime} - ${endTime}`,
+              type
+            })
+          }}
+        >
           <VStack>
-            <DateRangeRadio label="Cùng kỳ liền trước" value="15/12 - 21/12" />
+            <DateRangeRadio
+              isDisabled={!sameCycleAgo}
+              label="Cùng kỳ liền trước"
+              textValue={sameCycleAgo ? sameCycleAgo.textValue : "--"}
+              value={sameCycleAgo?.value || "cycleNull"}
+            />
             <DateRangeRadio
               label="Cùng kỳ năm trước"
-              value="22/12/2023 - 28/12/2023"
+              isDisabled={!sameCycleYearAgo}
+              textValue={sameCycleYearAgo ? sameCycleYearAgo.textValue : "--"}
+              value={sameCycleYearAgo?.value || "cycleNull"}
             />
           </VStack>
         </RadioGroup>
@@ -999,8 +1505,13 @@ const DateRangeTab = (props: {
   );
 };
 
-const DateRangeRadio = (props: { label: string; value: string, textValue?: string }) => {
-  const { label, value, textValue } = props;
+const DateRangeRadio = (props: {
+  isDisabled?: boolean;
+  label: string;
+  value: string;
+  textValue?: string;
+}) => {
+  const { label, value, textValue, isDisabled } = props;
 
   return (
     <Radio
@@ -1008,7 +1519,7 @@ const DateRangeRadio = (props: { label: string; value: string, textValue?: strin
       size="md"
       className="py-4 px-8 data-[checked=true]:bg-[#E7EDEF]"
       isInvalid={false}
-      isDisabled={false}
+      isDisabled={isDisabled}
     >
       <HStack className="justify-between">
         <HStack className="w-1/2 gap-2 items-center">
@@ -1017,7 +1528,9 @@ const DateRangeRadio = (props: { label: string; value: string, textValue?: strin
           </RadioIndicator>
           <RadioLabel className="text-base">{label}</RadioLabel>
         </HStack>
-        <RadioLabel className="flex-1 text-base text-right">{textValue ?? value}</RadioLabel>
+        <RadioLabel className="flex-1 text-base text-right">
+          {textValue ?? value}
+        </RadioLabel>
       </HStack>
     </Radio>
   );

@@ -211,10 +211,10 @@ export const formatDate = (value: string | Dayjs, options?: {valueFormat?: strin
 }
 
 // DD/MM/YYYY
-export const formatDateVi = (value: string | Dayjs) => {
+export const formatDateVi = (value: string | Dayjs, options?: {showYear?: boolean}) => {
   const date = typeof(value) === 'string' ? dayjs(value, DATE_FORMAT) : value;
   const dayOfWeek = date.day() + 1;
-  const dateString = date.format('DD/MM');
+  const dateString = options?.showYear ? date.format('DD/MM/YYYY') : date.format('DD/MM');
   let dayOfWeekString = 'Thứ ';
 
   switch (dayOfWeek) {

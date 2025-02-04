@@ -20,7 +20,7 @@ type FormInputProps = {
   isDisabled?: boolean;
   className?: string;
   inputClassName?: string;
-  displayFormat?: string;
+  displayFormat?: string | Function;
   iconName?: "dropdown" | "calendar";
   activeContainerClassName?: string;
   errorMessage?: string;

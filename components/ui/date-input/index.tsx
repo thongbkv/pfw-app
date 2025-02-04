@@ -20,7 +20,7 @@ type DateInputProps = {
   placeholder?: string;
   isDisabled?: boolean;
   className?: string;
-  displayFormat?: string;
+  displayFormat?: string | Function;
   iconName?: 'dropdown' | 'calendar';
   activeContainerClassName?: string;
   isInvalid?: boolean;
@@ -83,7 +83,7 @@ export const DateInput = (props: DateInputProps) => {
             placeholderClassName="text-base"
             onFocus={() => setShowModal(true)}
             placeholder={placeholder || '--'}
-            value={props.displayFormat ? (rawValue ? rawValue.format(props.displayFormat) : '') : value}
+            value={props.displayFormat ? (rawValue ? typeof(props.displayFormat) === 'function' ? props.displayFormat(rawValue) : rawValue.format(props.displayFormat) : '') : value}
           />
           <InputSlot onPress={() => setShowModal(true)}>
             <SvgIcon name={props.iconName || "calendar"} color={isDisabled ? Colors.default.disableText : Colors.default.primary} />

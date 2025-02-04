@@ -185,7 +185,7 @@ const SearchInput = forwardRef(
           props.className
         )}
       >
-        {!isDisabled && (
+        {(disabled && !isDisabled && !selected?.length || !disabled && !isDisabled) && (
           <InputSlot>
             <SvgIcon name="search" color={Colors.default.primary} />
           </InputSlot>
@@ -219,15 +219,16 @@ const SearchInput = forwardRef(
         )}
         {disabled && (
           <HStack className="flex-wrap ml-1 gap-2 flex-1">
+            {!selected?.length && <Text className="text-text-extra text-sm">{placeholder}</Text>}
             {selected?.map((item: any, index: number) => (
               <Box
                 key={index}
                 className="bg-[#CCD6DA] flex-row items-center gap-1 py-0.5 px-1.5 rounded-lg"
               >
                 <Text className="text-sm">{item.name}</Text>
-                <TouchableOpacity onPress={() => onSelect?.(selected.filter((sel: any) => item.value !== sel.value))}>
+                {!isDisabled && <TouchableOpacity onPress={() => onSelect?.(selected.filter((sel: any) => item.value !== sel.value))}>
                   <SvgIcon name="close" />
-                </TouchableOpacity>
+                </TouchableOpacity>}
               </Box>
             ))}
           </HStack>

@@ -4,45 +4,24 @@ import SafeContainer, {
   FormContainer,
 } from "@/components/commons/SafeContainer";
 import ContentContainer from "@/components/ContentContainer";
-import FormCheckbox from "@/components/FormCheckbox";
 import FormDate from "@/components/FormDate";
-import FormImage from "@/components/FormImage";
 import FormInput from "@/components/FormInput";
-import FormPhone from "@/components/FormPhone";
-import FormRadio from "@/components/FormRadio";
 import FormSearchableSelect from "@/components/FormSearchableSelect";
 import FormSelect from "@/components/FormSelect";
-import FormTagInput from "@/components/FormTagInput";
 import {
-  Checkbox,
-  CheckboxIcon,
-  CheckboxIndicator,
-  CheckboxLabel,
-  CheckIcon,
-  FormControl,
-  FormControlLabel,
   HStack,
   VStack,
-  Text,
-  ButtonGroup,
   Button,
   ButtonText,
   SvgIcon,
-  Avatar,
-  AvatarImage,
 } from "@/components/ui";
 import { Colors } from "@/constants/Colors";
-import { UserSources } from "@/constants/user";
-import { useAddress } from "@/hooks/useAddress";
 import { useState } from "react";
 import { View } from "react-native";
-import { Image } from "expo-image";
 import ConfirmAvatar from "@/components/users/ConfirmAvatar";
 import { useNavigation } from "expo-router";
 import useToast from "@/hooks/useToast";
 import { uploadMedia } from "@/api/main/uploader";
-import { UploadSourceActionSheet } from "@/components/upload";
-import CommonActionSheet from "@/components/CommonActionSheet";
 import { buildings, users } from "@/api/sampleData";
 import { opportunityLevels } from "@/constants/opportunity";
 import { headerOptions } from "@/app/(private)/_layout";
@@ -50,39 +29,14 @@ import FormSearchableMultiSelect from "../FormSearchableMultiSelect";
 
 export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
   const [item, setItem] = useState<any>({});
-  const {
-    cities,
-    idToDistrict,
-    idToCity,
-    loading: addressLoading,
-  } = useAddress();
   const navigation = useNavigation();
   const [showConfirmAvatar, setShowConfirmAvatar] = useState<any>();
   const [selectedImage, setSelectedImage] = useState<string | undefined>(
     undefined
   );
-  const [showActionSheet, setShowActionSheet] = useState(false);
-  const [showConfirmDeleteAvatar, setShowConfirmDeleteAvatar] = useState(false);
   const [uploading, setUploading] = useState(false);
   const { show: showToast } = useToast();
   const isViewing = props.mode === "detail";
-
-  const handleDeleteAvatar = () => {
-    setShowConfirmDeleteAvatar(false);
-    setSelectedImage(undefined);
-    setItem({ ...item, avatar: null });
-    // handleUpdate({done: () => {
-    //   // reload();
-    // }})
-  };
-
-  const handleShowConfirmAvatar = (image: any) => {
-    navigation.setOptions({
-      ...headerOptions,
-      headerShown: false,
-    });
-    setShowConfirmAvatar(image);
-  };
 
   const handleCloseConfirmAvatar = () => {
     navigation.setOptions({
@@ -130,7 +84,6 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
           <CommonAccordion title={"Thông tin cơ hội"}>
             <Container className="py-6">
               <VStack className="gap-6">
-                <FormSearchableMultiSelect value={item.dis} onChange={(selected) => setItem({...item, dis: selected})} selections={districts} label="Khu vực" isRequired isDisabled={isViewing} />
                 <FormInput label="Mã cơ hội" isDisabled value={"CH000102"} />
                 <FormSearchableSelect
                   label="Người dùng"
@@ -263,7 +216,7 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
                     };
                   })}
                 />
-                <FormSearchableMultiSelect selections={districts} label="Khu vực" isRequired isDisabled={isViewing} />
+                <FormSearchableMultiSelect value={['quan_1']} selections={districts} label="Khu vực" isRequired isDisabled={isViewing} />
                 <FormInput label="Thông tin khác" isDisabled={isViewing} />
               </VStack>
             </Container>
@@ -277,7 +230,7 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
           boxShadow: "0px -2px 4px 0px #0000000D",
         }}
       >
-        <ContentContainer scrollable={false}>
+        {isViewing ? <ContentContainer scrollable={false} className="pt-6 p-0"></ContentContainer> : <ContentContainer scrollable={false}>
           <Container>
             <HStack className="gap-2 w-full">
               <Button className="flex-1 py-3">
@@ -295,7 +248,7 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
               </Button>
             </HStack>
           </Container>
-        </ContentContainer>
+        </ContentContainer>}
       </View>
     </FormContainer>
   );

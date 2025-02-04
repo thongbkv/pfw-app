@@ -25,6 +25,7 @@ export type DropdownSelectTriggerProps = {
   dropdownIcon: React.ReactNode;
   selected: any;
   opened: boolean;
+  onSelect?: (selected: any) => void;
   isDisabled?: boolean;
   clearable: boolean;
   isInvalid?: boolean;
@@ -35,6 +36,7 @@ export type DropdownSelectTriggerProps = {
     onLayout?: (event: any) => any;
   };
   onTextSearch: (text: string) => void;
+  currentTextSearch?: string;
 };
 
 export type DropdownSelectProps = {
@@ -58,6 +60,7 @@ export type DropdownSelectProps = {
     item: any;
   }>;
   renderItem?: React.FC<{
+    isSelected?: boolean;
     item: any;
     textClassName?: string;
   }>;
@@ -75,6 +78,8 @@ export type DropdownSelectProps = {
   textClassName?: string;
   isInvalid?: boolean;
   defaultLoadSelection?: boolean;
+  menuTopComponent?: any;
+  multiple?: boolean;
 };
 
 export default function DropdownSelect(props: DropdownSelectProps) {
@@ -92,6 +97,8 @@ export default function DropdownSelect(props: DropdownSelectProps) {
     onTriggerLayout,
     isInvalid,
     defaultLoadSelection,
+    menuTopComponent,
+    multiple,
   } = props;
   const clearable = givenClearable !== false;
 
@@ -108,6 +115,9 @@ export default function DropdownSelect(props: DropdownSelectProps) {
   const { show: showToast } = useToast();
   const [items, setItems] = useState(givenItems);
   const [itemsMap, setItemsMap] = useState<any>({});
+  const [internalSelected, setInternalSelected] = useState<any>();
+
+  const MenuTopComponent = menuTopComponent;
 
   useEffect(() => {
     if (!items && defaultLoadSelection && loadSelections) {
@@ -121,8 +131,25 @@ export default function DropdownSelect(props: DropdownSelectProps) {
   }, [givenItems])
 
   useEffect(() => {
-    const selectedObject = (givenSelected && typeof(givenSelected) === 'object' && Object.keys(givenSelected).length) ? givenSelected : itemsMap[givenSelected];
-    setSelected(selectedObject);
+    setInternalSelected(selected);
+  }, [selected])
+
+  useEffect(() => {
+    const itemMapReady = !!Object.keys(itemsMap).length;
+    if (multiple) {
+      const selecteds: any[] = [];
+      if (givenSelected) {
+        givenSelected.forEach((item: any) => {
+          const selectedObject = (item && typeof(item) === 'object' && Object.keys(item).length) ? item : itemMapReady ? itemsMap[item] : {value: item, name: item};
+          selecteds.push(selectedObject);
+        })
+      }
+      setSelected(selecteds);
+    } else {
+      const selectedObject = (givenSelected && typeof(givenSelected) === 'object' && Object.keys(givenSelected).length) ? givenSelected : itemMapReady ? itemsMap[givenSelected] : {value: givenSelected, name: givenSelected};
+      setSelected(selectedObject);
+    }
+
   }, [givenSelected, itemsMap])
 
   useEffect(() => {
@@ -180,10 +207,28 @@ export default function DropdownSelect(props: DropdownSelectProps) {
   }, [items, currentText]);
 
   const onSelect = (item?: any) => {
-    setSelected(item);
-    close();
-    props.onSelect?.(item);
+    if (multiple) {
+      setInternalSelected([...(internalSelected || []), item]);
+    } else {
+      setSelected(item);
+      close();
+      props.onSelect?.(item);
+    }
   };
+
+  const onRemove = (item: any) => {
+    setInternalSelected((internalSelected || []).filter((selected: any) => selected.value !== item.value))
+  }
+
+  const onSubmit = (selected: any) => {
+    if (multiple) {
+      setSelected([...(selected || [])]);
+    } else {
+      setSelected(selected);
+    }
+    close();
+    props.onSelect?.(selected);
+  }
 
   const onClear = () => {
     setSelected(null);
@@ -197,6 +242,7 @@ export default function DropdownSelect(props: DropdownSelectProps) {
   const close = () => {
     setOpened(false);
     setCurrentText("");
+    setInternalSelected(multiple ? [...(selected || [])] : selected)
   };
 
   const doOpen = () => {
@@ -286,6 +332,7 @@ export default function DropdownSelect(props: DropdownSelectProps) {
           clearButton={<ClearButton onPress={onClear} />}
           selected={selected}
           opened={opened}
+          onSelect={onSubmit}
           isInvalid={isInvalid}
           isDisabled={isDisabled}
           onLayout={(event) => onTriggerLayout?.(event) }
@@ -354,13 +401,15 @@ export default function DropdownSelect(props: DropdownSelectProps) {
                 { shouldShowActiveTrigger && ActiveTrigger && (
                   <ActiveTrigger
                     clearable={!!clearable}
-                    showClear={!!clearable && !!selected}
+                    showClear={!!clearable && !!internalSelected}
                     clearButton={<ClearButton onPress={onClear} />}
-                    selected={selected}
+                    selected={internalSelected}
+                    onSelect={onSubmit}
                     opened={opened}
                     dropdownIcon={<DropdownIcon />}
                     containerProps={{}}
                     onTextSearch={onTextSearch}
+                    currentTextSearch={currentText}
                   />
                 )}
 
@@ -368,9 +417,10 @@ export default function DropdownSelect(props: DropdownSelectProps) {
                   <Trigger
                     active
                     clearable={!!clearable}
-                    showClear={!!clearable && !!selected}
+                    showClear={!!clearable && !!internalSelected}
                     clearButton={<ClearButton onPress={onClear} />}
-                    selected={selected}
+                    selected={internalSelected}
+                    onSelect={onSubmit}
                     opened={opened}
                     dropdownIcon={<DropdownIcon />}
                     containerProps={{}}
@@ -400,12 +450,16 @@ export default function DropdownSelect(props: DropdownSelectProps) {
               contentContainerClassName="bg-transparent py-2"
             >
               {loading ? <ActivityIndicator/> : <VStack className="px-0 py-0">
+                {multiple && menuTopComponent && <MenuTopComponent searching={!!currentText?.length} onRemove={onRemove} selected={internalSelected}/>}
                 {currentItems.map((item: any, index: number) => (
                   <MenuItem
                     key={index}
+                    multiple={multiple}
+                    onRemove={onRemove}
                     text={item.name}
                     textClassName={textClassName}
                     icon={item.icon}
+                    isSelected={multiple ? internalSelected?.find((sel: any) => sel?.value === item.value) : undefined}
                     item={item}
                     currentText={currentText}
                     renderItem={props.renderItem}
@@ -434,6 +488,7 @@ export default function DropdownSelect(props: DropdownSelectProps) {
 }
 
 function MenuItem(props: {
+  multiple?: boolean;
   item: any;
   text: any;
   icon?: string;
@@ -441,6 +496,7 @@ function MenuItem(props: {
   disabled?: boolean;
   currentText?: string;
   onPress?: () => any;
+  onRemove?: (item: any) => any;
   renderIcon?: React.FC<{
     item: any;
   }>;
@@ -448,8 +504,10 @@ function MenuItem(props: {
     item: any;
     textClassName?: string;
     currentText?: string;
+    isSelected?: boolean;
   }>;
   textClassName?: string;
+  isSelected?: boolean;
 }) {
   const {
     text,
@@ -461,15 +519,32 @@ function MenuItem(props: {
     renderItem: RenderItem,
     currentText,
     item,
+    multiple,
+    onRemove,
+    isSelected: givenIsSelected,
   } = props;
   const [isFocus, setIsFocus] = useState<boolean>(false);
+  const [isSelected, setIsSelected] = useState(false);
+
+  useEffect(() => {
+    setIsSelected(Boolean(givenIsSelected));
+  }, [givenIsSelected])
 
   return (
     <Pressable
       disabled={disabled}
       onPressIn={() => setIsFocus(true)}
       onPressOut={() => setIsFocus(false)}
-      onPress={onPress}
+      onPress={() => {
+        const newIsSelected = !isSelected;
+        if (multiple) setIsSelected(newIsSelected);
+
+        if (newIsSelected) {
+          onPress?.();
+        } else {
+          onRemove?.(item);
+        }
+      }}
     >
       <HStack
         className="gap-2 rounded-xl py-3 px-2 items-center"
@@ -481,7 +556,7 @@ function MenuItem(props: {
 
         {RenderIcon && <RenderIcon item={item} />}
 
-        {RenderItem && <RenderItem currentText={currentText} textClassName={props.textClassName} item={item}/>}
+        {RenderItem && <RenderItem isSelected={isSelected} currentText={currentText} textClassName={props.textClassName} item={item}/>}
 
         {!RenderItem && <Text className={twMerge("text-sm", props.textClassName)}>{text}</Text>}
       </HStack>

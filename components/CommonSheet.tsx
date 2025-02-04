@@ -1,5 +1,5 @@
-import { Actionsheet, ActionsheetBackdrop, ActionsheetContent } from "./ui";
 import { twMerge } from "tailwind-merge";
+import { Actionsheet, ActionsheetBackdrop, ActionsheetContent } from "./ui/actionsheet";
 
 export type CommonSheetProps = {
   isOpen?: boolean;

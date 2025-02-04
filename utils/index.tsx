@@ -1,4 +1,5 @@
-import { Button, ButtonText, Text, SvgIcon } from '@/components/ui';
+import { Button, ButtonText } from "@/components/ui/button";
+import { Text } from "@/components/ui/text"
 import * as WebBrowser from 'expo-web-browser';
 import React from 'react';
 import { useState } from 'react';

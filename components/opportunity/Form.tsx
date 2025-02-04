@@ -46,6 +46,7 @@ import CommonActionSheet from "@/components/CommonActionSheet";
 import { buildings, users } from "@/api/sampleData";
 import { opportunityLevels } from "@/constants/opportunity";
 import { headerOptions } from "@/app/(private)/_layout";
+import FormSearchableMultiSelect from "../FormSearchableMultiSelect";
 
 export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
   const [item, setItem] = useState<any>({});
@@ -129,6 +130,7 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
           <CommonAccordion title={"Thông tin cơ hội"}>
             <Container className="py-6">
               <VStack className="gap-6">
+                <FormSearchableMultiSelect value={item.dis} onChange={(selected) => setItem({...item, dis: selected})} selections={districts} label="Khu vực" isRequired isDisabled={isViewing} />
                 <FormInput label="Mã cơ hội" isDisabled value={"CH000102"} />
                 <FormSearchableSelect
                   label="Người dùng"
@@ -261,7 +263,7 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
                     };
                   })}
                 />
-                <FormInput label="Khu vực" isRequired isDisabled={isViewing} />
+                <FormSearchableMultiSelect selections={districts} label="Khu vực" isRequired isDisabled={isViewing} />
                 <FormInput label="Thông tin khác" isDisabled={isViewing} />
               </VStack>
             </Container>
@@ -298,3 +300,28 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
     </FormContainer>
   );
 }
+
+const districts = [
+  { name: "Quận 1", value: "quan_1" },
+  { name: "Quận 3", value: "quan_3" },
+  { name: "Quận 4", value: "quan_4" },
+  { name: "Quận 5", value: "quan_5" },
+  { name: "Quận 6", value: "quan_6" },
+  { name: "Quận 7", value: "quan_7" },
+  { name: "Quận 8", value: "quan_8" },
+  { name: "Quận 10", value: "quan_10" },
+  { name: "Quận 11", value: "quan_11" },
+  { name: "Quận 12", value: "quan_12" },
+  { name: "Bình Thạnh", value: "binh_thanh" },
+  { name: "Gò Vấp", value: "go_vap" },
+  { name: "Phú Nhuận", value: "phu_nhuan" },
+  { name: "Tân Bình", value: "tan_binh" },
+  { name: "Tân Phú", value: "tan_phu" },
+  { name: "Bình Tân", value: "binh_tan" },
+  { name: "Thủ Đức", value: "thu_duc" },
+  { name: "Huyện Bình Chánh", value: "binh_chanh" },
+  { name: "Huyện Cần Giờ", value: "can_gio" },
+  { name: "Huyện Củ Chi", value: "cu_chi" },
+  { name: "Huyện Hóc Môn", value: "hoc_mon" },
+  { name: "Huyện Nhà Bè", value: "nha_be" }
+];

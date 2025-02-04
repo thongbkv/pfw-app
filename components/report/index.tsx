@@ -30,12 +30,16 @@ import FormSearchableSelect from "../FormSearchableSelect";
 import { groups, offices, staffs } from "@/api/sampleData";
 import { Colors } from "@/constants/Colors";
 import FormCheckbox from "../FormCheckbox";
-import { createRef, useEffect, useRef, useState } from "react";
-import { measurePageY } from "@/utils";
+import { createRef, useEffect, useMemo, useRef, useState } from "react";
+import { formatDateVi, measurePageY } from "@/utils";
 import { useHeaderHeight } from "@react-navigation/elements";
 import CommonActionSheet from "../CommonActionSheet";
 import CommonSheet from "../CommonSheet";
 import FormDate from "../FormDate";
+import dayjs from "dayjs";
+import { DATE_FORMAT } from "@/constants/formats";
+import isoWeek from 'dayjs/plugin/isoWeek';
+dayjs.extend(isoWeek);
 
 const DateFilter = (props: { onLayout?: any; onPress?: any }) => {
   return (
@@ -202,13 +206,14 @@ export default function Report() {
                       onClose={() => setOpenDateFilter(false)}
                     />
                   </VStack>
-                  <FormCustom label="Gửi khách thuê">
+                  <HStack className="gap-2">
                     <Checkbox value="">
                       <CheckboxIndicator>
                         <CheckboxIcon as={CheckIcon} />
                       </CheckboxIndicator>
                     </Checkbox>
-                  </FormCustom>
+                    <Text className="text-sm">Xem theo ngày</Text>
+                  </HStack>
                 </VStack>
                 <XDivider />
                 <RadioFieldWithSelect />
@@ -773,13 +778,40 @@ const ReportDateRange = (props: { isOpen: boolean; onClose: any }) => {
 
 const DayTab = () => {
   const [isCompare, setIsCompare] = useState(false);
+  const today = dayjs();
+  const [firstTime, setFirstTime] = useState<string>(today.subtract(1, 'day').format(DATE_FORMAT));
+  const [secondTime, setSecondTime] = useState<string | undefined>();
+
+
+  const firstTimeObject = useMemo(() => {
+    return dayjs(firstTime, DATE_FORMAT)
+
+  }, [firstTime])
+
+  const daySameWeekAgo = useMemo(() => {
+    const currentWeek = firstTimeObject.isoWeek();
+    return firstTimeObject.subtract(1, 'year').isoWeek(currentWeek).isoWeekday(firstTimeObject.day())
+  }, [firstTimeObject])
+  const sameDayLastYear = useMemo(() => {
+    return firstTimeObject.subtract(1, 'year');
+  }, [firstTimeObject])
+  const sameDayLastWeek = useMemo(() => {
+    return firstTimeObject.subtract(1, 'week');
+  }, [firstTimeObject])
+
+
+  useEffect(() => {
+    if (isCompare && firstTimeObject) {
+      setSecondTime(firstTimeObject.subtract(1, 'day').format(DATE_FORMAT))
+    }
+  }, [isCompare, firstTimeObject])
 
   return (
     <VStack className="pb-8">
-      <RadioGroup>
+      <RadioGroup value={firstTime} onChange={(isSelected) => setFirstTime(isSelected)}>
         <VStack>
-          <DateRangeRadio label="Hôm qua" value="Thứ 7, 28/12" />
-          <DateRangeRadio label="Hôm nay" value="Chủ nhật, 29/12" />
+          <DateRangeRadio label="Hôm qua" value={today.subtract(1, 'day').format(DATE_FORMAT)} textValue={formatDateVi(today.subtract(1, 'day'))} />
+          <DateRangeRadio label="Hôm nay" value={today.format(DATE_FORMAT)} textValue={formatDateVi(today)} />
         </VStack>
       </RadioGroup>
       <HStack className="py-3 gap-3 w-full px-8 justify-between items-center">
@@ -796,20 +828,23 @@ const DayTab = () => {
         />
       </HStack>
       {isCompare && (
-        <RadioGroup>
+        <RadioGroup value={secondTime} onChange={(isSelected) => setSecondTime(isSelected)}>
           <VStack>
-            <DateRangeRadio label="Ngày liền trước" value="Thứ 6, 27/12" />
+            <DateRangeRadio label="Ngày liền trước" value={firstTimeObject.subtract(1, 'day').format(DATE_FORMAT)} textValue={formatDateVi(firstTimeObject.subtract(1, 'day'))} />
             <DateRangeRadio
               label="Cùng ngày tuần trước"
-              value="Chủ nhật, 29/12"
+              value={sameDayLastWeek.format(DATE_FORMAT)}
+              textValue={formatDateVi(sameDayLastWeek)}
             />
             <DateRangeRadio
               label="Cùng ngày năm trước"
-              value="Thứ 5, 28/12/2023"
+              value={sameDayLastYear.format(DATE_FORMAT)}
+              textValue={formatDateVi(sameDayLastYear)}
             />
             <DateRangeRadio
               label="Cùng ngày của tuần năm trước"
-              value="Thứ 7, 30/12/2023"
+              value={daySameWeekAgo.format(DATE_FORMAT)}
+              textValue={formatDateVi(daySameWeekAgo)}
             />
           </VStack>
         </RadioGroup>
@@ -964,8 +999,8 @@ const DateRangeTab = (props: {
   );
 };
 
-const DateRangeRadio = (props: { label: string; value: string }) => {
-  const { label, value } = props;
+const DateRangeRadio = (props: { label: string; value: string, textValue?: string }) => {
+  const { label, value, textValue } = props;
 
   return (
     <Radio
@@ -982,7 +1017,7 @@ const DateRangeRadio = (props: { label: string; value: string }) => {
           </RadioIndicator>
           <RadioLabel className="text-base">{label}</RadioLabel>
         </HStack>
-        <RadioLabel className="flex-1 text-base text-right">{value}</RadioLabel>
+        <RadioLabel className="flex-1 text-base text-right">{textValue ?? value}</RadioLabel>
       </HStack>
     </Radio>
   );

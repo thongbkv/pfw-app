@@ -32,10 +32,15 @@ import { JobTypes } from "@/constants/job";
 import { opportunityLevels } from "@/constants/opportunity";
 import { StaffStatuses } from "@/constants/staff";
 import { UserLevels, UserSources, UserStatuses } from "@/constants/user";
+import { useSession } from "@/lib/session/Provider";
+import { openLink, share } from "@/utils";
 import { useState } from "react";
 import { SectionList, TouchableOpacity, View } from "react-native";
+import Constants from "expo-constants";
 
+const appVersion = Constants.expoConfig?.version;
 export const InfoTab = (props: {type: 'user' | 'staff'}) => {
+  const { signOut } = useSession();
   return (
     <VStack className="w-full gap-6">
       <HStack className="gap-2 items-center">
@@ -276,6 +281,43 @@ export const InfoTab = (props: {type: 'user' | 'staff'}) => {
           </AccordionContent>
         </AccordionItem>
       </Accordion>
+
+      <VStack className="gap-3">
+        <Text className="text-primary-0 font-medium">Về Phongtot.com</Text>
+        <TouchableOpacity onPress={() => openLink("https://phongtot.com/")}>
+          <HStack className="flex-1 justify-between items-center">
+            <Text className="text-text-extra">Giới thiệu</Text>
+            <SvgIcon name="arrowRight" color={Colors.default.primary}/>
+          </HStack>
+        </TouchableOpacity>
+        <TouchableOpacity>
+          <HStack className="flex-1 justify-between items-center">
+            <Text className="text-text-extra">Báo chí nói về Phòngtốt</Text>
+            <SvgIcon name="arrowRight" color={Colors.default.primary}/>
+          </HStack>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() =>
+            share({ content: { message: "https://phongtot.com/" } })
+          }
+        >
+          <HStack className="flex-1 justify-between items-center">
+            <Text className="text-text-extra">Chia sẻ ứng dụng</Text>
+            <SvgIcon width={20} height={20} name="share"/>
+          </HStack>
+        </TouchableOpacity>
+        <TouchableOpacity>
+          <HStack className="flex-1 justify-between items-center">
+            <Text className="text-text-extra">Phiên bản ứng dụng</Text>
+            <Text>{appVersion}</Text>
+          </HStack>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={signOut}>
+          <HStack className="flex-1 justify-between items-center">
+            <Text className="text-text-extra">Đăng xuất</Text>
+          </HStack>
+        </TouchableOpacity>
+      </VStack>
     </VStack>
   );
 };

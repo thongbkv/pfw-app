@@ -37,6 +37,7 @@ export type DropdownSelectTriggerProps = {
   };
   onTextSearch: (text: string) => void;
   currentTextSearch?: string;
+  allwayShowIcon?: boolean;
 };
 
 export type DropdownSelectProps = {
@@ -80,6 +81,7 @@ export type DropdownSelectProps = {
   defaultLoadSelection?: boolean;
   menuTopComponent?: any;
   multiple?: boolean;
+  allwayShowIcon?: boolean;
 };
 
 export default function DropdownSelect(props: DropdownSelectProps) {
@@ -99,6 +101,7 @@ export default function DropdownSelect(props: DropdownSelectProps) {
     defaultLoadSelection,
     menuTopComponent,
     multiple,
+    allwayShowIcon,
   } = props;
   const clearable = givenClearable !== false;
 
@@ -335,6 +338,7 @@ export default function DropdownSelect(props: DropdownSelectProps) {
           onSelect={onSubmit}
           isInvalid={isInvalid}
           isDisabled={isDisabled}
+          allwayShowIcon={allwayShowIcon}
           onLayout={(event) => onTriggerLayout?.(event) }
           dropdownIcon={isDisabled ? null : <DropdownIcon color={isDisabled ? Colors.default.disableText : Colors.default.primary}/>}
           onTextSearch={onTextSearch}

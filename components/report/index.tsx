@@ -22,6 +22,8 @@ import {
   ButtonText,
   RadioLabel,
   Switch,
+  CheckboxLabel,
+  Box,
 } from "../ui";
 import FormCustom from "../FormCustom";
 import { XDivider } from "../Divider";
@@ -41,8 +43,13 @@ import { DATE_FORMAT } from "@/constants/formats";
 import isoWeek from "dayjs/plugin/isoWeek";
 dayjs.extend(isoWeek);
 
-const DateFilter = (props: { onLayout?: any; onPress?: any, date: any, compare: any }) => {
-  const {date, compare} = props;
+const DateFilter = (props: {
+  onLayout?: any;
+  onPress?: any;
+  date: any;
+  compare: any;
+}) => {
+  const { date, compare } = props;
 
   return (
     <TouchableOpacity onPress={props.onPress}>
@@ -51,9 +58,9 @@ const DateFilter = (props: { onLayout?: any; onPress?: any, date: any, compare: 
         className="p-3 rounded-xl border justify-between items-center"
       >
         <VStack>
-          <Text className="text-sm">{date?.value || '--'}</Text>
+          <Text className="text-sm">{date?.value || "--"}</Text>
           <Text className="text-text-extra text-xs">
-            So sánh với: {compare?.value || '--'}
+            So sánh với: {compare?.value || "--"}
           </Text>
         </VStack>
         <SvgIcon name="calendar" color={Colors.default.primary} />
@@ -173,8 +180,17 @@ export default function Report() {
   const [openSettingFields, setOpenSettingFields] = useState(false);
   const [openDateFilter, setOpenDateFilter] = useState(false);
   const stickyRef = createRef<any>();
-  const [dateFilter, setDateFilter] = useState<{date: {value: string; type: string} | null, compare: {value: string; type: string} | null}>({date: null, compare: null})
-  const [activeTabDateFilter, setActiveTabDateFilter] = useState('day');
+  const [dateFilter, setDateFilter] = useState<{
+    date: { value: string; type: string } | null;
+    compare: { value: string; type: string } | null;
+  }>({
+    date: {
+      value: dayjs().subtract(1, "day").format(DATE_FORMAT),
+      type: "yesterday",
+    },
+    compare: null,
+  });
+  const [activeTabDateFilter, setActiveTabDateFilter] = useState("day");
 
   return (
     <SafeContainer>
@@ -225,8 +241,10 @@ export default function Report() {
                       <CheckboxIndicator>
                         <CheckboxIcon as={CheckIcon} />
                       </CheckboxIndicator>
+                      <CheckboxLabel className="text-sm">
+                        Xem theo ngày
+                      </CheckboxLabel>
                     </Checkbox>
-                    <Text className="text-sm">Xem theo ngày</Text>
                   </HStack>
                 </VStack>
                 <XDivider />
@@ -319,60 +337,134 @@ export default function Report() {
   );
 }
 
-const RadioFieldWithSelect = () => {
+const RadioFieldWithSelecteds = (props: {
+  selecteds: any[];
+  onRemove: (item: any) => void;
+}) => {
+  const { selecteds, onRemove } = props;
+
   return (
-    <RadioGroup>
+    <HStack className="flex-wrap gap-2">
+      {selecteds.map((item, index) => (
+        <Box
+          key={index}
+          className="bg-[#CCD6DA] flex-row items-center gap-1 py-1 px-2 rounded-lg"
+        >
+          <Text className="text-sm">{item.name}</Text>
+          <TouchableOpacity onPress={() => onRemove(item)}>
+            <SvgIcon name="close" />
+          </TouchableOpacity>
+        </Box>
+      ))}
+    </HStack>
+  );
+};
+
+const RadioFieldWithSelect = () => {
+  const [type, setType] = useState("staff");
+  const [value, setValue] = useState<any[]>([]);
+
+  const handleSelect = (selected: any) => {
+    setValue([...value, selected]);
+  };
+
+  const handleRemove = (item: any) => {
+    setValue(value.filter((sel) => sel.value !== item.value));
+  };
+
+  return (
+    <RadioGroup
+      value={type}
+      onChange={(val) => {
+        setType(val);
+        setValue([]);
+      }}
+    >
       <VStack className="gap-3">
         <HStack className="flex-1 items-center gap-1">
-          <Radio value="staff">
+          <Radio value="staff" className="w-[30%]">
             <RadioIndicator>
               <RadioIcon as={CircleIcon} />
             </RadioIndicator>
+            <RadioLabel className="text-sm">Nhân viên</RadioLabel>
           </Radio>
-          <FormSearchableSelect
-            label="Nhân viên"
-            selections={staffs.map((user) => ({
-              name: `${user.FullName} - ${user.UserName}`,
-              value: user.UserName,
-            }))}
-            className="flex-1"
-            placeholder="Tìm theo họ tên, tên đăng nhập, số điện thoại"
-            clearable
-          />
+          <VStack className="flex-1 gap-2">
+            <FormSearchableSelect
+              isDisabled={type !== "staff"}
+              allwayShowIcon
+              onChange={handleSelect}
+              selections={staffs.map((user) => ({
+                name: `${user.FullName} - ${user.UserName}`,
+                value: user.UserName,
+              }))}
+              className="flex-1"
+              placeholder="Tìm theo họ tên, tên đăng nhập, số điện thoại"
+              clearable
+            />
+            {type === "staff" && (
+              <RadioFieldWithSelecteds
+                selecteds={value}
+                onRemove={handleRemove}
+              />
+            )}
+          </VStack>
         </HStack>
         <HStack className="flex-1 items-center gap-1">
-          <Radio value="group">
+          <Radio value="group" className="w-[30%]">
             <RadioIndicator>
               <RadioIcon as={CircleIcon} />
             </RadioIndicator>
+            <RadioLabel className="text-sm">Nhóm</RadioLabel>
           </Radio>
-          <FormSearchableSelect
-            label="Nhóm"
-            selections={groups.map((group) => ({
-              name: group.name,
-              value: group.id,
-            }))}
-            className="flex-1"
-            placeholder="Tìm theo tên nhóm"
-            clearable
-          />
+          <VStack className="flex-1 gap-2">
+            <FormSearchableSelect
+              isDisabled={type !== "group"}
+              allwayShowIcon
+              selections={groups.map((group) => ({
+                name: group.name,
+                value: group.id,
+              }))}
+              className="flex-1"
+              placeholder="Tìm theo tên nhóm"
+              clearable
+              onChange={handleSelect}
+            />
+            {type === "group" && (
+              <RadioFieldWithSelecteds
+                selecteds={value}
+                onRemove={handleRemove}
+              />
+            )}
+          </VStack>
         </HStack>
         <HStack className="flex-1 items-center gap-1">
-          <Radio value="office">
+          <Radio value="office" className="w-[30%]">
             <RadioIndicator>
               <RadioIcon as={CircleIcon} />
             </RadioIndicator>
+            <RadioLabel className="text-sm">Văn phòng</RadioLabel>
           </Radio>
-          <FormSearchableSelect
-            label="Văn phòng"
-            selections={offices.map((office) => ({
-              name: office.name,
-              value: office.id,
-            }))}
-            className="flex-1"
-            placeholder="Tìm theo tên văn phòng"
-            clearable
-          />
+          <VStack className="flex-1 gap-2">
+            <FormSearchableSelect
+              isDisabled={type !== "office"}
+              allwayShowIcon
+              // label="Văn phòng"
+              selections={offices.map((office) => ({
+                name: office.name,
+                value: office.id,
+              }))}
+              className="flex-1"
+              placeholder="Tìm theo tên văn phòng"
+              onChange={handleSelect}
+              clearable
+            />
+            {type === "office" && (
+              <RadioFieldWithSelecteds
+                selecteds={value}
+                onRemove={handleRemove}
+              />
+            )}
+          </VStack>
         </HStack>
       </VStack>
     </RadioGroup>
@@ -732,14 +824,33 @@ const reportData2 = [
 
 type TabContentProps = {
   selectedTime: { value: string; type: string } | null;
-  onSelectedTimeChange: (value: { value: string; type: string }) => void;
+  onSelectedTimeChange: (value: { value: string; type: string } | null) => void;
   selectedCompareTime: { value: string; type: string } | null;
-  onSelectedCompareTimeChange: (value: { value: string; type: string }) => void;
+  onSelectedCompareTimeChange: (
+    value: { value: string; type: string } | null
+  ) => void;
 };
 
-const ReportDateRange = (props: {activeTab: string; setActiveTab: any; isOpen: boolean; onClose: any, onDateFilterChanged: (value: any) => void, dateFilter: {date: {value: string; type: string} | null, compare: {value: string; type: string} | null} }) => {
-  const { isOpen, onClose, dateFilter, onDateFilterChanged, activeTab: givenActiveTab, setActiveTab: onTabChange } = props;
-  const [activeTab, setActiveTab] = useState(givenActiveTab)
+const ReportDateRange = (props: {
+  activeTab: string;
+  setActiveTab: any;
+  isOpen: boolean;
+  onClose: any;
+  onDateFilterChanged: (value: any) => void;
+  dateFilter: {
+    date: { value: string; type: string } | null;
+    compare: { value: string; type: string } | null;
+  };
+}) => {
+  const {
+    isOpen,
+    onClose,
+    dateFilter,
+    onDateFilterChanged,
+    activeTab: givenActiveTab,
+    setActiveTab: onTabChange,
+  } = props;
+  const [activeTab, setActiveTab] = useState(givenActiveTab);
   const [selectedTime, setSelectedTime] = useState<{
     value: string;
     type: string;
@@ -753,23 +864,23 @@ const ReportDateRange = (props: {activeTab: string; setActiveTab: any; isOpen: b
     if (isOpen) {
       setSelectedTime(dateFilter.date);
       setSelectedCompareTime(dateFilter.compare);
-      setActiveTab(givenActiveTab)
+      setActiveTab(givenActiveTab);
     }
-  }, [isOpen])
+  }, [isOpen]);
 
   const TabContent = DateRangeTabMap[activeTab];
 
   const handleSubmit = () => {
-    onDateFilterChanged({date: selectedTime, compare: selectedCompareTime});
+    onDateFilterChanged({ date: selectedTime, compare: selectedCompareTime });
     onTabChange(activeTab);
     onClose();
-  }
+  };
 
   const handleChangeTab = (tab: string) => {
     setSelectedTime(null);
     setSelectedCompareTime(null);
     setActiveTab(tab);
-  }
+  };
 
   return (
     <CommonSheet isOpen={isOpen} onClose={onClose} contentClassName="h-[70vh]">
@@ -826,7 +937,12 @@ const ReportDateRange = (props: {activeTab: string; setActiveTab: any; isOpen: b
           boxShadow: "0px -2px 4px 0px #0000000D",
         }}
       >
-        <Button onPress={handleSubmit} disabled={!selectedTime} action={!selectedTime ? 'disabled' : 'primary'} className="mt-3">
+        <Button
+          onPress={handleSubmit}
+          disabled={!selectedTime}
+          action={!selectedTime ? "disabled" : "primary"}
+          className="mt-3"
+        >
           <ButtonText>Lưu</ButtonText>
         </Button>
       </Container>
@@ -835,13 +951,22 @@ const ReportDateRange = (props: {activeTab: string; setActiveTab: any; isOpen: b
 };
 
 const DayTab = (props: TabContentProps) => {
-  const {onSelectedCompareTimeChange, onSelectedTimeChange, selectedCompareTime, selectedTime}  = props;
+  const {
+    onSelectedCompareTimeChange,
+    onSelectedTimeChange,
+    selectedCompareTime,
+    selectedTime,
+  } = props;
   const [isCompare, setIsCompare] = useState(!!selectedCompareTime);
   const today = dayjs();
-  const [firstTime, setFirstTime] = useState<string>(
-    selectedTime ? `${selectedTime.value} - ${selectedTime.type}` : `${today.subtract(1, "day").format(DATE_FORMAT)} - yesterday`
+  const [firstTime, setFirstTime] = useState<string | null>(
+    selectedTime ? `${selectedTime.value} - ${selectedTime.type}` : null
   );
-  const [secondTime, setSecondTime] = useState<string | undefined>(selectedCompareTime ? `${selectedCompareTime.value} - ${selectedCompareTime.type}` : undefined);
+  const [secondTime, setSecondTime] = useState<string | undefined>(
+    selectedCompareTime
+      ? `${selectedCompareTime.value} - ${selectedCompareTime.type}`
+      : undefined
+  );
 
   const firstTimeObject = useMemo(() => {
     return dayjs(firstTime, DATE_FORMAT);
@@ -861,26 +986,28 @@ const DayTab = (props: TabContentProps) => {
     return firstTimeObject.subtract(1, "week");
   }, [firstTimeObject]);
 
-  useEffect(() => {
-    if (isCompare && firstTimeObject && !secondTime) {
-      setSecondTime(firstTimeObject.subtract(1, "day").format(DATE_FORMAT));
-    }
-  }, [isCompare, firstTimeObject]);
+  // useEffect(() => {
+  //   if (isCompare && firstTimeObject && !secondTime) {
+  //     setSecondTime(firstTimeObject.subtract(1, "day").format(DATE_FORMAT));
+  //   }
+  // }, [isCompare, firstTimeObject]);
 
   return (
     <VStack className="pb-8">
       <RadioGroup
         value={firstTime}
         onChange={(isSelected) => {
-          const [day, type] = isSelected.split(' - ');
+          const [day, type] = isSelected.split(" - ");
           setFirstTime(isSelected);
-          onSelectedTimeChange({value: day, type})
+          onSelectedTimeChange({ value: day, type });
         }}
       >
         <VStack>
           <DateRangeRadio
             label="Hôm qua"
-            value={`${today.subtract(1, "day").format(DATE_FORMAT)} - yesterday`}
+            value={`${today
+              .subtract(1, "day")
+              .format(DATE_FORMAT)} - yesterday`}
             textValue={formatDateVi(today.subtract(1, "day"))}
           />
           <DateRangeRadio
@@ -895,8 +1022,12 @@ const DayTab = (props: TabContentProps) => {
         <Switch
           size="sm"
           value={isCompare}
-          onValueChange={(value) => setIsCompare(value)}
-          isDisabled={false}
+          onValueChange={(value) => {
+            setIsCompare(value);
+            setSecondTime(undefined);
+            onSelectedCompareTimeChange(null);
+          }}
+          isDisabled={!firstTime}
           trackColor={{ false: "#F0F0F1", true: "#356DF1" }}
           thumbColor={"white"}
           // activeThumbColor={'white'}
@@ -907,15 +1038,17 @@ const DayTab = (props: TabContentProps) => {
         <RadioGroup
           value={secondTime}
           onChange={(isSelected) => {
-            const [day, type] = isSelected.split(' - ');
+            const [day, type] = isSelected.split(" - ");
             setSecondTime(isSelected);
-            onSelectedCompareTimeChange({value: day, type})
+            onSelectedCompareTimeChange({ value: day, type });
           }}
         >
           <VStack>
             <DateRangeRadio
               label="Ngày liền trước"
-              value={`${firstTimeObject.subtract(1, "day").format(DATE_FORMAT)} - lastDay`}
+              value={`${firstTimeObject
+                .subtract(1, "day")
+                .format(DATE_FORMAT)} - lastDay`}
               textValue={formatDateVi(firstTimeObject.subtract(1, "day"))}
             />
             <DateRangeRadio
@@ -930,7 +1063,9 @@ const DayTab = (props: TabContentProps) => {
             />
             <DateRangeRadio
               label="Cùng ngày của tuần năm trước"
-              value={`${daySameWeekAgo.format(DATE_FORMAT)}- sameDayWeekYearAgo`}
+              value={`${daySameWeekAgo.format(
+                DATE_FORMAT
+              )} - sameDayWeekYearAgo`}
               textValue={formatDateVi(daySameWeekAgo, { showYear: true })}
             />
           </VStack>
@@ -941,7 +1076,12 @@ const DayTab = (props: TabContentProps) => {
 };
 
 const WeekTab = (props: TabContentProps) => {
-  const {onSelectedCompareTimeChange, onSelectedTimeChange, selectedCompareTime, selectedTime}  = props;
+  const {
+    onSelectedCompareTimeChange,
+    onSelectedTimeChange,
+    selectedCompareTime,
+    selectedTime,
+  } = props;
 
   const [isCompare, setIsCompare] = useState(!!selectedCompareTime);
   const today = useMemo(() => dayjs(), []);
@@ -957,8 +1097,14 @@ const WeekTab = (props: TabContentProps) => {
     };
   }, [today]);
 
-  const [firstTime, setFirstTime] = useState<string>(selectedTime ? `${selectedTime?.value} - ${selectedTime?.type}` : sevenDaysAgo.value);
-  const [secondTime, setSecondTime] = useState<string | undefined>(selectedCompareTime ? `${selectedCompareTime?.value} - ${selectedCompareTime?.type}` : undefined);
+  const [firstTime, setFirstTime] = useState<string | null>(
+    selectedTime ? `${selectedTime?.value} - ${selectedTime?.type}` : null
+  );
+  const [secondTime, setSecondTime] = useState<string | undefined>(
+    selectedCompareTime
+      ? `${selectedCompareTime?.value} - ${selectedCompareTime?.type}`
+      : undefined
+  );
 
   const thisWeek = useMemo(() => {
     const startDay = today.startOf("isoWeek");
@@ -983,6 +1129,11 @@ const WeekTab = (props: TabContentProps) => {
   }, [today]);
 
   const sameCycleAgo = useMemo(() => {
+    if (!firstTime)
+      return {
+        textValue: `--`,
+        value: `--`,
+      };
     const [startFirstTime, endFirstTime] = firstTime.split(" - ");
     const startFirstTimeObject = dayjs(startFirstTime, DATE_FORMAT);
     const endDay = startFirstTimeObject.subtract(1, "day");
@@ -990,11 +1141,18 @@ const WeekTab = (props: TabContentProps) => {
 
     return {
       textValue: `${startDay.format("DD/MM")} - ${endDay.format("DD/MM")}`,
-      value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(DATE_FORMAT)} - cycleAgo`,
+      value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
+        DATE_FORMAT
+      )} - cycleAgo`,
     };
   }, [firstTime]);
 
   const fourWeekAgo = useMemo(() => {
+    if (!firstTime)
+      return {
+        textValue: `--`,
+        value: `--`,
+      };
     const [startFirstTime, endFirstTime] = firstTime.split(" - ");
     const startFirstTimeObject = dayjs(startFirstTime, DATE_FORMAT);
     const endFirstTimeObject = dayjs(endFirstTime, DATE_FORMAT);
@@ -1003,11 +1161,18 @@ const WeekTab = (props: TabContentProps) => {
 
     return {
       textValue: `${startDay.format("DD/MM")} - ${endDay.format("DD/MM")}`,
-      value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(DATE_FORMAT)} - fourWeekAgo`,
+      value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
+        DATE_FORMAT
+      )} - fourWeekAgo`,
     };
   }, [firstTime]);
 
   const sameCycleYearAgo = useMemo(() => {
+    if (!firstTime)
+      return {
+        textValue: `--`,
+        value: `--`,
+      };
     const [startFirstTime, endFirstTime, type] = firstTime.split(" - ");
     const startFirstTimeObject = dayjs(startFirstTime, DATE_FORMAT);
     const endFirstTimeObject = dayjs(endFirstTime, DATE_FORMAT);
@@ -1043,6 +1208,11 @@ const WeekTab = (props: TabContentProps) => {
   }, [firstTime]);
 
   const fiftyTwoWeekAgo = useMemo(() => {
+    if (!firstTime)
+      return {
+        textValue: `--`,
+        value: `--`,
+      };
     const [startFirstTime, endFirstTime] = firstTime.split(" - ");
     const startFirstTimeObject = dayjs(startFirstTime, DATE_FORMAT);
     const endFirstTimeObject = dayjs(endFirstTime, DATE_FORMAT);
@@ -1053,22 +1223,24 @@ const WeekTab = (props: TabContentProps) => {
       textValue: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
         DATE_FORMAT
       )}`,
-      value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(DATE_FORMAT)} - fiftyTwoWeekAgo`,
+      value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
+        DATE_FORMAT
+      )} - fiftyTwoWeekAgo`,
     };
   }, [firstTime]);
 
-  useEffect(() => {
-    if (!secondTime) setSecondTime(sameCycleAgo.value);
-  }, [firstTime, isCompare]);
+  // useEffect(() => {
+  //   if (!secondTime) setSecondTime(sameCycleAgo.value);
+  // }, [firstTime, isCompare]);
 
   return (
     <VStack className="pb-8">
       <RadioGroup
         value={firstTime}
         onChange={(isSelected) => {
-          const [startTime, endTime, type] = isSelected.split(' - ');
+          const [startTime, endTime, type] = isSelected.split(" - ");
           setFirstTime(isSelected);
-          onSelectedTimeChange({value: `${startTime} - ${endTime}`, type})
+          onSelectedTimeChange({ value: `${startTime} - ${endTime}`, type });
         }}
       >
         <VStack>
@@ -1094,8 +1266,12 @@ const WeekTab = (props: TabContentProps) => {
         <Switch
           size="sm"
           value={isCompare}
-          onValueChange={(value) => setIsCompare(value)}
-          isDisabled={false}
+          onValueChange={(value) => {
+            setIsCompare(value);
+            setSecondTime(undefined);
+            onSelectedCompareTimeChange(null);
+          }}
+          isDisabled={!firstTime}
           trackColor={{ false: "#F0F0F1", true: "#356DF1" }}
           thumbColor={"white"}
           // activeThumbColor={'white'}
@@ -1106,9 +1282,12 @@ const WeekTab = (props: TabContentProps) => {
         <RadioGroup
           value={secondTime}
           onChange={(isSelected) => {
-            const [startTime, endTime, type] = isSelected.split(' - ');
+            const [startTime, endTime, type] = isSelected.split(" - ");
             setSecondTime(isSelected);
-            onSelectedCompareTimeChange({value: `${startTime} - ${endTime}`, type})
+            onSelectedCompareTimeChange({
+              value: `${startTime} - ${endTime}`,
+              type,
+            });
           }}
         >
           <VStack>
@@ -1140,7 +1319,12 @@ const WeekTab = (props: TabContentProps) => {
 };
 
 const MonthTab = (props: TabContentProps) => {
-  const {onSelectedCompareTimeChange, onSelectedTimeChange, selectedCompareTime, selectedTime}  = props;
+  const {
+    onSelectedCompareTimeChange,
+    onSelectedTimeChange,
+    selectedCompareTime,
+    selectedTime,
+  } = props;
   const [isCompare, setIsCompare] = useState(!!selectedCompareTime);
   const today = useMemo(() => dayjs(), []);
 
@@ -1155,8 +1339,14 @@ const MonthTab = (props: TabContentProps) => {
     };
   }, [today]);
 
-  const [firstTime, setFirstTime] = useState<string>(selectedTime ? `${selectedTime?.value} - ${selectedTime?.type}` : thirtyDaysAgo.value);
-  const [secondTime, setSecondTime] = useState<string | undefined>(selectedCompareTime ? `${selectedCompareTime?.value} - ${selectedCompareTime?.type}` : undefined);
+  const [firstTime, setFirstTime] = useState<string | null>(
+    selectedTime ? `${selectedTime?.value} - ${selectedTime?.type}` : null
+  );
+  const [secondTime, setSecondTime] = useState<string | undefined>(
+    selectedCompareTime
+      ? `${selectedCompareTime?.value} - ${selectedCompareTime?.type}`
+      : undefined
+  );
 
   const thisMonth = useMemo(() => {
     const startDay = today.startOf("month");
@@ -1181,6 +1371,11 @@ const MonthTab = (props: TabContentProps) => {
   }, [today]);
 
   const sameCycleAgo = useMemo(() => {
+    if (!firstTime)
+      return {
+        textValue: `--`,
+        value: `--`,
+      };
     const [startFirstTime, endFirstTime, type] = firstTime.split(" - ");
     const startFirstTimeObject = dayjs(startFirstTime, DATE_FORMAT);
     let endDay: Dayjs;
@@ -1195,11 +1390,18 @@ const MonthTab = (props: TabContentProps) => {
 
     return {
       textValue: `${startDay.format("DD/MM")} - ${endDay.format("DD/MM")}`,
-      value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(DATE_FORMAT)} - cycleAgo`,
+      value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
+        DATE_FORMAT
+      )} - cycleAgo`,
     };
   }, [firstTime]);
 
   const fourWeekAgo = useMemo(() => {
+    if (!firstTime)
+      return {
+        textValue: `--`,
+        value: `--`,
+      };
     const [startFirstTime, endFirstTime] = firstTime.split(" - ");
     const startFirstTimeObject = dayjs(startFirstTime, DATE_FORMAT);
     const endFirstTimeObject = dayjs(endFirstTime, DATE_FORMAT);
@@ -1208,11 +1410,18 @@ const MonthTab = (props: TabContentProps) => {
 
     return {
       textValue: `${startDay.format("DD/MM")} - ${endDay.format("DD/MM")}`,
-      value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(DATE_FORMAT)} - fourWeekAgo`,
+      value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
+        DATE_FORMAT
+      )} - fourWeekAgo`,
     };
   }, [firstTime]);
 
   const sameCycleYearAgo = useMemo(() => {
+    if (!firstTime)
+      return {
+        textValue: `--`,
+        value: `--`,
+      };
     const [startFirstTime, endFirstTime, type] = firstTime.split(" - ");
     const startFirstTimeObject = dayjs(startFirstTime, DATE_FORMAT);
     const endFirstTimeObject = dayjs(endFirstTime, DATE_FORMAT);
@@ -1248,6 +1457,11 @@ const MonthTab = (props: TabContentProps) => {
   }, [firstTime]);
 
   const fiftyTwoWeekAgo = useMemo(() => {
+    if (!firstTime)
+      return {
+        textValue: `--`,
+        value: `--`,
+      };
     const [startFirstTime, endFirstTime] = firstTime.split(" - ");
     const startFirstTimeObject = dayjs(startFirstTime, DATE_FORMAT);
     const endFirstTimeObject = dayjs(endFirstTime, DATE_FORMAT);
@@ -1258,7 +1472,9 @@ const MonthTab = (props: TabContentProps) => {
       textValue: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
         DATE_FORMAT
       )}`,
-      value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(DATE_FORMAT)} - fiftyTwoWeekAgo`,
+      value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
+        DATE_FORMAT
+      )} - fiftyTwoWeekAgo`,
     };
   }, [firstTime]);
 
@@ -1271,9 +1487,9 @@ const MonthTab = (props: TabContentProps) => {
       <RadioGroup
         value={firstTime}
         onChange={(isSelected) => {
-          const [startTime, endTime, type] = isSelected.split(' - ');
-          setFirstTime(isSelected)
-          onSelectedTimeChange({value: `${startTime} - ${endTime}`, type})
+          const [startTime, endTime, type] = isSelected.split(" - ");
+          setFirstTime(isSelected);
+          onSelectedTimeChange({ value: `${startTime} - ${endTime}`, type });
         }}
       >
         <VStack>
@@ -1299,8 +1515,12 @@ const MonthTab = (props: TabContentProps) => {
         <Switch
           size="sm"
           value={isCompare}
-          onValueChange={(value) => setIsCompare(value)}
-          isDisabled={false}
+          onValueChange={(value) => {
+            setIsCompare(value);
+            setSecondTime(undefined);
+            onSelectedCompareTimeChange(null);
+          }}
+          isDisabled={!firstTime}
           trackColor={{ false: "#F0F0F1", true: "#356DF1" }}
           thumbColor={"white"}
           // activeThumbColor={'white'}
@@ -1311,9 +1531,12 @@ const MonthTab = (props: TabContentProps) => {
         <RadioGroup
           value={secondTime}
           onChange={(isSelected) => {
-            const [startTime, endTime, type] = isSelected.split(' - ');
-            setSecondTime(isSelected)
-            onSelectedCompareTimeChange({value: `${startTime} - ${endTime}`, type})
+            const [startTime, endTime, type] = isSelected.split(" - ");
+            setSecondTime(isSelected);
+            onSelectedCompareTimeChange({
+              value: `${startTime} - ${endTime}`,
+              type,
+            });
           }}
         >
           <VStack>
@@ -1371,10 +1594,16 @@ const CustomTab = (props: TabContentProps) => {
     onSelectedTimeChange,
   } = props;
   const [isCompare, setIsCompare] = useState(!!selectedCompareTime);
-  const [startTime, setStartTime] = useState<string | null | undefined>(selectedTime?.value?.split(' - ')?.[0]);
-  const [endTime, setEndTime] = useState<string | null | undefined>(selectedTime?.value?.split(' - ')?.[1]);
-  const [secondTime, setSecondTime] = useState<string | undefined>([selectedCompareTime?.value, selectedCompareTime?.type].join(' - '));
-  
+  const [startTime, setStartTime] = useState<string | null | undefined>(
+    selectedTime?.value?.split(" - ")?.[0]
+  );
+  const [endTime, setEndTime] = useState<string | null | undefined>(
+    selectedTime?.value?.split(" - ")?.[1]
+  );
+  const [secondTime, setSecondTime] = useState<string | undefined>(
+    [selectedCompareTime?.value, selectedCompareTime?.type].join(" - ")
+  );
+
   const sameCycleAgo = useMemo(() => {
     if (!startTime || !endTime) return null;
 
@@ -1386,7 +1615,9 @@ const CustomTab = (props: TabContentProps) => {
 
     return {
       textValue: `${startDay.format("DD/MM")} - ${endDay.format("DD/MM")}`,
-      value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(DATE_FORMAT)} - cycleAgo`,
+      value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
+        DATE_FORMAT
+      )} - cycleAgo`,
     };
   }, [startTime, endTime]);
 
@@ -1402,7 +1633,9 @@ const CustomTab = (props: TabContentProps) => {
       textValue: `${startDay.format("DD/MM/YYYY")} - ${endDay.format(
         "DD/MM/YYYY"
       )}`,
-      value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(DATE_FORMAT)} - cycleYearAgo`,
+      value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
+        DATE_FORMAT
+      )} - cycleYearAgo`,
     };
   }, [startTime, endTime]);
 
@@ -1414,10 +1647,11 @@ const CustomTab = (props: TabContentProps) => {
           value={startTime}
           onChange={(day) => {
             setStartTime(day);
-            if (endTime) onSelectedTimeChange({
-              value: `${day} - ${endTime}`,
-              type: 'custom'
-            })
+            if (endTime)
+              onSelectedTimeChange({
+                value: `${day} - ${endTime}`,
+                type: "custom",
+              });
           }}
           type="date"
           uninline
@@ -1428,10 +1662,11 @@ const CustomTab = (props: TabContentProps) => {
           value={endTime}
           onChange={(day) => {
             setEndTime(day);
-            if (startTime) onSelectedTimeChange({
-              value: `${startTime} - ${day}`,
-              type: 'custom'
-            })
+            if (startTime)
+              onSelectedTimeChange({
+                value: `${startTime} - ${day}`,
+                type: "custom",
+              });
           }}
           type="date"
           uninline
@@ -1443,8 +1678,12 @@ const CustomTab = (props: TabContentProps) => {
         <Switch
           size="sm"
           value={isCompare}
-          onValueChange={(value) => setIsCompare(value)}
-          isDisabled={false}
+          onValueChange={(value) => {
+            setIsCompare(value);
+            setSecondTime(undefined);
+            onSelectedCompareTimeChange(null);
+          }}
+          isDisabled={!startTime || !endTime}
           trackColor={{ false: "#F0F0F1", true: "#356DF1" }}
           thumbColor={"white"}
         />
@@ -1453,12 +1692,12 @@ const CustomTab = (props: TabContentProps) => {
         <RadioGroup
           value={secondTime}
           onChange={(isSelected) => {
-            const [beginTime, endTime, type] = isSelected.split(' - ');
+            const [beginTime, endTime, type] = isSelected.split(" - ");
             setSecondTime(isSelected);
             onSelectedCompareTimeChange({
               value: `${beginTime} - ${endTime}`,
-              type
-            })
+              type,
+            });
           }}
         >
           <VStack>

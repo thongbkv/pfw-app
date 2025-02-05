@@ -97,7 +97,7 @@ const SearchInput = forwardRef(
       showValue,
       inputBackgroundColor,
     } = props;
-    const { containerProps, selected, showClear, clearButton, isDisabled, onTextSearch } =
+    const { containerProps, allwayShowIcon, selected, showClear, clearButton, isDisabled, onTextSearch } =
       props.state;
 
     const backgroundColor = !showValue
@@ -122,8 +122,8 @@ const SearchInput = forwardRef(
         }}
         className={twMerge(`rounded-xl px-3 text-sm h-fit w-full`, props.className)}
       >
-        {!isDisabled && <InputSlot>
-          <SvgIcon name="search" color={Colors.default.primary} />
+        {(!isDisabled || allwayShowIcon) && <InputSlot>
+          <SvgIcon name="search" color={isDisabled ? Colors.default.disableText :Colors.default.primary} />
         </InputSlot>}
 
         <InputField
@@ -131,7 +131,7 @@ const SearchInput = forwardRef(
           editable={!disabled}
           autoFocus={autoFocus}
           pointerEvents={disabled ? "none" : "auto"}
-          className={twMerge("py-0 text-sm", isDisabled ? "px-0" : "", props.inputFieldClassName)}
+          className={twMerge("py-0 text-sm", isDisabled && !allwayShowIcon ? "px-0" : "", props.inputFieldClassName)}
           style={{
             color: isDisabled ? Colors.default.disableText : Colors.default.text,
             lineHeight: 0,
@@ -146,8 +146,8 @@ const SearchInput = forwardRef(
         />
         <HStack className="gap-2">
           {!isDisabled && showClear && showValue && clearButton}
-          {!isDisabled && <InputSlot>
-            <SvgIcon name="dropdown" color={Colors.default.primary} />
+          {(!isDisabled || allwayShowIcon) && <InputSlot>
+            <SvgIcon name="dropdown" color={isDisabled ? Colors.default.disableText : Colors.default.primary} />
           </InputSlot>}
         </HStack>
       </Input>

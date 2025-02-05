@@ -35,7 +35,7 @@ import { Colors } from "@/constants/Colors";
 import { UserRoles, UserSources } from "@/constants/user";
 import { useAddress } from "@/hooks/useAddress";
 import { useState } from "react";
-import { View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
 import { Image } from "expo-image";
 import ConfirmAvatar from "@/components/users/ConfirmAvatar";
 import { useNavigation } from "expo-router";
@@ -48,7 +48,7 @@ import { StaffRoles } from "@/constants/staff";
 import { formatDate } from "@/utils";
 import { DATE_FORMAT, DATETIME_FORMAT } from "@/constants/formats";
 import FormSearchableMultiSelect from "../FormSearchableMultiSelect";
-import { staffs } from "@/api/sampleData";
+import { buildings, staffs, users } from "@/api/sampleData";
 
 export default function UserForm(props: { type: "tenant" | "staff" }) {
   const { type } = props;
@@ -189,7 +189,48 @@ export default function UserForm(props: { type: "tenant" | "staff" }) {
                         value: key,
                       }))}
                     />
-                   
+                    {(item.roles?.includes('chuDauTu') || item.roles?.includes('quanLyToaNha')) && <><VStack className="gap-2">
+                      <FormSearchableSelect
+                        label="Chủ nhà/Chủ đầu tư"
+                        onChange={(selected) => {
+                          item.owner = item.owner || [];
+                          item.owner.push(selected);
+                          setItem({...item, owner: [...item.owner]})
+                        }}
+                        selections={users.map((user) => ({
+                          name: `${user.FullName} - ${user.PhoneNumber}`,
+                          value: user.UserName,
+                        }))}
+                        className="flex-1"
+                        placeholder="Tìm theo họ tên, tên đăng nhập, số điện thoại"
+                        clearable
+                      />
+                      {item.owner?.map((o: any, index: number) => <HStack key={index} className="justify-between rounded p-2 bg-secondary-0">
+                        <Text className="text-white">{o.name}</Text>
+                        <TouchableOpacity onPress={() => setItem({...item, owner: item.owner.filter((io: any) => o.value !== io.value)})}><SvgIcon name="close" color={'white'}/></TouchableOpacity>
+                      </HStack>)}
+                    </VStack>
+                    <VStack className="gap-2">
+                      <FormSearchableSelect
+                        label="Toà nhà quản lý"
+                        onChange={(selected) => {
+                          item.buildings = item.buildings || [];
+                          item.buildings.push(selected);
+                          setItem({...item, buildings: [...item.buildings]})
+                        }}
+                        selections={buildings.map((building) => ({
+                          name: `${building.Name}`,
+                          value: building.Id.toString(),
+                        }))}
+                        className="flex-1"
+                        placeholder="Tìm tòa nhà theo tên, địa chỉ"
+                        clearable
+                      />
+                      {item.buildings?.map((o: any, index: number) => <HStack key={index} className="justify-between rounded p-2 bg-primary-0">
+                        <Text className="text-white">{o.name}</Text>
+                        <TouchableOpacity onPress={() => {setItem({...item, buildings: item.buildings.filter((io: any) => o.value !== io.value)})}}><SvgIcon name="close" color={'white'}/></TouchableOpacity>
+                      </HStack>)}
+                    </VStack></>}
                   </>
                 )}
                 <FormPhone label="Số điện thoại chính" isRequired />

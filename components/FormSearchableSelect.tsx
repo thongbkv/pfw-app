@@ -25,6 +25,7 @@ type FormSelectProps = {
   inputBackgroundColor?: string;
   selectedBorderColor?: string;
   selectedBackgroundColor?: string;
+  allwayShowIcon?: boolean;
 };
 
 export default function FormSelect(props: FormSelectProps) {
@@ -41,6 +42,7 @@ export default function FormSelect(props: FormSelectProps) {
     inputBackgroundColor,
     selectedBorderColor,
     selectedBackgroundColor,
+    allwayShowIcon,
   } = props;
 
   const isInvalid = !!errorMessage;
@@ -56,15 +58,16 @@ export default function FormSelect(props: FormSelectProps) {
         }}
         className="items-center"
       >
-        <FormControlLabel className="w-[30%]">
+        {label &&  <FormControlLabel className="w-[30%]">
           <Text className="text-sm">{label}</Text>
-        </FormControlLabel>
-        <View className="w-[70%]">
+        </FormControlLabel>}
+        <View className={label ? "w-[70%]" : "w-full"}>
           <SearchableSelect
             selected={value}
             items={selections || []}
             clearable={!!props.clearable}
             isInvalid={isInvalid}
+            allwayShowIcon={allwayShowIcon}
             onSelect={onChange}
             isDisabled={isDisabled}
             textClassName="text-[14px] leading-[16px]"

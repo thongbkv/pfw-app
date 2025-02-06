@@ -97,7 +97,7 @@ const SearchInput = forwardRef(
       showValue,
       inputBackgroundColor,
     } = props;
-    const { containerProps, allwayShowIcon, selected, showClear, clearButton, isDisabled, onTextSearch } =
+    const { containerProps, disableDropdownArrow, allwayShowIcon, selected, showClear, clearButton, isDisabled, onTextSearch } =
       props.state;
 
     const backgroundColor = !showValue
@@ -146,7 +146,7 @@ const SearchInput = forwardRef(
         />
         <HStack className="gap-2">
           {!isDisabled && showClear && showValue && clearButton}
-          {(!isDisabled || allwayShowIcon) && <InputSlot>
+          {((!isDisabled || allwayShowIcon) && !disableDropdownArrow) && <InputSlot>
             <SvgIcon name="dropdown" color={isDisabled ? Colors.default.disableText : Colors.default.primary} />
           </InputSlot>}
         </HStack>

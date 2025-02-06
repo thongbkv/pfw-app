@@ -36,7 +36,7 @@ import { XDivider } from "../Divider";
 import { opportunityLevels } from "@/constants/opportunity";
 import { Item } from "../users/components/OpportunityTab";
 import { revMethods, revRange, revStatus } from "@/constants/rev";
-import { copyToClipboard, currencyFormat } from "@/utils";
+import { copyToClipboard, currencyFormat, handleLoadRevCodesSelections } from "@/utils";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({});
@@ -68,12 +68,7 @@ export default function (props: any) {
               <VStack className="gap-2">
                 <FormSearchableSelect
                   label="Mã tiền thu"
-                  selections={["TT000102", "TT000103", "TT000104"].map(
-                    (tt) => ({
-                      name: tt,
-                      value: tt,
-                    })
-                  )}
+                  loadSelections={handleLoadRevCodesSelections}
                   value={searchParams.tt}
                   placeholder="Tìm theo mã tiền thu"
                   clearable

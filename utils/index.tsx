@@ -9,6 +9,7 @@ import dayjs, { Dayjs } from 'dayjs';
 import { DATE_FORMAT } from '@/constants/formats';
 import * as Clipboard from 'expo-clipboard';
 import CommonActionSheet from '@/components/CommonActionSheet';
+import { buildings } from "@/api/sampleData";
 const _ = require('lodash');
 
 /**
@@ -283,3 +284,35 @@ export const ConfirmDeleteButton = (props: { onConfirm?: () => void; message?: s
     </>
   );
 };
+
+export const handleLoadBuildingsSelections = (text?: string) => {
+  if (!text) return Promise.resolve([]) as any;
+  return Promise.resolve(buildings.map((building: any) => ({
+    name: building.Name,
+    value: building.Id,
+  })))
+}
+
+export const handleLoadBuildingIdsSelections = (text?: string) => {
+  if (!text) return Promise.resolve([]) as any;
+  return Promise.resolve(["2212", "2213", "2214"].map((buildingId: any) => ({
+    name: buildingId,
+    value: buildingId,
+  })))
+}
+
+export const handleLoadOppCodesSelections = (text?: string) => {
+  if (!text) return Promise.resolve([]) as any;
+  return Promise.resolve(["CH000102", "CH000103", "CH000104"].map((code: any) => ({
+    name: code,
+    value: code,
+  })))
+}
+
+export const handleLoadRevCodesSelections = (text?: string) => {
+  if (!text) return Promise.resolve([]) as any;
+  return Promise.resolve(["TT000102", "TT000103", "TT000104"].map((code: any) => ({
+    name: code,
+    value: code,
+  })))
+}

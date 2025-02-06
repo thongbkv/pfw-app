@@ -71,6 +71,7 @@ import FormRadio from "../FormRadio";
 import FormInput from "../FormInput";
 import FormCheckbox from "../FormCheckbox";
 import { PriceFilter } from "../building/BuildingList";
+import { handleLoadBuildingsSelections } from "@/utils";
 const tags = [
   "Hồ Chí Minh",
   "Bình Thạnh",
@@ -104,10 +105,7 @@ export default function (props: any) {
               <VStack className="gap-2">
                 <FormSearchableSelect
                   label={"Toà nhà"}
-                  selections={buildings.map((item: any) => ({
-                    name: item.Name,
-                    value: item.Id,
-                  }))}
+                  loadSelections={handleLoadBuildingsSelections}
                   clearable
                   placeholder="Tìm theo tên tòa nhà, địa chỉ"
                   onChange={(selected) => {

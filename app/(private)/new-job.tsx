@@ -27,7 +27,7 @@ import { UploadSourceActionSheet } from "@/components/upload";
 import { Colors } from "@/constants/Colors";
 import { JobTypes } from "@/constants/job";
 import useToast from "@/hooks/useToast";
-import { ConfirmDeleteButton } from "@/utils";
+import { ConfirmDeleteButton, handleLoadBuildingsSelections } from "@/utils";
 import * as ImagePicker from "expo-image-picker";
 
 import React, { useState } from "react";
@@ -107,10 +107,7 @@ export default function NewJob() {
               <FormSearchableSelect
                 isRequired
                 label={"Toà nhà"}
-                selections={buildings.map((item: any) => ({
-                  name: item.Name,
-                  value: item.Id,
-                }))}
+                loadSelections={handleLoadBuildingsSelections}
                 clearable
                 onChange={(selected) => {
                   setItem({ ...item, buildingId: selected?.value });

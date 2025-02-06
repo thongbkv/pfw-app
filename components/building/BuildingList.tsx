@@ -46,7 +46,7 @@ import FormInput from "../FormInput";
 import FormRadio from "../FormRadio";
 import FormDateRange from "../FormDateRange";
 import { useAddress } from "@/hooks/useAddress";
-import { currencyFormat } from "@/utils";
+import { currencyFormat, handleLoadBuildingIdsSelections, handleLoadBuildingsSelections } from "@/utils";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({});
@@ -63,10 +63,7 @@ export default function (props: any) {
               <VStack className="gap-2">
                 <FormSearchableSelect
                   label={"Toà nhà"}
-                  selections={buildings.map((item: any) => ({
-                    name: item.Name,
-                    value: item.Id,
-                  }))}
+                  loadSelections={handleLoadBuildingsSelections}
                   clearable
                   placeholder="Tìm theo tên tòa nhà, địa chỉ"
                   onChange={(selected) => {
@@ -234,10 +231,11 @@ const BuildingAdvancedFilter = (props: {
         <VStack className="gap-3">
           <FormSearchableSelect
             label={"Toà nhà"}
-            selections={buildings.map((item: any) => ({
-              name: item.Name,
-              value: item.Id,
-            }))}
+            // selections={buildings.map((item: any) => ({
+            //   name: item.Name,
+            //   value: item.Id,
+            // }))}
+            loadSelections={handleLoadBuildingsSelections}
             clearable
             placeholder="Tìm theo tên tòa nhà, địa chỉ"
             onChange={(selected) => {
@@ -378,10 +376,7 @@ const BuildingAdvancedFilter = (props: {
 
           <FormSearchableSelect
             label="ID toà nhà"
-            selections={["2212", "2213", "2214"].map((ch) => ({
-              name: ch,
-              value: ch,
-            }))}
+            loadSelections={handleLoadBuildingIdsSelections}
             value={searchParams.ch}
             placeholder="Tìm theo số ID"
             clearable

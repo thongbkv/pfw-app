@@ -1,6 +1,7 @@
 import {
   ActivityIndicator,
   Keyboard,
+  Platform,
   Pressable,
   ScrollView,
   TouchableOpacity,
@@ -38,6 +39,7 @@ export type DropdownSelectTriggerProps = {
   onTextSearch: (text: string) => void;
   currentTextSearch?: string;
   allwayShowIcon?: boolean;
+  disableDropdownArrow?: boolean;
 };
 
 export type DropdownSelectProps = {
@@ -139,6 +141,7 @@ export default function DropdownSelect(props: DropdownSelectProps) {
 
   useEffect(() => {
     const itemMapReady = !!Object.keys(itemsMap).length;
+    if (!itemMapReady) return
     if (multiple) {
       const selecteds: any[] = [];
       if (givenSelected) {
@@ -315,15 +318,14 @@ export default function DropdownSelect(props: DropdownSelectProps) {
     ? "auto"
     : placeBottom
       ? "auto"
-      : Math.max(
+      : (keyboardHeight === 0 ) ? Math.max(
           screenH -
             triggerMeasure.y -
             (shouldShowActiveTrigger ? triggerMeasure.h : -menuOffset) -
             keyboardHeight +
             (StatusBar.currentHeight ? StatusBar.currentHeight + 1 : 0),
           15
-        );
-
+        ) : screenH - triggerMeasure.y - triggerMeasure.h > keyboardHeight ? screenH - triggerMeasure.y - triggerMeasure.h + (Platform.OS === 'android' ? StatusBar.currentHeight || 0 : 0) : keyboardHeight;
   const shouldShow = !props.waitKeyboard || keyboardShown || placeBottom;
 
   return (
@@ -338,6 +340,7 @@ export default function DropdownSelect(props: DropdownSelectProps) {
           onSelect={onSubmit}
           isInvalid={isInvalid}
           isDisabled={isDisabled}
+          disableDropdownArrow={!!loadSelections}
           allwayShowIcon={allwayShowIcon}
           onLayout={(event) => onTriggerLayout?.(event) }
           dropdownIcon={isDisabled ? null : <DropdownIcon color={isDisabled ? Colors.default.disableText : Colors.default.primary}/>}
@@ -413,6 +416,7 @@ export default function DropdownSelect(props: DropdownSelectProps) {
                     dropdownIcon={<DropdownIcon />}
                     containerProps={{}}
                     onTextSearch={onTextSearch}
+                    disableDropdownArrow={!!loadSelections}
                     currentTextSearch={currentText}
                   />
                 )}
@@ -429,6 +433,7 @@ export default function DropdownSelect(props: DropdownSelectProps) {
                     dropdownIcon={<DropdownIcon />}
                     containerProps={{}}
                     onTextSearch={onTextSearch}
+                    disableDropdownArrow={!!loadSelections}
                   />
                 )}
               </View>

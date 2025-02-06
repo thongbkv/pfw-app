@@ -37,6 +37,7 @@ import { opportunityLevels, oppRange } from "@/constants/opportunity";
 import { Item } from "../users/components/OpportunityTab";
 import AdvancedFilter from "../commons/AdvancedFilter";
 import { revStatus } from "@/constants/rev";
+import { handleLoadOppCodesSelections } from "@/utils";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({});
@@ -64,12 +65,7 @@ export default function (props: any) {
               <VStack className="gap-2">
                 <FormSearchableSelect
                   label="Mã cơ hội"
-                  selections={["CH000102", "CH000103", "CH000104"].map(
-                    (ch) => ({
-                      name: ch,
-                      value: ch,
-                    })
-                  )}
+                  loadSelections={handleLoadOppCodesSelections}
                   value={searchParams.ch}
                   placeholder="Tìm theo mã cơ hội"
                   clearable
@@ -229,10 +225,7 @@ const OppAdvancedFilter = (props: {
       <VStack className="gap-2">
         <FormSearchableSelect
           label="Mã cơ hội"
-          selections={["CH000102", "CH000103", "CH000104"].map((ch) => ({
-            name: ch,
-            value: ch,
-          }))}
+          loadSelections={handleLoadOppCodesSelections}
           value={searchParams.ch}
           placeholder="Tìm theo mã cơ hội"
           clearable

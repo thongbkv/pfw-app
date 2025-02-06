@@ -9,6 +9,12 @@ import { twMerge } from "tailwind-merge";
 import SearchableSelect from "./commons/SearchableSelect";
 
 type FormSelectProps = {
+  loadSelections?: (text?: string) => Promise<{
+    name: string;
+    icon?: string;
+    iconColor?: string;
+    value?: string;
+  }[]>;
   label?: string;
   onChange?: (text: any) => any;
   placeholder?: string;
@@ -43,6 +49,7 @@ export default function FormSelect(props: FormSelectProps) {
     selectedBorderColor,
     selectedBackgroundColor,
     allwayShowIcon,
+    loadSelections,
   } = props;
 
   const isInvalid = !!errorMessage;
@@ -70,6 +77,7 @@ export default function FormSelect(props: FormSelectProps) {
             allwayShowIcon={allwayShowIcon}
             onSelect={onChange}
             isDisabled={isDisabled}
+            loadSelections={loadSelections}
             textClassName="text-[14px] leading-[16px]"
             showBackdrop={true}
             placeholder={placeholder || "--"}

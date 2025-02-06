@@ -35,7 +35,7 @@ import { Colors } from "@/constants/Colors";
 import { UserRoles, UserSources } from "@/constants/user";
 import { useAddress } from "@/hooks/useAddress";
 import { useState } from "react";
-import { TouchableOpacity, View } from "react-native";
+import { KeyboardAvoidingView, Platform, TouchableOpacity, View } from "react-native";
 import { Image } from "expo-image";
 import ConfirmAvatar from "@/components/users/ConfirmAvatar";
 import { useNavigation } from "expo-router";
@@ -127,7 +127,8 @@ export default function UserForm(props: { type: "tenant" | "staff" }) {
 
   return (
     <FormContainer>
-      <ContentContainer>
+      <KeyboardAvoidingView enabled={Platform.OS === 'ios'} keyboardVerticalOffset={110} behavior="padding" style={{ flex: 1 }}>
+      <ContentContainer className="flex-grow">
         <VStack className="gap-6">
           <CommonAccordion title={"Thông tin cá nhân"}>
             <Container className="py-6">
@@ -448,6 +449,7 @@ export default function UserForm(props: { type: "tenant" | "staff" }) {
           </CommonAccordion>
         </VStack>
       </ContentContainer>
+      </KeyboardAvoidingView>
       <UploadSourceActionSheet
         show={showActionSheet}
         close={() => setShowActionSheet(false)}

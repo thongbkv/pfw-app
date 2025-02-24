@@ -1,7 +1,6 @@
 import { useEffect, useCallback, useReducer } from "react";
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
-import { assignTokenToHeaders, clearTokenFromHeaders } from "@/api";
 import { assignSession, clearSession } from "@/api/apiHandler";
 
 type UseStateHook<T> = [[boolean, T | null], (value: T | null) => void];

@@ -33,6 +33,7 @@ import { JobTypes } from "@/constants/job";
 import { ReminderStatuses } from "@/constants/reminder";
 import DropdownSelect from "../commons/DropdownSelect";
 import { XDivider } from "../Divider";
+import UserNavigate from "../commons/UserNavigate";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({});
@@ -273,10 +274,7 @@ export const ReminderItem = (props: any) => {
           {!props.disableUser && <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Người dùng</Text>
             <VStack className="gap-1 flex-1">
-              <HStack className="gap-1 items-center">
-                <Text className="text-sm">Trần Anh Tuấn - 0988833236</Text>
-                <SvgIcon name="logout" color={Colors.default.primary} />
-              </HStack>
+              <UserNavigate item={{name: 'Trần Anh Tuấn - 0988833236'}}/>
 
               <HStack>
                 <Text
@@ -288,13 +286,10 @@ export const ReminderItem = (props: any) => {
               </HStack>
             </VStack>
           </HStack>}
-          <HStack className="items-center gap-3">
+          {props.disableUser && <HStack className="items-center gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Nhân viên</Text>
-            <HStack className="gap-1 flex-1">
-              <Text className="w-fit text-sm">trangvm</Text>
-              <SvgIcon name="logout" color={Colors.default.primary} />
-            </HStack>
-          </HStack>
+            <UserNavigate className="flex-1" type="staff" item={{name: 'trangvm'}}/>
+          </HStack>}
         </VStack>
         <XDivider/>
         <VStack className="gap-2">

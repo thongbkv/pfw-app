@@ -260,6 +260,7 @@ export default function UserForm(props: { type: "tenant" | "staff" }) {
                   ]}
                 />
                 <FormSearchableSelect
+                  isRequired
                   label="Tỉnh/TP"
                   selections={cities.map((city: any) => ({
                     name: city.Name,
@@ -338,6 +339,7 @@ export default function UserForm(props: { type: "tenant" | "staff" }) {
                   isRequired
                 />
                 <FormSelect
+                  isRequired
                   label="Nguồn"
                   selections={Object.keys(UserSources).map((key) => {
                     return {

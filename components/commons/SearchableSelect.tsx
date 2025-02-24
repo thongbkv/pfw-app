@@ -126,7 +126,7 @@ const SearchInput = forwardRef(
           <SvgIcon name="search" color={isDisabled ? Colors.default.disableText :Colors.default.primary} />
         </InputSlot>}
 
-        <InputField
+        {!disabled && <InputField
           value={showValue ? (selected?.name ?? "") : undefined}
           editable={!disabled}
           autoFocus={autoFocus}
@@ -143,7 +143,17 @@ const SearchInput = forwardRef(
           placeholderClassName="text-[14px]"
           placeholderTextColor={Colors.default.textExtra}
           onChangeText={onTextSearch}
-        />
+        />}
+        {disabled && <Text
+        className={twMerge("pl-1 text-sm flex-1 text-base-color", isDisabled && !allwayShowIcon ? "px-0" : "", props.inputFieldClassName)}
+        numberOfLines={1}
+        ellipsizeMode={"tail"}
+        style={{
+          color: isDisabled ? Colors.default.disableText : Colors.default.text,
+        }}
+      >
+        {(!!selected?.name?.length && selected?.name) || <Text className="text-text-extra text-sm">{placeholder}</Text>}
+      </Text>}
         <HStack className="gap-2">
           {!isDisabled && showClear && showValue && clearButton}
           {((!isDisabled || allwayShowIcon) && !disableDropdownArrow) && <InputSlot>

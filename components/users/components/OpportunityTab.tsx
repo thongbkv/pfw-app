@@ -4,7 +4,9 @@ import {
   oppData,
   reactData,
   staffs,
+  users,
 } from "@/api/sampleData";
+import UserNavigate from "@/components/commons/UserNavigate";
 import { XDivider } from "@/components/Divider";
 import FormSelect from "@/components/FormSelect";
 import Carousel from "@/components/gallery/Carousel";
@@ -30,7 +32,8 @@ import { router, useRouter } from "expo-router";
 import { useState } from "react";
 import { SectionList, TouchableOpacity, View } from "react-native";
 
-export const OpportunityTab = () => {
+export const OpportunityTab = (props: {type?: string}) => {
+  const { type } = props;
 
   return (
     <VStack className="w-full gap-6">
@@ -48,12 +51,12 @@ export const OpportunityTab = () => {
       <HStack className="flex-1 items-center gap-2">
         <SvgIcon name="filter" color={Colors.default.primary} />
         <FormSelect
-          selections={staffs.map((user) => ({
-            name: `${user.UserName} - ${user.FullName}`,
+          selections={(type === 'staff' ? users : staffs).map((user) => ({
+            name: type === 'staff' ? user.FullName : `${user.UserName} - ${user.FullName}`,
             value: user.UserName,
           }))}
           className="flex-1"
-          placeholder="Nhân viên"
+          placeholder={type === 'staff' ? 'Người dùng' : "Nhân viên"}
         />
       </HStack>
       <SectionList
@@ -64,7 +67,7 @@ export const OpportunityTab = () => {
         scrollEnabled={false}
         sections={oppData}
         renderItem={({ section, item, index, separators }) => (
-          <Item key={`opp-${index}`} item={item} />
+          <Item key={`opp-${index}`} showUser={type === 'staff'} item={item} />
         )}
         SectionSeparatorComponent={({ leadingItem }) =>
           leadingItem && <View className="w-full h-6 bg-white" />
@@ -73,7 +76,6 @@ export const OpportunityTab = () => {
           <Text className="font-medium mb-3">{title}</Text>
         )}
       />
-      
     </VStack>
   );
 };
@@ -87,25 +89,22 @@ export const Item = (props: { item: any; showUser?: boolean }) => {
     <Box className="rounded-xl border-[1.5px] p-2">
       <VStack className="gap-3">
         <VStack className="gap-3">
-          <HStack className="gap-1 items-center">
-            <SvgIcon
-              name={"starBold"}
-              width={20}
-              height={20}
-              color={Colors.default.primary}
-            />
-            <Text className="text-primary-0 font-medium flex-1">
-              {item.code}
-            </Text>
-
-            <TouchableOpacity>
+          <TouchableOpacity onPress={() => setOpenMenu(true)}>
+            <HStack className="gap-1 items-center">
               <SvgIcon
-                name="threeDot"
+                name={"starBold"}
+                width={20}
+                height={20}
                 color={Colors.default.primary}
-                onPress={() => setOpenMenu(true)}
               />
-            </TouchableOpacity>
-          </HStack>
+              <Text className="text-primary-0 font-medium flex-1">
+                {item.code}
+              </Text>
+
+              <SvgIcon name="threeDot" color={Colors.default.primary} />
+            </HStack>
+          </TouchableOpacity>
+
           <HStack className="items-center gap-3">
             <Text className="w-1/3 text-text-extra text-sm">
               Giai đoạn cơ hội
@@ -183,10 +182,9 @@ export const Item = (props: { item: any; showUser?: boolean }) => {
             <HStack className="gap-3">
               <Text className="w-1/3 text-text-extra text-sm">Người dùng</Text>
               <VStack className="flex-1 gap-1">
-                <HStack className="gap-1">
-                  <Text className="w-fit text-sm">{`${item.user.fullname} - ${item.user.phone}`}</Text>
-                  <SvgIcon name="logout" color={Colors.default.primary} />
-                </HStack>
+                <UserNavigate
+                  item={{ name: `${item.user.fullname} - ${item.user.phone}` }}
+                />
                 <HStack>
                   <Text className="py-1 px-2 rounded-lg bg-secondary-0 text-sm text-white">
                     {item.user.role}
@@ -196,13 +194,10 @@ export const Item = (props: { item: any; showUser?: boolean }) => {
             </HStack>
           )}
 
-          <HStack className="items-center gap-3">
+          {!showUser && <HStack className="items-center gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Nhân viên</Text>
-            <HStack className="gap-1 flex-1">
-              <Text className="w-fit text-sm">trangvm</Text>
-              <SvgIcon name="logout" color={Colors.default.primary} />
-            </HStack>
-          </HStack>
+            <UserNavigate className="flex-1" item={{ name: `trangvm` }} />
+          </HStack>}
         </VStack>
         <XDivider />
         <VStack className="gap-2">
@@ -237,7 +232,7 @@ const OpportunityMenu = (props: {
     {
       name: "Khớp mã tiền thu",
       icon: "plug",
-      to: '/(private)/match-code-price'
+      to: "/(private)/match-code-price",
     },
     {
       name: "Sửa cơ hội",
@@ -247,12 +242,12 @@ const OpportunityMenu = (props: {
     {
       name: "Sửa mã tiền thu",
       icon: "edit",
-      to: '/(private)/match-code-price'
+      to: "/(private)/match-code-price",
     },
     {
       name: "Xem cơ hội",
       icon: "eye",
-      to: '/(private)/detail-opportunity'
+      to: "/(private)/detail-opportunity",
     },
     {
       name: "Duyệt",

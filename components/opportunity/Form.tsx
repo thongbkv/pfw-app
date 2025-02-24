@@ -26,6 +26,7 @@ import { buildings, users } from "@/api/sampleData";
 import { opportunityLevels } from "@/constants/opportunity";
 import { headerOptions } from "@/app/(private)/_layout";
 import FormSearchableMultiSelect from "../FormSearchableMultiSelect";
+import FormTextarea from "../FormTextarea";
 
 export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
   const [item, setItem] = useState<any>({});
@@ -85,21 +86,6 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
             <Container className="py-6">
               <VStack className="gap-6">
                 <FormInput label="Mã cơ hội" isDisabled value={"CH000102"} />
-                <FormSearchableSelect
-                  label="Người dùng"
-                  selections={users.map((user: any) => ({
-                    name: `${user.FullName} - ${user.PhoneNumber}`,
-                    value: user.UserName,
-                  }))}
-                  clearable
-                  isRequired
-                  isDisabled={isViewing}
-                  placeholder="Tìm theo họ tên, tên đăng nhập, số điện thoại"
-                  onChange={(selected) => {
-                    setItem({ ...item, userName: selected?.value });
-                  }}
-                  value={item.userName}
-                />
                 <FormSelect
                   label="Giai đoạn cơ hội"
                   selections={Object.keys(opportunityLevels).map((key) => {
@@ -199,6 +185,21 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
                     clearable
                   />
                 }
+                <FormSearchableSelect
+                  label="Người dùng"
+                  selections={users.map((user: any) => ({
+                    name: `${user.FullName} - ${user.PhoneNumber}`,
+                    value: user.UserName,
+                  }))}
+                  clearable
+                  isRequired
+                  isDisabled={isViewing}
+                  placeholder="Tìm theo họ tên, tên đăng nhập, số điện thoại"
+                  onChange={(selected) => {
+                    setItem({ ...item, userName: selected?.value });
+                  }}
+                  value={item.userName}
+                />
                 <FormInput label="Nhân viên" isRequired isDisabled value={"trangvm"} />
               </VStack>
             </Container>
@@ -217,7 +218,7 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
                   })}
                 />
                 <FormSearchableMultiSelect value={['quan_1']} selections={districts} label="Khu vực" isRequired isDisabled={isViewing} />
-                <FormInput label="Thông tin khác" isDisabled={isViewing} />
+                <FormTextarea label="Thông tin khác" isDisabled={isViewing} />
               </VStack>
             </Container>
           </CommonAccordion>

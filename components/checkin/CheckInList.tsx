@@ -73,7 +73,7 @@ export default function (props: any) {
                 <FormDate
                   type="month"
                   value={`01/2025`}
-                  iconName={"dropdown"}
+                  // iconName={"dropdown"}
                   // onChange={handleMonthChange}
                   className="flex-1"
                   label="Thời gian"

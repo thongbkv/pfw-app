@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import PresetModal from "./PresetModal";
 import { TouchableOpacity } from "react-native";
 import { Input, InputField, InputSlot } from "../input";
+import { Text } from "../text";
 import { SvgIcon } from "../svg-icon";
 import { twMerge } from "tailwind-merge";
 import dayjs from "dayjs";
@@ -9,6 +10,7 @@ import { DATE_FORMAT } from "@/constants/formats";
 import { Colors } from "@/constants/Colors";
 import { ClearButton } from "@/components/commons/DropdownSelect";
 import { HStack } from "../hstack";
+import { isPresent } from "@/utils";
 
 type DateRangeInputProps = {
   value?: string;
@@ -69,7 +71,17 @@ const DateRangeInput = (props: DateRangeInputProps) => {
             }`
           )}
         >
-          <InputField
+          <Text
+            className={twMerge("pl-3 text-base-color flex-1 text-sm", props.className)}
+            style={{
+              color: isDisabled ? Colors.default.disableText : Colors.default.text
+            }}
+            numberOfLines={1}
+            ellipsizeMode={"tail"}
+          >
+            {isPresent(value) ? value : <Text className={twMerge("text-text-extra text-sm", props.className)}>{placeholder || '--'}</Text>}
+          </Text>
+          {/* <InputField
             onPress={() => setOpen(true)}
             type={"text"}
             className={twMerge("text-base-color text-sm", props.className)}
@@ -80,7 +92,7 @@ const DateRangeInput = (props: DateRangeInputProps) => {
             // style={{
             //   lineHeight: 0
             // }}
-          />
+          /> */}
           <HStack className="gap-2">
             {value && clearable && <ClearButton onPress={() => onChangeValue(undefined)} />}
             <InputSlot onPress={() => setOpen(true)}>

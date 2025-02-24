@@ -66,22 +66,6 @@ export default function NewReminder() {
       <ContentContainer>
         <Container>
           <VStack className="gap-6">
-            <FormSearchableSelect
-              isRequired
-              label="Người dùng"
-              selections={users.map((user: any) => ({
-                name: user.FullName,
-                value: user.UserName,
-              }))}
-              clearable
-              placeholder="Tìm theo họ tên, tên đăng nhập, số điện thoại"
-              onChange={(selected) => {
-                setItem({ ...item, userId: selected?.value });
-              }}
-              value={item.userId}
-              selectedBackgroundColor="white"
-              inputBackgroundColor="white"
-            />
             <FormSelect
               label="Loại công việc"
               isRequired
@@ -143,6 +127,22 @@ export default function NewReminder() {
                 };
                 setItem(newSearchParams);
               }}
+              selectedBackgroundColor="white"
+              inputBackgroundColor="white"
+            />
+            <FormSearchableSelect
+              isRequired
+              label="Người dùng"
+              selections={users.map((user: any) => ({
+                name: user.FullName,
+                value: user.UserName,
+              }))}
+              clearable
+              placeholder="Tìm theo họ tên, tên đăng nhập, số điện thoại"
+              onChange={(selected) => {
+                setItem({ ...item, userId: selected?.value });
+              }}
+              value={item.userId}
               selectedBackgroundColor="white"
               inputBackgroundColor="white"
             />

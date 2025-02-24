@@ -181,14 +181,11 @@ export default function Report() {
   const [openDateFilter, setOpenDateFilter] = useState(false);
   const stickyRef = createRef<any>();
   const [dateFilter, setDateFilter] = useState<{
-    date: { value: string; type: string } | null;
-    compare: { value: string; type: string } | null;
+    date: { value: string; type: string } | null | undefined;
+    compare: { value: string; type: string } | null | undefined;
   }>({
-    date: {
-      value: dayjs().subtract(1, "day").format(DATE_FORMAT),
-      type: "yesterday",
-    },
-    compare: null,
+    date: undefined,
+    compare: undefined,
   });
   const [activeTabDateFilter, setActiveTabDateFilter] = useState("day");
 
@@ -823,7 +820,7 @@ const reportData2 = [
 ];
 
 type TabContentProps = {
-  selectedTime: { value: string; type: string } | null;
+  selectedTime: { value: string; type: string } | null | undefined;
   onSelectedTimeChange: (value: { value: string; type: string } | null) => void;
   selectedCompareTime: { value: string; type: string } | null;
   onSelectedCompareTimeChange: (
@@ -839,7 +836,7 @@ const ReportDateRange = (props: {
   onDateFilterChanged: (value: any) => void;
   dateFilter: {
     date: { value: string; type: string } | null;
-    compare: { value: string; type: string } | null;
+    compare: { value: string; type: string } | null | undefined;
   };
 }) => {
   const {
@@ -854,11 +851,11 @@ const ReportDateRange = (props: {
   const [selectedTime, setSelectedTime] = useState<{
     value: string;
     type: string;
-  } | null>(dateFilter.date);
+  } | null | undefined>(dateFilter.date);
   const [selectedCompareTime, setSelectedCompareTime] = useState<{
     value: string;
     type: string;
-  } | null>(dateFilter.compare);
+  } | null | undefined>(dateFilter.compare);
 
   useEffect(() => {
     if (isOpen) {
@@ -877,8 +874,8 @@ const ReportDateRange = (props: {
   };
 
   const handleChangeTab = (tab: string) => {
-    setSelectedTime(null);
-    setSelectedCompareTime(null);
+    setSelectedTime(undefined);
+    setSelectedCompareTime(undefined);
     setActiveTab(tab);
   };
 
@@ -969,10 +966,13 @@ const DayTab = (props: TabContentProps) => {
   );
 
   const firstTimeObject = useMemo(() => {
-    return dayjs(firstTime, DATE_FORMAT);
+    if (firstTime) {
+      return dayjs(firstTime, DATE_FORMAT);
+    }
   }, [firstTime]);
 
   const daySameWeekAgo = useMemo(() => {
+    if (!firstTimeObject) return
     const currentWeek = firstTimeObject.isoWeek();
     return firstTimeObject
       .subtract(1, "year")
@@ -980,11 +980,58 @@ const DayTab = (props: TabContentProps) => {
       .isoWeekday(firstTimeObject.day());
   }, [firstTimeObject]);
   const sameDayLastYear = useMemo(() => {
+    if (!firstTimeObject) return
+
     return firstTimeObject.subtract(1, "year");
   }, [firstTimeObject]);
   const sameDayLastWeek = useMemo(() => {
+    if (!firstTimeObject) return
+
     return firstTimeObject.subtract(1, "week");
   }, [firstTimeObject]);
+
+  useEffect(() => {
+    if (selectedTime === undefined) {
+      onSelectedTimeChange({
+        value: today.subtract(1, "day").format(DATE_FORMAT),
+        type: 'yesterday'
+      })
+    } else {
+      setFirstTime(`${selectedTime?.value} - ${selectedTime?.type}`)
+    }
+  }, [selectedTime])
+
+  const compareValues: any = {
+    lastDay: firstTimeObject?.subtract(1, "day")?.format(DATE_FORMAT),
+    sameDayWeekAgo: sameDayLastWeek?.format(DATE_FORMAT),
+    sameDayYearAgo: sameDayLastYear?.format(DATE_FORMAT),
+    sameDayWeekYearAgo: daySameWeekAgo?.format(
+      DATE_FORMAT
+    )
+  }
+
+  useEffect(() => {
+    if (firstTimeObject) {
+      if (selectedCompareTime === undefined) {
+        onSelectedCompareTimeChange({
+          value: firstTimeObject.subtract(1, "day").format(DATE_FORMAT),
+          type: 'lastDay'
+        })
+      } else {
+        if (selectedCompareTime?.type && selectedCompareTime?.value !== compareValues[selectedCompareTime.type]) {
+          onSelectedCompareTimeChange({
+            value: compareValues[selectedCompareTime.type],
+            type: selectedCompareTime.type
+          })
+        } else {
+          setIsCompare(!!selectedCompareTime);
+          setSecondTime(`${selectedCompareTime?.value} - ${selectedCompareTime?.type}`)
+        }
+      }
+    }
+
+  }, [selectedCompareTime, firstTimeObject])
+
 
   // useEffect(() => {
   //   if (isCompare && firstTimeObject && !secondTime) {
@@ -1044,30 +1091,26 @@ const DayTab = (props: TabContentProps) => {
           }}
         >
           <VStack>
-            <DateRangeRadio
+            {firstTimeObject && <DateRangeRadio
               label="Ngày liền trước"
-              value={`${firstTimeObject
-                .subtract(1, "day")
-                .format(DATE_FORMAT)} - lastDay`}
+              value={`${compareValues.lastDay} - lastDay`}
               textValue={formatDateVi(firstTimeObject.subtract(1, "day"))}
-            />
-            <DateRangeRadio
+            />}
+            {sameDayLastWeek && <DateRangeRadio
               label="Cùng ngày tuần trước"
-              value={`${sameDayLastWeek.format(DATE_FORMAT)} - sameDayWeekAgo`}
+              value={`${compareValues.sameDayWeekAgo} - sameDayWeekAgo`}
               textValue={formatDateVi(sameDayLastWeek)}
-            />
-            <DateRangeRadio
+            />}
+            {sameDayLastYear && <DateRangeRadio
               label="Cùng ngày năm trước"
-              value={`${sameDayLastYear.format(DATE_FORMAT)} - sameDayYearAgo`}
+              value={`${compareValues.sameDayYearAgo} - sameDayYearAgo`}
               textValue={formatDateVi(sameDayLastYear, { showYear: true })}
-            />
-            <DateRangeRadio
+            />}
+            {daySameWeekAgo && <DateRangeRadio
               label="Cùng ngày của tuần năm trước"
-              value={`${daySameWeekAgo.format(
-                DATE_FORMAT
-              )} - sameDayWeekYearAgo`}
+              value={`${compareValues.sameDayWeekYearAgo} - sameDayWeekYearAgo`}
               textValue={formatDateVi(daySameWeekAgo, { showYear: true })}
-            />
+            />}
           </VStack>
         </RadioGroup>
       )}
@@ -1133,6 +1176,7 @@ const WeekTab = (props: TabContentProps) => {
       return {
         textValue: `--`,
         value: `--`,
+        type: '--',
       };
     const [startFirstTime, endFirstTime] = firstTime.split(" - ");
     const startFirstTimeObject = dayjs(startFirstTime, DATE_FORMAT);
@@ -1144,6 +1188,10 @@ const WeekTab = (props: TabContentProps) => {
       value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
         DATE_FORMAT
       )} - cycleAgo`,
+      type: 'cycleAgo',
+      dayValue: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
+        DATE_FORMAT
+      )}`
     };
   }, [firstTime]);
 
@@ -1152,6 +1200,7 @@ const WeekTab = (props: TabContentProps) => {
       return {
         textValue: `--`,
         value: `--`,
+        type: '--',
       };
     const [startFirstTime, endFirstTime] = firstTime.split(" - ");
     const startFirstTimeObject = dayjs(startFirstTime, DATE_FORMAT);
@@ -1164,6 +1213,10 @@ const WeekTab = (props: TabContentProps) => {
       value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
         DATE_FORMAT
       )} - fourWeekAgo`,
+      type: 'fourWeekAgo',
+      dayValue: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
+        DATE_FORMAT
+      )}`
     };
   }, [firstTime]);
 
@@ -1172,6 +1225,7 @@ const WeekTab = (props: TabContentProps) => {
       return {
         textValue: `--`,
         value: `--`,
+        type: '--',
       };
     const [startFirstTime, endFirstTime, type] = firstTime.split(" - ");
     const startFirstTimeObject = dayjs(startFirstTime, DATE_FORMAT);
@@ -1187,6 +1241,10 @@ const WeekTab = (props: TabContentProps) => {
         value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
           DATE_FORMAT
         )} - cycleYearAgo`,
+        type: 'cycleYearAgo',
+        dayValue: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
+          DATE_FORMAT
+        )}`
       };
     } else {
       const currentWeekNumber = startFirstTimeObject.isoWeek();
@@ -1203,6 +1261,10 @@ const WeekTab = (props: TabContentProps) => {
         value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
           DATE_FORMAT
         )} - cycleYearAgo`,
+        type: 'cycleYearAgo',
+        dayValue: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
+          DATE_FORMAT
+        )}`
       };
     }
   }, [firstTime]);
@@ -1212,6 +1274,7 @@ const WeekTab = (props: TabContentProps) => {
       return {
         textValue: `--`,
         value: `--`,
+        type: '--',
       };
     const [startFirstTime, endFirstTime] = firstTime.split(" - ");
     const startFirstTimeObject = dayjs(startFirstTime, DATE_FORMAT);
@@ -1226,8 +1289,51 @@ const WeekTab = (props: TabContentProps) => {
       value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
         DATE_FORMAT
       )} - fiftyTwoWeekAgo`,
+      type: 'fiftyTwoWeekAgo',
+      dayValue: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
+        DATE_FORMAT
+      )}`
     };
   }, [firstTime]);
+
+  const compareValues: any = {
+    [sameCycleAgo.type]: sameCycleAgo.dayValue,
+    [fourWeekAgo.type]: fourWeekAgo.dayValue,
+    [sameCycleYearAgo.type]: sameCycleYearAgo.dayValue,
+    [fiftyTwoWeekAgo.type]: fiftyTwoWeekAgo.dayValue,
+  }
+
+  useEffect(() => {
+    if (selectedTime === undefined) {
+      const [startTime, endTime, type] = sevenDaysAgo.value.split(" - ");
+      onSelectedTimeChange({
+        value: `${startTime} - ${endTime}`,
+        type
+      })
+      setFirstTime(sevenDaysAgo.value);
+    }
+  }, [selectedTime])
+
+  useEffect(() => {
+    if (selectedCompareTime === undefined) {
+      if (sameCycleAgo.value !== '--') {
+        const [startTime, endTime, type] = sameCycleAgo.value.split(" - ");
+        onSelectedCompareTimeChange({
+          value: `${startTime} - ${endTime}`,
+          type
+        })
+      }
+    } else {
+      if (selectedCompareTime?.type && compareValues[selectedCompareTime.type] && selectedCompareTime.value !== compareValues[selectedCompareTime.type]) {
+        onSelectedCompareTimeChange({
+          value: compareValues[selectedCompareTime.type],
+          type: selectedCompareTime?.type
+        })
+      }
+      setIsCompare(!!selectedCompareTime);
+      setSecondTime(`${selectedCompareTime?.value} - ${selectedCompareTime?.type}`)
+    }
+  }, [selectedCompareTime, sameCycleAgo])
 
   // useEffect(() => {
   //   if (!secondTime) setSecondTime(sameCycleAgo.value);
@@ -1375,6 +1481,7 @@ const MonthTab = (props: TabContentProps) => {
       return {
         textValue: `--`,
         value: `--`,
+        type: '--'
       };
     const [startFirstTime, endFirstTime, type] = firstTime.split(" - ");
     const startFirstTimeObject = dayjs(startFirstTime, DATE_FORMAT);
@@ -1393,6 +1500,10 @@ const MonthTab = (props: TabContentProps) => {
       value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
         DATE_FORMAT
       )} - cycleAgo`,
+      type: 'cycleAgo',
+      dayValue: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
+        DATE_FORMAT
+      )}`,
     };
   }, [firstTime]);
 
@@ -1401,6 +1512,7 @@ const MonthTab = (props: TabContentProps) => {
       return {
         textValue: `--`,
         value: `--`,
+        type: '--',
       };
     const [startFirstTime, endFirstTime] = firstTime.split(" - ");
     const startFirstTimeObject = dayjs(startFirstTime, DATE_FORMAT);
@@ -1413,6 +1525,10 @@ const MonthTab = (props: TabContentProps) => {
       value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
         DATE_FORMAT
       )} - fourWeekAgo`,
+      type: 'fourWeekAgo',
+      dayValue: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
+        DATE_FORMAT
+      )}`,
     };
   }, [firstTime]);
 
@@ -1421,6 +1537,7 @@ const MonthTab = (props: TabContentProps) => {
       return {
         textValue: `--`,
         value: `--`,
+        type: '--'
       };
     const [startFirstTime, endFirstTime, type] = firstTime.split(" - ");
     const startFirstTimeObject = dayjs(startFirstTime, DATE_FORMAT);
@@ -1436,6 +1553,10 @@ const MonthTab = (props: TabContentProps) => {
         value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
           DATE_FORMAT
         )} - cycleYearAgo`,
+        type: 'cycleYearAgo',
+        dayValue: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
+          DATE_FORMAT
+        )}`,
       };
     } else {
       const currentMonthNumber = startFirstTimeObject.month();
@@ -1452,6 +1573,10 @@ const MonthTab = (props: TabContentProps) => {
         value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
           DATE_FORMAT
         )} - cycleYearAgo`,
+        type: 'cycleYearAgo',
+        dayValue: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
+          DATE_FORMAT
+        )}`,
       };
     }
   }, [firstTime]);
@@ -1461,6 +1586,7 @@ const MonthTab = (props: TabContentProps) => {
       return {
         textValue: `--`,
         value: `--`,
+        type: '--',
       };
     const [startFirstTime, endFirstTime] = firstTime.split(" - ");
     const startFirstTimeObject = dayjs(startFirstTime, DATE_FORMAT);
@@ -1475,8 +1601,51 @@ const MonthTab = (props: TabContentProps) => {
       value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
         DATE_FORMAT
       )} - fiftyTwoWeekAgo`,
+      type: 'fiftyTwoWeekAgo',
+        dayValue: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
+        DATE_FORMAT
+      )}`,
     };
   }, [firstTime]);
+
+  const compareValues: any = {
+    [sameCycleAgo.type]: sameCycleAgo.dayValue,
+    [fourWeekAgo.type]: fourWeekAgo.dayValue,
+    [sameCycleYearAgo.type]: sameCycleYearAgo.dayValue,
+    [fiftyTwoWeekAgo.type]: fiftyTwoWeekAgo.dayValue
+  }
+
+  useEffect(() => {
+    if (selectedTime === undefined) {
+      const [startTime, endTime, type] = thirtyDaysAgo.value.split(" - ");
+      onSelectedTimeChange({
+        value: `${startTime} - ${endTime}`,
+        type
+      })
+      setFirstTime(thirtyDaysAgo.value);
+    }
+  }, [selectedTime])
+
+  useEffect(() => {
+    if (selectedCompareTime === undefined) {
+      if (sameCycleAgo.value !== '--') {
+        const [startTime, endTime, type] = sameCycleAgo.value.split(" - ");
+        onSelectedCompareTimeChange({
+          value: `${startTime} - ${endTime}`,
+          type
+        })
+      }
+    } else {
+      if (selectedCompareTime?.type && compareValues[selectedCompareTime.type] && selectedCompareTime.value !== compareValues[selectedCompareTime.type]) {
+        onSelectedCompareTimeChange({
+          value: compareValues[selectedCompareTime.type],
+          type: selectedCompareTime?.type
+        })
+      }
+      setIsCompare(!!selectedCompareTime);
+      setSecondTime(`${selectedCompareTime?.value} - ${selectedCompareTime?.type}`)
+    }
+  }, [selectedCompareTime, sameCycleAgo])
 
   useEffect(() => {
     if (!secondTime) setSecondTime(sameCycleAgo.value);
@@ -1605,7 +1774,11 @@ const CustomTab = (props: TabContentProps) => {
   );
 
   const sameCycleAgo = useMemo(() => {
-    if (!startTime || !endTime) return null;
+    if (!startTime || !endTime) return {
+      textValue: '--',
+      value: '--',
+      type: '--',
+    };
 
     const startFirstTimeObject = dayjs(startTime, DATE_FORMAT);
     const endFirstTimeObject = dayjs(endTime, DATE_FORMAT);
@@ -1618,11 +1791,19 @@ const CustomTab = (props: TabContentProps) => {
       value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
         DATE_FORMAT
       )} - cycleAgo`,
+      type: 'cycleAgo',
+      dayValue: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
+        DATE_FORMAT
+      )}`
     };
   }, [startTime, endTime]);
 
   const sameCycleYearAgo = useMemo(() => {
-    if (!startTime || !endTime) return null;
+    if (!startTime || !endTime) return {
+      textValue: '--',
+      value: '--',
+      type: '--',
+    };
 
     const startFirstTimeObject = dayjs(startTime, DATE_FORMAT);
     const endFirstTimeObject = dayjs(endTime, DATE_FORMAT);
@@ -1636,8 +1817,38 @@ const CustomTab = (props: TabContentProps) => {
       value: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
         DATE_FORMAT
       )} - cycleYearAgo`,
+      type: 'cycleYearAgo',
+      dayValue: `${startDay.format(DATE_FORMAT)} - ${endDay.format(
+        DATE_FORMAT
+      )}`
     };
   }, [startTime, endTime]);
+
+  const compareValues: any = {
+    [sameCycleAgo.type]: sameCycleAgo?.dayValue,
+    [sameCycleYearAgo.type]: sameCycleYearAgo.dayValue,
+  }
+
+  useEffect(() => {
+    if (selectedCompareTime === undefined) {
+      if (sameCycleAgo.value !== '--') {
+        const [startTime, endTime, type] = sameCycleAgo.value.split(" - ");
+        onSelectedCompareTimeChange({
+          value: `${startTime} - ${endTime}`,
+          type
+        })
+      }
+    } else {
+      if (selectedCompareTime?.type && compareValues[selectedCompareTime.type] && selectedCompareTime.value !== compareValues[selectedCompareTime.type]) {
+        onSelectedCompareTimeChange({
+          value: compareValues[selectedCompareTime.type],
+          type: selectedCompareTime?.type
+        })
+      }
+      setIsCompare(!!selectedCompareTime);
+      setSecondTime(`${selectedCompareTime?.value} - ${selectedCompareTime?.type}`)
+    }
+  }, [selectedCompareTime, sameCycleAgo])
 
   return (
     <VStack className="pb-8">

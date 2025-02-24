@@ -115,7 +115,7 @@ export default function LoginScreen() {
               isInvalid={!!error.password}
               size="lg"
               className={`rounded-[12px] py-4 px-6 h-fit w-full ${
-                forcus === "password" || password.length ? "" : " input-unfill"
+                forcus === "password" || password.length ?  error.password ? "" : "border-primary-0" : " input-unfill"
               }`}
             >
               <InputSlot>
@@ -158,9 +158,9 @@ export default function LoginScreen() {
 
           <Button
             className="mt-1 py-4"
-            disabled={!isValidPhone}
+            disabled={!isValidPhone || !password.length}
             onPress={handleLogin}
-            action={isValidPhone ? "primary" : "disabled"}
+            action={isValidPhone && password.length ? "primary" : "disabled"}
           >
             <ButtonText>Đăng nhập</ButtonText>
           </Button>

@@ -8,12 +8,12 @@ export default function() {
   const [toastId, setToastId] = useState("0");
   const insets = useSafeAreaInsets();
 
-  const show = ({message}: {message: string}) => {
+  const show = ({message, action}: {message: string, action?: "muted" | "error" | "warning" | "success" | "info" | undefined}) => {
     if (!toast.isActive(toastId)) {
-      showNewToast({message});
+      showNewToast({message, action});
     }
   };
-  const showNewToast = ({message}: {message: string}) => {
+  const showNewToast = ({message, action}: {message: string, action?: "muted" | "error" | "warning" | "success" | "info" | undefined}) => {
     const newId = Math.random().toString();
     setToastId(newId);
     toast.show({
@@ -24,17 +24,17 @@ export default function() {
         const uniqueToastId = "toast-" + id;
         return (
           <Toast
-            action="error"
+            action={action || "error"}
             nativeID={uniqueToastId}
-            style={{top: Platform.OS === 'ios' ? 0 : insets.top}}
+            style={{top: Platform.OS === 'ios' ? 0 : insets.top, maxWidth: '98%'}}
             className="px-5 py-3 gap-4 w-full shadow-soft-1 items-center flex-row"
           >
-            <Icon
+            {((action || 'error') === "error") && <Icon
               as={AlertCircleIcon}
               color="#991b1b"
               fill="white"
               className="fill-typography-100 stroke-none"
-            />
+            />}
             <Divider
               orientation="vertical"
               className="h-[30px] bg-outline-200"

@@ -19,6 +19,7 @@ export default function (props: {
     } & any
   >;
   loadMore?: boolean;
+  onPressLoadMore?: any;
   containerClassName?: string;
 }) {
   const {
@@ -30,6 +31,7 @@ export default function (props: {
     contentHeader,
     loadMore,
     containerClassName,
+    onPressLoadMore,
   } = props;
   const { isLargeScreen, isMediumScreen, isRegularScreen } = useMediaQuery();
 
@@ -61,7 +63,7 @@ export default function (props: {
                 </GridItem>
               ))}
             </Grid>
-            {loadMore && <Button variant="outline" className="mt-6 mr-2"><ButtonText>Xem thêm</ButtonText><SvgIcon name="arrowRight"/></Button>}
+            {loadMore && <Button variant="outline" onPress={onPressLoadMore} className="mt-6 mr-2"><ButtonText>Xem thêm</ButtonText><SvgIcon name="arrowRight"/></Button>}
           </>)}
           {!data.length && (
             <EmptyList imageSrc={require("/assets/images/empty.png")}>

@@ -102,6 +102,11 @@ export const reactData: any = [
         images: [],
         checkin: "Số 12, đường Nguyễn Kế Bính, Phường 2, Quận 3, Hồ Chí Minh ",
         staff: "trangvm",
+        user: {
+          FullName: 'Quỳnh My',
+          PhoneNumber: '0834746273',
+          role: 'chuDauTu'
+        },
         createdAt: "18/01/2025 10:00",
       },
       {
@@ -110,6 +115,11 @@ export const reactData: any = [
         content: "Hẹn đến chụp ảnh phòng",
         images: [],
         staff: "trangvm",
+        user: {
+          FullName: 'Quỳnh My',
+          PhoneNumber: '0834746273',
+          role: 'chuDauTu'
+        },
         createdAt: "18/01/2025 10:00",
       },
       {
@@ -118,6 +128,11 @@ export const reactData: any = [
         content: "Tư vấn quyền lợi hợp tác",
         images: [],
         staff: "trangvm",
+        user: {
+          FullName: 'Quỳnh My',
+          PhoneNumber: '0834746273',
+          role: 'chuDauTu'
+        },
         createdAt: "18/01/2025 10:00",
       },
       {
@@ -125,10 +140,15 @@ export const reactData: any = [
         id: 14,
         content: "Chuyển trạng thái khách hàng",
         detail: {
-          statusFrom: "daLienHe",
-          statusTo: "dangXemXet",
+          statusFrom: "lienHeLaiSau",
+          statusTo: "biNha",
         },
         staff: "trangvm",
+        user: {
+          FullName: 'Quỳnh My',
+          PhoneNumber: '0834746273',
+          role: 'chuDauTu'
+        },
         createdAt: "18/01/2025 10:00",
       },
     ],
@@ -146,6 +166,11 @@ export const reactData: any = [
           reminderStatus: "daXuLy",
         },
         staff: "trangvm",
+        user: {
+          FullName: 'Quỳnh My',
+          PhoneNumber: '0834746273',
+          role: 'khachThue'
+        },
         createdAt: "18/01/2025 10:00",
       },
       {
@@ -154,6 +179,11 @@ export const reactData: any = [
         content: "Chủ nhà dễ tính, có 3 căn ở HCM",
         images: [],
         staff: "trangvm",
+        user: {
+          FullName: 'Quỳnh My',
+          PhoneNumber: '0834746273',
+          role: 'quanLyToaNha'
+        },
         createdAt: "18/01/2025 10:00",
       },
       {
@@ -164,6 +194,11 @@ export const reactData: any = [
         valueOpportunity: "5.500.000đ",
         estimatedTimeStar: "18/01/2025 10:00",
         staff: "trangvm",
+        user: {
+          FullName: 'Quỳnh My',
+          PhoneNumber: '0834746273',
+          role: 'chuDauTu'
+        },
         createdAt: "18/01/2025 10:00",
       },
       {
@@ -171,6 +206,11 @@ export const reactData: any = [
         id: 81,
         content: "Nhận người dùng",
         staff: "trangvm",
+        user: {
+          FullName: 'Quỳnh My',
+          PhoneNumber: '0834746273',
+          role: 'khachThue'
+        },
         createdAt: "18/01/2025 10:00",
       },
     ],
@@ -265,6 +305,11 @@ export const jobData: any = [
           reminderStatus: "daXuLy",
         },
         staff: "trangvm",
+        user: {
+          FullName: 'Nguyễn Khánh',
+          PhoneNumber: '0904233221',
+          role: 'quanLyToaNha',
+        },
         createdAt: "18/01/2025 10:00",
       },
       {
@@ -272,6 +317,11 @@ export const jobData: any = [
         id: 16,
         content: "Chủ nhà dễ tính, có 3 căn ở HCM",
         images: [],
+        user: {
+          FullName: 'Nguyễn Khánh',
+          PhoneNumber: '0904233221',
+          role: 'quanLyToaNha',
+        },
         staff: "trangvm",
         createdAt: "18/01/2025 10:00",
       },
@@ -279,6 +329,11 @@ export const jobData: any = [
         type: "coHoi",
         id: 17,
         code: "CH000102",
+        user: {
+          FullName: 'Nguyễn Khánh',
+          PhoneNumber: '0904233221',
+          role: 'quanLyToaNha',
+        },
         levelOpportunity: "tiemNang",
         valueOpportunity: "5.500.000đ",
         estimatedTimeStar: "18/01/2025 10:00",
@@ -290,6 +345,11 @@ export const jobData: any = [
         id: 18,
         content: "Nhận người dùng",
         staff: "trangvm",
+        user: {
+          FullName: 'Nguyễn Khánh',
+          PhoneNumber: '0904233221',
+          role: 'quanLyToaNha',
+        },
         createdAt: "18/01/2025 10:00",
       },
     ],

@@ -258,18 +258,18 @@ export const validateEmail = (email: string) => {
     );
 };
 
-export const copyToClipboard = async (text: string) => {
-  await Clipboard.setStringAsync(text);
+export const copyToClipboard = (text: string) => {
+  return Clipboard.setStringAsync(text);
 };
 
-export const ConfirmDeleteButton = (props: { onConfirm?: () => void; message?: string, triggerLabel?: string }) => {
-  const { message, onConfirm, triggerLabel } = props;
+export const ConfirmDeleteButton = (props: { disabled?: boolean, onConfirm?: () => void; message?: string, triggerLabel?: string }) => {
+  const { message, onConfirm, triggerLabel, disabled } = props;
   const [show, setShow] = useState(false)
 
   return (
     <>
-      <Button className="py-3" variant="link" onPress={() => setShow(true)}>
-        <ButtonText className="underline font-medium text-error-0">{triggerLabel || 'Xoá'}</ButtonText>
+      <Button className="py-3" disabled={disabled} variant="link" onPress={() => setShow(true)}>
+        <ButtonText style={{color: disabled ? '#CDCDCF' : '#F02D00'}} className="underline font-medium">{triggerLabel || 'Xoá'}</ButtonText>
       </Button>
       <CommonActionSheet
         actionType="negative"
@@ -316,3 +316,5 @@ export const handleLoadRevCodesSelections = (text?: string) => {
     value: code,
   })))
 }
+
+export const isPresent = (value: string | number | null | undefined) => value === 0 || !!value && value !== ''

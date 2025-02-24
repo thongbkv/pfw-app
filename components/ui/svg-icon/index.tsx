@@ -480,4 +480,7 @@ const icons: {
   buildings: {
     default: require('./icons/buildings.svg').default,
   },
+  exporter: {
+    default: require('./icons/exporter.svg').default,
+  },
 }

@@ -37,10 +37,13 @@ import { openLink, share } from "@/utils";
 import { useState } from "react";
 import { SectionList, TouchableOpacity, View } from "react-native";
 import Constants from "expo-constants";
+import { useLocalSearchParams } from "expo-router";
 
 const appVersion = Constants.expoConfig?.version;
 export const InfoTab = (props: {type: 'user' | 'staff'}) => {
   const { signOut } = useSession();
+  const params: any = useLocalSearchParams();
+
   return (
     <VStack className="w-full gap-6">
       <HStack className="gap-2 items-center">
@@ -59,6 +62,7 @@ export const InfoTab = (props: {type: 'user' | 'staff'}) => {
         isCollapsible={true}
         isDisabled={false}
         className="border rounded-xl p-3"
+        defaultValue={["a"]}
       >
         <AccordionItem value="a">
           <AccordionHeader>
@@ -95,53 +99,21 @@ export const InfoTab = (props: {type: 'user' | 'staff'}) => {
             <VStack className="gap-2">
               {props.type === 'user' && <HStack className="gap-3 items-center">
                 <Text className="flex-1 text-text-extra text-sm">Nguồn</Text>
-                <View className="flex-1">
-                  <CustomSelect
-                    selected={UserSources["goiHotline"]}
-                    selections={Object.keys(UserSources).map((key) => ({
-                      name: UserSources[key].name,
-                      value: key,
-                    }))}
-                    triggerOptions={{
-                      bgColor: '#E7EDEF'
-                    }}
-                    onSelect={() => {}}
-                  />
-                </View>
+                <HStack className="flex-1">
+                  <Text className="px-2 py-1 w-fit text-sm font-medium bg-[#E7EDEF] rounded-lg" style={{color: UserSources["goiHotline"].color }}>{UserSources["goiHotline"].name}</Text>
+                </HStack>
               </HStack>}
               {props.type === 'user' && <HStack className="gap-3 items-center">
                 <Text className="flex-1 text-text-extra text-sm">Giai đoạn</Text>
-                <View className="flex-1">
-                  <CustomSelect
-                    selected={UserLevels["quanTam"]}
-                    selections={Object.keys(UserLevels).map((key) => ({
-                      name: UserLevels[key].name,
-                      value: key,
-                      color: UserLevels[key].color
-                    }))}
-                    triggerOptions={{
-                      bgColor: '#EBF5FF'
-                    }}
-                    onSelect={() => {}}
-                  />
-                </View>
+                <HStack className="flex-1">
+                  <Text className="px-2 py-1 w-fit text-sm font-medium bg-[#EBF5FF] rounded-lg" style={{color: UserLevels["quanTam"].color }}>{UserLevels["quanTam"].name}</Text>
+                </HStack>
               </HStack>}
               {props.type === 'user' && <HStack className="gap-3 items-center">
                 <Text className="flex-1 text-text-extra text-sm">Trạng thái</Text>
-                <View className="flex-1">
-                  <CustomSelect
-                    selected={UserStatuses["chuaLienHeDuoc"]}
-                    selections={Object.keys(UserStatuses).map((key) => ({
-                      name: UserStatuses[key].name,
-                      value: key,
-                      color: UserStatuses[key].color
-                    }))}
-                    triggerOptions={{
-                      bgColor: '#FFF7ED'
-                    }}
-                    onSelect={() => {}}
-                  />
-                </View>
+                <HStack className="flex-1">
+                  <Text className="px-2 py-1 w-fit text-sm font-medium bg-[#FFF7ED] rounded-lg" style={{color: UserStatuses["chuaLienHeDuoc"].color }}>{UserStatuses["chuaLienHeDuoc"].name}</Text>
+                </HStack>
               </HStack>}
               <HStack className="gap-3">
                 <Text className="flex-1 text-text-extra text-sm">
@@ -185,6 +157,7 @@ export const InfoTab = (props: {type: 'user' | 'staff'}) => {
         isCollapsible={true}
         isDisabled={false}
         className="border rounded-xl p-3"
+        defaultValue={["a"]}
       >
         <AccordionItem value="a">
           <AccordionHeader>
@@ -282,7 +255,7 @@ export const InfoTab = (props: {type: 'user' | 'staff'}) => {
         </AccordionItem>
       </Accordion>
 
-      <VStack className="gap-3">
+      {props.type === 'staff' && params.me &&<VStack className="gap-3">
         <Text className="text-primary-0 font-medium">Về Phongtot.com</Text>
         <TouchableOpacity onPress={() => openLink("https://phongtot.com/")}>
           <HStack className="flex-1 justify-between items-center">
@@ -317,7 +290,7 @@ export const InfoTab = (props: {type: 'user' | 'staff'}) => {
             <Text className="text-text-extra">Đăng xuất</Text>
           </HStack>
         </TouchableOpacity>
-      </VStack>
+      </VStack>}
     </VStack>
   );
 };

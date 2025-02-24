@@ -251,7 +251,7 @@ const MenuGroup = (props: {
     onCloseMenu();
   };
   return (
-    <Accordion className=" bg-transparent" type="single" variant="unfilled">
+    <Accordion defaultValue={['a']} className=" bg-transparent" type="single" variant="unfilled">
       <AccordionItem value="a" className="p-0 bg-transparent gap-2">
         <AccordionHeader>
           <AccordionTrigger className="p-0">

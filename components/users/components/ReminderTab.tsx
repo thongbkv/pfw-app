@@ -1,4 +1,4 @@
-import { jobData, mediaData, reactData, staffs } from "@/api/sampleData";
+import { jobData, mediaData, reactData, staffs, users } from "@/api/sampleData";
 import { XDivider } from "@/components/Divider";
 import FormSelect from "@/components/FormSelect";
 import Carousel from "@/components/gallery/Carousel";
@@ -13,7 +13,8 @@ import { useState } from "react";
 import { SectionList, TouchableOpacity, View } from "react-native";
 
 
-export const ReminderTab = () => {
+export const ReminderTab = (props: {type?: string}) => {
+  const { type } = props;
   const [openCarousel, setOpenCarousel] = useState<any>(null);
 
   return (
@@ -32,12 +33,12 @@ export const ReminderTab = () => {
       <HStack className="flex-1 items-center gap-2">
         <SvgIcon name="filter" color={Colors.default.primary} />
         <FormSelect
-          selections={staffs.map((user) => ({
-            name: `${user.UserName} - ${user.FullName}`,
+          selections={(type === 'staff' ? users : staffs).map((user) => ({
+            name: type === 'staff' ? user.FullName : `${user.UserName} - ${user.FullName}`,
             value: user.UserName,
           }))}
           className="flex-1"
-          placeholder="Nhân viên"
+          placeholder={type === 'staff' ? 'Người dùng' : "Nhân viên"}
         />
       </HStack>
       <SectionList
@@ -48,7 +49,7 @@ export const ReminderTab = () => {
         scrollEnabled={false}
         sections={jobData}
         renderItem={({ section, item, index, separators }) => (
-          <ReminderItem disableUser key={`reminder-${index}`} item={item} />
+          <ReminderItem disableUser={type === 'user'} key={`reminder-${index}`} item={item} />
         )}
         SectionSeparatorComponent={({ leadingItem }) =>
           leadingItem && <View className="w-full h-6 bg-white" />

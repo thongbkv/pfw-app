@@ -37,6 +37,8 @@ import { opportunityLevels } from "@/constants/opportunity";
 import { Item } from "../users/components/OpportunityTab";
 import { revMethods, revRange, revStatus } from "@/constants/rev";
 import { copyToClipboard, currencyFormat, handleLoadRevCodesSelections } from "@/utils";
+import UserNavigate from "../commons/UserNavigate";
+import useToast from "@/hooks/useToast";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({});
@@ -274,6 +276,7 @@ const SummaryItem = (props: {
 const RevItem = (props: { item: any }) => {
   const item = props.item;
   const [openMenu, setOpenMenu] = useState(false);
+  const {show: showToast} = useToast()
 
   return (
     <Box className="rounded-xl border-[1.5px] p-2">
@@ -290,7 +293,7 @@ const RevItem = (props: { item: any }) => {
               {item.code}
             </Text>
             <HStack className="gap-6">
-              <TouchableOpacity onPress={() => copyToClipboard(item.code)}>
+              <TouchableOpacity onPress={() => copyToClipboard(item.code).then(res => showToast({message: 'Đã copy', action: 'success'}))}>
                 <SvgIcon
                   name="copy"
                   width={20}
@@ -365,10 +368,7 @@ const RevItem = (props: { item: any }) => {
                   Người dùng
                 </Text>
                 <VStack className="flex-1 gap-1">
-                  <HStack className="gap-1">
-                    <Text className="w-fit text-sm">{`${item.user.fullname} - ${item.user.phone}`}</Text>
-                    <SvgIcon name="logout" color={Colors.default.primary} />
-                  </HStack>
+                  <UserNavigate item={{name: `${item.user.fullname} - ${item.user.phone}`}}/>
                   <HStack>
                     <Text className="py-1 px-2 rounded-lg bg-secondary-0 text-sm text-white">
                       {item.user.role}
@@ -378,10 +378,7 @@ const RevItem = (props: { item: any }) => {
               </HStack>
               <HStack className="items-center gap-3">
                 <Text className="w-1/3 text-text-extra text-sm">Nhân viên</Text>
-                <HStack className="gap-1 flex-1">
-                  <Text className="w-fit text-sm">{item.staff}</Text>
-                  <SvgIcon name="logout" color={Colors.default.primary} />
-                </HStack>
+                <UserNavigate className="flex-1" item={{name: item.staff}}/>
               </HStack>
             </>
           )}

@@ -55,13 +55,13 @@ export default function ScreenHeader(props: ScreenHeaderProps) {
           {/* @ts-ignore */}
           {/* { (!props.options.headerRight && (!props.options.showClose || navigation.canGoBack())) && <View style={{width: 28, height: 28}}/>} */}
 
-          {/* { props.options.headerRight &&
+          { props.options.headerRight &&
             <props.options.headerRight canGoBack={navigation.canGoBack()}
               {...(headerRightProps ?? {})}
             />
-          } */}
+          }
           {/* @ts-ignore */}
-          { props.options.showClose && navigation.canGoBack() &&
+          { !props.options.headerRight && props.options.showClose && navigation.canGoBack() &&
             <SvgIconButton
               onPress={() => navigation.goBack()}
               name="close"

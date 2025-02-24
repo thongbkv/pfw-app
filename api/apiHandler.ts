@@ -145,7 +145,7 @@ class ApiHandler {
 }
 
 export const ssoApi = new ApiHandler('https://sso.phongtot.com');
-export const mainApi = new ApiHandler('https://api.phongtot.com');
+export const mainApi = new ApiHandler('https://pfw.phongtot.com');
 
 export const clearSession = () => {
   ssoApi.clearToken();

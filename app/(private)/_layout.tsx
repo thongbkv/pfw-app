@@ -108,7 +108,7 @@ export default function RootLayout() {
           }}
         />
         <Stack.Screen
-          name="new-group"
+          name="new-edit-group"
           options={{
             title: "Tạo/sửa nhóm",
             ...headerOptions,

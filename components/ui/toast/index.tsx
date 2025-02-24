@@ -34,7 +34,7 @@ const toastStyle = tva({
     action: {
       error: 'bg-[#991b1b]',
       warning: 'bg-warning-700',
-      success: 'bg-success-700',
+      success: 'bg-secondary-0',
       info: 'bg-info-700',
       muted: 'bg-secondary-700',
     },

@@ -1,42 +1,48 @@
-import { ScrollView, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity } from "react-native";
 import SafeContainer from "../commons/SafeContainer";
 import ContentContainer from "../ContentContainer";
-import {
-  Box,
-  Button,
-  ButtonText,
-  Divider,
-  HStack,
-  SvgIcon,
-  SvgIconButton,
-  Text,
-  VStack,
-} from "../ui";
-import { groups, offices, staffs, users } from "@/api/sampleData";
-import {
-  UserLevels,
-  UserRoles,
-  UserSources,
-  UserStatuses,
-} from "@/constants/user";
-import { useState } from "react";
-import FormSelect from "../FormSelect";
-import FormSearchableSelect from "../FormSearchableSelect";
-import FormDateRange from "../FormDateRange";
+import { Box, Button, ButtonText, HStack, SvgIcon, Text, VStack } from "../ui";
+import { useCallback, useEffect } from "react";
 import { Colors } from "@/constants/Colors";
 import ListItems from "../ListItems";
 import MenuSheet from "../MenuSheet";
-import { router, useRouter } from "expo-router";
+import { router, useFocusEffect, useRouter } from "expo-router";
 import Container from "../commons/Container";
-import { StaffRoles, StaffStatuses } from "@/constants/staff";
+import useListData from "@/hooks/useListData";
+import { getGroups } from "@/api/main/group";
+import AnimatedLoading from "../commons/AnimatedLoading";
+import LoadMoreButton from "../commons/LoadMoreButton";
+import { useDataSync } from "@/hooks/useDataSync";
 
 export default function (props: any) {
-  const [searchParams, setSearchParams] = useState<any>({});
-  const [openMenuUser, setOpenMenuUser] = useState<any>();
   const router = useRouter();
+  const {
+    data,
+    load,
+    currentPage,
+    canLoadMore,
+    loading,
+    metaData,
+    loadMore,
+    reload,
+  } = useListData(getGroups, "lstGroup");
+  const { outdatedData, markUpdated } = useDataSync();
+
+  useEffect(() => {
+    load({});
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (outdatedData[`groups-list`]) {
+        reload();
+        markUpdated(`groups-list`);
+      }
+    }, [outdatedData[`groups-list`]])
+  );
 
   return (
-    <SafeContainer>
+    <SafeContainer loading={loading && currentPage === 1}>
       <ContentContainer>
         <VStack className="gap-6">
           <Container className="mx-0">
@@ -44,7 +50,7 @@ export default function (props: any) {
               <Button
                 action="secondary"
                 className="flex-1"
-                onPress={() => router.navigate("/(private)/new-group")}
+                onPress={() => router.navigate("/(private)/new-edit-group")}
               >
                 <ButtonText>Thêm nhóm</ButtonText>
                 <SvgIcon
@@ -58,18 +64,9 @@ export default function (props: any) {
           </Container>
           <ListItems
             emptyMessage="Không có kết quả nào!"
-            data={[
-              { status: "hoatDong" },
-              { status: "daKhoa" },
-              { status: "daKhoa" },
-              { status: "daKhoa" },
-              { status: "hoatDong" },
-              { status: "daKhoa" },
-            ]}
+            data={data}
             itemRenderer={GroupItem}
-            itemProps={{
-              onOpenMenu: (user: any) => setOpenMenuUser(user),
-            }}
+            itemProps={{}}
             header={
               <HStack className="items-center gap-2">
                 <SvgIcon
@@ -80,15 +77,24 @@ export default function (props: any) {
                   color={Colors.default.primary}
                 />
                 <Text className="w-fit text-primary text-xl font-semibold items-center">
-                  Tổng{" "}
+                  Có{" "}
                   <Text className="text-secondary  text-xl font-semibold">
-                    10
+                    {metaData.TotalGroup || 0}
                   </Text>{" "}
-                  nhóm
+                  nhóm{" "}
+                  <Text className="text-secondary  text-xl font-semibold">
+                    {metaData.TotalOfffice || 0}
+                  </Text>{" "}
+                  văn phòng
                 </Text>
               </HStack>
             }
           />
+          {loading && currentPage > 1 ? (
+            <AnimatedLoading />
+          ) : (
+            canLoadMore && <LoadMoreButton onPress={loadMore} />
+          )}
         </VStack>
       </ContentContainer>
     </SafeContainer>
@@ -97,7 +103,11 @@ export default function (props: any) {
 
 const GroupItem = (props: { item: any }) => {
   const { item } = props;
-  const navigateToDetail = () => router.navigate("/(private)/new-group");
+  const navigateToDetail = () =>
+    router.navigate({
+      pathname: "/(private)/new-edit-group",
+      params: { id: item.Id },
+    });
 
   return (
     <Box className="rounded-xl border-[1.5px] p-2">
@@ -111,7 +121,7 @@ const GroupItem = (props: { item: any }) => {
                 name={"groupBold"}
                 color={Colors.default.primary}
               />
-              <Text className="text-primary font-medium">Ngân Hà</Text>
+              <Text className="text-primary font-medium">{item.Name}</Text>
             </HStack>
           </TouchableOpacity>
           <TouchableOpacity>
@@ -126,7 +136,7 @@ const GroupItem = (props: { item: any }) => {
           <Text className=" text-text-extra text-sm">
             Thuộc nhóm cha (văn phòng)
           </Text>
-          <Text className="text-sm">Bình Thạnh</Text>
+          <Text className="text-sm">{item.ParentName}</Text>
         </HStack>
       </VStack>
     </Box>

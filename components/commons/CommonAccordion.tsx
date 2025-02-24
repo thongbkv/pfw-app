@@ -25,7 +25,7 @@ type CommonAccordionProps = {
 export default function CommonAccordion (props: CommonAccordionProps) {
   const { title, children } = props;
 
-  return (<Accordion className=" bg-transparent" type="single" variant="unfilled">
+  return (<Accordion defaultValue={['a']} className=" bg-transparent" type="single" variant="unfilled">
     <AccordionItem value="a" className="p-0 bg-transparent">
       <AccordionHeader>
         <AccordionTrigger className="p-0">

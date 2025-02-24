@@ -21,17 +21,31 @@ import { Colors } from "@/constants/Colors";
 import { groupOptions } from "@/constants/kpi";
 import { router } from "expo-router";
 import { useState } from "react";
-import { FlatList, Platform, ScrollView, TouchableOpacity, View } from "react-native";
+import {
+  FlatList,
+  Platform,
+  ScrollView,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function () {
   const insets = useSafeAreaInsets();
   return (
-    <View >
-      <View style={{height: insets.top, width: '100%'}} className="bg-white"/>
+    <View>
+      <View
+        style={{ height: insets.top, width: "100%" }}
+        className="bg-white"
+      />
       <ScrollView stickyHeaderIndices={[0]} stickyHeaderHiddenOnScroll>
         <HomeHeader />
-        <VStack className="mt-6 gap-6" style={{paddingBottom: Platform.OS === 'ios' ? insets.bottom + 70 : 70}}>
+        <VStack
+          className="mt-6 gap-6"
+          style={{
+            paddingBottom: Platform.OS === "ios" ? insets.bottom + 70 : 70,
+          }}
+        >
           <WorkResult />
           <GroupResult />
           <RankTable />
@@ -46,29 +60,36 @@ export default function () {
 
 const HomeHeader = () => {
   return (
-    <Container className="bg-white" style={{
-      boxShadow: "0px 2px 4px 0px #0000000D"
-    }}>
+    <Container
+      className="bg-white"
+      style={{
+        boxShadow: "0px 2px 4px 0px #0000000D",
+      }}
+    >
       <HStack className="w-full py-3 gap-2 items-center">
-        <Avatar size="md" className="bg-transparent">
-          <AvatarImage
-            className="rounded-xl"
-            borderRadius={12}
-            source={{
-              uri: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=687&q=80",
-            }}
-          />
-        </Avatar>
-        <VStack className="flex-1">
-          <Text className="font-medium text-sm">Minh Trang - trangvm</Text>
-          <HStack className="items-center">
-            <Text className="text-primary-0 text-xs">Digman</Text>
-            <Dot />
-            <Text className="text-primary-0 text-xs">Salesman</Text>
-            <Dot />
-            <Text className="text-primary-0 text-xs">Leader</Text>
+        <TouchableOpacity className="flex-1" onPress={() => router.navigate({pathname: "/detail-staff", params: {me: 1}})}>
+          <HStack className="flex-1 items-center gap-2">
+            <Avatar size="md" className="bg-transparent">
+              <AvatarImage
+                className="rounded-xl"
+                borderRadius={12}
+                source={{
+                  uri: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=687&q=80",
+                }}
+              />
+            </Avatar>
+            <VStack className="flex-1">
+              <Text className="font-medium text-sm">Minh Trang - trangvm</Text>
+              <HStack className="items-center">
+                <Text className="text-primary-0 text-xs">Digman</Text>
+                <Dot />
+                <Text className="text-primary-0 text-xs">Salesman</Text>
+                <Dot />
+                <Text className="text-primary-0 text-xs">Leader</Text>
+              </HStack>
+            </VStack>
           </HStack>
-        </VStack>
+        </TouchableOpacity>
 
         <TouchableOpacity onPress={() => router.navigate("/notifications")}>
           <SvgIcon name="notification" />
@@ -119,12 +140,12 @@ const WorkResult = () => {
         <VStack className="gap-5">
           <HStack className="gap-2">
             <FormDateRange
-              value={'01/12/2024 - 31/12/2024'}
+              value={"01/12/2024 - 31/12/2024"}
               activeContainerClassName={"border-0"}
               bgColor="#F0F0F1"
               className=" flex-1"
             />
-            <Button className="w-2/5" action="secondary">
+            <Button onPress={() => {}} className="w-2/5" action="secondary">
               <ButtonText>Xem chi tiết</ButtonText>
             </Button>
           </HStack>
@@ -233,7 +254,11 @@ const WorkResultSalesman = () => {
             </Text>
             <Text className="text-xs">Thu nhập tạm tính</Text>
           </VStack>
-          <TouchableOpacity onPress={() => router.navigate('/(private)/estimate-com')}><SvgIcon name="info" variant="circleOutline" color="#00597F" /></TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => router.navigate("/(private)/estimate-com")}
+          >
+            <SvgIcon name="info" variant="circleOutline" color="#00597F" />
+          </TouchableOpacity>
           <View></View>
         </HStack>
       </View>
@@ -350,7 +375,11 @@ const WorkResultDigman = () => {
             </Text>
             <Text className="text-xs">Thu nhập tạm tính</Text>
           </VStack>
-          <TouchableOpacity onPress={() => router.navigate('/(private)/estimate-com')}><SvgIcon name="info" variant="circleOutline" color="#00597F" /></TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => router.navigate("/(private)/estimate-com")}
+          >
+            <SvgIcon name="info" variant="circleOutline" color="#00597F" />
+          </TouchableOpacity>
           <View></View>
         </HStack>
       </View>
@@ -418,7 +447,7 @@ const RankTable = () => {
         <VStack className="gap-5">
           <HStack>
             <FormDateRange
-              value={'01/12/2024 - 31/12/2024'}
+              value={"01/12/2024 - 31/12/2024"}
               activeContainerClassName={"border-0"}
               bgColor="#F0F0F1"
               className="flex-1"
@@ -585,6 +614,7 @@ const ImportUserList = () => {
       itemRenderer={ImportUserItem}
       loadMore
       itemProps={{}}
+      onPressLoadMore={() => router.navigate('/more/import-user')}
       header={
         <HStack className="items-center gap-2">
           <SvgIcon
@@ -610,6 +640,7 @@ const ReminderList = () => {
       itemRenderer={ReminderItem}
       itemProps={{}}
       loadMore
+      onPressLoadMore={() => router.navigate("/more/reminder-list")}
       header={
         <HStack className="items-center gap-2">
           <SvgIcon
@@ -654,7 +685,7 @@ const GroupResult = () => {
           </HStack>
           <HStack className="gap-2">
             <FormDateRange
-              value={'01/12/2024 - 31/12/2024'}
+              value={"01/12/2024 - 31/12/2024"}
               activeContainerClassName={"border-0"}
               bgColor="#F0F0F1"
               className="flex-1"
@@ -759,7 +790,11 @@ const EstCom = () => {
                 </Text>
                 <Text className="text-xs">Thu nhập tạm tính</Text>
               </VStack>
-              <TouchableOpacity onPress={() => router.navigate('/(private)/estimate-com')}><SvgIcon name="info" variant="circleOutline" color="#00597F" /></TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => router.navigate("/(private)/estimate-com")}
+              >
+                <SvgIcon name="info" variant="circleOutline" color="#00597F" />
+              </TouchableOpacity>
               <View></View>
             </HStack>
           </View>

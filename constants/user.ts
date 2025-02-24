@@ -20,27 +20,35 @@ export const UserRoles: any = {
 export const UserLevels: any = {
   dangKy: {
     name: "Đăng ký",
-    color: "#2AC6C5",
+    color: "#EF6A85",
   },
   quanTam: {
     name: "Quan tâm",
+    color: "#FF971A",
+  },
+  tiemNangMarketing: {
+    name: "Tiềm năng (Marketing)",
+    color: "#356DF1",
+  },
+  tiemNangSales: {
+    name: "Tiềm năng (Sales)",
+    color: "#356DF1",
+  },
+  coHoi: {
+    name: "Cơ hội",
     color: "#3CC081",
   },
-  daCoTuongTac: {
-    name: "Đã có tương tác",
-    color: "#356DF1",
+  chotGiaoDich: {
+    name: "Chốt giao dịch",
+    color: "#2AC6C5",
   },
-  ketNoiThanhCong: {
-    name: "Kết nối thành công",
-    color: "#356DF1",
+  gioiThieuBanBe: {
+    name: "Giới thiệu bạn bè",
+    color: "#00597F",
   },
-  khongQuanTam: {
-    name: "Không quan tâm",
+  khac: {
+    name: "Khác",
     color: "#96969E",
-  },
-  khoa: {
-    name: "Khoá",
-    color: "#EF6A85",
   },
 }
 
@@ -57,27 +65,43 @@ export const UserStatuses: any = {
     name: "Liên hệ lại sau",
     color: "#FF971A",
   },
-  daLienHe: {
-    name: "Đã liên hệ",
+  lienHeThanhCong: {
+    name: "Liên hệ thành công",
     color: "#356DF1",
   },
-  dangXemXet: {
-    name: "Đang xem xét",
+  daGuiThongTin: {
+    name: "Đã gửi thông tin",
+    color: "#356DF1",
+  },
+  danKhach: {
+    name: "Dẫn khách",
     color: "#3CC081",
   },
-  thanhCong: {
-    name: "Thành công",
+  khaoSatPhong: {
+    name: "Khảo sát phòng",
+    color: "#3CC081",
+  },
+  damPhanHopDong: {
+    name: "Đàm phán hợp đồng",
     color: "#2AC6C5",
   },
-  daTuChoi: {
-    name: "Đã từ chối",
-    color: "#EF6A85",
+  chotThanhCong: {
+    name: "Chốt thành công",
+    color: "#2AC6C5",
+  },
+  tuChoi: {
+    name: "Từ chối",
+    color: "#96969E",
+  },
+  biNha: {
+    name: "Bị nhả",
+    color: "#F02D00",
   },
 }
 
 export const UserSources: any = {
-  dangKyTaiKhoan: {
-    name: "Đăng ký tài khoản",
+  dangKyTrenWeb: {
+    name: "Đăng ký trên web",
   },
   goiHotline: {
     name: "Gọi hotline",

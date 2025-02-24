@@ -38,6 +38,7 @@ import { Item } from "../users/components/ReactTab";
 import { revMethods, revRange, revStatus } from "@/constants/rev";
 import { copyToClipboard, currencyFormat } from "@/utils";
 import Carousel from "../gallery/Carousel";
+import { saveImages } from "../gallery";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({});
@@ -202,6 +203,11 @@ export default function (props: any) {
             open={!!openCarousel}
             onClose={() => setOpenCarousel(null)}
             data={openCarousel}
+            rightActionIcon={"exporter"}
+            onRightActionPress={async(image) => {
+              console.log(image)
+              await saveImages([image.uri]);
+            }}
           />
         )}
       </ContentContainer>

@@ -3,7 +3,7 @@ import DropdownSelect, {
   DropdownSelectProps,
   DropdownSelectTriggerProps,
 } from "./DropdownSelect";
-import { HStack, Input, InputField } from "../ui";
+import { HStack, Input, InputField , Text} from "../ui";
 import { twMerge } from 'tailwind-merge'
 
 export type CommonSelectProps = Omit<
@@ -83,7 +83,7 @@ function Trigger({
       }}
       className={twMerge(`rounded-xl border-[1.5px] h-fit pr-3 w-full`, className, active && activeClassName)}
     >
-      <InputField
+      {/* <InputField
         focusable={false}
         value={selected?.name}
         // value={selected ? selectionMap[selected]?.name : undefined}
@@ -96,7 +96,14 @@ function Trigger({
         placeholder={placeholder}
         placeholderClassName="text-sm"
         placeholderTextColor={Colors.default.textExtra}
-      />
+      /> */}
+      <Text
+        className={twMerge("text-sm flex-1 text-base-color", inputFieldClassName)}
+        numberOfLines={1}
+        ellipsizeMode={"tail"}
+      >
+        {selected?.name || <Text className="text-text-extra text-sm">{placeholder}</Text>}
+      </Text>
 
 
       <HStack className="gap-2">

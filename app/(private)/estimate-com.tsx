@@ -103,30 +103,21 @@ export default function NewReminder() {
               />
               <Item
                 type="bonus"
-                title={"Hoa hồng cá nhân theo doanh thu"}
-                value={"6.270.000đ"}
+                title={"Hoa hồng nguồn hàng theo doanh thu"}
+                value={"4.800.000đ"}
                 extra1Name={"Doanh thu"}
-                extra1Value={"19.000.000đ"}
+                extra1Value={"120.000.000đ"}
                 extra2Name={"% Hoa hồng"}
-                extra2Value={"33%"}
+                extra2Value={"4%"}
               />
               <Item
                 type="bonus"
-                title={"Hoa hồng cá nhân theo doanh thu"}
-                value={"6.270.000đ"}
+                title={"Hoa hồng nhóm/phòng theo doanh thu"}
+                value={"1.875.000đ"}
                 extra1Name={"Doanh thu"}
-                extra1Value={"19.000.000đ"}
+                extra1Value={"125.000.000đ"}
                 extra2Name={"% Hoa hồng"}
-                extra2Value={"33%"}
-              />
-              <Item
-                type="bonus"
-                title={"Hoa hồng cá nhân theo doanh thu"}
-                value={"6.270.000đ"}
-                extra1Name={"Doanh thu"}
-                extra1Value={"19.000.000đ"}
-                extra2Name={"% Hoa hồng"}
-                extra2Value={"33%"}
+                extra2Value={"1,5%"}
               />
               <Item
                 type="extra"

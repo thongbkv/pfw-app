@@ -11,12 +11,12 @@ import { useState } from "react";
 //   )
 // }
 
-const LoadingScreen = (props: { show: boolean }) => {
+const LoadingScreen = (props: { show?: boolean }) => {
   const { show } = props;
 
   return (
     <Modal isOpen={show} size="full" className="border-none">
-      <ModalBackdrop opacity={0.8} />
+      <ModalBackdrop className={'bg-white'} opacity={1} />
       <ModalContent className={"relative border-0 p-0 h-full bg-transparent"}>
         <ModalBody
           className="m-0"

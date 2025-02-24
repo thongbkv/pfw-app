@@ -72,6 +72,7 @@ import FormInput from "../FormInput";
 import FormCheckbox from "../FormCheckbox";
 import { PriceFilter } from "../building/BuildingList";
 import { handleLoadBuildingsSelections } from "@/utils";
+import UserNavigate from "../commons/UserNavigate";
 const tags = [
   "Hồ Chí Minh",
   "Bình Thạnh",
@@ -275,10 +276,12 @@ const Item = (props: any) => {
     <Box className="rounded-xl border-[1.5px] p-2">
       <VStack className="gap-3">
         <HStack className="items-center gap-3">
-          <VStack className="w-1/4 bg-[#F8F5F1] gap-1 rouned p-2 justify-center items-center">
-            <Text className="text-primary text-xl font-semibold">P102</Text>
-            <Text className="text-xs">ID: 2212</Text>
-          </VStack>
+          <TouchableOpacity className="w-1/4" onPress={() => router.navigate("/detail-room")}>
+            <VStack className=" bg-[#F8F5F1] gap-1 rouned p-2 justify-center items-center">
+              <Text className="text-primary text-xl font-semibold">P102</Text>
+              <Text className="text-xs">ID: 2212</Text>
+            </VStack>
+          </TouchableOpacity>
           <VStack className="flex-1 gap-1">
             <TouchableOpacity onPress={() => router.navigate("/detail-room")}>
               <Text className="text-sm font-medium text-primary">
@@ -292,29 +295,28 @@ const Item = (props: any) => {
         </HStack>
         <XDivider />
         <HStack className="gap-2">
-          <VStack className="w-1/4 gap-2">
-            <Box className="w-full aspect-square">
-              <Image
-                alt="image"
-                className="w-full aspect-square rounded"
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  borderRadius: 12,
-                }}
-                source={require("assets/images/room-1.png")}
-              />
-            </Box>
-            <Text>+8</Text>
-          </VStack>
+          <TouchableOpacity className="w-1/4" onPress={() => router.navigate("/detail-room")}>
+            <VStack className="gap-2">
+              <Box className="w-full aspect-square">
+                <Image
+                  alt="image"
+                  className="w-full aspect-square rounded"
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    borderRadius: 12,
+                  }}
+                  source={require("assets/images/room-1.png")}
+                />
+              </Box>
+              <Text>+8</Text>
+            </VStack>
+          </TouchableOpacity>
           <VStack className="flex-1 gap-2">
-            <HStack className="items-center gap-2">
+            {!props.customerView && <HStack className="items-center gap-2">
               <Text className="w-1/3 text-text-extra text-sm">Nhân viên</Text>
-              <HStack className="gap-1 flex-1">
-                <Text className="w-fit text-sm">trangvm</Text>
-                <SvgIcon name="logout" color={Colors.default.primary} />
-              </HStack>
-            </HStack>
+              <UserNavigate className="flex-1" type="staff" item={{name: 'trangvm'}}/>
+            </HStack>}
             <HStack className="gap-2">
               <Text className="w-1/3 text-text-extra text-sm">Trạng thái</Text>
               <Text
@@ -557,6 +559,7 @@ const RoomAdvancedFilter = (props: {
             selections={roomOrderOptions}
             value={searchParams.order}
             placeholder="Chọn cách sắp xếp"
+            clearable
             onChange={(selected) => {
               const newItem = {
                 ...searchParams,
@@ -611,6 +614,7 @@ const RoomAdvancedFilter = (props: {
           label="Diện tích"
           selections={areaOptions}
           value={searchParams.order}
+          clearable
           placeholder="Chọn khoảng diện tích"
           onChange={(selected) => {
             const newItem = {

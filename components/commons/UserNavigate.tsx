@@ -1,0 +1,17 @@
+import { TouchableOpacity } from "react-native";
+import { HStack, Text, SvgIcon } from "../ui";
+import { Colors } from "@/constants/Colors";
+import { router } from "expo-router";
+import { twMerge } from "tailwind-merge";
+
+export default function UserNavigate(props: {item: any, className?: string, textClassName?: string, type?: 'user' | 'staff'}) {
+  const {item, className, textClassName, type} = props;
+  return (
+    <TouchableOpacity className={className} onPress={() => router.navigate(type === 'staff' ? "/detail-staff" : "/detail-user")}>
+      <HStack className="gap-1 items-center">
+        <Text className={twMerge("text-sm", textClassName)}>{item.name}</Text>
+        <SvgIcon name="logout" color={Colors.default.primary} />
+      </HStack>
+    </TouchableOpacity>
+  );
+}

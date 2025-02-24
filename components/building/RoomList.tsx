@@ -86,7 +86,6 @@ function RoomStatusSelect(props: {
   onSelect: (selected: string) => any;
 }) {
   const { status, onSelect } = props;
-  console.log(status)
   const items = status ? orderedStatuses[`${status.value}Statuses`].filter((s:string) => s !== status?.id)
     .map((k: string) => ({
       name: RoomStatus[k].name,

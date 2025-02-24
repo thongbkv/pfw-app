@@ -36,6 +36,7 @@ import {
   officesOptions,
   yearFilter,
 } from "@/constants/kpi";
+import UserNavigate from "../commons/UserNavigate";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({});
@@ -65,7 +66,6 @@ export default function (props: any) {
                 <FormSelect
                   label="Năm"
                   selections={yearFilter}
-                  clearable
                   value={searchParams.year}
                   placeholder="Chọn năm"
                   onChange={(selected) => {
@@ -255,10 +255,7 @@ const Item = (props: { item: any }) => {
         </HStack>
         <HStack className="gap-3 justify-between">
           <Text className=" text-text-extra text-sm">Nhân viên</Text>
-          <HStack className="gap-1">
-            <Text className="text-sm">trangvm</Text>
-            <SvgIcon name="logout" color={Colors.default.primary} />
-          </HStack>
+          <UserNavigate type="staff" item={{name: 'trangvm'}}/>
         </HStack>
         <HStack className="gap-3 justify-between">
           <Text className=" text-text-extra text-sm">Nhóm</Text>

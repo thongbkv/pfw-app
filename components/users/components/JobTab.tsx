@@ -1,5 +1,5 @@
 
-import { jobData, mediaData, reactData, staffs } from "@/api/sampleData";
+import { jobData, mediaData, reactData, staffs, users } from "@/api/sampleData";
 import { XDivider } from "@/components/Divider";
 import FormSelect from "@/components/FormSelect";
 import Carousel from "@/components/gallery/Carousel";
@@ -14,8 +14,9 @@ import { SectionList, TouchableOpacity, View } from "react-native";
 import { Item } from "./ReactTab";
 import { router } from "expo-router";
 
-export const JobTab = () => {
+export const JobTab = (props: {type?: string}) => {
   const [openCarousel, setOpenCarousel] = useState<any>(null);
+  const { type } = props;
 
   return (
     <VStack className="w-full gap-6">
@@ -34,12 +35,12 @@ export const JobTab = () => {
         <SvgIcon name="filter" color={Colors.default.primary} />
         <FormSelect className="flex-1" placeholder="Loại tác động" />
         <FormSelect
-          selections={staffs.map((user) => ({
-            name: `${user.UserName} - ${user.FullName}`,
+          selections={(type === 'staff' ? users : staffs).map((user) => ({
+            name: type === 'staff' ? user.FullName : `${user.UserName} - ${user.FullName}`,
             value: user.UserName,
           }))}
           className="flex-1"
-          placeholder="Nhân viên"
+          placeholder={type === 'staff' ? 'Người dùng' : "Nhân viên"}
         />
       </HStack>
       <SectionList
@@ -51,7 +52,7 @@ export const JobTab = () => {
         scrollEnabled={false}
         sections={jobData}
         renderItem={({ section, item, index, separators }) => (
-          <Item key={`job-${index}`} item={item} openCarousel={(data) => setOpenCarousel(data)} />
+          <Item key={`job-${index}`} showUser={type === 'staff'} item={item} openCarousel={(data) => setOpenCarousel(data)} />
         )}
         SectionSeparatorComponent={({ leadingItem }) =>
           leadingItem && <View className="w-full h-6 bg-white" />

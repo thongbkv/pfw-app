@@ -16,13 +16,14 @@ export default function SafeContainer(
   );
 }
 
-export const FormContainer = (props: {children: React.ReactNode}) => (
+export const FormContainer = (props: {children: React.ReactNode, loading?: boolean}) => (
   <View
     style={{
       flex: 1,
       justifyContent: "flex-start",
     }}
   >
+    <LoadingScreen show={!!props.loading} />
     {props.children}
   </View>
 );

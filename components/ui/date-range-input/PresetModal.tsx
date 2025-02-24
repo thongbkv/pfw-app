@@ -60,11 +60,11 @@ export default function (props: DatePresetModal) {
   ];
   const last7DaysRange = [
     today.subtract(7, "day"),
-    today,
+    today.subtract(1, "day"),
   ];
   const last30DaysRange = [
     today.subtract(30, "day"),
-    today,
+    today.subtract(1, "day"),
   ];
 
   return (

@@ -1,8 +1,8 @@
-import { useContext, createContext, type PropsWithChildren, useEffect } from "react";
+import { useContext, createContext, type PropsWithChildren } from "react";
 import { useStorageState } from "./useStorageState";
 import { confirmLoginOTP, loginByPassword } from "@/api/auths";
 
-const AuthContext = createContext<{
+export const AuthContext = createContext<{
   signInByOTP: (phone: string, otpCode: string) => Promise<any>;
   signInByPassword: (
     username: string,
@@ -37,9 +37,6 @@ export function useSession() {
 
 export function SessionProvider({ children }: PropsWithChildren) {
   const [[isLoading, session], setSession] = useStorageState("session");
-  // useEffect(() => {
-  //   setSession(null)
-  // }, [])
 
   return (
     <AuthContext.Provider

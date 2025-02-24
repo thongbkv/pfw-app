@@ -1,4 +1,4 @@
-import { ScrollView, View } from "react-native";
+import { ScrollView, TouchableOpacity, View } from "react-native";
 import SafeContainer from "../commons/SafeContainer";
 import ContentContainer from "../ContentContainer";
 import {
@@ -26,9 +26,10 @@ import FormDateRange from "../FormDateRange";
 import { Colors } from "@/constants/Colors";
 import ListItems from "../ListItems";
 import MenuSheet from "../MenuSheet";
-import { useRouter } from "expo-router";
+import { router, useRouter } from "expo-router";
 import Container from "../commons/Container";
 import { XDivider } from "../Divider";
+import UserNavigate from "../commons/UserNavigate";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({});
@@ -248,15 +249,17 @@ const UserItem = (props: { onOpenMenu: (item: any) => void }) => {
       <VStack className="gap-3">
         <VStack className="gap-3">
           <HStack className="justify-between items-center">
-            <HStack className="items-center">
-              <SvgIcon
-                width={20}
-                height={20}
-                name={"user"}
-                color={Colors.default.primary}
-              />
-              <Text className="text-primary font-medium">Nguyễn Đức Anh</Text>
-            </HStack>
+            <TouchableOpacity onPress={() => onOpenMenu({ FullName: "Nguyễn Đức Anh" })}>
+              <HStack className="items-center">
+                <SvgIcon
+                  width={20}
+                  height={20}
+                  name={"user"}
+                  color={Colors.default.primary}
+                />
+                <Text className="text-primary font-medium">Nguyễn Đức Anh</Text>
+              </HStack>
+            </TouchableOpacity>
             <SvgIconButton
               name="threeDot"
               onPress={() => onOpenMenu({ FullName: "Nguyễn Đức Anh" })}
@@ -270,10 +273,7 @@ const UserItem = (props: { onOpenMenu: (item: any) => void }) => {
           </HStack>
           <HStack className="items-center gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Nhân viên</Text>
-            <HStack>
-              <Text className="w-fit text-sm">trangvm</Text>
-              <SvgIcon name="logout" color={Colors.default.primary} />
-            </HStack>
+            <UserNavigate type="staff" item={{name: 'trangvm'}}/>
           </HStack>
           <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Nguồn</Text>
@@ -290,15 +290,15 @@ const UserItem = (props: { onOpenMenu: (item: any) => void }) => {
             <Text className="w-1/3 text-text-extra text-sm">Giai đoạn</Text>
             <Text
               className="w-fit text-sm font-medium"
-              style={{ color: "#3CC081" }}
+              style={{ color: UserLevels.tiemNangSales.color }}
             >
-              Quan tâm
+              {UserLevels.tiemNangSales.name}
             </Text>
           </HStack>
           <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Trạng thái</Text>
-            <Text className="w-fit text-sm font-medium text-primary-0">
-              Đã liên hệ
+            <Text className="w-fit text-sm font-medium text-primary-0" style={{color: UserStatuses.daGuiThongTin.color}}>
+              {UserStatuses.daGuiThongTin.name}
             </Text>
           </HStack>
           <HStack className="gap-3">
@@ -350,20 +350,28 @@ const UserMenu = (props: {
       to: "/(private)/detail-user",
     },
     {
+      name: "Nhận quản lý",
+      icon: "exporter",
+    },
+    {
       name: "Tạo công việc",
       icon: "jobAdd",
+      to: "/(private)/new-job",
     },
     {
       name: "Tạo nhắc lịch",
       icon: "reminderAdd",
+      to: "/(private)/new-reminder",
     },
     {
       name: "Tạo cơ hội",
       icon: "starAdd",
+      to: "/(private)/new-opportunity",
     },
     {
       name: "Chỉnh sửa",
       icon: "edit",
+      to: "/(private)/new-user",
     },
     {
       name: "Tạo mật khẩu mới",

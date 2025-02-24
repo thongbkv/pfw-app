@@ -10,6 +10,7 @@ import FormCustom from "@/components/FormCustom";
 import FormInput from "@/components/FormInput";
 import FormSearchableSelect from "@/components/FormSearchableSelect";
 import FormSelect from "@/components/FormSelect";
+import FormTextarea from "@/components/FormTextarea";
 import Carousel from "@/components/gallery/Carousel";
 import CurrentLocationActionSheet from "@/components/location/CurrentLocationActionSheet";
 import {
@@ -66,22 +67,6 @@ export default function NewJob() {
       <ContentContainer>
         <Container>
           <VStack className="gap-6">
-            <FormSearchableSelect
-              isRequired
-              label="Người dùng"
-              selections={users.map((user: any) => ({
-                name: `${user.FullName} - ${user.PhoneNumber}`,
-                value: user.UserName,
-              }))}
-              clearable
-              placeholder="Tìm theo họ tên, tên đăng nhập, số điện thoại"
-              onChange={(selected) => {
-                setItem({ ...item, userId: selected?.value });
-              }}
-              value={item.userId}
-              selectedBackgroundColor="white"
-              inputBackgroundColor="white"
-            />
             <FormSelect
               label="Loại công việc"
               selections={Object.keys(JobTypes).map((key) => {
@@ -117,7 +102,7 @@ export default function NewJob() {
                 inputBackgroundColor="white"
               />
             )}
-            <FormInput label="Nội dung" bgColor="white" />
+            <FormInput multiline label="Nội dung" bgColor="white" />
             <FormCustom label="Hình ảnh" isRequired>
               <TouchableOpacity onPress={() => setShowActionSheet(true)}>
                 <HStack className="gap-1 items-center">
@@ -210,6 +195,22 @@ export default function NewJob() {
                 />
               </FormCustom>
             )}
+            <FormSearchableSelect
+              isRequired
+              label="Người dùng"
+              selections={users.map((user: any) => ({
+                name: `${user.FullName} - ${user.PhoneNumber}`,
+                value: user.UserName,
+              }))}
+              clearable
+              placeholder="Tìm theo họ tên, tên đăng nhập, số điện thoại"
+              onChange={(selected) => {
+                setItem({ ...item, userId: selected?.value });
+              }}
+              value={item.userId}
+              selectedBackgroundColor="white"
+              inputBackgroundColor="white"
+            />
             <FormInput
               label="Nhân viên"
               bgColor="white"

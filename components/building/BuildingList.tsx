@@ -46,7 +46,13 @@ import FormInput from "../FormInput";
 import FormRadio from "../FormRadio";
 import FormDateRange from "../FormDateRange";
 import { useAddress } from "@/hooks/useAddress";
-import { currencyFormat, handleLoadBuildingIdsSelections, handleLoadBuildingsSelections } from "@/utils";
+import {
+  currencyFormat,
+  handleLoadBuildingIdsSelections,
+  handleLoadBuildingsSelections,
+  openLink,
+} from "@/utils";
+import UserNavigate from "../commons/UserNavigate";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({});
@@ -395,6 +401,7 @@ const BuildingAdvancedFilter = (props: {
         <FormSelect
           label="Diện tích"
           selections={areaOptions}
+          clearable
           value={searchParams.order}
           placeholder="Chọn khoảng diện tích"
           onChange={(selected) => {
@@ -542,6 +549,7 @@ const SliderRange = (props: {
         size="md"
         className=" absolute flex-1"
         value={range[0]}
+        step={2.5}
         orientation="horizontal"
         isDisabled={false}
         onChange={(value) => handleChange(0, value)}
@@ -563,6 +571,7 @@ const SliderRange = (props: {
       </Slider>
       <Slider
         defaultValue={30}
+        step={2.5}
         size="md"
         orientation="horizontal"
         value={range[1]}
@@ -701,35 +710,41 @@ export const Item = (props: { item: any }) => {
     <Box className="rounded-xl border-[1.5px] p-2">
       <VStack className="gap-4 w-full">
         <HStack className="flex-1 justify-center gap-2">
-          <VStack className="w-1/4 gap-2 rounded justify-center items-center bg-[#F8F5F1]">
-            <SvgIcon name="building" />
-            <Text className="text-xs">ID: 2212</Text>
-          </VStack>
+          <TouchableOpacity className="w-1/4 " onPress={navigateToBuildingDetail}>
+            <VStack className=" gap-2 rounded w-full h-full items-center justify-center bg-[#F8F5F1]">
+              <SvgIcon name="building" />
+              <Text className="text-xs">ID: 2212</Text>
+            </VStack>
+          </TouchableOpacity>
           <VStack className="flex-1 gap-2">
-            <Text className="text-sm font-medium text-primary-0">
-              AT Cozy House Bình Thạnh
-            </Text>
+          <TouchableOpacity onPress={navigateToBuildingDetail}>
+              <Text className="text-sm font-medium text-primary-0">
+                AT Cozy House Bình Thạnh
+              </Text>
+            </TouchableOpacity>
             <Text className="text-sm">
               Lê Quang Đạo, phường 14, quận Bình Thạnh, Hồ Chí Minh
             </Text>
             <HStack className="justify-between">
-              <HStack className="items-center gap-1">
-                <SvgIcon
-                  name="browser"
-                  width={16}
-                  height={16}
-                  color={Colors.default.secondary}
-                />
-                <Text className="text-secondary-0  text-sm font-medium underline">
-                  Xem trên web
-                </Text>
-              </HStack>
-              <HStack className="items-center gap-1">
+              <TouchableOpacity onPress={() => openLink('https://phongtot.com')}>
+                <HStack className="items-center gap-1">
+                  <SvgIcon
+                    name="browser"
+                    width={16}
+                    height={16}
+                    color={Colors.default.secondary}
+                  />
+                  <Text className="text-secondary-0  text-sm font-medium underline">
+                    Xem trên web
+                  </Text>
+                </HStack>
+              </TouchableOpacity>
+              {/* <HStack className="items-center gap-1">
                 <SvgIcon name="map" color={Colors.default.primary} />
                 <Text className="text-primary text-sm font-medium underline">
                   Xem sơ đồ
                 </Text>
-              </HStack>
+              </HStack> */}
             </HStack>
           </VStack>
         </HStack>
@@ -801,23 +816,15 @@ export const Item = (props: { item: any }) => {
           </VStack>
           <HStack className="gap-3 items-center justify-between">
             <Text className="text-sm w-1/3 text-text-extra">Người dùng</Text>
-            <HStack className="gap-1 flex-1">
-              <Text className="text-sm">Tuấn Anh</Text>
-              <SvgIcon name="logout" color={Colors.default.primary} />
-              <Text>{" "}</Text>
-              <Text className="text-sm">Hà My</Text>
-              <SvgIcon name="logout" color={Colors.default.primary} />
-              <Text>{" "}</Text>
-              <Text className="text-sm">Anh Tú</Text>
-              <SvgIcon name="logout" color={Colors.default.primary} />
+            <HStack className="gap-2 flex-1">
+              <UserNavigate item={{name: 'Tuấn Anh'}}/>
+              <UserNavigate item={{name: 'Trà My'}}/>
+              <UserNavigate item={{name: 'Anh Tú'}}/>
             </HStack>
           </HStack>
           <HStack className="gap-3 items-center justify-between">
             <Text className="text-sm w-1/3 text-text-extra">Nhân viên</Text>
-            <HStack className="gap-1 flex-1">
-              <Text className="text-sm">trangvm</Text>
-              <SvgIcon name="logout" color={Colors.default.primary} />
-            </HStack>
+            <UserNavigate type="staff" className="flex-1" type="staff" item={{name: 'trangvm'}}/>
           </HStack>
 
           <Button action="disabled" onPress={() => navigateToBuildingDetail()}>

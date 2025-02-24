@@ -30,6 +30,7 @@ import MenuSheet from "../MenuSheet";
 import { useRouter } from "expo-router";
 import Container from "../commons/Container";
 import { XDivider } from "../Divider";
+import UserNavigate from "../commons/UserNavigate";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({});
@@ -239,10 +240,7 @@ export const ImportUserItem = (props: { item: any }) => {
           </HStack>
           {item.status === 'daNhan' && <HStack className="items-center gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Nhân viên</Text>
-            <HStack>
-              <Text className="w-fit text-sm">trangvm</Text>
-              <SvgIcon name="logout" color={Colors.default.primary} />
-            </HStack>
+            <UserNavigate type="staff" item={{name: 'trangvm'}}/>
           </HStack>}
           {item.status === 'chuaNhan' && <Button action="secondary" style={{
             boxShadow: "0px 2px 8px 0px #00597F4D"

@@ -1,4 +1,7 @@
 export const JobTypes: any = {
+  dangTin: {
+    name: "Đăng tin",
+  },
   nhanTin: {
     name: "Nhắn tin",
   },

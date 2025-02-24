@@ -1,4 +1,5 @@
-import { mediaData, reactData, staffs } from "@/api/sampleData";
+import { mediaData, reactData, staffs, users } from "@/api/sampleData";
+import UserNavigate from "@/components/commons/UserNavigate";
 import { XDivider } from "@/components/Divider";
 import FormSelect from "@/components/FormSelect";
 import Carousel from "@/components/gallery/Carousel";
@@ -12,8 +13,9 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { SectionList, TouchableOpacity, View } from "react-native";
 
-export const ReactTab = () => {
+export const ReactTab = (props: {type: string}) => {
   const [openCarousel, setOpenCarousel] = useState<any>(null);
+  const { type } = props;
 
   return (
     <VStack className="w-full gap-6">
@@ -25,12 +27,12 @@ export const ReactTab = () => {
         <SvgIcon name="filter" color={Colors.default.primary} />
         <FormSelect className="flex-1" placeholder="Loại tác động" />
         <FormSelect
-          selections={staffs.map((user) => ({
-            name: `${user.UserName} - ${user.FullName}`,
+          selections={(type === 'staff' ? users : staffs).map((user) => ({
+            name: type === 'staff' ? user.FullName : `${user.UserName} - ${user.FullName}`,
             value: user.UserName,
           }))}
           className="flex-1"
-          placeholder="Nhân viên"
+          placeholder={type === 'staff' ? 'Người dùng' : "Nhân viên"}
         />
       </HStack>
       <SectionList
@@ -41,7 +43,7 @@ export const ReactTab = () => {
         scrollEnabled={false}
         sections={reactData}
         renderItem={({ section, item, index, separators }) => (
-          <Item key={`react-${index}`} item={item} openCarousel={(data) => setOpenCarousel(data)} />
+          <Item key={`react-${index}`} showUser={type === 'staff'} item={item} openCarousel={(data) => setOpenCarousel(data)} />
         )}
         SectionSeparatorComponent={({ leadingItem }) =>
           leadingItem && <View className="w-full h-6 bg-white" />
@@ -122,20 +124,30 @@ export const Item = (props: { item: any; openCarousel: (data: any) => void, show
   const item = props.item;
   const schema = itemSchema[item.type];
 
+  const hanClickAction = () => {
+    if (schema.action === "edit") {
+      router.navigate("/(private)/new-job")
+    }
+  }
+
   return (
     <Box className="rounded-xl border-[1.5px] p-2">
       <VStack className="gap-3">
         <VStack className="gap-3">
           <HStack className="gap-1 items-center">
-            <SvgIcon
-              name={schema.icon}
-              width={20}
-              height={20}
-              color={Colors.default.primary}
-            />
-            <Text className="text-primary-0 font-medium flex-1">
-              {schema.name}
-            </Text>
+            <TouchableOpacity className="flex-1" onPress={hanClickAction}>
+              <HStack className="gap-1 items-center">
+                <SvgIcon
+                  name={schema.icon}
+                  width={20}
+                  height={20}
+                  color={Colors.default.primary}
+                />
+                <Text className="text-primary-0 font-medium">
+                  {schema.name}
+                </Text>
+              </HStack>
+            </TouchableOpacity>
 
             {schema.action === "edit" ? (
               <TouchableOpacity>
@@ -175,11 +187,7 @@ export const Item = (props: { item: any; openCarousel: (data: any) => void, show
           {props.showUser && <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Người dùng</Text>
             <VStack className="gap-1 flex-1">
-              <HStack className="gap-1 items-center">
-                <Text className="text-sm">{item.user.FullName} - {item.user.PhoneNumber}</Text>
-                <SvgIcon name="logout" color={Colors.default.primary} />
-              </HStack>
-
+              <UserNavigate className="flex-1" item={{name: `${item.user.FullName} - ${item.user.PhoneNumber}`}}/>
               <HStack>
                 <Text
                   style={{ backgroundColor: UserRoles[item.user.role].color }}
@@ -191,13 +199,10 @@ export const Item = (props: { item: any; openCarousel: (data: any) => void, show
             </VStack>
           </HStack>}
 
-          <HStack className="items-center gap-3">
+          {!props.showUser &&<HStack className="items-center gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Nhân viên</Text>
-            <HStack className="gap-1 flex-1">
-              <Text className="w-fit text-sm">trangvm</Text>
-              <SvgIcon name="logout" color={Colors.default.primary} />
-            </HStack>
-          </HStack>
+            <UserNavigate className="flex-1" item={{name: `trangvm`}}/>
+          </HStack>}
         </VStack>
         <XDivider />
         <VStack className="gap-2">

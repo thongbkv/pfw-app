@@ -6,8 +6,6 @@ const OTP_TYPES = {
   COMMON: 3,
 };
 
-
-
 export const USER = {
   IS_NEW: "1",
 };
@@ -45,28 +43,43 @@ export const confirmOTP = async (
 export const sendLoginOTP = (phone: string): Promise<any> =>
   sendOTP(phone, OTP_TYPES.COMMON);
 
+export const sendUpdatePhoneOTP = (phone: string): Promise<any> =>
+  sendOTP(phone, OTP_TYPES.UPDATE_PHONE);
+
+export const sendForgotPasswordOTP = (phone: string): Promise<any> =>
+  sendOTP(phone, OTP_TYPES.COMMON);
+
 export const confirmLoginOTP = (
   phone: string,
   otpCode: string
-): Promise<any> => Promise.resolve(
-  {
-    "Token": "token",
-    "IsSuccess": true,
-    "Message": "Đăng nhập thành công",
-    "ErrorCode": null
-  }
-);
+): Promise<any> => confirmOTP(phone, OTP_TYPES.COMMON, otpCode);
+
+export const confirmUpdatePhoneOTP = (
+  phone: string,
+  otpCode: string
+): Promise<any> => confirmOTP(phone, OTP_TYPES.UPDATE_PHONE, otpCode);
 
 export const loginByPassword = (
   userName: string,
   password: string
 ): Promise<any> => {
-  return Promise.resolve(
-    {
-      "Token": "token",
-      "IsSuccess": true,
-      "Message": "Đăng nhập thành công",
-      "ErrorCode": null
-    }
-  );
+  return ssoApi.post(`User/Login`, {
+    Username: userName,
+    Password: password,
+  });
+};
+
+export const decodeToken = (token: string) =>
+  JSON.parse(Buffer.from(token.split(".")[1], "base64").toString());
+
+export const updateUser = (data: any): Promise<any> => {
+  return ssoApi.post(`User/UpdateUser`, data);
+};
+
+export const updatePassword = (data: any): Promise<any> => {
+  return ssoApi.post(`User/ChangePassword`, data);
+};
+
+export const checkPhoneExist = (phone: string): Promise<any> => {
+  return ssoApi.get(`User/PrepareChangeMobile`, {mobile: phone});
 };

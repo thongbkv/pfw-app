@@ -1,4 +1,4 @@
-import { ScrollView, View } from "react-native";
+import { ScrollView, TouchableOpacity, View } from "react-native";
 import SafeContainer from "../commons/SafeContainer";
 import ContentContainer from "../ContentContainer";
 import {
@@ -209,7 +209,11 @@ export default function (props: any) {
                   <Text className="text-secondary  text-xl font-semibold">
                     20
                   </Text>{" "}
-                  nhân viên
+                  nhân viên{" "}
+                  <Text className="text-secondary  text-xl font-semibold">
+                    2
+                  </Text>{" "}
+                  nhóm
                 </Text>
               </HStack>
             }
@@ -231,18 +235,20 @@ const UserItem = (props: {item: any, onOpenMenu: (item: any) => void }) => {
     <Box className="rounded-xl border-[1.5px] p-2">
       <VStack className="gap-3">
         <HStack className="justify-between items-center">
-          <HStack className="items-center">
-            <SvgIcon
-              width={20}
-              height={20}
-              name={"staff"}
-              variant="bold"
-              color={Colors.default.primary}
-            />
-            <Text className="text-primary font-medium">
-              trangvm - Vũ Minh Trang
-            </Text>
-          </HStack>
+          <TouchableOpacity onPress={() => onOpenMenu({ FullName: "trangvm - Vũ Minh Trang" })}>
+            <HStack className="items-center gap-1">
+              <SvgIcon
+                width={20}
+                height={20}
+                name={"staff"}
+                variant="bold"
+                color={Colors.default.primary}
+              />
+              <Text className="text-primary font-medium">
+                trangvm - Vũ Minh Trang
+              </Text>
+            </HStack>
+          </TouchableOpacity>
           <SvgIconButton
             name="threeDot"
             onPress={() => onOpenMenu({ FullName: "trangvm - Vũ Minh Trang" })}

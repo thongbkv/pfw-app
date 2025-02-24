@@ -1,0 +1,159 @@
+import { getGroups } from "@/api/main/group";
+import Container from "@/components/commons/Container";
+import {
+  FormContainer,
+} from "@/components/commons/SafeContainer";
+import ContentContainer from "@/components/ContentContainer";
+import FormInput from "@/components/FormInput";
+import FormSelect from "@/components/FormSelect";
+import { Button, ButtonText, HStack, VStack } from "@/components/ui";
+import { groupTypes, groupTypesMap, parentTypeGroupId } from "@/constants/group";
+import { useDataSync } from "@/hooks/useDataSync";
+import useFormGroup from "@/hooks/useFormGroup";
+import useToast from "@/hooks/useToast";
+import { loadAllData } from "@/hooks/utils";
+import { ConfirmDeleteButton } from "@/utils";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useMemo, useState } from "react";
+import { View } from "react-native";
+
+export default function GroupForm() {
+  const params: any = useLocalSearchParams();
+  const router = useRouter();
+  const {
+    item,
+    loading,
+    handleChange,
+    changed,
+    handleDelete,
+    handleSubmit,
+    reload,
+    isValid,
+  } = useFormGroup(params.id as string);
+  const { show: showToast } = useToast();
+  const { markOutdated } = useDataSync();
+  const mode = !!params.id ? "edit" : "new";
+  const [parentOptions, setParentOptions] = useState<any[]>([{name: 'check', value: 6}]);
+  const [optionLoading, setOptionLoading] = useState(false);
+
+  useEffect(() => {
+    if (item.TypeGroupId) {
+      if (item.TypeGroupId === 3 || item.TypeGroupId === 2) {
+        setOptionLoading(true);
+        loadAllData({params: {TypeGroupId: item.TypeGroupId - 1}, fetchHandler: getGroups, listKey: 'lstGroup'}).then((data: any[]) => {
+          setParentOptions(data.map((item) => ({name: item.Name, value: item.Id})))
+          setOptionLoading(false);
+        }).catch(err => {
+          showToast({message: err.message});
+          setOptionLoading(false);
+        })
+      }
+    } else {
+      handleChange('TypeGroupId', groupTypes.group.id)
+    }
+    
+  }, [item.TypeGroupId])
+
+  const handleCancel = () => {
+    router.back();
+  };
+
+  const onDelete = () => {
+    handleDelete({
+      done: () => {
+        router.back();
+        markOutdated("groups-list");
+      },
+      errorCallback: (error) => {
+        showToast({ message: error.message });
+      },
+    });
+  };
+
+  const onSubmit = () => {
+    handleSubmit({
+      mode,
+      onDone: () => {
+        if (mode === "edit") {
+        } else {
+          router.back();
+        }
+        markOutdated("groups-list");
+      },
+      onError: (error) => {
+        showToast({ message: error.message });
+      },
+      disableReload: mode === "new",
+    });
+  };
+
+  const isEditing = !!params.id;
+  const isNew = !isEditing;
+  const canSubmit = ((isEditing && changed) || isNew) && isValid;
+  const parentTypeId = useMemo(()=> {
+    if (item.TypeGroupId === 3 || item.TypeGroupId === 2) return item.TypeGroupId - 1;
+  }, [item.TypeGroupId])
+
+  return (
+    <FormContainer loading={loading || optionLoading}>
+      <ContentContainer>
+        <Container>
+          <VStack className="gap-6">
+            <FormInput
+              isRequired
+              inputContainerClassName="bg-white"
+              label="Tên nhóm"
+              bgColor="white"
+              value={item.Name}
+              onChange={(value) => handleChange("Name", value)}
+            />
+            {(item.TypeGroupId === 3 || item.GroupTypeId === 2) && <FormSelect
+              label={`Nhóm cha (${groupTypes[groupTypesMap[parentTypeId as number]]?.name})`}
+              isRequired
+              selections={parentOptions}
+              value={item.ParentId}
+              onChange={(selected) => handleChange("ParentId", selected?.value)}
+              selectedBackgroundColor="white"
+              inputBackgroundColor="white"
+            />}
+          </VStack>
+        </Container>
+      </ContentContainer>
+      <View
+        className="mt-auto bg-white"
+        style={{
+          boxShadow: "0px -2px 4px 0px #0000000D",
+        }}
+      >
+        <ContentContainer scrollable={false}>
+          <Container>
+            <VStack className="gap-2">
+              <HStack className="w-full gap-2">
+                <Button
+                  className="flex-1 py-3"
+                  disabled={!canSubmit}
+                  onPress={onSubmit}
+                  action={canSubmit ? "primary" : "disabled"}
+                >
+                  <ButtonText className="font-medium">Lưu</ButtonText>
+                </Button>
+                <Button
+                  variant="outline"
+                  onPress={handleCancel}
+                  className="flex-1 py-3"
+                >
+                  <ButtonText className="font-medium">Huỷ</ButtonText>
+                </Button>
+              </HStack>
+              <ConfirmDeleteButton
+                disabled={isNew}
+                onConfirm={onDelete}
+                message="Bạn có chắc chắn muốn xoá nhóm này?"
+              />
+            </VStack>
+          </Container>
+        </ContentContainer>
+      </View>
+    </FormContainer>
+  );
+}

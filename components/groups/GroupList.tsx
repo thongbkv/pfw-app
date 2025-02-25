@@ -2,7 +2,7 @@ import { TouchableOpacity } from "react-native";
 import SafeContainer from "../commons/SafeContainer";
 import ContentContainer from "../ContentContainer";
 import { Box, Button, ButtonText, HStack, SvgIcon, Text, VStack } from "../ui";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { Colors } from "@/constants/Colors";
 import ListItems from "../ListItems";
 import MenuSheet from "../MenuSheet";
@@ -13,6 +13,7 @@ import { getGroups } from "@/api/main/group";
 import AnimatedLoading from "../commons/AnimatedLoading";
 import LoadMoreButton from "../commons/LoadMoreButton";
 import { useDataSync } from "@/hooks/useDataSync";
+import { groupTypes, groupTypesMap } from "@/constants/group";
 
 export default function (props: any) {
   const router = useRouter();
@@ -109,6 +110,11 @@ const GroupItem = (props: { item: any }) => {
       params: { id: item.Id },
     });
 
+  const parentTypeId = useMemo(()=> {
+    if (item.TypeGroupId === 3 || item.TypeGroupId === 2) return item.TypeGroupId - 1;
+    return 0;
+  }, [item.TypeGroupId])
+
   return (
     <Box className="rounded-xl border-[1.5px] p-2">
       <VStack className="gap-3">
@@ -134,66 +140,11 @@ const GroupItem = (props: { item: any }) => {
         </HStack>
         <HStack className="gap-3 justify-between">
           <Text className=" text-text-extra text-sm">
-            Thuộc nhóm cha (văn phòng)
+            {item.TypeGroupId !== 1 ? `Thuộc nhóm cha (${groupTypes[groupTypesMap[parentTypeId]]?.name})` : '--'}
           </Text>
           <Text className="text-sm">{item.ParentName}</Text>
         </HStack>
       </VStack>
     </Box>
-  );
-};
-
-const UserMenu = (props: {
-  isOpen?: boolean;
-  onClose?: () => any;
-  user?: any;
-}) => {
-  const { user } = props;
-  const router = useRouter();
-
-  const handlePress = (item: any) => {
-    if (item.to) router.navigate(item.to);
-  };
-
-  const items = [
-    {
-      name: "Thông tin",
-      icon: "infoCircleOutline",
-    },
-    {
-      name: "Xem KPI",
-      icon: "kpiBold",
-    },
-    {
-      name: "Xem chấm công",
-      icon: "menuCheckin",
-    },
-    {
-      name: "Chỉnh sửa",
-      icon: "edit",
-    },
-    {
-      name: "Tạo mật khẩu mới",
-      icon: "key",
-      to: "/(private)/new-password",
-    },
-    {
-      name: "Khoá",
-      icon: "unlock",
-    },
-  ];
-
-  return (
-    <MenuSheet
-      {...props}
-      title={
-        <HStack className="gap-1 items-center">
-          <SvgIcon name="staff" variant="bold" color={Colors.default.primary} />
-          <Text className="font-medium text-primary-0">{user?.FullName}</Text>
-        </HStack>
-      }
-      items={items}
-      onPress={handlePress}
-    />
   );
 };

@@ -1,17 +1,17 @@
 export const groupTypes: any = {
   'company': {
     id: 1,
-    name: 'Công ty',
+    name: 'công ty',
     code: 'company',
   },
   'office': {
     id: 2,
-    name: 'Văn phòng',
+    name: 'văn phòng',
     code: 'office',
   },
   "group": {
     id: 3,
-    name: 'Nhóm',
+    name: 'nhóm',
     code: 'group',
   },
 }

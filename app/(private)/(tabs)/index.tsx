@@ -241,26 +241,27 @@ const WorkResultSalesman = () => {
       </HStack>
 
       <View className="rounded-xl bg-[#CCD6DA] p-4">
-        <HStack className="gap-3 items-center">
-          <View
-            className="bg-white rounded-full p-4 items-center justify-center"
-            style={{ aspectRatio: 1 }}
-          >
-            <SvgIcon name="wallet" />
-          </View>
-          <VStack className="flex-1">
-            <Text className="text-primary-0 text-xl font-semibold">
-              20.849.000đ
-            </Text>
-            <Text className="text-xs">Thu nhập tạm tính</Text>
-          </VStack>
-          <TouchableOpacity
-            onPress={() => router.navigate("/(private)/estimate-com")}
-          >
-            <SvgIcon name="info" variant="circleOutline" color="#00597F" />
-          </TouchableOpacity>
-          <View></View>
-        </HStack>
+        <TouchableOpacity
+          onPress={() => router.navigate("/(private)/estimate-com")}
+        >
+          <HStack className="gap-3 items-center">
+            <View
+              className="bg-white rounded-full p-4 items-center justify-center"
+              style={{ aspectRatio: 1 }}
+            >
+              <SvgIcon name="wallet" />
+            </View>
+            <VStack className="flex-1">
+              <Text className="text-primary-0 text-xl font-semibold">
+                20.849.000đ
+              </Text>
+              <Text className="text-xs">Thu nhập tạm tính</Text>
+            </VStack>
+            
+              <SvgIcon name="info" variant="circleOutline" color="#00597F" />
+            <View></View>
+          </HStack>
+        </TouchableOpacity>
       </View>
     </VStack>
   );

@@ -170,7 +170,7 @@ const MoreActionSheet = (props: { isOpen: boolean; onClose: () => void }) => {
       <ScrollView className="h-[75vh]">
         <VStack className=" gap-4">
           {moreMenuData.map((group, index) => (
-            <MenuGroup
+            <MenuGroupV2
               key={index}
               onCloseMenu={onClose}
               title={group.title}
@@ -238,6 +238,80 @@ const moreMenuData: {
     ],
   },
 ];
+
+const MenuGroupV2 = (props: {
+  title: string;
+  menus: { icon: string; name: string; to: Href }[];
+  onCloseMenu: () => void;
+}) => {
+  const { title, menus, onCloseMenu } = props;
+  const [isExpanded, setIsExpanded] = useState(true)
+
+  const handlePress = (menu: any) => {
+    router.navigate(menu.to);
+    onCloseMenu();
+  };
+
+  return (
+    <VStack className="gap-1">
+      <TouchableOpacity onPress={() => setIsExpanded(!isExpanded)}>
+        <HStack className="items-center justify-between">
+          <Text className="text-base text-primary-0 font-medium">
+            {title}
+          </Text>
+          {isExpanded ? (
+            <SvgIcon
+              name="up"
+              color={Colors.default.primary}
+              width={20}
+              height={20}
+            />
+          ) : (
+            <SvgIcon
+              name="dropdown"
+              width={20}
+              height={20}
+              color={Colors.default.primary}
+            />
+          )}
+        </HStack>
+      </TouchableOpacity>
+      {isExpanded && <View className="mt-0 pt-1 bg-white w-full">
+        <Grid
+          _extra={{
+            className: "grid-cols-2 ",
+          }}
+          className="gap-2"
+        >
+          {menus.map((menu, index) => (
+            <GridItem
+              key={index}
+              _extra={{
+                className: "grid-cols-2",
+              }}
+            >
+              <TouchableOpacity
+                className="px-3 py-2 items-center rounded-xl"
+                style={{ backgroundColor: "#E7EDEF" }}
+                onPress={() => handlePress(menu)}
+              >
+                <HStack className="gap-1 items-center">
+                  <SvgIcon
+                    name={menu.icon}
+                    color={Colors.default.primary}
+                    width={32}
+                    height={32}
+                  />
+                  <Text className="text-sm flex-1">{menu.name}</Text>
+                </HStack>
+              </TouchableOpacity>
+            </GridItem>
+          ))}
+        </Grid>
+      </View>}
+    </VStack>
+  )
+}
 
 const MenuGroup = (props: {
   title: string;

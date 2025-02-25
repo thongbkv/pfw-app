@@ -14,11 +14,12 @@ import {
   Text,
   Image,
   VStack,
+  Center,
 } from "../ui";
 import { Colors } from "@/constants/Colors";
 import { useState } from "react";
 import { XDivider, YDivider } from "../Divider";
-import { router } from "expo-router";
+import { router, useRouter } from "expo-router";
 import MenuSheet from "../MenuSheet";
 import Carousel from "../gallery/Carousel";
 import { mediaData, mediaData2 } from "@/api/sampleData";
@@ -57,11 +58,19 @@ const Gallery = () => {
                 alt="image"
                 source={image.uri}
               />
+              {index === 2 && images.length > 4 && <Center
+                className="absolute transform w-full h-full"
+                style={{ backgroundColor: "rgba(0, 0, 0, 0.3)" }}
+              >
+                <Text className="text-base text-white">
+                  +{images.length - 4}
+                </Text>
+              </Center>}
             </TouchableOpacity>
           ))}
       </HStack>
       <Carousel
-        open={!!openCarousel}
+        open={(typeof openCarousel === 'number')}
         rightActionIcon={"share"}
         onRightActionPress={(image) => setOpenShareMenu(image)}
         onClose={() => setOpenCarousel(null)}
@@ -76,6 +85,7 @@ const Gallery = () => {
 export default function () {
   const [showMore, setShowMore] = useState(false);
   const [openShare, setOpenShare] = useState(false);
+  const router = useRouter()
 
   return (
     <SafeContainer className="bg-white">
@@ -99,14 +109,18 @@ export default function () {
             <View className="p-2 bg-white border-[1.5px] rounded-xl w-full">
               <VStack className="gap-4 w-full">
                 <HStack className="flex-1 justify-center gap-2">
-                  <VStack className="w-1/4 gap-2 rounded justify-center items-center bg-[#F8F5F1]">
+                  <TouchableOpacity className="w-1/4" onPress={() => router.navigate('/more/building-map')}>
+                  <VStack className="gap-2 rounded justify-center w-full h-full items-center bg-[#F8F5F1]">
                     <SvgIcon name="building" />
                     <Text className="text-xs">ID: 2212</Text>
                   </VStack>
+                  </TouchableOpacity>
                   <VStack className="flex-1 gap-2">
-                    <Text className="text-sm font-medium text-primary-0">
-                      AT Cozy House Bình Thạnh
-                    </Text>
+                    <TouchableOpacity onPress={() => router.navigate('/more/building-map')}>
+                      <Text className="text-sm font-medium text-primary-0">
+                        AT Cozy House Bình Thạnh
+                      </Text>
+                    </TouchableOpacity>
                     <Text className="text-sm">
                       Lê Quang Đạo, phường 14, quận Bình Thạnh, Hồ Chí Minh
                     </Text>

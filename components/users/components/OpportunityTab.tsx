@@ -67,7 +67,7 @@ export const OpportunityTab = (props: {type?: string}) => {
         scrollEnabled={false}
         sections={oppData}
         renderItem={({ section, item, index, separators }) => (
-          <Item key={`opp-${index}`} showUser={type === 'staff'} item={item} />
+          <Item key={`opp-${index}`} disabledUser={type === 'user'} disabledStaff={type==='staff'} item={item} />
         )}
         SectionSeparatorComponent={({ leadingItem }) =>
           leadingItem && <View className="w-full h-6 bg-white" />
@@ -80,8 +80,8 @@ export const OpportunityTab = (props: {type?: string}) => {
   );
 };
 
-export const Item = (props: { item: any; showUser?: boolean }) => {
-  const { showUser } = props;
+export const Item = (props: { item: any; disabledUser?: boolean, disabledStaff?: boolean }) => {
+  const { disabledStaff, disabledUser } = props;
   const item = props.item;
   const [openMenu, setOpenMenu] = useState(false);
 
@@ -178,7 +178,7 @@ export const Item = (props: { item: any; showUser?: boolean }) => {
               </HStack>
             </>
           )}
-          {showUser && (
+          {!disabledUser && (
             <HStack className="gap-3">
               <Text className="w-1/3 text-text-extra text-sm">Người dùng</Text>
               <VStack className="flex-1 gap-1">
@@ -194,7 +194,7 @@ export const Item = (props: { item: any; showUser?: boolean }) => {
             </HStack>
           )}
 
-          {!showUser && <HStack className="items-center gap-3">
+          {!disabledStaff && <HStack className="items-center gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Nhân viên</Text>
             <UserNavigate className="flex-1" item={{ name: `trangvm` }} />
           </HStack>}

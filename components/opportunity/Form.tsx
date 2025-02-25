@@ -17,7 +17,7 @@ import {
 } from "@/components/ui";
 import { Colors } from "@/constants/Colors";
 import { useState } from "react";
-import { View } from "react-native";
+import { KeyboardAvoidingView, Platform, View } from "react-native";
 import ConfirmAvatar from "@/components/users/ConfirmAvatar";
 import { useNavigation } from "expo-router";
 import useToast from "@/hooks/useToast";
@@ -80,150 +80,156 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
 
   return (
     <FormContainer>
-      <ContentContainer>
-        <VStack className="gap-6">
-          <CommonAccordion title={"Thông tin cơ hội"}>
-            <Container className="py-6">
-              <VStack className="gap-6">
-                <FormInput label="Mã cơ hội" isDisabled value={"CH000102"} />
-                <FormSelect
-                  label="Giai đoạn cơ hội"
-                  selections={Object.keys(opportunityLevels).map((key) => {
-                    return {
-                      value: key,
-                      name: opportunityLevels[key].name,
-                    };
-                  })}
-                  value={item.levelOpp}
-                  placeholder="Chọn giai đoạn"
-                  clearable
-                  isDisabled={isViewing}
-                  isRequired
-                  onChange={(selected) => {
-                    const newItem = {
-                      ...item,
-                      levelOpp: selected?.value,
-                    };
-                    setItem(newItem);
-                  }}
-                />
-                {item.levelOpp === "thatBai" && (
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS == "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={Platform.OS == "ios" ? 125 : 0}
+      >
+        <ContentContainer>
+          <VStack className="gap-6">
+            <CommonAccordion title={"Thông tin cơ hội"}>
+              <Container className="py-6">
+                <VStack className="gap-6">
+                  <FormInput label="Mã cơ hội" isDisabled value={"CH000102"} />
                   <FormSelect
-                    label="Lý do thất bại"
-                    selections={[
-                      { name: "Khách tìm được phòng qua bên khác", value: "1" },
-                    ]}
-                    value={item.reason}
-                    placeholder="Chọn lý do"
+                    label="Giai đoạn cơ hội"
+                    selections={Object.keys(opportunityLevels).map((key) => {
+                      return {
+                        value: key,
+                        name: opportunityLevels[key].name,
+                      };
+                    })}
+                    value={item.levelOpp}
+                    placeholder="Chọn giai đoạn"
                     clearable
                     isDisabled={isViewing}
                     isRequired
                     onChange={(selected) => {
                       const newItem = {
                         ...item,
-                        reason: selected?.value,
+                        levelOpp: selected?.value,
                       };
                       setItem(newItem);
                     }}
                   />
-                )}
-                <FormInput
-                  isRequired
-                  label="Giá trị cơ hội"
-                  value={item.oppValue}
-                  className="flex-1"
-                  isDisabled={isViewing}
-                  type="number"
-                  onChange={(value) => setItem({ ...item, oppValue: value })}
-                  rightSlot={
-                    <SvgIcon name="vnd" color={isViewing ? Colors.default.disableText : Colors.default.primary} />
-                  }
-                />
-                <FormDate
-                  label="Ngày thu tiền dự kiến"
-                  isDisabled={isViewing}
-                  isRequired
-                />
-                <FormInput label="Mã tiền thu" isRequired isDisabled value={"TT000016"} />
-                {isViewing && <FormInput
-                  isRequired
-                  label="Giá trị tiền thu"
-                  value={100000}
-                  className="flex-1"
-                  isDisabled={isViewing}
-                  type="number"
-                  rightSlot={
-                    <SvgIcon name="vnd" color={isViewing ? Colors.default.disableText : Colors.default.primary} />
-                  }
-                />}
-                {isViewing && <FormDate
-                  label="Ngày thu tiền thực tế"
-                  isDisabled={isViewing}
-                  isRequired
-                />}
-                { isViewing &&
-                  <FormSearchableSelect
+                  {item.levelOpp === "thatBai" && (
+                    <FormSelect
+                      label="Lý do thất bại"
+                      selections={[
+                        { name: "Khách tìm được phòng qua bên khác", value: "1" },
+                      ]}
+                      value={item.reason}
+                      placeholder="Chọn lý do"
+                      clearable
+                      isDisabled={isViewing}
+                      isRequired
+                      onChange={(selected) => {
+                        const newItem = {
+                          ...item,
+                          reason: selected?.value,
+                        };
+                        setItem(newItem);
+                      }}
+                    />
+                  )}
+                  <FormInput
                     isRequired
-                    label={"Toà nhà"}
-                    selections={buildings.map((item: any) => ({
-                      name: item.Name,
-                      value: item.Id,
+                    label="Giá trị cơ hội"
+                    value={item.oppValue}
+                    className="flex-1"
+                    isDisabled={isViewing}
+                    type="number"
+                    onChange={(value) => setItem({ ...item, oppValue: value })}
+                    rightSlot={
+                      <SvgIcon name="vnd" color={isViewing ? Colors.default.disableText : Colors.default.primary} />
+                    }
+                  />
+                  <FormDate
+                    label="Ngày thu tiền dự kiến"
+                    isDisabled={isViewing}
+                    isRequired
+                  />
+                  <FormInput label="Mã tiền thu" isRequired isDisabled value={"TT000016"} />
+                  {isViewing && <FormInput
+                    isRequired
+                    label="Giá trị tiền thu"
+                    value={100000}
+                    className="flex-1"
+                    isDisabled={isViewing}
+                    type="number"
+                    rightSlot={
+                      <SvgIcon name="vnd" color={isViewing ? Colors.default.disableText : Colors.default.primary} />
+                    }
+                  />}
+                  {isViewing && <FormDate
+                    label="Ngày thu tiền thực tế"
+                    isDisabled={isViewing}
+                    isRequired
+                  />}
+                  { isViewing &&
+                    <FormSearchableSelect
+                      isRequired
+                      label={"Toà nhà"}
+                      selections={buildings.map((item: any) => ({
+                        name: item.Name,
+                        value: item.Id,
+                      }))}
+                      isDisabled
+                      clearable
+                      onChange={(selected) => {
+                        setItem({ ...item, buildingId: selected?.value });
+                      }}
+                      value={1}
+                    />
+                  }
+                  { isViewing &&
+                    <FormSearchableSelect
+                      isRequired
+                      label={"Tên phòng"}
+                      isDisabled
+                      clearable
+                    />
+                  }
+                  <FormSearchableSelect
+                    label="Người dùng"
+                    selections={users.map((user: any) => ({
+                      name: `${user.FullName} - ${user.PhoneNumber}`,
+                      value: user.UserName,
                     }))}
-                    isDisabled
                     clearable
-                    onChange={(selected) => {
-                      setItem({ ...item, buildingId: selected?.value });
-                    }}
-                    value={1}
-                  />
-                }
-                { isViewing &&
-                  <FormSearchableSelect
                     isRequired
-                    label={"Tên phòng"}
-                    isDisabled
-                    clearable
+                    isDisabled={isViewing}
+                    placeholder="Tìm theo họ tên, tên đăng nhập, số điện thoại"
+                    onChange={(selected) => {
+                      setItem({ ...item, userName: selected?.value });
+                    }}
+                    value={item.userName}
                   />
-                }
-                <FormSearchableSelect
-                  label="Người dùng"
-                  selections={users.map((user: any) => ({
-                    name: `${user.FullName} - ${user.PhoneNumber}`,
-                    value: user.UserName,
-                  }))}
-                  clearable
-                  isRequired
-                  isDisabled={isViewing}
-                  placeholder="Tìm theo họ tên, tên đăng nhập, số điện thoại"
-                  onChange={(selected) => {
-                    setItem({ ...item, userName: selected?.value });
-                  }}
-                  value={item.userName}
-                />
-                <FormInput label="Nhân viên" isRequired isDisabled value={"trangvm"} />
-              </VStack>
-            </Container>
-          </CommonAccordion>
-          <CommonAccordion title={"Nhu cầu người dùng"}>
-            <Container className="py-6">
-              <VStack className="gap-6">
-                <FormSelect
-                  label="Số người ở"
-                  isDisabled={isViewing}
-                  selections={[1, 2, 3, 4, 5, 6].map((key) => {
-                    return {
-                      value: key.toString(),
-                      name: key.toString(),
-                    };
-                  })}
-                />
-                <FormSearchableMultiSelect value={['quan_1']} selections={districts} label="Khu vực" isRequired isDisabled={isViewing} />
-                <FormTextarea label="Thông tin khác" isDisabled={isViewing} />
-              </VStack>
-            </Container>
-          </CommonAccordion>
-        </VStack>
-      </ContentContainer>
+                  <FormInput label="Nhân viên" isRequired  value={"trangvm"} />
+                </VStack>
+              </Container>
+            </CommonAccordion>
+            <CommonAccordion title={"Nhu cầu người dùng"}>
+              <Container className="py-6">
+                <VStack className="gap-6">
+                  <FormSelect
+                    label="Số người ở"
+                    isDisabled={isViewing}
+                    selections={[1, 2, 3, 4, 5, 6].map((key) => {
+                      return {
+                        value: key.toString(),
+                        name: key.toString(),
+                      };
+                    })}
+                  />
+                  <FormSearchableMultiSelect value={['quan_1']} selections={districts} label="Khu vực" isRequired isDisabled={isViewing} />
+                  <FormTextarea label="Thông tin khác" isDisabled={isViewing} />
+                </VStack>
+              </Container>
+            </CommonAccordion>
+          </VStack>
+        </ContentContainer>
+      </KeyboardAvoidingView>
 
       <View
         className="mt-auto bg-white"

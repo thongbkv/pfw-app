@@ -3,7 +3,7 @@ import { getHeaderTitle } from "@react-navigation/elements";
 import { NativeStackHeaderProps } from '@react-navigation/native-stack/lib/typescript/commonjs/src/types'
 import { BottomTabHeaderProps } from '@react-navigation/bottom-tabs/lib/typescript/commonjs/src/types'
 import { TouchableOpacity, View } from "react-native";
-import { useNavigation } from "expo-router";
+import { useNavigation, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { twMerge } from 'tailwind-merge';
 import { Colors } from "@/constants/Colors";
@@ -19,7 +19,7 @@ export default function ScreenHeader(props: ScreenHeaderProps) {
   const { headerRightProps, headerTitleComponent, headerTitleClassName } = options as any;
   const insets = useSafeAreaInsets();
   const title = getHeaderTitle(options, '');
-  const navigation = useNavigation();
+  const navigation = useRouter();
 
   return (
     <View
@@ -34,7 +34,7 @@ export default function ScreenHeader(props: ScreenHeaderProps) {
         <HStack className="pt-2 pb-3 items-center">
           { navigation.canGoBack() &&
             <SvgIconButton
-              onPress={() => navigation.goBack()}
+              onPress={() => navigation.back()}
               name="back"
               color={'white'}
               width={28}
@@ -63,7 +63,7 @@ export default function ScreenHeader(props: ScreenHeaderProps) {
           {/* @ts-ignore */}
           { !props.options.headerRight && props.options.showClose && navigation.canGoBack() &&
             <SvgIconButton
-              onPress={() => navigation.goBack()}
+              onPress={() => navigation.back()}
               name="close"
               color={'white'}
               width={28}

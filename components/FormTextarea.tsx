@@ -5,7 +5,7 @@ import {
 } from "./ui/form-control";
 import { Text } from "./ui/text";
 import { twMerge } from "tailwind-merge";
-import { useEffect, useState } from "react";
+import { forwardRef, useEffect, useState } from "react";
 import { Colors } from "@/constants/Colors";
 import { Textarea, TextareaInput } from "./ui";
 
@@ -26,9 +26,12 @@ type FormTextareaProps = {
   inputStyle?: any;
   uninline?: boolean;
   bgColor?: string;
+  onFocus?: any;
+  onLayout?: any;
+  onKeyPress?: any;
 };
 
-export default function FormTextarea(props: FormTextareaProps) {
+const FormTextarea = forwardRef((props: FormTextareaProps, ref: any) => {
   const {
     label,
     onChange,
@@ -43,6 +46,9 @@ export default function FormTextarea(props: FormTextareaProps) {
     inputStyle,
     uninline,
     bgColor,
+    onFocus,
+    onLayout,
+    onKeyPress,
   } = props;
   const [value, setValue] = useState<any>(givenValue);
 
@@ -62,6 +68,7 @@ export default function FormTextarea(props: FormTextareaProps) {
       isRequired={isRequired}
       isReadOnly={isReadOnly}
       isDisabled={isDisabled}
+      onLayout={onLayout}
     >
       <View
         style={{
@@ -101,6 +108,7 @@ export default function FormTextarea(props: FormTextareaProps) {
             isInvalid={isInvalid || !!props.errorMessage}
           >
             <TextareaInput
+              ref={ref}
               // className="rounded-[12px] text-base border-0 h-fit w-full input-unfill"
               style={inputStyle}
               className={twMerge(
@@ -115,6 +123,8 @@ export default function FormTextarea(props: FormTextareaProps) {
                 props.placeHolderClassName
               )}
               onChangeText={handleChange}
+              onKeyPress={onKeyPress}
+              onFocus={onFocus}
             />
           </Textarea>
           {!!props.errorMessage && (
@@ -126,4 +136,6 @@ export default function FormTextarea(props: FormTextareaProps) {
       </View>
     </FormControl>
   );
-}
+})
+
+export default FormTextarea

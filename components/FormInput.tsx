@@ -8,7 +8,7 @@ import { Input, InputField, InputSlot } from "./ui/input";
 import { Text } from "./ui/text";
 import { twMerge } from "tailwind-merge";
 import { numberFormat } from "@/utils";
-import { useEffect, useState } from "react";
+import { forwardRef, useEffect, useState } from "react";
 import { Colors } from "@/constants/Colors";
 import { SvgIcon } from "./ui";
 
@@ -38,7 +38,7 @@ type FormInputProps = {
   multiline?: boolean;
 };
 
-export default function FormInput(props: FormInputProps) {
+const FormInput = forwardRef((props: FormInputProps, ref: any) => {
   const {
     label,
     onChange,
@@ -140,6 +140,7 @@ export default function FormInput(props: FormInputProps) {
           >
             {!!leftSlot && <InputSlot className="ml-3">{leftSlot}</InputSlot>}
             <InputField
+              ref={ref}
               multiline={multiline}
               inputMode={inputMode}
               keyboardType={keyboardType}
@@ -179,4 +180,6 @@ export default function FormInput(props: FormInputProps) {
       </View>
     </FormControl>
   );
-}
+})
+
+export default FormInput;

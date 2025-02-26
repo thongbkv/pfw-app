@@ -27,6 +27,11 @@ export default function ScreenHeader(props: ScreenHeaderProps) {
         paddingBottom: props.component ? 16 : 0,
         backgroundColor: Colors.default.primary,
       }}
+      onLayout={measurePagePosition.bind(null, (pos) =>
+        {
+          headerPosition.height = pos.height
+        }
+      )}
     >
       <VStack className="px-4"
         style={{paddingTop: insets.top}}
@@ -84,6 +89,7 @@ export default function ScreenHeader(props: ScreenHeaderProps) {
 };
 
 export const headerPosition = {
+  height: 0,
   leftButton: {
     x: 0,
     y: 0

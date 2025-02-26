@@ -16,8 +16,8 @@ import {
   SvgIcon,
 } from "@/components/ui";
 import { Colors } from "@/constants/Colors";
-import { useState } from "react";
-import { KeyboardAvoidingView, Platform, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { Dimensions, Keyboard, KeyboardAvoidingView, Platform, View } from "react-native";
 import ConfirmAvatar from "@/components/users/ConfirmAvatar";
 import { useNavigation } from "expo-router";
 import useToast from "@/hooks/useToast";
@@ -27,6 +27,7 @@ import { opportunityLevels } from "@/constants/opportunity";
 import { headerOptions } from "@/app/(private)/_layout";
 import FormSearchableMultiSelect from "../FormSearchableMultiSelect";
 import FormTextarea from "../FormTextarea";
+import { useKeyboardScroll } from "@/hooks/useKeyboardScroll";
 
 export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
   const [item, setItem] = useState<any>({});
@@ -38,6 +39,7 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
   const [uploading, setUploading] = useState(false);
   const { show: showToast } = useToast();
   const isViewing = props.mode === "detail";
+  const { scrollViewRef, registerInputRef, handleKeyPress, handleScroll } = useKeyboardScroll();
 
   const handleCloseConfirmAvatar = () => {
     navigation.setOptions({
@@ -85,7 +87,12 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
         behavior={Platform.OS == "ios" ? "padding" : "height"}
         keyboardVerticalOffset={Platform.OS == "ios" ? 125 : 0}
       >
-        <ContentContainer>
+        <ContentContainer
+          ref={scrollViewRef}
+          keyboardShouldPersistTaps="handled"
+          onScroll={handleScroll}
+          scrollEventThrottle={16}
+        >
           <VStack className="gap-6">
             <CommonAccordion title={"Thông tin cơ hội"}>
               <Container className="py-6">
@@ -205,7 +212,7 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
                     }}
                     value={item.userName}
                   />
-                  <FormInput label="Nhân viên" isRequired  value={"trangvm"} />
+                  <FormInput label="Nhân viên" ref={registerInputRef('input2')} isRequired  value={"trangvm"} />
                 </VStack>
               </Container>
             </CommonAccordion>
@@ -223,7 +230,11 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
                     })}
                   />
                   <FormSearchableMultiSelect value={['quan_1']} selections={districts} label="Khu vực" isRequired isDisabled={isViewing} />
-                  <FormTextarea label="Thông tin khác" isDisabled={isViewing} />
+
+                  <FormTextarea
+                    onKeyPress={handleKeyPress}
+                    ref={registerInputRef('input3')}
+                    label="Thông tin khác" isDisabled={isViewing} />
                 </VStack>
               </Container>
             </CommonAccordion>

@@ -12,21 +12,21 @@ export const USER = {
 
 export const commonErrorCodes = ['system' , 'common'];
 
-export const sendOTP = async (phone: string, type: number) => {
-  return Promise.resolve({
-    code: null,
-    IsSuccess: true,
-    message: "",
-    Token: null,
-  });
-};
-
 // export const sendOTP = async (phone: string, type: number) => {
-//   return ssoApi.post(`User/SendOTP`, {
-//     Mobile: phone,
-//     TypeId: type,
+//   return Promise.resolve({
+//     code: null,
+//     IsSuccess: true,
+//     message: "",
+//     Token: null,
 //   });
 // };
+
+export const sendOTP = async (phone: string, type: number) => {
+  return ssoApi.post(`User/SendOTP`, {
+    Mobile: phone,
+    TypeId: type,
+  });
+};
 
 export const confirmOTP = async (
   phone: string,

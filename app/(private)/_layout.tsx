@@ -115,7 +115,7 @@ export default function RootLayout() {
           }}
         />
         <Stack.Screen
-          name="new-kpi"
+          name="new-edit-kpi"
           options={{
             title: "Tạo/sửa chỉ tiêu (KPIs)",
             ...headerOptions,

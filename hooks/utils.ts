@@ -23,7 +23,7 @@ export const loadAllData = async ({ params, fetchHandler, listKey }: { params?: 
 
   do {
     const response = await fetchHandler({
-      params: { ...(params || {}), PageIndex: currentPage },
+      params: { ...(params || {}), PageIndex: currentPage, PageSize: 500 },
     });
     allData = allData.concat(response.Data[listKey]);
     totalPages = response.Data.TotalPage;

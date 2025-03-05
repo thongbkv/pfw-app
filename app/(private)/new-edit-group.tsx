@@ -14,7 +14,7 @@ import useToast from "@/hooks/useToast";
 import { loadAllData } from "@/hooks/utils";
 import { ConfirmDeleteButton } from "@/utils";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { View } from "react-native";
 
 export default function GroupForm() {
@@ -35,22 +35,24 @@ export default function GroupForm() {
   const mode = !!params.id ? "edit" : "new";
   const [parentOptions, setParentOptions] = useState<any[]>([{name: 'check', value: 6}]);
   const [optionLoading, setOptionLoading] = useState(false);
+  const groupsMap = useRef<any>({});
 
   useEffect(() => {
-    if (item.TypeGroupId) {
-      if (item.TypeGroupId === 3 || item.TypeGroupId === 2) {
-        setOptionLoading(true);
-        loadAllData({params: {TypeGroupId: item.TypeGroupId - 1}, fetchHandler: getGroups, listKey: 'lstGroup'}).then((data: any[]) => {
-          setParentOptions(data.map((item) => ({name: item.Name, value: item.Id})))
-          setOptionLoading(false);
-        }).catch(err => {
-          showToast({message: err.message});
-          setOptionLoading(false);
-        })
-      }
-    } else {
-      handleChange('TypeGroupId', groupTypes.group.id)
+    const params: any = {};
+    if (item.TypeGroupId && (item.TypeGroupId === 3 || item.TypeGroupId === 2)) {
+      params.TypeGroupId = item.TypeGroupId - 1;
     }
+    setOptionLoading(true);
+    loadAllData({params: params, fetchHandler: getGroups, listKey: 'lstGroup'}).then((data: any[]) => {
+      setParentOptions(data.map((item) => ({name: item.Name, value: item.Id})));
+      data.forEach((item) => {
+        groupsMap.current[item.Id] = item;
+      })
+      setOptionLoading(false);
+    }).catch(err => {
+      showToast({message: err.message});
+      setOptionLoading(false);
+    })
     
   }, [item.TypeGroupId])
 
@@ -71,7 +73,14 @@ export default function GroupForm() {
   };
 
   const onSubmit = () => {
+    const extraData: any = {};
+
+    if (!item.TypeGroupId || mode === 'new') {
+      extraData['TypeGroupId'] = (groupsMap.current[item.ParentId].TypeGroupId || 0) + 1;
+    }
+
     handleSubmit({
+      extraData,
       mode,
       onDone: () => {
         if (mode === "edit") {
@@ -107,8 +116,8 @@ export default function GroupForm() {
               value={item.Name}
               onChange={(value) => handleChange("Name", value)}
             />
-            {(item.TypeGroupId === 3 || item.GroupTypeId === 2) && <FormSelect
-              label={`Nhóm cha (${groupTypes[groupTypesMap[parentTypeId as number]]?.name})`}
+            {item.TypeGroupId !== 1 && <FormSelect
+              label={item.TypeGroupId ? `Nhóm cha (${groupTypes[groupTypesMap[parentTypeId as number]]?.name})` : 'Nhóm cha'}
               isRequired
               selections={parentOptions}
               value={item.ParentId}

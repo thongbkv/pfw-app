@@ -44,6 +44,8 @@ type FormSelectProps = {
   inputBackgroundColor?: string;
   selectedBorderColor?: string;
   selectedBackgroundColor?: string;
+  loading?: boolean;
+  loadError?: boolean;
 };
 
 export default function FormSelect(props: FormSelectProps) {
@@ -60,6 +62,8 @@ export default function FormSelect(props: FormSelectProps) {
     inputBackgroundColor,
     selectedBorderColor,
     selectedBackgroundColor,
+    loading,
+    loadError,
   } = props;
 
   const isInvalid = !!errorMessage;
@@ -81,6 +85,8 @@ export default function FormSelect(props: FormSelectProps) {
         <View style={{width: label ? '70%' : '100%'}}>
           <CustomSelect
             selected={value}
+            loading={loading}
+            loadError={loadError}
             items={selections || []}
             clearable={!!props.clearable}
             isInvalid={isInvalid}

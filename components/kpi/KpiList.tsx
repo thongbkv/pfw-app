@@ -1,50 +1,100 @@
-import { ScrollView, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity } from "react-native";
 import SafeContainer from "../commons/SafeContainer";
 import ContentContainer from "../ContentContainer";
 import {
   Box,
   Button,
   ButtonText,
-  Divider,
   HStack,
   SvgIcon,
-  SvgIconButton,
   Text,
   VStack,
 } from "../ui";
-import { groups, offices, staffs, users } from "@/api/sampleData";
-import {
-  UserLevels,
-  UserRoles,
-  UserSources,
-  UserStatuses,
-} from "@/constants/user";
-import { useState } from "react";
+import {  staffs } from "@/api/sampleData";
+import { useCallback, useEffect, useState } from "react";
 import FormSelect from "../FormSelect";
 import FormSearchableSelect from "../FormSearchableSelect";
-import FormDateRange from "../FormDateRange";
 import { Colors } from "@/constants/Colors";
 import ListItems from "../ListItems";
-import MenuSheet from "../MenuSheet";
-import { router, useRouter } from "expo-router";
+import { router, useFocusEffect, useRouter } from "expo-router";
 import Container from "../commons/Container";
-import { StaffRoles, StaffStatuses } from "@/constants/staff";
+import { StaffRoles } from "@/constants/staff";
 import {
-  groupOptions,
   kpiStatus,
   monthFilter,
-  officesOptions,
   yearFilter,
 } from "@/constants/kpi";
 import UserNavigate from "../commons/UserNavigate";
+import useListData from "@/hooks/useListData";
+import { getKPIs } from "@/api/main/kpi";
+import { useDataSync } from "@/hooks/useDataSync";
+import { numberFormat } from "@/utils";
+import { loadAllData } from "@/hooks/utils";
+import { getGroups } from "@/api/main/group";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({});
-  const [openMenuUser, setOpenMenuUser] = useState<any>();
   const router = useRouter();
+  const {
+    data,
+    load,
+    currentPage,
+    canLoadMore,
+    loading,
+    metaData,
+    loadMore,
+    reload,
+  } = useListData(getKPIs, "lstKPI");
+  const { outdatedData, markUpdated } = useDataSync();
+  const [officeOptionData, setOfficeOptionData] = useState<any>({loading: true});
+  const [groupOptionData, setGroupOptionData] = useState<any>({loading: false});
+
+  useEffect(() => {
+    loadAllData({params: {TypeGroupId: 2}, fetchHandler: getGroups, listKey: 'lstGroup'}).then((data: any[]) => {
+      setOfficeOptionData({options: data.map((item) => ({name: item.Name, value: item.Id})), loading: false});
+    }).catch(err => {
+      setOfficeOptionData({loadError: err.message, loading: false});
+    })
+  }, [])
+
+  useEffect(() => {
+    if (searchParams.BranchId) {
+      setGroupOptionData({loading: true});
+      loadAllData({params: {ParentId: searchParams.BranchId}, fetchHandler: getGroups, listKey: 'lstGroup'}).then((data: any[]) => {
+        setGroupOptionData({options: data.map((item) => ({name: item.Name, value: item.Id})), loading: false});
+      }).catch(err => {
+        setGroupOptionData({loadError: err.message, loading: false});
+      })
+    } else {
+      setGroupOptionData({loading: false});
+    }
+
+  }, [searchParams.BranchId])
+
+  useEffect(() => {
+    load({params: searchParams});
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (outdatedData[`kpis-list`]) {
+        reload();
+        markUpdated(`kpis-list`);
+      }
+    }, [outdatedData[`kpis-list`]])
+  );
+
+  const handleSearchChange = (field: string, value: any) => {
+    const newItem = {
+      ...searchParams,
+      [field]: value,
+    };
+    load({params: newItem})
+    setSearchParams(newItem);
+  }
 
   return (
-    <SafeContainer>
+    <SafeContainer loading={loading && currentPage === 1}>
       <ContentContainer>
         <VStack className="gap-6">
           <Container className="mx-0">
@@ -52,7 +102,7 @@ export default function (props: any) {
               <Button
                 action="secondary"
                 className="flex-1"
-                onPress={() => router.navigate("/(private)/new-kpi")}
+                onPress={() => router.navigate("/(private)/new-edit-kpi")}
               >
                 <ButtonText>Đặt KPI</ButtonText>
                 <SvgIcon
@@ -65,15 +115,12 @@ export default function (props: any) {
               <VStack className="gap-2">
                 <FormSelect
                   label="Năm"
+                  clearable
                   selections={yearFilter}
                   value={searchParams.year}
                   placeholder="Chọn năm"
                   onChange={(selected) => {
-                    const newItem = {
-                      ...searchParams,
-                      year: selected?.value,
-                    };
-                    setSearchParams(newItem);
+                    handleSearchChange('year', selected?.value);
                   }}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
@@ -84,45 +131,35 @@ export default function (props: any) {
                   clearable
                   value={searchParams.month}
                   placeholder="Chọn tháng"
-                  onChange={(selected) => {
-                    const newItem = {
-                      ...searchParams,
-                      month: selected?.value,
-                    };
-                    setSearchParams(newItem);
-                  }}
+                  onChange={(selected) => handleSearchChange('moth', selected?.value)}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
                 <FormSelect
                   label="Văn phòng"
-                  selections={officesOptions}
-                  value={searchParams.office}
+                  value={searchParams.BranchId}
                   placeholder="Chọn văn phòng"
                   clearable
+                  selections={officeOptionData.options || []}
+                  loading={officeOptionData.loading}
+                  loadError={officeOptionData.loadError}
                   onChange={(selected) => {
-                    const newItem = {
-                      ...searchParams,
-                      office: selected?.value,
-                    };
-                    setSearchParams(newItem);
+                    searchParams.GroupId = null;
+
+                    handleSearchChange('BranchId', selected?.value);
                   }}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
                 <FormSelect
                   label="Nhóm"
-                  selections={groupOptions}
-                  value={searchParams.group}
+                  value={searchParams.GroupId}
                   clearable
                   placeholder="Chọn nhóm"
-                  onChange={(selected) => {
-                    const newItem = {
-                      ...searchParams,
-                      group: selected?.value,
-                    };
-                    setSearchParams(newItem);
-                  }}
+                  selections={groupOptionData.options || []}
+                  loading={groupOptionData.loading}
+                  loadError={groupOptionData.loadError}
+                  onChange={(selected) => handleSearchChange('GroupId', selected?.value)}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
@@ -132,16 +169,10 @@ export default function (props: any) {
                     name: `${user.FullName} - ${user.UserName}`,
                     value: user.UserName,
                   }))}
-                  value={searchParams.staff}
+                  value={searchParams.Staff}
                   placeholder="Tìm theo họ tên, tên đăng nhập, số điện thoại"
                   clearable
-                  onChange={(selected) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      staff: selected?.value,
-                    };
-                    setSearchParams(newSearchParams);
-                  }}
+                  onChange={(selected) => handleSearchChange('Staff', selected?.value)}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
@@ -149,20 +180,14 @@ export default function (props: any) {
                   label="Vai trò"
                   selections={Object.keys(StaffRoles).map((key) => {
                     return {
-                      value: key,
+                      value: StaffRoles[key].id,
                       name: StaffRoles[key].name,
                     };
                   })}
-                  value={searchParams.role}
+                  value={searchParams.RoleName}
                   placeholder="Chọn vai trò"
                   clearable
-                  onChange={(selected) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      role: selected?.value,
-                    };
-                    setSearchParams(newSearchParams);
-                  }}
+                  onChange={(selected) => handleSearchChange('RoleName', selected?.value)}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
@@ -170,20 +195,14 @@ export default function (props: any) {
                   label="KPI"
                   selections={Object.keys(kpiStatus).map(key => ({
                     name: kpiStatus[key].name,
-                    value: key,
+                    value: kpiStatus[key].id,
                     iconColor: kpiStatus[key].color,
                     icon: 'dot',
                   }))}
-                  value={searchParams.status}
+                  value={searchParams.KPIStatus}
                   placeholder="Chọn trạng thái"
                   clearable
-                  onChange={(selected) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      status: selected?.value,
-                    };
-                    setSearchParams(newSearchParams);
-                  }}
+                  onChange={(selected) => handleSearchChange('KPIStatus', selected?.value)}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
@@ -192,15 +211,12 @@ export default function (props: any) {
           </Container>
           <ListItems
             emptyMessage="Không có kết quả nào!"
-            data={[
-              { status: "hoatDong" },
-              { status: "daKhoa" },
-              { status: "daKhoa" },
-              { status: "daKhoa" },
-              { status: "hoatDong" },
-              { status: "daKhoa" },
-            ]}
+            data={data}
             itemRenderer={Item}
+            loading={loading}
+            currentPage={currentPage}
+            loadMore={canLoadMore}
+            onPressLoadMore={loadMore}
             itemProps={{
             }}
             header={
@@ -214,11 +230,11 @@ export default function (props: any) {
                 <Text className="w-fit text-primary text-xl font-semibold items-center">
                   Có{" "}
                   <Text className="text-secondary  text-xl font-semibold">
-                    10
+                    {metaData.TotalStaff}
                   </Text>{" "}
                   nhân viên{" "}
                   <Text className="text-secondary  text-xl font-semibold">
-                    8
+                    {metaData.TotalKPI}
                   </Text>{" "}
                   chỉ tiêu
                 </Text>
@@ -233,7 +249,7 @@ export default function (props: any) {
 
 const Item = (props: { item: any }) => {
   const { item } = props;
-  const navigateToDetail = () => router.navigate("/(private)/new-kpi");
+  const navigateToDetail = () => router.navigate({pathname: "/(private)/new-edit-kpi", params: {id: item.Id}});
 
   return (
     <Box className="rounded-xl border-[1.5px] p-2">
@@ -255,29 +271,29 @@ const Item = (props: { item: any }) => {
         </HStack>
         <HStack className="gap-3 justify-between">
           <Text className=" text-text-extra text-sm">Nhân viên</Text>
-          <UserNavigate type="staff" item={{name: 'trangvm'}}/>
+          <UserNavigate type="staff" item={{name: item.Staff}}/>
         </HStack>
         <HStack className="gap-3 justify-between">
           <Text className=" text-text-extra text-sm">Nhóm</Text>
-          <Text className="text-sm">Ngân Hà / Bình Thạnh</Text>
+          <Text className="text-sm">{[item.GroupName, item.BranchName].filter(it => it?.length).join(' / ')}</Text>
         </HStack>
         <HStack className="gap-3 justify-between">
           <Text className=" text-text-extra text-sm">Vai trò</Text>
           <Text className="text-sm text-secondary-0 font-medium">
-            Digman, Salesman
+            {item.RoleNames}
           </Text>
         </HStack>
         <HStack className="gap-3 justify-between">
           <Text className=" text-text-extra text-sm">KPI Digman (phòng)</Text>
-          <Text className="text-sm">1.000</Text>
+          <Text style={{ color: (item.DigmanKPI) ? Colors.default.base : kpiStatus.chuaDat.color}} className="text-sm">{(item.DigmanKPI) ? numberFormat(item.DigmanKPI) : kpiStatus.chuaDat.name}</Text>
         </HStack>
         <HStack className="gap-3 justify-between">
           <Text className=" text-text-extra text-sm">KPI Salesman (đồng)</Text>
-          <Text className="text-sm">25.000.000</Text>
+          <Text style={{ color: item.SalesmanKPI ? Colors.default.base : kpiStatus.chuaDat.color}} className="text-sm">{item.SalesmanKPI ? numberFormat(item.SalesmanKPI) : kpiStatus.chuaDat.name}</Text>
         </HStack>
         <HStack className="gap-3 justify-between">
           <Text className=" text-text-extra text-sm">Tháng</Text>
-          <Text className="text-sm">08/2024</Text>
+          <Text className="text-sm">{item.Month ? item.Month.toString().padStart(2, '0') : item.Month}/{item.Year}</Text>
         </HStack>
       </VStack>
     </Box>

@@ -5,13 +5,10 @@ import { Box, Button, ButtonText, HStack, SvgIcon, Text, VStack } from "../ui";
 import { useCallback, useEffect, useMemo } from "react";
 import { Colors } from "@/constants/Colors";
 import ListItems from "../ListItems";
-import MenuSheet from "../MenuSheet";
 import { router, useFocusEffect, useRouter } from "expo-router";
 import Container from "../commons/Container";
 import useListData from "@/hooks/useListData";
 import { getGroups } from "@/api/main/group";
-import AnimatedLoading from "../commons/AnimatedLoading";
-import LoadMoreButton from "../commons/LoadMoreButton";
 import { useDataSync } from "@/hooks/useDataSync";
 import { groupTypes, groupTypesMap } from "@/constants/group";
 
@@ -68,6 +65,10 @@ export default function (props: any) {
             data={data}
             itemRenderer={GroupItem}
             itemProps={{}}
+            loading={loading}
+            currentPage={currentPage}
+            loadMore={canLoadMore}
+            onPressLoadMore={loadMore}
             header={
               <HStack className="items-center gap-2">
                 <SvgIcon
@@ -91,11 +92,6 @@ export default function (props: any) {
               </HStack>
             }
           />
-          {loading && currentPage > 1 ? (
-            <AnimatedLoading />
-          ) : (
-            canLoadMore && <LoadMoreButton onPress={loadMore} />
-          )}
         </VStack>
       </ContentContainer>
     </SafeContainer>

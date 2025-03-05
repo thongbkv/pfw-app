@@ -57,11 +57,12 @@ const useFormData = (
     setItem({...item});
   };
 
-  const handleSubmit = ({mode, onDone, onError}: {mode: 'edit' | 'new', onDone?: (res: any) => void, onError?: (error: any) => void, disableReload?: boolean}) => {
+  const handleSubmit = ({mode, onDone, onError, extraData}: {extraData?: any, mode: 'edit' | 'new', onDone?: (res: any) => void, onError?: (error: any) => void, disableReload?: boolean}) => {
     if (mode === 'new') {
-      handleCreate({done: (res) => {
+      handleCreate({extraData, done: (res) => {
         setOriginalItem({...res.Data});
         setItem({...res.Data});
+        setChanges(new Set());
         onDone?.(res);
       }, errorCallback: onError});
     } else {
@@ -79,15 +80,16 @@ const useFormData = (
       done?.(data);
       setOriginalItem({...data.Data});
       setItem({...data.Data});
+      setChanges(new Set());
     }, (error: any) => {
       errorCallback?.(error);
       setLoading(false);
     })
   }
 
-  const handleCreate = ({done, errorCallback}: {done?: (res: any) => void, errorCallback?: (error: any) => void}) => {
+  const handleCreate = ({done, errorCallback, extraData}: {extraData?: any, done?: (res: any) => void, errorCallback?: (error: any) => void}) => {
     setLoading(true);
-    createItem?.(item, (data) => {
+    createItem?.({...item, ...(extraData || {})}, (data) => {
       setLoading(false);
       done?.(data);
     }, (error: any) => {

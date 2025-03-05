@@ -12,17 +12,22 @@ export const StaffStatuses: any = {
 export const StaffRoles: any = {
   salesman: {
     name: "Salesman",
+    id: 1,
   },
   digman: {
     name: "Digman",
+    id: 2,
   },
   leader: {
     name: "Leader",
+    id: 3,
   },
   manager: {
     name: "Manager",
+    id: 4,
   },
   admin: {
     name: "Admin",
+    id: 5,
   },
 }

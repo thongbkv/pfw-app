@@ -1,7 +1,7 @@
+import { getGroups } from "@/api/main/group";
 import { staffs } from "@/api/sampleData";
-import CommonAccordion from "@/components/commons/CommonAccordion";
 import Container from "@/components/commons/Container";
-import SafeContainer, {
+import {
   FormContainer,
 } from "@/components/commons/SafeContainer";
 import ContentContainer from "@/components/ContentContainer";
@@ -11,20 +11,87 @@ import FormSelect from "@/components/FormSelect";
 import { Button, ButtonText, HStack, SvgIcon, VStack, Text } from "@/components/ui";
 import { Colors } from "@/constants/Colors";
 import {
-  groupOptions,
   monthFilter,
-  officesOptions,
   yearFilter,
 } from "@/constants/kpi";
+import { useDataSync } from "@/hooks/useDataSync";
+import useFormKpi from "@/hooks/useFormKpi";
+import useToast from "@/hooks/useToast";
+import { loadAllData } from "@/hooks/utils";
+import { useLocalSearchParams, useRouter } from "expo-router";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { View } from "react-native";
 
 export default function NewKpi() {
-  const [item, setItem] = useState<any>({});
+  const params: any = useLocalSearchParams();
+  const router = useRouter();
+  const {
+    item,
+    loading,
+    handleChange,
+    changed,
+    handleSubmit,
+    reload,
+    isValid,
+  } = useFormKpi(params.id as string);
+  const { show: showToast } = useToast();
+  const { markOutdated } = useDataSync();
+  const mode = !!params.id ? "edit" : "new";
+  const [officeOptionData, setOfficeOptionData] = useState<any>({loading: true});
+  const [groupOptionData, setGroupOptionData] = useState<any>({loading: false});
+
+  useEffect(() => {
+    loadAllData({params: {TypeGroupId: 2}, fetchHandler: getGroups, listKey: 'lstGroup'}).then((data: any[]) => {
+      setOfficeOptionData({options: data.map((item) => ({name: item.Name, value: item.Id})), loading: false});
+    }).catch(err => {
+      setOfficeOptionData({loadError: err.message, loading: false});
+    })
+  }, [])
+
+  useEffect(() => {
+    if (item.BranchId) {
+      setGroupOptionData({loading: true});
+      loadAllData({params: {ParentId: item.BranchId}, fetchHandler: getGroups, listKey: 'lstGroup'}).then((data: any[]) => {
+        setGroupOptionData({options: data.map((item) => ({name: item.Name, value: item.Id})), loading: false});
+      }).catch(err => {
+        setGroupOptionData({loadError: err.message, loading: false});
+      })
+    } else {
+      setGroupOptionData({loading: false});
+    }
+
+  }, [item.BranchId])
+
+
+  const handleCancel = () => {
+    router.back();
+  };
+
+  const onSubmit = () => {
+  
+    handleSubmit({
+      mode,
+      onDone: () => {
+        if (mode === "edit") {
+        } else {
+          router.back();
+        }
+        markOutdated("groups-list");
+      },
+      onError: (error) => {
+        showToast({ message: error.message });
+      },
+      disableReload: mode === "new",
+    });
+  };
+
+  const isEditing = !!params.id;
+  const isNew = !isEditing;
+  const canSubmit = ((isEditing && changed) || isNew) && isValid;
 
   return (
-    <FormContainer>
+    <FormContainer loading={loading}>
       <ContentContainer>
         <Container>
           <VStack className="gap-6">
@@ -32,65 +99,45 @@ export default function NewKpi() {
               label="Năm"
               isRequired
               selections={yearFilter}
-              value={item.year}
+              value={item.Year}
               placeholder="Chọn năm"
-              onChange={(selected) => {
-                const newItem = {
-                  ...item,
-                  year: selected?.value,
-                };
-                setItem(newItem);
-              }}
+              onChange={(selected) => handleChange("Year", selected?.value)}
               selectedBackgroundColor="white"
               inputBackgroundColor="white"
             />
             <FormSelect
               label="Tháng"
               selections={monthFilter}
-              value={item.month}
+              value={item.Month}
               isRequired
               placeholder="Chọn tháng"
-              onChange={(selected) => {
-                const newItem = {
-                  ...item,
-                  month: selected?.value,
-                };
-                setItem(newItem);
-              }}
+              onChange={(selected) => handleChange("Month", selected?.value)}
               selectedBackgroundColor="white"
               inputBackgroundColor="white"
             />
             <FormSelect
               label="Văn phòng"
-              selections={officesOptions}
-              value={item.office}
+              value={item.BranchId}
               isRequired
               placeholder="Chọn văn phòng"
               clearable
-              onChange={(selected) => {
-                const newItem = {
-                  ...item,
-                  office: selected?.value,
-                };
-                setItem(newItem);
-              }}
+              selections={officeOptionData.options || []}
+              loading={officeOptionData.loading}
+              loadError={officeOptionData.loadError}
+              onChange={(selected) => handleChange("BranchId", selected?.value)}
               selectedBackgroundColor="white"
               inputBackgroundColor="white"
             />
             <FormSelect
               label="Nhóm"
-              selections={groupOptions}
               isRequired
-              value={item.group}
+              value={item.GroupId}
               clearable
               placeholder="Chọn nhóm"
-              onChange={(selected) => {
-                const newItem = {
-                  ...item,
-                  group: selected?.value,
-                };
-                setItem(newItem);
-              }}
+              selections={groupOptionData.options || []}
+              loading={groupOptionData.loading}
+              loadError={groupOptionData.loadError}
+              onChange={(selected) => handleChange("GroupId", selected?.value)}
               selectedBackgroundColor="white"
               inputBackgroundColor="white"
             />
@@ -104,38 +151,32 @@ export default function NewKpi() {
               value={item.staff}
               placeholder="Tìm theo họ tên, tên đăng nhập, số điện thoại"
               clearable
-              onChange={(selected) => {
-                const newSearchParams = {
-                  ...item,
-                  staff: selected?.value,
-                };
-                setItem(newSearchParams);
-              }}
+              onChange={(selected) => handleChange("Staff", selected?.value)}
               selectedBackgroundColor="white"
               inputBackgroundColor="white"
             />
             <FormInput
               isRequired
               label="KPI Digman"
-              value={item.value}
+              value={item.DigmanKPI}
               className="flex-1"
               type="number"
               placeholder="Nhập KPI"
               inputContainerClassName='relative'
               inputClassName="relative"
               bgColor="white"
-              onChange={(value) => setItem({ ...item, value: value })}
+              onChange={(value) => handleChange("DigmanKPI", value)}
               rightSlot={<Text style={{right: -10, backgroundColor: '#F0F0F1'}} className="text-primary-0 px-3 py-4 absolute">phòng</Text>}
             />
             <FormInput
               isRequired
               label="KPI Salesman"
-              value={item.value}
+              value={item.SalesmanKPI}
               className="flex-1"
               type="number"
               placeholder="Nhập KPI"
               bgColor="white"
-              onChange={(value) => setItem({ ...item, value: value })}
+              onChange={(value) => handleChange("SalesmanKPI", value)}
               rightSlot={<SvgIcon name="vnd" color={Colors.default.primary} />}
             />
           </VStack>
@@ -150,10 +191,16 @@ export default function NewKpi() {
         <ContentContainer scrollable={false}>
           <Container>
             <HStack className="w-full gap-2">
-              <Button className="flex-1 py-3">
+              <Button className="flex-1 py-3"
+                disabled={!canSubmit}
+                onPress={onSubmit}
+                action={canSubmit ? "primary" : "disabled"}
+              >
                 <ButtonText className="font-medium">Lưu</ButtonText>
               </Button>
-              <Button variant="outline" className="flex-1 py-3">
+              <Button variant="outline" className="flex-1 py-3"
+                onPress={handleCancel}
+              >
                 <ButtonText className="font-medium">Huỷ</ButtonText>
               </Button>
             </HStack>

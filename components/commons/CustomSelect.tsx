@@ -3,9 +3,10 @@ import DropdownSelect, {
   DropdownSelectProps,
   DropdownSelectTriggerProps,
 } from "./DropdownSelect";
-import { HStack, Text } from "../ui";
+import { AlertCircleIcon, HStack, Icon, Text } from "../ui";
 import { twMerge } from "tailwind-merge";
 import React, { useState } from "react";
+import { Spinner } from "../ui/spinner";
 
 export type CustomSelectProps = Omit<
   DropdownSelectProps,
@@ -13,6 +14,8 @@ export type CustomSelectProps = Omit<
 > & {
   placeholder?: string;
   isDisabled?: boolean;
+  loading?: boolean;
+  loadError?: boolean;
   triggerOptions?: {
     backgroundColor?: string;
     inputFieldClassName?: string;
@@ -38,6 +41,8 @@ export default function CustomSelect(props: CustomSelectProps) {
     triggerOptions,
     selected,
     items,
+    loadError,
+    loading,
     ...dropdownProps
   } = props;
 
@@ -53,6 +58,8 @@ export default function CustomSelect(props: CustomSelectProps) {
           {...props}
           {...triggerOptions}
           placeholder={placeholder}
+          loadError={loadError}
+          loading={loading}
         />
       )}
     />
@@ -77,6 +84,8 @@ function Trigger({
   className,
   isDisabled,
   isInvalid,
+  loading,
+  loadError,
 }: any) {
   const backgroundColor = selected
     ? selectedBackgroundColor || "white"
@@ -113,7 +122,13 @@ function Trigger({
 
       <HStack className="gap-2">
         {showClear && clearButton}
-        {dropdownIcon}
+        {loading ? <Spinner/> : loadError ?
+          <Icon
+            as={AlertCircleIcon}
+            className="text-typography-500 w-6 h-6"
+          />
+          : dropdownIcon
+        }
       </HStack>
 
     </HStack>

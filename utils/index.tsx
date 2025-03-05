@@ -318,3 +318,4 @@ export const handleLoadRevCodesSelections = (text?: string) => {
 }
 
 export const isPresent = (value: string | number | null | undefined) => value === 0 || !!value && value !== ''
+export const isPresentFloat = (value: string | number | null | undefined) => value === 0.0 || value === 0 || !!value && value !== ''

@@ -45,9 +45,11 @@ export const kpiStatus: any = {
   daDat: {
     name: 'Đã đặt',
     color: '#2AC6C5',
+    id: 2,
   },
   chuaDat: {
     name: 'Chưa đặt',
     color: '#EF6A85',
+    id: 1,
   }
 }

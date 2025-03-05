@@ -6,6 +6,7 @@ import EmptyList from "./commons/EmptyList";
 import Container from "./commons/Container";
 import { twMerge } from "tailwind-merge";
 import React from "react";
+import AnimatedLoading from "./commons/AnimatedLoading";
 
 export default function (props: {
   data: any[];
@@ -21,6 +22,8 @@ export default function (props: {
   loadMore?: boolean;
   onPressLoadMore?: any;
   containerClassName?: string;
+  currentPage?: any;
+  loading?: boolean;
 }) {
   const {
     data,
@@ -32,6 +35,8 @@ export default function (props: {
     loadMore,
     containerClassName,
     onPressLoadMore,
+    currentPage,
+    loading,
   } = props;
   const { isLargeScreen, isMediumScreen, isRegularScreen } = useMediaQuery();
 
@@ -63,7 +68,13 @@ export default function (props: {
                 </GridItem>
               ))}
             </Grid>
-            {loadMore && <Button variant="outline" onPress={onPressLoadMore} className="mt-6 mr-2"><ButtonText>Xem thêm</ButtonText><SvgIcon name="arrowRight"/></Button>}
+            {loading && currentPage > 1
+              ? (<AnimatedLoading />)
+              :
+              (
+                loadMore && <Button variant="outline" onPress={onPressLoadMore} className="mt-6 mr-2"><ButtonText>Xem thêm</ButtonText><SvgIcon name="arrowRight"/></Button>
+              )
+            }
           </>)}
           {!data.length && (
             <EmptyList imageSrc={require("/assets/images/empty.png")}>

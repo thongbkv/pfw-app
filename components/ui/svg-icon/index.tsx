@@ -483,4 +483,19 @@ const icons: {
   exporter: {
     default: require('./icons/exporter.svg').default,
   },
+  moto: {
+    default: require('./icons/moto.svg').default,
+  },
+  bathtub: {
+    default: require('./icons/bathtub.svg').default,
+  },
+  acreage: {
+    default: require('./icons/acreage.svg').default,
+  },
+  floor: {
+    default: require('./icons/floor.svg').default,
+  },
+  direction: {
+    default: require('./icons/direction.svg').default,
+  },
 }

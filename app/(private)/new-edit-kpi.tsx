@@ -42,7 +42,7 @@ export default function NewKpi() {
   const [groupOptionData, setGroupOptionData] = useState<any>({loading: false});
 
   useEffect(() => {
-    loadAllData({params: {TypeGroupId: 2}, fetchHandler: getGroups, listKey: 'lstGroup'}).then((data: any[]) => {
+    loadAllData({params: {TypeId: 2}, fetchHandler: getGroups, listKey: 'lstGroup'}).then((data: any[]) => {
       setOfficeOptionData({options: data.map((item) => ({name: item.Name, value: item.Id})), loading: false});
     }).catch(err => {
       setOfficeOptionData({loadError: err.message, loading: false});
@@ -77,7 +77,7 @@ export default function NewKpi() {
         } else {
           router.back();
         }
-        markOutdated("groups-list");
+        markOutdated("kpis-list");
       },
       onError: (error) => {
         showToast({ message: error.message });

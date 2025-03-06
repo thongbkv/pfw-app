@@ -141,8 +141,9 @@ export default function DropdownSelect(props: DropdownSelectProps) {
 
   useEffect(() => {
     const itemMapReady = !!Object.keys(itemsMap).length;
-    if (!itemMapReady) return
     if (multiple) {
+      if (!itemMapReady) return
+
       const selecteds: any[] = [];
       if (givenSelected) {
         givenSelected.forEach((item: any) => {
@@ -152,7 +153,9 @@ export default function DropdownSelect(props: DropdownSelectProps) {
       }
       setSelected(selecteds);
     } else {
-      const selectedObject = (givenSelected && typeof(givenSelected) === 'object' && Object.keys(givenSelected).length) ? givenSelected : itemMapReady ? itemsMap[givenSelected] : undefined;
+      const selectedObject = (givenSelected && typeof(givenSelected) === 'object' && Object.keys(givenSelected).length)
+        ? givenSelected
+        : itemMapReady ? itemsMap[givenSelected] : undefined;
       setSelected(selectedObject);
     }
 

@@ -17,19 +17,28 @@ import {
   Center,
 } from "../ui";
 import { Colors } from "@/constants/Colors";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { XDivider, YDivider } from "../Divider";
-import { router, useRouter } from "expo-router";
+import { router, useLocalSearchParams, useRouter } from "expo-router";
 import MenuSheet from "../MenuSheet";
 import Carousel from "../gallery/Carousel";
 import { mediaData, mediaData2 } from "@/api/sampleData";
 import UserNavigate from "../commons/UserNavigate";
-import { openLink } from "@/utils";
+import { currencyFormat, formatDate, openLink } from "@/utils";
+import { getRoom } from "@/api/main/room";
+import useToast from "@/hooks/useToast";
+import { Image as ExpoImage } from "expo-image";
 
-const Gallery = () => {
+const Gallery = (props: {
+  data: {
+    type: "video" | "image";
+    uri: string;
+  }[]
+}) => {
   const [openCarousel, setOpenCarousel] = useState<number | null>();
   const [openShareMenu, setOpenShareMenu] = useState<any>();
-  const images = mediaData2;
+  const { data } = props;
+  const processedMediaData = processMediaData(data);
 
   return (
     <VStack className="gap-1">
@@ -45,7 +54,7 @@ const Gallery = () => {
         />
       </TouchableOpacity>
       <HStack className="gap-1">
-        {images
+        {processedMediaData
           .filter((image, index) => index > 0 && index < 4)
           .map((image, index) => (
             <TouchableOpacity
@@ -58,12 +67,12 @@ const Gallery = () => {
                 alt="image"
                 source={image.uri}
               />
-              {index === 2 && images.length > 4 && <Center
+              {index === 2 && processedMediaData.length > 4 && <Center
                 className="absolute transform w-full h-full"
                 style={{ backgroundColor: "rgba(0, 0, 0, 0.3)" }}
               >
                 <Text className="text-base text-white">
-                  +{images.length - 4}
+                  +{processedMediaData.length - 4}
                 </Text>
               </Center>}
             </TouchableOpacity>
@@ -82,22 +91,67 @@ const Gallery = () => {
   );
 };
 
+const processMediaData = (data: any[]) => {
+  return data
+    .sort((a, b) => a.DisplayOrder - b.DisplayOrder)
+    .map((item) => ({
+      type: item.MediaUrl.match(/mp4$/) ? "video" : "image",
+      uri: item.MediaUrl,
+    }));
+};
+
 export default function () {
+  const params: any = useLocalSearchParams();
   const [showMore, setShowMore] = useState(false);
   const [openShare, setOpenShare] = useState(false);
   const router = useRouter()
+  const [loading, setLoading] = useState(false);
+  const [data, setData] = useState<any>({});
+  const { show: showToast} = useToast();
+  const apartment = data.Apartment || {};
+  const promotion = data.Promotion || {};
+
+  useEffect(() => {
+    getRoom(params.id).then((res: any) => {
+      setData(res.Data)
+    }).catch(err => {
+      showToast({message: err.message})
+    }).finally(() => setLoading(false));
+  }, [params.id])
+
+  const medias = useMemo(() => {
+    return JSON.parse(apartment.MediaJson || "[]")
+  }, [apartment.MediaJson])
+
+  const furnitureMap = useMemo(() => {
+    const result:any = {};
+    apartment.Furnitures?.forEach((furniture: any) => {
+      result[furniture.Id] = furniture;
+    });
+
+    return result;
+  }, [apartment.Furnitures])
+
+  const convenienceMap = useMemo(() => {
+    const result:any = {};
+    apartment.Conveniences?.forEach((item: any) => {
+      result[item.Id] = item;
+    });
+
+    return result;
+  }, [apartment.Conveniences])
 
   return (
-    <SafeContainer className="bg-white">
+    <SafeContainer loading={loading} className="bg-white">
       <ContentContainer className="pt-0 bg-white" stickyHeaderIndices={[1]}>
-      <View className="mb-2"><Gallery /></View>
+      <View className="mb-2"><Gallery data={medias} /></View>
       <Container className="flex-1 py-4 bg-white" style={{
         boxShadow: "0px 2px 4px 0px rgba(0, 0, 0, 0.03)"
 
       }}>
         <HStack className="justify-between">
           <Text className="text-primary-0 font-semibold text-lg">
-            Căn Studio hướng nhìn phố
+            {apartment.FullName}
           </Text>
           <TouchableOpacity onPress={() => setOpenShare(true)}>
             <SvgIcon name="share" color={Colors.default.primary} />
@@ -112,20 +166,20 @@ export default function () {
                   <TouchableOpacity className="w-1/4" onPress={() => router.navigate('/more/building-map')}>
                   <VStack className="gap-2 rounded justify-center w-full h-full items-center bg-[#F8F5F1]">
                     <SvgIcon name="building" />
-                    <Text className="text-xs">ID: 2212</Text>
+                    <Text className="text-xs">ID: {apartment.Id}</Text>
                   </VStack>
                   </TouchableOpacity>
                   <VStack className="flex-1 gap-2">
                     <TouchableOpacity onPress={() => router.navigate('/more/building-map')}>
                       <Text className="text-sm font-medium text-primary-0">
-                        AT Cozy House Bình Thạnh
+                        {apartment.BuildingName}
                       </Text>
                     </TouchableOpacity>
                     <Text className="text-sm">
-                      Lê Quang Đạo, phường 14, quận Bình Thạnh, Hồ Chí Minh
+                      {apartment.BuildingAddress}
                     </Text>
                     <HStack className="justify-between">
-                      <TouchableOpacity onPress={() => openLink('https://phongtot.com')}>
+                      <TouchableOpacity onPress={() => openLink(apartment.Url)}>
                         <HStack className="items-center gap-1">
                           <SvgIcon
                             name="browser"
@@ -136,7 +190,7 @@ export default function () {
                           </Text>
                         </HStack>
                       </TouchableOpacity>
-                      <TouchableOpacity onPress={() => router.navigate('/more/building-map')}>
+                      <TouchableOpacity onPress={() => router.navigate({pathname: '/more/building-map', params: {id: apartment.BuildingId}})}>
                         <HStack className="items-center gap-1">
                           <SvgIcon name="map" color={Colors.default.primary} />
                           <Text className="text-primary text-sm font-medium underline">
@@ -153,21 +207,21 @@ export default function () {
                     <Text className="text-sm w-1/3 text-text-extra">
                       Giá gốc
                     </Text>
-                    <Text className="flex-1 text-sm">6.000.000đ</Text>
+                    <Text className="flex-1 text-sm">{currencyFormat(apartment.Price)}</Text>
                   </HStack>
                   <VStack className="gap-1">
                     <HStack className="gap-3 items-center justify-between">
                       <Text className="text-sm w-1/3 text-text-extra">
                         Giá ưu đãi
                       </Text>
-                      <Text className="flex-1 text-sm">5.000.000đ</Text>
+                      <Text className="flex-1 text-sm">{currencyFormat(promotion.PromotionPrice)}</Text>
                     </HStack>
-                    <HStack className="gap-3 items-center justify-between">
+                    {!!promotion.StartDate && !!promotion.EndDate && <HStack className="gap-3 items-center justify-between">
                       <Text className="text-sm w-1/3 text-[#EF6A85]">*</Text>
                       <Text className="flex-1 text-sm text-[#EF6A85]">
-                        Áp dụng từ 15/12/2024 tới 30/12/2024
+                        Áp dụng từ {formatDate(promotion.StartDate)} tới {formatDate(promotion.EndDate)}
                       </Text>
-                    </HStack>
+                    </HStack>}
                   </VStack>
                   {showMore && (
                     <>
@@ -176,14 +230,27 @@ export default function () {
                           <Text className="text-sm w-1/3 text-text-extra">
                             Hoa hồng
                           </Text>
-                          <Text className="flex-1 text-sm">5.000.000đ</Text>
+                          <Text className="flex-1 text-sm">5.000.000đ <Text className="text-sm text-[#356DF1]">~ 80%</Text></Text>
                         </HStack>
                         <HStack className="gap-3 items-center justify-between">
                           <Text className="text-sm w-1/3 text-[#EF6A85]">
                             *
                           </Text>
                           <Text className="flex-1 text-sm text-[#EF6A85]">
-                            Trên 6 tháng và dưới 12 tháng
+                            ({"> 6 tháng và ≤ 12 tháng"})
+                          </Text>
+                        </HStack>
+                        <HStack className="gap-3 items-center justify-between">
+                          <Text className="text-sm w-1/3 text-text-extra">
+                          </Text>
+                          <Text className="flex-1 text-sm">2.000.000đ <Text className="text-sm text-[#356DF1]">~ 50%</Text></Text>
+                        </HStack>
+                        <HStack className="gap-3 items-center justify-between">
+                          <Text className="text-sm w-1/3 text-[#EF6A85]">
+                            *
+                          </Text>
+                          <Text className="flex-1 text-sm text-[#EF6A85]">
+                            ({"> 3 tháng và ≤ 6 tháng"})
                           </Text>
                         </HStack>
                       </VStack>
@@ -192,16 +259,16 @@ export default function () {
                           <Text className="text-sm w-1/3 text-text-extra">
                             Thưởng nóng
                           </Text>
-                          <Text className="flex-1 text-sm">5.000.000đ</Text>
+                          <Text className="flex-1 text-sm">{currencyFormat(promotion.Bonus)}</Text>
                         </HStack>
-                        <HStack className="gap-3 items-center justify-between">
+                        {!!promotion.BonusDate && <HStack className="gap-3 items-center justify-between">
                           <Text className="text-sm w-1/3 text-[#EF6A85]">
                             *
                           </Text>
                           <Text className="flex-1 text-sm text-[#EF6A85]">
-                            Trước 22/12/2024
+                            Trước {formatDate(promotion.BonusDate)}
                           </Text>
-                        </HStack>
+                        </HStack>}
                       </VStack>
                       <HStack className="gap-3 items-center justify-between">
                         <Text className="text-sm w-1/3 text-text-extra">
@@ -233,70 +300,65 @@ export default function () {
               </Text>
               <HStack className="gap-2">
                 <SvgIcon name="maxUser" />
-                <Text>2 người</Text>
+                <Text>{apartment.OccupancyMax} người</Text>
               </HStack>
               <HStack className="gap-2">
-                <SvgIcon name="maxUser" />
-                <Text>2 xe máy</Text>
+                <SvgIcon name="moto" />
+                <Text>{apartment.MotorcycleMax} xe máy</Text>
               </HStack>
               <HStack className="gap-2">
-                <SvgIcon name="maxUser" />
-                <Text>2 phòng tắm</Text>
+                <SvgIcon name="bathtub" />
+                <Text>{apartment.BathRoomNumbers?.find((opt: any) => opt.Id === apartment.BathRoomNumber)?.Name}</Text>
               </HStack>
               <HStack className="gap-2">
-                <SvgIcon name="maxUser" />
-                <Text>100 m2</Text>
+                <SvgIcon name="acreage" />
+                <Text>{apartment.Acreage} m2</Text>
               </HStack>
               <HStack className="gap-2">
-                <SvgIcon name="maxUser" />
-                <Text>Tầng 2</Text>
+                <SvgIcon name="floor" />
+                <Text>Tầng {apartment.FloorNumber}</Text>
               </HStack>
+              <HStack className="gap-2">
+                <SvgIcon name="direction" />
+                <Text>{apartment.DirectionStr}</Text>
+              </HStack>
+              
             </VStack>
             <VStack>
               <Text className="text-primary-0 font-semibold gap-2">
                 Nội thất
               </Text>
-              <HStack className="gap-2">
-                <SvgIcon name="maxUser" />
-                <Text>Giường</Text>
-              </HStack>
-              <HStack className="gap-2">
-                <SvgIcon name="maxUser" />
-                <Text>Bếp</Text>
-              </HStack>
-              <HStack className="gap-2">
-                <SvgIcon name="maxUser" />
-                <Text>Tủ quần áo</Text>
-              </HStack>
-              <HStack className="gap-2">
-                <SvgIcon name="maxUser" />
-                <Text>Tủ lạnh</Text>
-              </HStack>
-              <HStack className="gap-2">
-                <SvgIcon name="maxUser" />
-                <Text>Bàn ghế</Text>
-              </HStack>
+              {apartment.Furniture?.split(',')?.filter((id: string) => !!furnitureMap[id])?.map((furnitureId: any, index: number) => <HStack key={index} className="gap-2">
+                {!!furnitureMap[parseInt(furnitureId)].IconUrl?.length && (
+                  <ExpoImage
+                    style={{
+                      width: 20,
+                      height: 20,
+                    }}
+                    alt="icon"
+                    source={{ uri: furnitureMap[parseInt(furnitureId)].IconUrl }}
+                  />
+                )}
+                <Text>{furnitureMap[parseInt(furnitureId)].Name}</Text>
+              </HStack>)}
             </VStack>
             <VStack>
               <Text className="text-primary-0 font-semibold gap-2">
                 Tiện nghi
               </Text>
-              <HStack className="gap-2">
-                <SvgIcon name="maxUser" />
-                <Text>Ban công</Text>
-              </HStack>
-              <HStack className="gap-2">
-                <SvgIcon name="maxUser" />
-                <Text>Báo cháy phòng</Text>
-              </HStack>
-              <HStack className="gap-2">
-                <SvgIcon name="maxUser" />
-                <Text>Cửa sổ</Text>
-              </HStack>
-              <HStack className="gap-2">
-                <SvgIcon name="maxUser" />
-                <Text>Cửa thoát hiểm</Text>
-              </HStack>
+              {apartment.Convenience?.split(',')?.filter((id: string) => !!convenienceMap[parseInt(id)])?.map((convenienceId: any, index: number) => <HStack key={index} className="gap-2">
+                {!!convenienceMap[parseInt(convenienceId)].IconUrl?.length && (
+                  <ExpoImage
+                    style={{
+                      width: 20,
+                      height: 20,
+                    }}
+                    alt="icon"
+                    source={{ uri: convenienceMap[parseInt(convenienceId)].IconUrl }}
+                  />
+                )}
+                <Text>{convenienceMap[parseInt(convenienceId)].Name}</Text>
+              </HStack>)}
             </VStack>
             <VStack>
               <Text className="text-primary-0 font-semibold gap-2">

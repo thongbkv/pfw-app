@@ -10,6 +10,7 @@ import { DATE_FORMAT } from '@/constants/formats';
 import * as Clipboard from 'expo-clipboard';
 import CommonActionSheet from '@/components/CommonActionSheet';
 import { buildings } from "@/api/sampleData";
+import { getBuildingSelections } from "@/api/main/building";
 const _ = require('lodash');
 
 /**
@@ -285,12 +286,15 @@ export const ConfirmDeleteButton = (props: { disabled?: boolean, onConfirm?: () 
   );
 };
 
-export const handleLoadBuildingsSelections = (text?: string) => {
+export const handleLoadBuildingsSelections = async (text?: string) => {
   if (!text) return Promise.resolve([]) as any;
-  return Promise.resolve(buildings.map((building: any) => ({
+
+  const data: any = await getBuildingSelections({params: {Keyword: text}});
+
+  return data.Data.map((building: any) => ({
     name: building.Name,
     value: building.Id,
-  })))
+  }))
 }
 
 export const handleLoadBuildingIdsSelections = (text?: string) => {
@@ -319,3 +323,17 @@ export const handleLoadRevCodesSelections = (text?: string) => {
 
 export const isPresent = (value: string | number | null | undefined) => value === 0 || !!value && value !== ''
 export const isPresentFloat = (value: string | number | null | undefined) => value === 0.0 || value === 0 || !!value && value !== ''
+
+export const toHash = (items: any[], indexBy: string) => {
+  const result: {
+    [key: string]: any,
+  } = {};
+
+  if (!items) return result;
+
+  for (let item of items) {
+    result[String(item[indexBy])] = item;
+  }
+
+  return result;
+}

@@ -107,9 +107,9 @@ const GroupItem = (props: { item: any }) => {
     });
 
   const parentTypeId = useMemo(()=> {
-    if (item.TypeGroupId === 3 || item.TypeGroupId === 2) return item.TypeGroupId - 1;
+    if (item.TypeId === 3 || item.TypeId === 2) return item.TypeId - 1;
     return 0;
-  }, [item.TypeGroupId])
+  }, [item.TypeId])
 
   return (
     <Box className="rounded-xl border-[1.5px] p-2">
@@ -136,7 +136,7 @@ const GroupItem = (props: { item: any }) => {
         </HStack>
         <HStack className="gap-3 justify-between">
           <Text className=" text-text-extra text-sm">
-            {item.TypeGroupId !== 1 ? `Thuộc nhóm cha (${groupTypes[groupTypesMap[parentTypeId]]?.name})` : '--'}
+            {item.TypeId !== 1 ? `Thuộc nhóm cha (${groupTypes[groupTypesMap[parentTypeId]]?.name})` : '--'}
           </Text>
           <Text className="text-sm">{item.ParentName}</Text>
         </HStack>

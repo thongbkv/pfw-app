@@ -1,19 +1,21 @@
-// import { doGet } from "./base";
+import { doGet } from "./base";
 
-export const loadDistricts = async () => {
-  return Promise.resolve(districts);
-  // return doGet(`Location/SearchDistrict`);
+export const loadDistricts = async (searchText?: string | null | undefined) => {
+  return doGet(`Location/SearchDistrict`, {Keyword: searchText});
 };
 
-export const loadCities = async () => {
-  return Promise.resolve(cities);
-
-  // return doGet(`Location/SearchCity`);
+export const loadCities = async (searchText?: string | null | undefined) => {
+  return doGet(`Location/SearchCity`, {Keyword: searchText});
 };
 
-export const loadWards = async () => {
-  return Promise.resolve(wards);
-  // return doGet(`Location/SearchWard`);
+export const loadWards = async (searchText?: string | null | undefined) => {
+  // return Promise.resolve(wards);
+  return doGet(`Location/SearchWard`, {Keyword: searchText});
+};
+
+export const loadStreets = async (searchText?: string | null | undefined) => {
+  // return Promise.resolve(wards);
+  return doGet(`Location/SearchStreet`, {Keyword: searchText});
 };
 
 const districts = [

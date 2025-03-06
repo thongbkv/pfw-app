@@ -39,8 +39,10 @@ export default function GroupForm() {
 
   useEffect(() => {
     const params: any = {};
-    if (item.TypeGroupId && (item.TypeGroupId === 3 || item.TypeGroupId === 2)) {
-      params.TypeGroupId = item.TypeGroupId - 1;
+    if (item.TypeId && (item.TypeId === 3 || item.TypeId === 2)) {
+      params.TypeId = item.TypeId - 1;
+    } else {
+      params.TypeId = [1,2]
     }
     setOptionLoading(true);
     loadAllData({params: params, fetchHandler: getGroups, listKey: 'lstGroup'}).then((data: any[]) => {
@@ -54,7 +56,7 @@ export default function GroupForm() {
       setOptionLoading(false);
     })
     
-  }, [item.TypeGroupId])
+  }, [item.TypeId])
 
   const handleCancel = () => {
     router.back();
@@ -75,8 +77,8 @@ export default function GroupForm() {
   const onSubmit = () => {
     const extraData: any = {};
 
-    if (!item.TypeGroupId || mode === 'new') {
-      extraData['TypeGroupId'] = (groupsMap.current[item.ParentId].TypeGroupId || 0) + 1;
+    if (!item.TypeId || mode === 'new') {
+      extraData['TypeId'] = (groupsMap.current[item.ParentId].TypeId || 0) + 1;
     }
 
     handleSubmit({
@@ -100,8 +102,8 @@ export default function GroupForm() {
   const isNew = !isEditing;
   const canSubmit = ((isEditing && changed) || isNew) && isValid;
   const parentTypeId = useMemo(()=> {
-    if (item.TypeGroupId === 3 || item.TypeGroupId === 2) return item.TypeGroupId - 1;
-  }, [item.TypeGroupId])
+    if (item.TypeId === 3 || item.TypeId === 2) return item.TypeId - 1;
+  }, [item.TypeId])
 
   return (
     <FormContainer loading={loading || optionLoading}>
@@ -116,8 +118,8 @@ export default function GroupForm() {
               value={item.Name}
               onChange={(value) => handleChange("Name", value)}
             />
-            {item.TypeGroupId !== 1 && <FormSelect
-              label={item.TypeGroupId ? `Nhóm cha (${groupTypes[groupTypesMap[parentTypeId as number]]?.name})` : 'Nhóm cha'}
+            {item.TypeId !== 1 && <FormSelect
+              label={item.TypeId ? `Nhóm cha (${groupTypes[groupTypesMap[parentTypeId as number]]?.name})` : 'Nhóm cha'}
               isRequired
               selections={parentOptions}
               value={item.ParentId}

@@ -28,3 +28,21 @@ export const doDelete = async (api: string, id?: number) => {
 export const doUpload = async (api: string, data?: any) => {
   return mainApi.uploadFile(`${schemes}://${BASE_URL}/${api}`, data);
 };
+
+export const serializeParamsObject = (params?: {[key: string]: any}) => {
+  const serializedParams = new URLSearchParams();
+  if (params) {
+    Object.keys(params).forEach(key => {
+      const value = params[key];
+      if (Array.isArray(value)) {
+        value.forEach((item: any) => {
+          serializedParams.append(key, item);
+        })
+      } else if (value === 0 || value) {
+        serializedParams.append(key, value);
+      }
+    })
+  }
+
+  return serializedParams;
+}

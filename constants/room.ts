@@ -1,29 +1,43 @@
+import { toHash } from "@/utils";
+
 export const RoomStatus: any = {
   trong: {
     name: "Đang trống",
     color: "#EF6A85",
     id: "trong",
+    code: 1,
   },
   sapTrong: {
     name: "Sắp trống",
     id: "sapTrong",
     color: "#FF971A",
+    code: 4,
   },
   dangTrongSapTrong: {
     name: "Đang trống & Sắp trống",
     icon: "dot1",
+    code: 5,
   },
   dangO: {
     name: "Đang ở",
     id: "dangO",
     color: "#2AC6C5",
+    code: 3,
   },
   dangCoc: {
     name: "Đang cọc",
     id: "dangCoc",
     color: "#00597F",
+    code: 2,
   },
 };
+
+export const RoomStatusMap: any = {
+  1: 'trong',
+  2: 'dangCoc',
+  3: 'dangO',
+  4: 'sapTrong',
+}
 
 export const priceRange = [
   { name: "Tất cả khoảng giá", value: "all" },
@@ -36,22 +50,26 @@ export const priceRange = [
   { name: "Khoảng giá tuỳ chỉnh", value: "custom" },
 ];
 
+export const priceRangeMap = toHash(priceRange, 'value');
+
 export const areaOptions = [
-  { name: "Dưới 20m2", value: "0-20" },
+  { name: "Dưới 20m2", value: "-20" },
   { name: "20 - 25 m2", value: "20-25" },
   { name: "25 - 30 m2", value: "25-30" },
   { name: "30 - 35 m2", value: "30-35" },
   { name: "35 - 40 m2", value: "35-40" },
-  { name: "Trên 40m2", value: "0-20" },
+  { name: "Trên 40m2", value: "40-" },
 ];
 
 export const roomTypeOptions = [
-  { name: "Studio", value: "studio" },
-  { name: "Duplex", value: "duplex" },
-  { name: "1 phòng ngủ", value: "1-bed-room" },
-  { name: "2 phòng ngủ", value: "2-bed-room" },
-  { name: "3 phòng ngủ", value: "3-bed-room" },
+  { name: "Studio", value: "4" },
+  { name: "Duplex", value: "5" },
+  { name: "1 phòng ngủ", value: "1" },
+  { name: "2 phòng ngủ", value: "2" },
+  { name: "3 phòng ngủ", value: "3" },
 ];
+
+export const roomTypeOptionsMap = toHash(roomTypeOptions, 'value');
 
 export const levelOptions = [
   { name: "Tầng trệt", value: "0" },
@@ -65,38 +83,50 @@ export const levelOptions = [
   { name: "Tầng 8", value: "8" },
   { name: "Tầng 9", value: "9" },
   { name: "Tầng 10", value: "10" },
-  { name: "Trên tầng 10", value: ">10" },
+  { name: "Trên tầng 10", value: "11" },
 ];
+
+export const levelOptionsMap = toHash(levelOptions, 'value');
 
 export const huongNhinOption = [
-  { name: "Hướng nhìn phố", value: "huongNhinPho" },
-  { name: "Hướng nhìn sông", value: "huongNhinSong" },
-  { name: "Hướng nhìn hồ", value: "huongNhinHo" },
-  { name: "Hướng nhìn vườn", value: "huongNhinVuon" },
-  { name: "Hướng nhìn nội khu", value: "huongNhinNoiKhu" },
+  { name: "Hướng nhìn phố", value: "1" },
+  { name: "Hướng nhìn sông", value: "2" },
+  { name: "Hướng nhìn hồ", value: "3" },
+  { name: "Hướng nhìn vườn", value: "4" },
+  { name: "Hướng nhìn nội khu", value: "5" },
 ];
+
+export const huongNhinOptionMap = toHash(huongNhinOption, 'value');
+
 
 export const soPhongTamOptions = [
-  { name: "1 phòng", value: "motPhong" },
-  { name: "2 phòng", value: "haiPhong" },
+  { name: "1 phòng tắm", value: "1" },
+  { name: "2 phòng tắm", value: "2" },
 ];
+
+export const soPhongTamOptionsMap = toHash(soPhongTamOptions, 'value');
 
 export const soNguoiOToiDaOptions = [
-  { name: "1 người", value: "motNguoi" },
-  { name: "2 người", value: "haiNguoi" },
-  { name: "3 người", value: "baNguoi" },
-  { name: "4 người", value: "bonNguoi" },
+  { name: "1 người", value: "1" },
+  { name: "2 người", value: "2" },
+  { name: "3 người", value: "3" },
+  { name: "4 người", value: "4" },
 ];
 
+export const soNguoiOToiDaOptionsMap = toHash(soNguoiOToiDaOptions, 'value');
+
 export const chinhSachOptions = [
-  { name: "Nuôi thú cưng", value: "nuoiThuCung" },
-  { name: "Giờ giấc tự do", value: "gioGiacTuDo" },
+  { name: "Nuôi thú cưng", value: "1" },
+  { name: "Giờ giấc tự do", value: "2" },
   {
     name: "Thời gian thuê tối thiểu 3 tháng",
-    value: "thoiGianThueToiThieu3Thang",
+    value: "3",
   },
-  { name: "Chủ nhà không ở cùng", value: "chuNhaKhongOCung" },
+  { name: "Chủ nhà không ở cùng", value: "4" },
 ];
+
+export const chinhSachOptionsMap = toHash(chinhSachOptions, 'value');
+
 export const tienIchChungOptions = [
   { name: "Ô tô đỗ cửa", value: "oToDoCua" },
   { name: "Khóa cổng thông minh", value: "khoaCongThongMinh" },
@@ -123,10 +153,10 @@ export const tienNghiOptions = [
 ];
 
 export const roomOrderOptions = [
-  { name: "Ngày tác động mới nhất", value: "updated-at-desc" },
-  { name: "Ngày tác động cũ nhất", value: "updated-at-asc" },
-  { name: "Giá từ thấp tới cao", value: "price-at-asc" },
-  { name: "Giá từ cao tới thấp", value: "price-at-desc" },
-  { name: "Tầng từ thấp tới cao", value: "level-at-asc" },
-  { name: "Tầng từ cao tới thấp", value: "level-at-desc" },
+  { name: "Ngày tác động mới nhất", value: "1", },
+  { name: "Ngày tác động cũ nhất", value: "2" },
+  { name: "Giá từ thấp tới cao", value: "3" },
+  { name: "Giá từ cao tới thấp", value: "4"},
+  { name: "Tầng từ thấp tới cao", value: "5" },
+  { name: "Tầng từ cao tới thấp", value: "6" },
 ]

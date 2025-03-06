@@ -438,12 +438,18 @@ const BuildingAdvancedFilter = (props: {
   );
 };
 
-export const PriceFilter = () => {
+export const PriceFilter = (props: {
+  onChange?: (value?: {from: number, to: number, pricePreset: string} | null) => void,
+  value?: {from: number, to: number, pricePreset: string} | null
+}) => {
+  const { value, onChange } = props;
   const [data, setData] = useState<any>({
     pricePreset: "all",
-    from: 0,
-    to: 20000000,
   });
+
+  useEffect(() => {
+    setData({pricePreset: value?.pricePreset || 'all', to: value?.to, from: value?.from})
+  }, [value?.to, value?.from, value?.pricePreset])
 
   const handleRangeSliderChange = (from: number, to: number) => {
     setData({
@@ -451,6 +457,8 @@ export const PriceFilter = () => {
       from,
       to,
     });
+
+    onChange?.({from: from, to: to, pricePreset: 'custom'})
   };
 
   const handleChangePreset = (value: string) => {
@@ -459,14 +467,19 @@ export const PriceFilter = () => {
       pricePreset: value,
     };
     if (value === "all") {
-      newSearchParams.from = 0;
-      newSearchParams.to = 20000000;
+      newSearchParams.from = null;
+      newSearchParams.to = null;
     } else if (value === "custom") {
+      if (!newSearchParams.from) newSearchParams.from = 0;
+      if (!newSearchParams.to) newSearchParams.to = 20000000;
     } else {
       const [from, to] = value.split("-");
       newSearchParams.from = parseInt(from);
       newSearchParams.to = parseInt(to);
     }
+
+    onChange?.(newSearchParams.pricePreset === 'all' ? null : {from: newSearchParams.from, to: newSearchParams.to, pricePreset: newSearchParams.pricePreset})
+
     setData(newSearchParams);
   };
 
@@ -481,7 +494,7 @@ export const PriceFilter = () => {
         selections={priceRange}
         onChange={handleChangePreset}
       />
-      <HStack className="gap-3">
+      {data.pricePreset !== 'all' && <><HStack className="gap-3">
         <FormInput
           value={currencyFormat(data.from)}
           className="flex-1"
@@ -501,12 +514,12 @@ export const PriceFilter = () => {
         from={data.from}
         to={data.to}
         onChange={handleRangeSliderChange}
-      />
+      /></>}
     </VStack>
   );
 };
 
-const SliderRange = (props: {
+export const SliderRange = (props: {
   min?: number;
   max?: number;
   from: number;

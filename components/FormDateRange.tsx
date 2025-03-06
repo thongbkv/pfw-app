@@ -26,6 +26,7 @@ type FormInputProps = {
   errorMessage?: string;
   isInvalid?: boolean;
   bgColor?: string;
+  clearable?: boolean;
 };
 
 export default function FormDateRange(props: FormInputProps) {
@@ -44,6 +45,7 @@ export default function FormDateRange(props: FormInputProps) {
     activeContainerClassName,
     isInvalid,
     bgColor,
+    clearable,
   } = props;
   return (
     <FormControl
@@ -73,6 +75,7 @@ export default function FormDateRange(props: FormInputProps) {
             className={inputClassName}
             placeholder={placeholder}
             value={value}
+            clearable={clearable}
             bgColor={bgColor}
             onChange={onChange}
             isDisabled={isDisabled}

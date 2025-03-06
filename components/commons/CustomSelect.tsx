@@ -125,7 +125,7 @@ function Trigger({
         {loading ? <Spinner/> : loadError ?
           <Icon
             as={AlertCircleIcon}
-            className="text-typography-500 w-6 h-6"
+            className="text-error-0 w-6 h-6"
           />
           : dropdownIcon
         }

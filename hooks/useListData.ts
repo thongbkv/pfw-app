@@ -11,7 +11,7 @@ const useListData = (
   const [currentPage, setCurrentPage] = useState(1);
   const [metaData, setMetaData] = useState<any>({});
   const canLoadMore = useMemo(() => {
-    return metaData.TotalPage > currentPage
+    return metaData.PageSize * metaData.PageIndex < metaData.TotalRecords
   }, [metaData, currentPage])
   const [searchParams, setSearchParams] = useState()
 

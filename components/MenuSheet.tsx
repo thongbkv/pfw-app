@@ -2,6 +2,7 @@ import { TouchableOpacity } from "react-native";
 import CommonSheet from "./CommonSheet";
 import { HStack, SvgIcon, VStack, Text, ActionsheetItem } from "./ui";
 import { Colors } from "@/constants/Colors";
+import LoadingScreen from "./commons/LoadingScreen";
 
 export type MenuSheetProps = {
   isOpen?: boolean;
@@ -10,10 +11,11 @@ export type MenuSheetProps = {
   title?: string | React.ReactNode;
   onPress?: (item: any) => void;
   defaultIcon?: string;
+  loading?: boolean;
 }
 
 export default function MenuSheet(props: MenuSheetProps) {
-  const { items, title, onPress, defaultIcon, ...rest } = props;
+  const { items, title, onPress, defaultIcon, loading, ...rest } = props;
 
   const handlePress = (item: any) => {
     onPress?.(item);
@@ -22,6 +24,7 @@ export default function MenuSheet(props: MenuSheetProps) {
 
   return (
     <CommonSheet {...rest}>
+      <LoadingScreen show={loading} mode="dark"/>
       <VStack className="px-0 py-3 gap-4 w-full">
         <HStack className="px-8 justify-between items-center">
           { typeof title === 'string' &&

@@ -51,11 +51,13 @@ export type DropdownSelectProps = {
     icon?: string;
     iconColor?: string;
     value?: string;
+    description?: string;
   }[];
   loadSelections?: (text?: string) => Promise<{
     name: string;
     icon?: string;
     iconColor?: string;
+    description?: string;
     value?: string;
   }[]>;
   selected?: any;
@@ -195,7 +197,8 @@ export default function DropdownSelect(props: DropdownSelectProps) {
 
         currentItems = currentItems.filter((item) => {
           const name: string = item.name;
-          return name.toLowerCase().includes(currentText.toLowerCase());
+          const description = item.description;
+          return name.toLowerCase().includes(currentText.toLowerCase()) || description && description.toLowerCase().includes(currentText.toLowerCase());
         });
         setCurrentItems(currentItems);
       }

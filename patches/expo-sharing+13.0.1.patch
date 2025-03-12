@@ -1,0 +1,153 @@
+diff --git a/node_modules/expo-sharing/android/src/main/java/expo/modules/sharing/SharingModule.kt b/node_modules/expo-sharing/android/src/main/java/expo/modules/sharing/SharingModule.kt
+index 8ad453f..bc77ca9 100644
+--- a/node_modules/expo-sharing/android/src/main/java/expo/modules/sharing/SharingModule.kt
++++ b/node_modules/expo-sharing/android/src/main/java/expo/modules/sharing/SharingModule.kt
+@@ -57,6 +57,45 @@ class SharingModule : Module() {
+       }
+     }
+ 
++    // Hàm mới: gửi nhiều file
++    AsyncFunction("shareMultipleAsync") { uris: List<String>, params: SharingOptions, promise: Promise ->
++      if (pendingPromise != null) {
++        throw SharingInProgressException()
++      }
++      try {
++        // Chuyển danh sách URI thành danh sách File và lấy content URI
++        val filesToShare = uris.map { getLocalFileFoUrl(it) }
++        val contentUris = filesToShare.map { file ->
++          FileProvider.getUriForFile(
++            context,
++            context.applicationInfo.packageName + ".SharingFileProvider",
++            file
++          )
++        }
++        val mimeType = params.mimeType ?: "*/*" // Dùng mimeType từ params hoặc mặc định
++        val intent = Intent.createChooser(
++          createMultiSharingIntent(contentUris, mimeType),
++          params.dialogTitle
++        )
++        val resInfoList = context.packageManager.queryIntentActivities(
++          intent,
++          PackageManager.MATCH_DEFAULT_ONLY
++        )
++        resInfoList.forEach {
++          val packageName = it.activityInfo.packageName
++          contentUris.forEach { uri ->
++            context.grantUriPermission(packageName, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
++          }
++        }
++        pendingPromise = promise
++        appContext.throwingActivity.startActivityForResult(intent, REQUEST_CODE)
++      } catch (e: InvalidArgumentException) {
++        throw SharingInvalidArgsException(e.message, e)
++      } catch (e: Exception) {
++        throw SharingFailedException("Failed to share the files: ${e.message}", e)
++      }
++    }
++
+     OnActivityResult { _, (requestCode) ->
+       if (requestCode == REQUEST_CODE && pendingPromise != null) {
+         pendingPromise?.resolve(null)
+@@ -95,6 +134,14 @@ class SharingModule : Module() {
+       addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+     }
+ 
++  // Hàm mới: tạo Intent cho nhiều file
++  private fun createMultiSharingIntent(uris: List<Uri>, mimeType: String?) =
++    Intent(Intent.ACTION_SEND_MULTIPLE).apply {
++      putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
++      setTypeAndNormalize(mimeType)
++      addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
++    }
++
+   companion object {
+     private const val REQUEST_CODE = 8524
+   }
+diff --git a/node_modules/expo-sharing/build/Sharing.d.ts b/node_modules/expo-sharing/build/Sharing.d.ts
+index b2a3f88..1fbbbc6 100644
+--- a/node_modules/expo-sharing/build/Sharing.d.ts
++++ b/node_modules/expo-sharing/build/Sharing.d.ts
+@@ -28,4 +28,5 @@ export declare function isAvailableAsync(): Promise<boolean>;
+  * @param options A map of share options.
+  */
+ export declare function shareAsync(url: string, options?: SharingOptions): Promise<void>;
++export declare function shareMultipleAsync(urls: string[], options?: SharingOptions): Promise<void>;
+ //# sourceMappingURL=Sharing.d.ts.map
+\ No newline at end of file
+diff --git a/node_modules/expo-sharing/build/Sharing.js b/node_modules/expo-sharing/build/Sharing.js
+index ac46e16..b415669 100644
+--- a/node_modules/expo-sharing/build/Sharing.js
++++ b/node_modules/expo-sharing/build/Sharing.js
+@@ -26,4 +26,14 @@ export async function shareAsync(url, options = {}) {
+     }
+     return await Sharing.shareAsync(url, options);
+ }
++export async function shareMultipleAsync(urls, options = {}) {
++    if (!Sharing || !Sharing.shareMultipleAsync) {
++        throw new UnavailabilityError('Sharing', 'shareMultipleAsync');
++    }
++    if (!Array.isArray(urls) || urls.length === 0) {
++        throw new Error('URIs must be a non-empty array');
++    }
++
++    return await Sharing.shareMultipleAsync(urls, options);
++}
+ //# sourceMappingURL=Sharing.js.map
+diff --git a/node_modules/expo-sharing/ios/SharingModule.swift b/node_modules/expo-sharing/ios/SharingModule.swift
+index 36e25f3..c1c075a 100644
+--- a/node_modules/expo-sharing/ios/SharingModule.swift
++++ b/node_modules/expo-sharing/ios/SharingModule.swift
+@@ -47,6 +47,53 @@ public final class SharingModule: Module {
+ 
+       currentViewcontroller.present(activityController, animated: true)
+     }
++    .runOnQueue(.main)
++
++        // Hàm mới: gửi nhiều file
++    AsyncFunction("shareMultipleAsync") { (urls: [URL], options: SharingOptions, promise: Promise) in
++      // Kiểm tra quyền đọc cho tất cả URL
++      for url in urls {
++        let grantedPermissions = FileSystemUtilities.permissions(appContext, for: url)
++        guard grantedPermissions.contains(.read) else {
++          throw FilePermissionException()
++        }
++      }
++
++      // Tạo UIActivityViewController với danh sách URL
++      let activityController = UIActivityViewController(activityItems: urls, applicationActivities: nil)
++      activityController.title = options.dialogTitle
++
++      activityController.completionWithItemsHandler = { type, completed, _, _ in
++        // user shared an item
++        if type != nil && completed {
++          promise.resolve(nil)
++        }
++
++        // dismissed without action
++        if type == nil && !completed {
++          promise.resolve(nil)
++        }
++      }
++
++      guard let currentViewcontroller = appContext?.utilities?.currentViewController() else {
++        throw MissingCurrentViewControllerException()
++      }
++
++      // Xử lý iPad
++      if UIDevice.current.userInterfaceIdiom == .pad {
++        let viewFrame = currentViewcontroller.view.frame
++        activityController.popoverPresentationController?.sourceRect = CGRect(
++          x: viewFrame.midX,
++          y: viewFrame.maxY,
++          width: 0,
++          height: 0
++        )
++        activityController.popoverPresentationController?.sourceView = currentViewcontroller.view
++        activityController.modalPresentationStyle = .pageSheet
++      }
++
++      currentViewcontroller.present(activityController, animated: true)
++    }
+     .runOnQueue(.main)
+   }
+ }

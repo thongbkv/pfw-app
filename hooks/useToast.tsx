@@ -8,18 +8,19 @@ export default function() {
   const [toastId, setToastId] = useState("0");
   const insets = useSafeAreaInsets();
 
-  const show = ({message, action}: {message: string, action?: "muted" | "error" | "warning" | "success" | "info" | undefined}) => {
+  const show = ({message, action, onCloseComplete}: {onCloseComplete?: () => void, message: string, action?: "muted" | "error" | "warning" | "success" | "info" | undefined}) => {
     if (!toast.isActive(toastId)) {
-      showNewToast({message, action});
+      showNewToast({message, action, onCloseComplete});
     }
   };
-  const showNewToast = ({message, action}: {message: string, action?: "muted" | "error" | "warning" | "success" | "info" | undefined}) => {
+  const showNewToast = ({message, action, onCloseComplete}: {onCloseComplete?: () => void; message: string, action?: "muted" | "error" | "warning" | "success" | "info" | undefined}) => {
     const newId = Math.random().toString();
     setToastId(newId);
     toast.show({
       id: newId,
       placement: "top",
       duration: 3000,
+      onCloseComplete: onCloseComplete,
       render: ({ id }) => {
         const uniqueToastId = "toast-" + id;
         return (

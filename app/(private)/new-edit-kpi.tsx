@@ -73,10 +73,13 @@ export default function NewKpi() {
     handleSubmit({
       mode,
       onDone: () => {
-        if (mode === "edit") {
-        } else {
-          router.back();
-        }
+        showToast({
+          message: 'Thành công!',
+          onCloseComplete: () => {
+            router.back();
+          },
+          action: 'success'
+        })
         markOutdated("kpis-list");
       },
       onError: (error) => {

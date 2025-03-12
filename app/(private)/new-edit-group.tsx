@@ -85,10 +85,13 @@ export default function GroupForm() {
       extraData,
       mode,
       onDone: () => {
-        if (mode === "edit") {
-        } else {
-          router.back();
-        }
+        showToast({
+          message: 'Thành công!',
+          onCloseComplete: () => {
+            router.back();
+          },
+          action: 'success'
+        })
         markOutdated("groups-list");
       },
       onError: (error) => {

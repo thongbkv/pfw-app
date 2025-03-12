@@ -193,6 +193,21 @@ export const buildListFilterNames = (paramsData: any) => {
           field: ["WardId", "StreetId"],
         });
       }
+    } else if (["CommonAmenity", "Furniture", "Convenience"].includes(field)) {
+      const commonAmenityFields = Object.keys(paramsData).filter((f) => f.match(`${field}_`))
+
+      commonAmenityFields.forEach((sfield) => {
+        const id = sfield.split('_')[1];
+        if (paramsData[`${field}_${id}`]) {
+          result.push({
+            listField: `${field}_${id}`,
+
+            label: paramsData[`${field}_${id}`],
+            field: field,
+            value: id,
+          });
+        }
+      });
     } else {
       if (!paramsData[field]) return;
 

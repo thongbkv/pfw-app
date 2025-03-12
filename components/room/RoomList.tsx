@@ -58,7 +58,6 @@ export default function (props: any) {
     reload,
   } = useListData(getRooms, "Apartments");
   const { outdatedData, markUpdated } = useDataSync();
-  const ref = useRef<any>({});
 
   useEffect(() => {
     load({});
@@ -83,7 +82,6 @@ export default function (props: any) {
       [field]: value,
     };
 
-    newItem[`${field}NAME`] = name;
     load({ params: serializeSearchParams(newItem) });
     setSearchParams(newItem);
   };
@@ -345,15 +343,17 @@ const Item = (props: any) => {
     [item.MediaJson]
   );
 
+  const navigateToDetail = () => router.navigate({pathname: "/detail-room", params: {id: item.Id}});
+
   return (
     <Box className="rounded-xl border-[1.5px] p-2">
       <VStack className="gap-3">
         <HStack className="items-center gap-3">
           <TouchableOpacity
             className="w-1/4"
-            onPress={() => router.navigate({pathname: "/detail-room", params: {id: item.Id}})}
+            onPress={navigateToDetail}
           >
-            <VStack className=" bg-[#F8F5F1] gap-1 rouned p-2 justify-center items-center">
+            <VStack className=" bg-[#F8F5F1] gap-1 rounded p-2 justify-center items-center">
               <Text className="text-primary text-xl font-semibold">
                 {item.Name}
               </Text>
@@ -361,7 +361,7 @@ const Item = (props: any) => {
             </VStack>
           </TouchableOpacity>
           <VStack className="flex-1 gap-1">
-            <TouchableOpacity onPress={() => router.navigate("/detail-room")}>
+            <TouchableOpacity onPress={navigateToDetail}>
               <Text className="text-sm font-medium text-primary">
                 {item.BuildingName}
               </Text>
@@ -375,7 +375,7 @@ const Item = (props: any) => {
         <HStack className="gap-2">
           <TouchableOpacity
             className="w-1/4"
-            onPress={() => router.navigate("/detail-room")}
+            onPress={navigateToDetail}
           >
             <VStack className="gap-2">
               <Box className="w-full aspect-square">
@@ -431,11 +431,11 @@ const Item = (props: any) => {
               <Text className="w-1/3 text-text-extra text-sm">Giá</Text>
               <Text className="flex-1">
                 <Text className="text-sm">
-                  {currencyFormat(item.PromotionPrice)}
+                  {currencyFormat(item.Promotion?.PromotionPrice || item.Price)}
                 </Text>{" "}
-                <Text className="text-sm ml-2 decoration-error-0 line-through">
+                {!!item.Promotion?.PromotionPrice && <Text className="text-sm ml-2 decoration-error-0 line-through">
                   {currencyFormat(item.Price)}
-                </Text>
+                </Text>}
               </Text>
             </HStack>
             {!props.customerView && (

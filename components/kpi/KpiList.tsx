@@ -11,7 +11,7 @@ import {
   VStack,
 } from "../ui";
 import {  staffs } from "@/api/sampleData";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import FormSelect from "../FormSelect";
 import FormSearchableSelect from "../FormSearchableSelect";
 import { Colors } from "@/constants/Colors";
@@ -31,9 +31,14 @@ import { useDataSync } from "@/hooks/useDataSync";
 import { numberFormat } from "@/utils";
 import { loadAllData } from "@/hooks/utils";
 import { getGroups } from "@/api/main/group";
+import dayjs from "dayjs";
 
 export default function (props: any) {
-  const [searchParams, setSearchParams] = useState<any>({});
+  const currentTime = useMemo(() => dayjs(), []);
+  const [searchParams, setSearchParams] = useState<any>({
+    year: currentTime.year(),
+    month: currentTime.month()
+  });
   const router = useRouter();
   const {
     data,
@@ -131,7 +136,7 @@ export default function (props: any) {
                   clearable
                   value={searchParams.month}
                   placeholder="Chọn tháng"
-                  onChange={(selected) => handleSearchChange('moth', selected?.value)}
+                  onChange={(selected) => handleSearchChange('month', selected?.value)}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />

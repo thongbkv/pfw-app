@@ -12,6 +12,7 @@ import CommonActionSheet from '@/components/CommonActionSheet';
 import { buildings } from "@/api/sampleData";
 import { getBuildingSelections } from "@/api/main/building";
 const _ = require('lodash');
+import { v4 as uuidv4 } from 'uuid';
 
 /**
  * Get height from onLayout callback
@@ -294,6 +295,7 @@ export const handleLoadBuildingsSelections = async (text?: string) => {
   return data.Data.map((building: any) => ({
     name: building.Name,
     value: building.Id,
+    description: building.Address,
   }))
 }
 
@@ -336,4 +338,8 @@ export const toHash = (items: any[], indexBy: string) => {
   }
 
   return result;
+}
+
+export function generateRandomId(): string {
+  return uuidv4();
 }

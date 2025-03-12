@@ -1,9 +1,8 @@
-
 import {
   VStack,
   // Image
 } from "../ui";
-import {  users } from "@/api/sampleData";
+import { users } from "@/api/sampleData";
 import { useEffect, useState } from "react";
 import FormSelect from "../FormSelect";
 import FormSearchableSelect from "../FormSearchableSelect";
@@ -39,6 +38,9 @@ import {
   handleLoadBuildingsSelections,
   isPresent,
 } from "@/utils";
+import { getProperties } from "@/api/main/room";
+import useToast from "@/hooks/useToast";
+import { useProperties } from "@/hooks/useProperties";
 
 export const RoomAdvancedFilter = (props: {
   isOpen: boolean;
@@ -61,9 +63,44 @@ export const RoomAdvancedFilter = (props: {
     idToWard,
     loading: addressLoading,
   } = useAddress();
+  const { show: showToast } = useToast();
   const [searchParams, setSearchParams] = useState<any>(givenSearchParams);
   const [searchParamTags, setSearchParamTags] =
     useState<any>(givenSearchParamTags);
+  const [commonAmenityOptions, setCommonAmenityOptions] = useState<any>([]);
+  const [furnitureOptions, setFurnitureOptions] = useState<any>([]);
+  const [convenienceOptions, setConvenienceOptions] = useState<any>([]);
+  const { group: groupedProperties, map: idToProperty } = useProperties();
+
+  useEffect(() => {
+    setCommonAmenityOptions(
+      (groupedProperties[2] || []).map((item: any) => {
+        const option = {
+          name: item.Name,
+          value: item.Id,
+        };
+        return option;
+      })
+    );
+    setFurnitureOptions(
+      (groupedProperties[4] || []).map((item: any) => {
+        const option = {
+          name: item.Name,
+          value: item.Id,
+        };
+        return option;
+      })
+    );
+    setConvenienceOptions(
+      (groupedProperties[5] || []).map((item: any) => {
+        const option = {
+          name: item.Name,
+          value: item.Id,
+        };
+        return option;
+      })
+    );
+  }, [groupedProperties]);
 
   useEffect(() => {
     setSearchParamTags(givenSearchParamTags);
@@ -92,7 +129,6 @@ export const RoomAdvancedFilter = (props: {
       [field]: value,
     };
 
-    newItem[`${field}NAME`] = name;
     setSearchParams(newItem);
   };
 
@@ -518,21 +554,66 @@ export const RoomAdvancedFilter = (props: {
           containerItemStyle={{ marginTop: 12 }}
           label="Tiện ích chung"
           maxShow={4}
-          selections={tienIchChungOptions}
+          selections={commonAmenityOptions}
+          value={searchParams.CommonAmenity}
+          onChange={(value) => {
+            commonAmenityOptions.forEach((item: any) => {
+              delete searchParamTags[`CommonAmenity_${item.value}`];
+            });
+            value.forEach((item) => {
+              searchParamTags[`CommonAmenity_${item}`] =
+                idToProperty[item.toString()].Name;
+            });
+            handleSearchTagChange(
+              `CommonAmenity_${value[0]}`,
+              idToProperty[value[0]]?.Name
+            );
+            handleSearchChange("CommonAmenity", value);
+          }}
         />
         <FormCheckbox
           uninline
           containerItemStyle={{ marginTop: 12 }}
           maxShow={4}
           label="Nội thất"
-          selections={noiThatOptions}
+          selections={furnitureOptions}
+          value={searchParams.Furniture}
+          onChange={(value) => {
+            furnitureOptions.forEach((item: any) => {
+              delete searchParamTags[`Furniture_${item.value}`];
+            });
+            value.forEach((item) => {
+              searchParamTags[`Furniture_${item}`] =
+                idToProperty[item.toString()].Name;
+            });
+            handleSearchTagChange(
+              `Furniture_${value[0]}`,
+              idToProperty[value[0]]?.Name
+            );
+            handleSearchChange("Furniture", value);
+          }}
         />
         <FormCheckbox
           uninline
           containerItemStyle={{ marginTop: 12 }}
           maxShow={4}
           label="Tiện nghi"
-          selections={tienNghiOptions}
+          selections={convenienceOptions}
+          value={searchParams.Convenience}
+          onChange={(value) => {
+            convenienceOptions.forEach((item: any) => {
+              delete searchParamTags[`Convenience_${item.value}`];
+            });
+            value.forEach((item) => {
+              searchParamTags[`Convenience_${item}`] =
+                idToProperty[item.toString()].Name;
+            });
+            handleSearchTagChange(
+              `Convenience_${value[0]}`,
+              idToProperty[value[0]]?.Name
+            );
+            handleSearchChange("Convenience", value);
+          }}
         />
       </VStack>
     </AdvancedFilter>

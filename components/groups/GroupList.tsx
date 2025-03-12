@@ -85,7 +85,7 @@ export default function (props: any) {
                   </Text>{" "}
                   nhóm{" "}
                   <Text className="text-secondary  text-xl font-semibold">
-                    {metaData.TotalOfffice || 0}
+                    {metaData.TotalOffice || 0}
                   </Text>{" "}
                   văn phòng
                 </Text>

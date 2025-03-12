@@ -7,7 +7,7 @@ import DropdownSelect, {
   DropdownSelectTriggerProps,
 } from "@/components/commons/DropdownSelect";
 import { twMerge } from "tailwind-merge";
-import { HStack, Text } from "@/components/ui";
+import { HStack, Text, VStack } from "@/components/ui";
 
 export type SearchableSelectProps = Omit<
   DropdownSelectProps,
@@ -169,6 +169,7 @@ const Item = (props: {
   textClassName?: string;
   item: {
     name: string;
+    description?: string;
     value: string;
     extras: { text: string; color: string }[];
   };
@@ -178,27 +179,50 @@ const Item = (props: {
   const [textParts, setTextParts] = useState([
     { text: item.name, isMatch: false },
   ]);
+  const [descriptionParts, setDescriptionParts] = useState(item.description ? [
+    { text: item.description, isMatch: false },
+  ] : []);
 
   useEffect(() => {
     setTextParts(analystText(item.name, currentText));
+    if (item.description) {
+      setDescriptionParts(analystText(item.description, currentText));
+    }
   }, [item, currentText]);
 
   return (
-    <Text className="flex-wrap">
-      {textParts.map((part, index) => (
+    <VStack className="gap-1">
+      <Text className="flex-wrap">
+        {textParts.map((part, index) => (
+          <Text
+            key={index}
+            className={textClassName}
+            style={
+              part.isMatch
+                ? { color: Colors.default.secondary, fontWeight: 500 }
+                : {}
+            }
+          >
+            {part.text}
+          </Text>
+        ))}
+      </Text>
+      {!!descriptionParts.length && <Text className="flex-wrap">
+      {descriptionParts.map((part, index) => (
         <Text
           key={index}
           className={textClassName}
           style={
             part.isMatch
               ? { color: Colors.default.secondary, fontWeight: 500 }
-              : {}
+              : {color: Colors.default.textExtra}
           }
         >
           {part.text}
         </Text>
       ))}
-    </Text>
+    </Text>}
+    </VStack>
   );
 };
 

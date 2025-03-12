@@ -498,4 +498,67 @@ const icons: {
   direction: {
     default: require('./icons/direction.svg').default,
   },
+  nhaMoiXay: {
+    default: require('./icons/nha-moi-xay.svg').default,
+  },
+  khongGianXanh: {
+    default: require('./icons/khong-gian-xanh.svg').default,
+  },
+  khuDeXeRong: {
+    default: require('./icons/khu-de-xe-rong.svg').default,
+  },
+  khuDanCuCaoCap: {
+    default: require('./icons/khu-dan-cu-cao-cap-yen-tinh.svg').default,
+  },
+  noiThatHienDai: {
+    default: require('./icons/noi-that-hien-dai.svg').default,
+  },
+  viTriTrungTamQuan: {
+    default: require('./icons/vi-tri-trung-tam-quan.svg').default,
+  },
+  host: {
+    default: require('./icons/host.svg').default,
+  },
+  time: {
+    default: require('./icons/time.svg').default,
+  },
+  motor: {
+    default: require('./icons/motor.svg').default,
+  },
+  pet: {
+    default: require('./icons/pet.svg').default,
+  },
+  payment: {
+    default: require('./icons/payment.svg').default,
+  },
+  deposit: {
+    default: require('./icons/deposit.svg').default,
+  },
+  minRent: {
+    default: require('./icons/min-rent.svg').default,
+  },
+  electric: {
+    default: require('./icons/electric.svg').default,
+  },
+  water: {
+    default: require('./icons/water.svg').default,
+  },
+  parking: {
+    default: require('./icons/parking.svg').default,
+  },
+  internet: {
+    default: require('./icons/internet.svg').default,
+  },
+  clean: {
+    default: require('./icons/clean.svg').default,
+  },
+  washing: {
+    default: require('./icons/washing.svg').default,
+  },
+  other: {
+    default: require('./icons/other.svg').default,
+  },
+  newReminder: {
+    default: require('./icons/new-reminder.svg').default,
+  },
 }

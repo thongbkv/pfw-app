@@ -127,6 +127,15 @@ export const chinhSachOptions = [
 
 export const chinhSachOptionsMap = toHash(chinhSachOptions, 'value');
 
+export const specialOptionsMap: any = {
+  "1": {name: "Nhà mới xây", icon: 'nhaMoiXay'},
+  "2": {name: "Nội thất hiện đại", icon: "noiThatHienDai"},
+  "3": {name: "Khu để xe rộng", icon: "khuDeXeRong"},
+  "4": {name: "Khu dân cư cao cấp yên tĩnh", icon: "khuDanCuCaoCap"},
+  "5": {name: "Vị trí trung tâm quận", icon: "viTriTrungTamQuan"},
+  "6": {name: "Không gian xanh", icon: "khongGianXanh"},
+}
+
 export const tienIchChungOptions = [
   { name: "Ô tô đỗ cửa", value: "oToDoCua" },
   { name: "Khóa cổng thông minh", value: "khoaCongThongMinh" },

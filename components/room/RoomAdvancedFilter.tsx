@@ -304,6 +304,7 @@ export const RoomAdvancedFilter = (props: {
             label="ID phòng"
             placeholder="Tìm theo số ID"
             bgColor="white"
+            clearable
             value={searchParams.Keyword}
             onChange={(value) => {
               handleSearchTagChange(
@@ -533,7 +534,7 @@ export const RoomAdvancedFilter = (props: {
           containerItemStyle={{ marginTop: 12 }}
           label="Chính sách"
           selections={chinhSachOptions}
-          value={searchParams.OccupancyMax}
+          value={searchParams.Policy}
           onChange={(value) => {
             chinhSachOptions.forEach((item) => {
               delete searchParamTags[`Policy_${item.value}`];

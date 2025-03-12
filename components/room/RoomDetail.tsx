@@ -1,4 +1,4 @@
-import { SectionList, TouchableOpacity, View } from "react-native";
+import { ScrollView, SectionList, TouchableOpacity, View } from "react-native";
 import SafeContainer from "../commons/SafeContainer";
 import ContentContainer from "../ContentContainer";
 import Container from "../commons/Container";
@@ -15,6 +15,12 @@ import {
   Image,
   VStack,
   Center,
+  Checkbox,
+  CheckboxIndicator,
+  CheckboxIcon,
+  CheckboxLabel,
+  CheckIcon,
+  CheckboxGroup,
 } from "../ui";
 import { Colors } from "@/constants/Colors";
 import { useEffect, useMemo, useState } from "react";
@@ -24,7 +30,14 @@ import MenuSheet from "../MenuSheet";
 import Carousel from "../gallery/Carousel";
 import { mediaData, mediaData2 } from "@/api/sampleData";
 import UserNavigate from "../commons/UserNavigate";
-import { copyToClipboard, currencyFormat, formatDate, numberFormat, openLink } from "@/utils";
+import {
+  copyToClipboard,
+  currencyFormat,
+  formatDate,
+  numberFormat,
+  openLink,
+  share,
+} from "@/utils";
 import { getRoom } from "@/api/main/room";
 import useToast from "@/hooks/useToast";
 import { Image as ExpoImage } from "expo-image";
@@ -32,17 +45,23 @@ import { specialOptionsMap } from "@/constants/room";
 import { useProperties } from "@/hooks/useProperties";
 import { saveImages } from "../gallery";
 import { shareMediaList } from "@/utils/share";
+import CommonActionSheet from "../CommonActionSheet";
+import FormCheckbox from "../FormCheckbox";
+import CommonSheet from "../CommonSheet";
+import LoadingScreen from "../commons/LoadingScreen";
 
 const Gallery = (props: {
   data: {
     type: "video" | "image";
     uri: string;
   }[];
-  building: any; room: any
+  building: any;
+  room: any;
+  promotion: any;
 }) => {
   const [openCarousel, setOpenCarousel] = useState<number | null>();
   const [openShareMenu, setOpenShareMenu] = useState<any>();
-  const { data, building, room } = props;
+  const { data, building, room, promotion } = props;
   const processedMediaData = processMediaData(data);
 
   return (
@@ -67,31 +86,36 @@ const Gallery = (props: {
               className="w-1/3 aspect-square"
               onPress={() => setOpenCarousel(index + 1)}
             >
-              <Image
-                className="w-full h-full"
-                alt="image"
-                source={image.uri}
-              />
-              {index === 2 && processedMediaData.length > 4 && <Center
-                className="absolute transform w-full h-full"
-                style={{ backgroundColor: "rgba(0, 0, 0, 0.3)" }}
-              >
-                <Text className="text-base text-white">
-                  +{processedMediaData.length - 4}
-                </Text>
-              </Center>}
+              <Image className="w-full h-full" alt="image" source={image.uri} />
+              {index === 2 && processedMediaData.length > 4 && (
+                <Center
+                  className="absolute transform w-full h-full"
+                  style={{ backgroundColor: "rgba(0, 0, 0, 0.3)" }}
+                >
+                  <Text className="text-base text-white">
+                    +{processedMediaData.length - 4}
+                  </Text>
+                </Center>
+              )}
             </TouchableOpacity>
           ))}
       </HStack>
       <Carousel
-        open={(typeof openCarousel === 'number')}
+        open={typeof openCarousel === "number"}
         rightActionIcon={"share"}
         onRightActionPress={(image) => setOpenShareMenu(image)}
         onClose={() => setOpenCarousel(null)}
         data={mediaData2}
         activeMediaIndex={openCarousel}
       />
-      <ShareMenu isOpen={!!openShareMenu} medias={data} building={building} room={room} onClose={() => setOpenShareMenu(false)} />
+      <ShareMenu
+        isOpen={!!openShareMenu}
+        medias={data}
+        building={building}
+        room={room}
+        promotion={promotion}
+        onClose={() => setOpenShareMenu(false)}
+      />
     </VStack>
   );
 };
@@ -109,87 +133,102 @@ export default function () {
   const params: any = useLocalSearchParams();
   const [showMore, setShowMore] = useState(false);
   const [openShare, setOpenShare] = useState(false);
-  const router = useRouter()
+  const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<any>({});
-  const { show: showToast} = useToast();
+  const { show: showToast } = useToast();
   const apartment = data.Apartment || {};
   const promotion = data.Promotion || {};
   const building = data.Building || {};
   const { map: propertiesMap } = useProperties();
 
   useEffect(() => {
-    setLoading(true)
-    getRoom(params.id).then((res: any) => {
-      setData(res.Data)
-    }).catch(err => {
-      showToast({message: err.message})
-    }).finally(() => setLoading(false));
-  }, [params.id])
+    setLoading(true);
+    getRoom(params.id)
+      .then((res: any) => {
+        setData(res.Data);
+      })
+      .catch((err) => {
+        showToast({ message: err.message });
+      })
+      .finally(() => setLoading(false));
+  }, [params.id]);
 
   const medias = useMemo(() => {
-    return JSON.parse(apartment.MediaJson || "[]")
-  }, [apartment.MediaJson])
+    return JSON.parse(apartment.MediaJson || "[]");
+  }, [apartment.MediaJson]);
 
   const furnitureMap = useMemo(() => {
-    const result:any = {};
+    const result: any = {};
     apartment.Furnitures?.forEach((furniture: any) => {
       result[furniture.Id] = furniture;
     });
 
     return result;
-  }, [apartment.Furnitures])
+  }, [apartment.Furnitures]);
 
   const convenienceMap = useMemo(() => {
-    const result:any = {};
+    const result: any = {};
     apartment.Conveniences?.forEach((item: any) => {
       result[item.Id] = item;
     });
 
     return result;
-  }, [apartment.Conveniences])
+  }, [apartment.Conveniences]);
 
   const commissions: any[] = useMemo(() => {
-    return Object.values(building.CommissionPolicyModel || {}).filter(Boolean)
-  }, [building.CommissionPolicyModel])
+    return Object.values(building.CommissionPolicyModel || {}).filter(Boolean);
+  }, [building.CommissionPolicyModel]);
 
   return (
     <SafeContainer loading={loading} className="bg-white">
       <ContentContainer className="pt-0 bg-white" stickyHeaderIndices={[1]}>
-      <View className="mb-2"><Gallery building={building} room={apartment} data={medias} /></View>
-      <Container className="flex-1 py-4 bg-white" style={{
-        boxShadow: "0px 2px 4px 0px rgba(0, 0, 0, 0.03)"
-
-      }}>
-        <HStack className="justify-between">
-          <Text className="text-primary-0 font-semibold text-lg">
-            {apartment.FullName}
-          </Text>
-          <TouchableOpacity onPress={() => setOpenShare(true)}>
-            <SvgIcon name="share" color={Colors.default.primary} />
-          </TouchableOpacity>
-        </HStack>
+        <View className="mb-2">
+          <Gallery
+            promotion={promotion}
+            building={building}
+            room={apartment}
+            data={medias}
+          />
+        </View>
+        <Container
+          className="flex-1 py-4 bg-white"
+          style={{
+            boxShadow: "0px 2px 4px 0px rgba(0, 0, 0, 0.03)",
+          }}
+        >
+          <HStack className="justify-between">
+            <Text className="text-primary-0 font-semibold text-lg">
+              {apartment.FullName}
+            </Text>
+            <TouchableOpacity onPress={() => setOpenShare(true)}>
+              <SvgIcon name="share" color={Colors.default.primary} />
+            </TouchableOpacity>
+          </HStack>
         </Container>
         <Container className="flex-1 mt-2">
           <VStack className="gap-6">
             <View className="p-2 bg-white border-[1.5px] rounded-xl w-full">
               <VStack className="gap-4 w-full">
                 <HStack className="flex-1 justify-center gap-2">
-                  <TouchableOpacity className="w-1/4" onPress={() => router.navigate('/more/building-map')}>
-                  <VStack className="gap-2 rounded justify-center w-full h-full items-center bg-[#F8F5F1]">
-                    <SvgIcon name="building" />
-                    <Text className="text-xs">ID: {building.Id}</Text>
-                  </VStack>
+                  <TouchableOpacity
+                    className="w-1/4"
+                    onPress={() => router.navigate("/more/building-map")}
+                  >
+                    <VStack className="gap-2 rounded justify-center w-full h-full items-center bg-[#F8F5F1]">
+                      <SvgIcon name="building" />
+                      <Text className="text-xs">ID: {building.Id}</Text>
+                    </VStack>
                   </TouchableOpacity>
                   <VStack className="flex-1 gap-2">
-                    <TouchableOpacity onPress={() => router.navigate('/more/building-map')}>
+                    <TouchableOpacity
+                      onPress={() => router.navigate("/more/building-map")}
+                    >
                       <Text className="text-sm font-medium text-primary-0">
                         {building.Name}
                       </Text>
                     </TouchableOpacity>
-                    <Text className="text-sm">
-                      {building.Address}
-                    </Text>
+                    <Text className="text-sm">{building.Address}</Text>
                     <HStack className="justify-between">
                       <TouchableOpacity onPress={() => openLink(building.Url)}>
                         <HStack className="items-center gap-1">
@@ -202,7 +241,14 @@ export default function () {
                           </Text>
                         </HStack>
                       </TouchableOpacity>
-                      <TouchableOpacity onPress={() => router.navigate({pathname: '/more/building-map', params: {id: apartment.BuildingId}})}>
+                      <TouchableOpacity
+                        onPress={() =>
+                          router.navigate({
+                            pathname: "/more/building-map",
+                            params: { id: apartment.BuildingId },
+                          })
+                        }
+                      >
                         <HStack className="items-center gap-1">
                           <SvgIcon name="map" color={Colors.default.primary} />
                           <Text className="text-primary text-sm font-medium underline">
@@ -219,78 +265,157 @@ export default function () {
                     <Text className="text-sm w-1/3 text-text-extra">
                       Giá gốc
                     </Text>
-                    <Text className="flex-1 text-sm">{currencyFormat(apartment.Price)}</Text>
+                    <Text
+                      style={{
+                        textDecorationLine:
+                          promotion.CashbackBonus || promotion.PromotionPrice
+                            ? "line-through"
+                            : "none",
+                      }}
+                      className="flex-1 text-sm"
+                    >
+                      {currencyFormat(apartment.Price)}
+                    </Text>
                   </HStack>
                   <VStack className="gap-1">
                     <HStack className="gap-3 items-center justify-between">
                       <Text className="text-sm w-1/3 text-text-extra">
                         Giá ưu đãi
                       </Text>
-                      <Text className="flex-1 text-sm">{currencyFormat(promotion.PromotionPrice)}</Text>
-                    </HStack>
-                    {!!promotion.StartDate && !!promotion.EndDate && <HStack className="gap-3 items-center justify-between">
-                      <Text className="text-sm w-1/3 text-[#EF6A85]">*</Text>
-                      <Text className="flex-1 text-sm text-[#EF6A85]">
-                        Áp dụng từ {formatDate(promotion.StartDate)} tới {formatDate(promotion.EndDate)}
+                      <Text
+                        style={{
+                          textDecorationLine: promotion.CashbackBonus
+                            ? "line-through"
+                            : "none",
+                        }}
+                        className="flex-1 text-sm"
+                      >
+                        {currencyFormat(promotion.PromotionPrice)}
                       </Text>
-                    </HStack>}
+                    </HStack>
+                    {!!promotion.StartDate && !!promotion.EndDate && (
+                      <HStack className="gap-3 items-center justify-between">
+                        <Text className="text-sm w-1/3 text-[#EF6A85]">*</Text>
+                        <Text className="flex-1 text-sm text-[#EF6A85]">
+                          Áp dụng từ {formatDate(promotion.StartDate)} tới{" "}
+                          {formatDate(promotion.EndDate)}
+                        </Text>
+                      </HStack>
+                    )}
                   </VStack>
-                  {showMore && (
-                    <>
-                      <VStack className="gap-1">
-                        <VStack>
+                  <VStack className="gap-1">
+                    <HStack className="gap-3 items-center justify-between">
+                      <Text className="text-sm w-1/3 text-text-extra">
+                        Hoàn tiền mặt
+                      </Text>
+                      <Text className="flex-1 text-sm">
+                        {currencyFormat(promotion.CashbackBonus)}
+                      </Text>
+                    </HStack>
+                    {!!promotion.CashbackStartDate &&
+                      !!promotion.CashbackEndDate && (
                         <HStack className="gap-3 items-center justify-between">
-                          <Text className="text-sm w-1/3 text-text-extra">
-                            Hoa hồng
-                          </Text>
-                          {!!commissions[0] && <Text className="flex-1 text-sm">{currencyFormat(commissions[0].Amount)} <Text className="text-sm text-[#356DF1]">~ {commissions[0].Percent}%</Text></Text>}
-                        </HStack>
-                        {!!commissions[0] && <HStack className="gap-3 items-center justify-between">
                           <Text className="text-sm w-1/3 text-[#EF6A85]">
                             *
                           </Text>
                           <Text className="flex-1 text-sm text-[#EF6A85]">
-                            ({commissions[0].Name})
+                            Áp dụng từ {formatDate(promotion.CashbackStartDate)}{" "}
+                            tới {formatDate(promotion.CashbackEndDate)}
                           </Text>
-                        </HStack>}
-                        </VStack>
-                        {commissions.filter((com,index) => index > 0).map((com, index) => <VStack key={index}>
+                        </HStack>
+                      )}
+                  </VStack>
+                  {!!promotion.CashbackBonus && (
+                    <HStack className="gap-3 items-center justify-between">
+                      <Text className="text-sm w-1/3 text-text-extra">
+                        Chỉ còn
+                      </Text>
+                      <Text className="flex-1 text-sm">
+                        {currencyFormat(apartment.Price)}
+                      </Text>
+                    </HStack>
+                  )}
+                  {showMore && (
+                    <>
+                      <VStack className="gap-1">
+                        <VStack>
                           <HStack className="gap-3 items-center justify-between">
                             <Text className="text-sm w-1/3 text-text-extra">
+                              Hoa hồng
                             </Text>
-                            <Text className="flex-1 text-sm">{currencyFormat(com.Amount)} <Text className="text-sm text-[#356DF1]">~ {com.Percent}%</Text></Text>
+                            {!!commissions[0] && (
+                              <Text className="flex-1 text-sm">
+                                {currencyFormat(commissions[0].Amount)}{" "}
+                                <Text className="text-sm text-[#356DF1]">
+                                  ~ {commissions[0].Percent}%
+                                </Text>
+                              </Text>
+                            )}
                           </HStack>
-                          <HStack className="gap-3 items-center justify-between">
-                            <Text className="text-sm w-1/3 text-[#EF6A85]">
-                              *
-                            </Text>
-                            <Text className="flex-1 text-sm text-[#EF6A85]">
-                              ({com.Name})
-                            </Text>
-                          </HStack>
-                        </VStack>)}
+                          {!!commissions[0] && (
+                            <HStack className="gap-3 items-center justify-between">
+                              <Text className="text-sm w-1/3 text-[#EF6A85]">
+                                *
+                              </Text>
+                              <Text className="flex-1 text-sm text-[#EF6A85]">
+                                ({commissions[0].Name})
+                              </Text>
+                            </HStack>
+                          )}
+                        </VStack>
+                        {commissions
+                          .filter((com, index) => index > 0)
+                          .map((com, index) => (
+                            <VStack key={index}>
+                              <HStack className="gap-3 items-center justify-between">
+                                <Text className="text-sm w-1/3 text-text-extra"></Text>
+                                <Text className="flex-1 text-sm">
+                                  {currencyFormat(com.Amount)}{" "}
+                                  <Text className="text-sm text-[#356DF1]">
+                                    ~ {com.Percent}%
+                                  </Text>
+                                </Text>
+                              </HStack>
+                              <HStack className="gap-3 items-center justify-between">
+                                <Text className="text-sm w-1/3 text-[#EF6A85]">
+                                  *
+                                </Text>
+                                <Text className="flex-1 text-sm text-[#EF6A85]">
+                                  ({com.Name})
+                                </Text>
+                              </HStack>
+                            </VStack>
+                          ))}
                       </VStack>
                       <VStack className="gap-1">
                         <HStack className="gap-3 items-center justify-between">
                           <Text className="text-sm w-1/3 text-text-extra">
                             Thưởng nóng
                           </Text>
-                          <Text className="flex-1 text-sm">{currencyFormat(promotion.Bonus)}</Text>
+                          <Text className="flex-1 text-sm">
+                            {currencyFormat(promotion.Bonus)}
+                          </Text>
                         </HStack>
-                        {!!promotion.BonusDate && <HStack className="gap-3 items-center justify-between">
-                          <Text className="text-sm w-1/3 text-[#EF6A85]">
-                            *
-                          </Text>
-                          <Text className="flex-1 text-sm text-[#EF6A85]">
-                            Trước {formatDate(promotion.BonusDate)}
-                          </Text>
-                        </HStack>}
+                        {!!promotion.BonusDate && (
+                          <HStack className="gap-3 items-center justify-between">
+                            <Text className="text-sm w-1/3 text-[#EF6A85]">
+                              *
+                            </Text>
+                            <Text className="flex-1 text-sm text-[#EF6A85]">
+                              Trước {formatDate(promotion.BonusDate)}
+                            </Text>
+                          </HStack>
+                        )}
                       </VStack>
                       <HStack className="gap-3 items-center justify-between">
                         <Text className="text-sm w-1/3 text-text-extra">
                           Nhân viên
                         </Text>
-                        <UserNavigate className="flex-1" type="staff" item={{name: 'trangvm'}}/>
+                        <UserNavigate
+                          className="flex-1"
+                          type="staff"
+                          item={{ name: "trangvm" }}
+                        />
                       </HStack>
                     </>
                   )}
@@ -324,7 +449,13 @@ export default function () {
               </HStack>
               <HStack className="gap-2">
                 <SvgIcon name="bathtub" />
-                <Text>{apartment.BathRoomNumbers?.find((opt: any) => opt.Id === apartment.BathRoomNumber)?.Name}</Text>
+                <Text>
+                  {
+                    apartment.BathRoomNumbers?.find(
+                      (opt: any) => opt.Id === apartment.BathRoomNumber
+                    )?.Name
+                  }
+                </Text>
               </HStack>
               <HStack className="gap-2">
                 <SvgIcon name="acreage" />
@@ -338,101 +469,130 @@ export default function () {
                 <SvgIcon name="direction" />
                 <Text>{apartment.DirectionStr}</Text>
               </HStack>
-              
             </VStack>
             <VStack>
               <Text className="text-primary-0 font-semibold gap-2">
                 Nội thất
               </Text>
-              {apartment.Furniture?.split(',')?.filter((id: string) => !!furnitureMap[id])?.map((furnitureId: any, index: number) => <HStack key={index} className="gap-2">
-                {!!furnitureMap[parseInt(furnitureId)].IconUrl?.length && (
-                  <ExpoImage
-                    style={{
-                      width: 20,
-                      height: 20,
-                    }}
-                    alt="icon"
-                    source={{ uri: furnitureMap[parseInt(furnitureId)].IconUrl }}
-                  />
-                )}
-                <Text>{furnitureMap[parseInt(furnitureId)].Name}</Text>
-              </HStack>)}
+              {apartment.Furniture?.split(",")
+                ?.filter((id: string) => !!furnitureMap[id])
+                ?.map((furnitureId: any, index: number) => (
+                  <HStack key={index} className="gap-2">
+                    {!!furnitureMap[parseInt(furnitureId)].IconUrl?.length && (
+                      <ExpoImage
+                        style={{
+                          width: 20,
+                          height: 20,
+                        }}
+                        alt="icon"
+                        source={{
+                          uri: furnitureMap[parseInt(furnitureId)].IconUrl,
+                        }}
+                      />
+                    )}
+                    <Text>{furnitureMap[parseInt(furnitureId)].Name}</Text>
+                  </HStack>
+                ))}
             </VStack>
             <VStack>
               <Text className="text-primary-0 font-semibold gap-2">
                 Tiện nghi
               </Text>
-              {apartment.Convenience?.split(',')?.filter((id: string) => !!convenienceMap[parseInt(id)])?.map((convenienceId: any, index: number) => <HStack key={index} className="gap-2">
-                {!!convenienceMap[parseInt(convenienceId)].IconUrl?.length && (
-                  <ExpoImage
-                    style={{
-                      width: 20,
-                      height: 20,
-                    }}
-                    alt="icon"
-                    source={{ uri: convenienceMap[parseInt(convenienceId)].IconUrl }}
-                  />
-                )}
-                <Text>{convenienceMap[parseInt(convenienceId)].Name}</Text>
-              </HStack>)}
+              {apartment.Convenience?.split(",")
+                ?.filter((id: string) => !!convenienceMap[parseInt(id)])
+                ?.map((convenienceId: any, index: number) => (
+                  <HStack key={index} className="gap-2">
+                    {!!convenienceMap[parseInt(convenienceId)].IconUrl
+                      ?.length && (
+                      <ExpoImage
+                        style={{
+                          width: 20,
+                          height: 20,
+                        }}
+                        alt="icon"
+                        source={{
+                          uri: convenienceMap[parseInt(convenienceId)].IconUrl,
+                        }}
+                      />
+                    )}
+                    <Text>{convenienceMap[parseInt(convenienceId)].Name}</Text>
+                  </HStack>
+                ))}
             </VStack>
             <VStack>
               <Text className="text-primary-0 font-semibold gap-2">
                 Điểm nổi bật
               </Text>
-              {(building.Highlight?.split(',') || []).filter((id: string) => id.length).map((id: string, index: number) => <HStack key={index} className="gap-2">
-                <SvgIcon name={specialOptionsMap[id].icon} />
-                <Text>{specialOptionsMap[id].name}</Text>
-              </HStack>)}
+              {(building.Highlight?.split(",") || [])
+                .filter((id: string) => id.length)
+                .map((id: string, index: number) => (
+                  <HStack key={index} className="gap-2">
+                    <SvgIcon name={specialOptionsMap[id].icon} />
+                    <Text>{specialOptionsMap[id].name}</Text>
+                  </HStack>
+                ))}
             </VStack>
             <VStack>
               <Text className="text-primary-0 font-semibold gap-2">
                 Tiện ích chung
               </Text>
-              {building.DrivewayParking && <HStack className="gap-2">
-                <SvgIcon name="minRent" />
-                <Text>Ô tô đỗ cửa</Text>
-              </HStack>}
-              {(building.GeneralSecurity?.split(',') || []).filter((id: string) => propertiesMap[parseInt(id)]).map((id: string, index: number) => <HStack key={index} className="gap-2">
-                {!!propertiesMap[parseInt(id)].IconUrl?.length && (
-                  <ExpoImage
-                    style={{
-                      width: 20,
-                      height: 20,
-                    }}
-                    alt="icon"
-                    source={{ uri: propertiesMap[parseInt(id)].IconUrl }}
-                  />
-                )}
-                <Text>{propertiesMap[parseInt(id)].Name}</Text>
-              </HStack>)}
-              {(building.SharedFireProtection?.split(',') || []).filter((id: string) => propertiesMap[parseInt(id)]).map((id: string, index: number) => <HStack key={index} className="gap-2">
-                {!!propertiesMap[parseInt(id)].IconUrl?.length && (
-                  <ExpoImage
-                    style={{
-                      width: 20,
-                      height: 20,
-                    }}
-                    alt="icon"
-                    source={{ uri: propertiesMap[parseInt(id)].IconUrl }}
-                  />
-                )}
-                <Text>{propertiesMap[parseInt(id)].Name}</Text>
-              </HStack>)}
-              {(building.OtherAmenities?.split(',') || []).filter((id: string) => propertiesMap[parseInt(id)]).map((id: string, index: number) => <HStack key={index} className="gap-2">
-                {!!propertiesMap[parseInt(id)].IconUrl?.length && (
-                  <ExpoImage
-                    style={{
-                      width: 20,
-                      height: 20,
-                    }}
-                    alt="icon"
-                    source={{ uri: propertiesMap[parseInt(id)].IconUrl }}
-                  />
-                )}
-                <Text>{propertiesMap[parseInt(id)].Name}</Text>
-              </HStack>)}
-
+              {building.DrivewayParking && (
+                <HStack className="gap-2">
+                  <SvgIcon name="minRent" />
+                  <Text>Ô tô đỗ cửa</Text>
+                </HStack>
+              )}
+              {(building.GeneralSecurity?.split(",") || [])
+                .filter((id: string) => propertiesMap[parseInt(id)])
+                .map((id: string, index: number) => (
+                  <HStack key={index} className="gap-2">
+                    {!!propertiesMap[parseInt(id)].IconUrl?.length && (
+                      <ExpoImage
+                        style={{
+                          width: 20,
+                          height: 20,
+                        }}
+                        alt="icon"
+                        source={{ uri: propertiesMap[parseInt(id)].IconUrl }}
+                      />
+                    )}
+                    <Text>{propertiesMap[parseInt(id)].Name}</Text>
+                  </HStack>
+                ))}
+              {(building.SharedFireProtection?.split(",") || [])
+                .filter((id: string) => propertiesMap[parseInt(id)])
+                .map((id: string, index: number) => (
+                  <HStack key={index} className="gap-2">
+                    {!!propertiesMap[parseInt(id)].IconUrl?.length && (
+                      <ExpoImage
+                        style={{
+                          width: 20,
+                          height: 20,
+                        }}
+                        alt="icon"
+                        source={{ uri: propertiesMap[parseInt(id)].IconUrl }}
+                      />
+                    )}
+                    <Text>{propertiesMap[parseInt(id)].Name}</Text>
+                  </HStack>
+                ))}
+              {(building.OtherAmenities?.split(",") || [])
+                .filter((id: string) => propertiesMap[parseInt(id)])
+                .map((id: string, index: number) => (
+                  <HStack key={index} className="gap-2">
+                    {!!propertiesMap[parseInt(id)].IconUrl?.length && (
+                      <ExpoImage
+                        style={{
+                          width: 20,
+                          height: 20,
+                        }}
+                        alt="icon"
+                        source={{ uri: propertiesMap[parseInt(id)].IconUrl }}
+                      />
+                    )}
+                    <Text>{propertiesMap[parseInt(id)].Name}</Text>
+                  </HStack>
+                ))}
             </VStack>
             <VStack>
               <Text className="text-primary-0 font-semibold gap-2">
@@ -441,17 +601,23 @@ export default function () {
               <HStack className="gap-2">
                 <SvgIcon name="minRent" />
                 <Text>Thời gian thuê tối thiểu</Text>
-                <Text className="text-secondary-0">{building.MinRentalPeriod} tháng</Text>
+                <Text className="text-secondary-0">
+                  {building.MinRentalPeriod} tháng
+                </Text>
               </HStack>
               <HStack className="gap-2">
                 <SvgIcon name="deposit" />
                 <Text>Đặt cọc</Text>
-                <Text className="text-secondary-0">{building.SecurityDeposit} tháng</Text>
+                <Text className="text-secondary-0">
+                  {building.SecurityDeposit} tháng
+                </Text>
               </HStack>
               <HStack className="gap-2">
                 <SvgIcon name="payment" />
                 <Text>Thanh toán</Text>
-                <Text className="text-secondary-0">{building.Payment} tháng/lần</Text>
+                <Text className="text-secondary-0">
+                  {building.Payment} tháng/lần
+                </Text>
               </HStack>
 
               <HStack className="gap-2">
@@ -459,16 +625,26 @@ export default function () {
                 <Text>Nuôi thú cưng</Text>
                 <SvgIcon name={building.IsKeepPets ? "checked" : "no"} />
               </HStack>
-
+              <HStack className="gap-2">
+                <SvgIcon name="time" />
+                <Text>Để xe điện</Text>
+                <Text className="text-secondary-0">
+                  {building.IsEVParking ? "Có" : "Không"}
+                </Text>
+              </HStack>
               <HStack className="gap-2">
                 <SvgIcon name="time" />
                 <Text>Giờ giấc</Text>
-                <Text className="text-secondary-0">{building.HomeTime ? 'Thời gian về trước' : 'Tự do'}</Text>
+                <Text className="text-secondary-0">
+                  {building.HomeTime ? "Thời gian về trước" : "Tự do"}
+                </Text>
               </HStack>
               <HStack className="gap-2">
                 <SvgIcon name="host" />
                 <Text>Chủ nhà không ở cùng</Text>
-                <SvgIcon name={building.IsResidentLandlord ? "checked" : "no"} />
+                <SvgIcon
+                  name={building.IsResidentLandlord ? "checked" : "no"}
+                />
               </HStack>
             </VStack>
             <VStack>
@@ -478,44 +654,93 @@ export default function () {
               <HStack className="gap-2">
                 <SvgIcon name="electric" />
                 <Text>Điện</Text>
-                <Text className="text-secondary-0">{!building.ElectricityBill?.Value ? "Miễn phí" : `${numberFormat(building.ElectricityBill?.Value)} ${building.ElectricityBill?.UnitTypeStr}`}</Text>
+                <Text className="text-secondary-0">
+                  {!building.ElectricityBill?.Value
+                    ? "Miễn phí"
+                    : `${numberFormat(building.ElectricityBill?.Value)} ${
+                        building.ElectricityBill?.UnitTypeStr
+                      }`}
+                </Text>
               </HStack>
               <HStack className="gap-2">
                 <SvgIcon name="water" />
                 <Text>Nước</Text>
-                <Text className="text-secondary-0">{!building.WaterBill?.Value ? "Miễn phí" : `${numberFormat(building.WaterBill?.Value)} ${building.WaterBill?.UnitTypeStr}`}</Text>
+                <Text className="text-secondary-0">
+                  {!building.WaterBill?.Value
+                    ? "Miễn phí"
+                    : `${numberFormat(building.WaterBill?.Value)} ${
+                        building.WaterBill?.UnitTypeStr
+                      }`}
+                </Text>
               </HStack>
               <HStack className="gap-2">
                 <SvgIcon name="parking" />
                 <Text>Gửi xe máy</Text>
-                <Text className="text-secondary-0">{!building.ParkingFee?.Value ? "Miễn phí" :  `${numberFormat(building.ParkingFee?.Value)} ${building.ParkingFee?.UnitTypeStr}`} </Text>
+                <Text className="text-secondary-0">
+                  {!building.ParkingFee?.Value
+                    ? "Miễn phí"
+                    : `${numberFormat(building.ParkingFee?.Value)} ${
+                        building.ParkingFee?.UnitTypeStr
+                      }`}{" "}
+                </Text>
               </HStack>
 
               <HStack className="gap-2">
                 <SvgIcon name="internet" />
                 <Text>Internet</Text>
-                <Text className="text-secondary-0">{!building.InternetFee?.Value ? "Miễn phí" :  `${numberFormat(building.InternetFee?.Value)} ${building.InternetFee?.UnitTypeStr}`}</Text>
+                <Text className="text-secondary-0">
+                  {!building.InternetFee?.Value
+                    ? "Miễn phí"
+                    : `${numberFormat(building.InternetFee?.Value)} ${
+                        building.InternetFee?.UnitTypeStr
+                      }`}
+                </Text>
               </HStack>
               <HStack className="gap-2">
                 <SvgIcon name="clean" />
                 <Text>Vệ sinh</Text>
-                <Text className="text-secondary-0">{!building.CleaningFee?.Value ? "Miễn phí" :  `${numberFormat(building.CleaningFee?.Value)} ${building.CleaningFee?.UnitTypeStr}`}</Text>
+                <Text className="text-secondary-0">
+                  {!building.CleaningFee?.Value
+                    ? "Miễn phí"
+                    : `${numberFormat(building.CleaningFee?.Value)} ${
+                        building.CleaningFee?.UnitTypeStr
+                      }`}
+                </Text>
               </HStack>
               <HStack className="gap-2">
                 <SvgIcon name="washing" />
                 <Text>Giặt sấy</Text>
-                <Text className="text-secondary-0">{!building.CommunalLaundryFee?.Value ? "Miễn phí" :  `${numberFormat(building.CommunalLaundryFee?.Value)} ${building.CommunalLaundryFee?.UnitTypeStr}`}</Text>
+                <Text className="text-secondary-0">
+                  {!building.CommunalLaundryFee?.Value
+                    ? "Miễn phí"
+                    : `${numberFormat(building.CommunalLaundryFee?.Value)} ${
+                        building.CommunalLaundryFee?.UnitTypeStr
+                      }`}
+                </Text>
               </HStack>
               <HStack className="gap-2">
                 <SvgIcon name="other" />
                 <Text>Dịch vụ khác</Text>
-                <Text className="text-secondary-0">{!building.OtherServiceFee?.Value ? "Miễn phí" :  `${numberFormat(building.OtherServiceFee?.Value)} ${building.OtherServiceFee?.UnitTypeStr}`}</Text>
+                <Text className="text-secondary-0">
+                  {!building.OtherServiceFee?.Value
+                    ? "Miễn phí"
+                    : `${numberFormat(building.OtherServiceFee?.Value)} ${
+                        building.OtherServiceFee?.UnitTypeStr
+                      }`}
+                </Text>
               </HStack>
             </VStack>
           </VStack>
         </Container>
       </ContentContainer>
-      <ShareMenu isOpen={openShare} medias={medias} building={building} room={apartment} onClose={() => setOpenShare(false)} />
+      <ShareMenu
+        isOpen={openShare}
+        medias={medias}
+        building={building}
+        room={apartment}
+        promotion={promotion}
+        onClose={() => setOpenShare(false)}
+      />
     </SafeContainer>
   );
 }
@@ -525,12 +750,14 @@ const ShareMenu = (props: {
   onClose?: () => any;
   room?: any;
   medias: any[];
-  building: any,
+  building: any;
+  promotion: any;
 }) => {
-  const { room, building } = props;
+  const { room, building, promotion } = props;
   const [loading, setLoading] = useState(false);
   const processedMediaData = processMediaData(props.medias);
   const { show: showToast } = useToast();
+  const [openShareInfoSheet, setOpenShareInfoSheet] = useState(false);
 
   const handlePress = (item: any) => {
     if (item.to) router.navigate(item.to);
@@ -544,37 +771,43 @@ const ShareMenu = (props: {
   };
 
   const handleOpenWebView = () => {
-    openLink(room.Url || building.Url)
-  }
+    openLink(room.Url || building.Url);
+  };
 
   const handleCopyUrl = () => {
-    copyToClipboard(room.Url || building.Url).then(_ => showToast({message: 'Đã copy', action: 'success'}))
-  }
+    copyToClipboard(room.Url || building.Url).then((_) =>
+      showToast({ message: "Đã copy", action: "success" })
+    );
+  };
 
   const handleShare = () => {
     setLoading(true);
-    shareMediaList(processedMediaData.map(i => i.uri), {
-      onDownloadDone: () => {
-        setLoading(false);
+    shareMediaList(
+      processedMediaData.map((i) => i.uri),
+      {
+        onDownloadDone: () => {
+          setLoading(false);
+        },
       }
-    })
-  }
-  
+    );
+  };
+
   const items = [
+    {
+      name: "Gửi thông tin",
+      icon: "info",
+      iconVariant: "circleOutline",
+      action: () => setOpenShareInfoSheet(true),
+    },
     {
       name: "Gửi ảnh/video",
       icon: "share",
       action: handleShare,
     },
     {
-      name: "Gửi thông tin",
-      icon: "share",
-      action: handleShare,
-    },
-    {
       name: "Tạo nhắc lịch xem phòng",
       icon: "newReminder",
-      action: handleShare,
+      action: () => {},
     },
     {
       name: "Copy link phòng",
@@ -582,9 +815,9 @@ const ShareMenu = (props: {
       action: handleCopyUrl,
     },
     {
-      name: 'Tải ảnh về',
-      icon: 'download',
-      action: handleSaveImage
+      name: "Tải ảnh về",
+      icon: "download",
+      action: handleSaveImage,
     },
     {
       name: "Xem trên web",
@@ -594,20 +827,594 @@ const ShareMenu = (props: {
   ];
 
   return (
-    <MenuSheet
-      {...props}
-      loading={loading}
-      title={
-        <HStack className="gap-1">
-          <Text className="font-medium text-primary-0">
-            {room.FullName}
-          </Text>
-        </HStack>
-      }
-      items={items}
-      onPress={handlePress}
-    />
+    <>
+      <MenuSheet
+        {...props}
+        loading={loading}
+        title={
+          <HStack className="gap-1">
+            <Text className="font-medium text-primary-0">{room.FullName}</Text>
+          </HStack>
+        }
+        items={items}
+        onPress={handlePress}
+      />
+      {!!room.Id && (
+        <ShareInfoSheet
+          building={building}
+          room={room}
+          promotion={promotion}
+          isOpen={openShareInfoSheet}
+          onClose={() => setOpenShareInfoSheet(false)}
+          medias={processedMediaData}
+        />
+      )}
+    </>
   );
+};
+
+const ShareInfoSheet = (props: {
+  isOpen?: boolean;
+  onClose?: () => any;
+  room?: any;
+  building: any;
+  promotion: any;
+  medias: any[];
+}) => {
+  const { isOpen, onClose, room, building, promotion } = props;
+  const { map: propertiesMap } = useProperties();
+  const [loading, setLoading] = useState(false);
+  const { show: showToast } = useToast();
+
+  const data = useMemo(() => {
+    if (room.Id) {
+      return generateData(room, building, propertiesMap);
+    } else {
+      return {};
+    }
+  }, [room]);
+  const [selected, setSelected] = useState<string[]>(Object.keys(data));
+
+  const handleShareMedias = () => {
+    if (!props.medias?.length) return;
+    setLoading(true);
+    shareMediaList(
+      props.medias.map((i) => i.uri),
+      {
+        onDownloadDone: () => {
+          setLoading(false);
+        },
+      }
+    );
+  };
+
+  const handleShareInfo = () => {
+    const content = Object.keys(data)
+      .filter((key) => {
+        if (key === "halfAddress") {
+          return selected.includes(key) && !selected.includes("fullAddress");
+        } else {
+          return selected.includes(key);
+        }
+      })
+      .map((key) => data[key])
+      .join("\n\n");
+    share({
+      content: {
+        message: content,
+      },
+    });
+  };
+
+  const handleCopyInfo = () => {
+    const content = Object.keys(data)
+      .filter((key) => {
+        if (key === "halfAddress") {
+          return selected.includes(key) && !selected.includes("fullAddress");
+        } else {
+          return selected.includes(key);
+        }
+      })
+      .map((key) => data[key])
+      .join("\n\n");
+    copyToClipboard(content).then(() => {
+      showToast({ message: "Đã copy", action: "success" });
+    });
+  };
+
+  return (
+    <CommonSheet isOpen={isOpen} onClose={onClose}>
+      <LoadingScreen show={loading} mode="dark" />
+      <VStack className="px-8 py-3 gap-3 w-full">
+        <HStack className="justify-between items-center">
+          <HStack className="gap-1">
+            <SvgIcon
+              name="info"
+              variant="circleOutline"
+              color={Colors.default.primary}
+            />
+            <Text className="font-medium text-primary-0">
+              Gửi thông tin cho khách thuê
+            </Text>
+          </HStack>
+          <TouchableOpacity onPress={() => onClose?.()}>
+            <SvgIcon
+              name={"close"}
+              width={28}
+              height={28}
+              color={Colors.default.base}
+            />
+          </TouchableOpacity>
+        </HStack>
+
+        <ScrollView className="h-[70vh]">
+          <CheckboxGroup
+            value={selected}
+            onChange={(checked) => setSelected(checked)}
+          >
+            <VStack>
+              <Checkbox value={"fullAddress"} className="items-start py-3">
+                <CheckboxIndicator>
+                  <CheckboxIcon as={CheckIcon} />
+                </CheckboxIndicator>
+                <CheckboxLabel className="flex-1 text-base">
+                  <CheckboxLabel className="font-bold text-base">
+                    🏠 Địa chỉ:{" "}
+                  </CheckboxLabel>
+                  {building.Address}
+                </CheckboxLabel>
+              </Checkbox>
+              <Checkbox value={"halfAddress"} className="items-start py-3">
+                <CheckboxIndicator>
+                  <CheckboxIcon as={CheckIcon} />
+                </CheckboxIndicator>
+                <CheckboxLabel className="flex-1 text-base">
+                  <CheckboxLabel className="font-bold text-base">
+                    🏠 Địa chỉ:{" "}
+                  </CheckboxLabel>
+                  {building.Address}
+                </CheckboxLabel>
+              </Checkbox>
+
+              <Checkbox value={"id"} className="items-start py-3">
+                <CheckboxIndicator>
+                  <CheckboxIcon as={CheckIcon} />
+                </CheckboxIndicator>
+                <CheckboxLabel className="flex-1 text-base">
+                  <CheckboxLabel className="font-bold text-base">
+                    🚩 ID: {" "}
+                  </CheckboxLabel>
+                  {room.Id}
+                </CheckboxLabel>
+              </Checkbox>
+
+              <Checkbox value={"name"} className="items-start py-3">
+                <CheckboxIndicator>
+                  <CheckboxIcon as={CheckIcon} />
+                </CheckboxIndicator>
+                <CheckboxLabel className="flex-1 text-base">
+                  <CheckboxLabel className="font-bold text-base">
+                    🌟 {room.FullName?.toUpperCase()} 🌟{" "}
+                  </CheckboxLabel>
+                </CheckboxLabel>
+              </Checkbox>
+
+              <Checkbox value={"generalInfo"} className="items-start py-3">
+                <CheckboxIndicator>
+                  <CheckboxIcon as={CheckIcon} />
+                </CheckboxIndicator>
+                <CheckboxLabel className="flex-1 text-base">
+                  <VStack className="">
+                    <CheckboxLabel className="text-base font-bold">
+                      💫 Thông tin phòng:
+                    </CheckboxLabel>
+                    <CheckboxLabel className="text-base">
+                      + Số người ở tối đa: {room.OccupancyMax}
+                    </CheckboxLabel>
+                    <CheckboxLabel className="text-base">
+                      + Số xe máy gửi tối đa: {room.MotorcycleMax}
+                    </CheckboxLabel>
+                    <CheckboxLabel className="text-base">
+                      + Số phòng tắm: {room.BathRoomNumber}
+                    </CheckboxLabel>
+                    <CheckboxLabel className="text-base">
+                      + Diện tích: {room.Acreage} m2
+                    </CheckboxLabel>
+                    <CheckboxLabel className="text-base">
+                      + Tầng: {room.FloorNumber}
+                    </CheckboxLabel>
+                    <CheckboxLabel className="text-base">
+                      + {room.DirectionStr}
+                    </CheckboxLabel>
+                  </VStack>
+                </CheckboxLabel>
+              </Checkbox>
+              <Checkbox value={"price"} className="items-start py-3">
+                <CheckboxIndicator>
+                  <CheckboxIcon as={CheckIcon} />
+                </CheckboxIndicator>
+                <CheckboxLabel className=" text-base flex-1">
+                  <VStack className="">
+                    <CheckboxLabel className=" text-base">
+                      💰 Giá gốc: 
+                      <CheckboxLabel
+                        style={{
+                          textDecorationLine:
+                            promotion.CashbackBonus || promotion.PromotionPrice
+                              ? "line-through"
+                              : "none",
+                        }}
+                        className="font-bold text-base"
+                      >
+                        {currencyFormat(room.Price)}
+                      </CheckboxLabel>
+                    </CheckboxLabel>
+                    {!!promotion.PromotionPrice && (
+                      <CheckboxLabel className=" text-base">
+                        + Giảm còn:{" "}
+                        <CheckboxLabel
+                          style={{
+                            textDecorationLine: promotion.CashbackBonus
+                              ? "line-through"
+                              : "none",
+                          }}
+                          className="font-bold text-base"
+                        >
+                          {currencyFormat(promotion.PromotionPrice)}
+                        </CheckboxLabel>{" "}
+                        ~ giảm 15%{" "}
+                        {!!promotion.StartDate && !!promotion.EndDate && (
+                          <CheckboxLabel className="italic  text-base">
+                            (Áp dụng từ {formatDate(promotion.StartDate)} tới{" "}
+                            {formatDate(promotion.EndDate)})
+                          </CheckboxLabel>
+                        )}
+                      </CheckboxLabel>
+                    )}
+                    {!!promotion.CashbackBonus && (
+                      <>
+                        <CheckboxLabel className=" text-base">
+                          + Thưởng hoàn tiền mặt:{" "}
+                          <CheckboxLabel className="font-bold text-base">
+                            {currencyFormat(promotion.CashbackBonus)}
+                          </CheckboxLabel>{" "}
+                          {!!promotion.CashbackStartDate &&
+                            !!promotion.CashbackEndDate && (
+                              <CheckboxLabel className="italic  text-base">
+                                (Áp dụng từ{" "}
+                                {formatDate(promotion.CashbackStartDate)} tới{" "}
+                                {formatDate(promotion.CashbackEndDate)})
+                              </CheckboxLabel>
+                            )}
+                        </CheckboxLabel>
+                        <CheckboxLabel className=" text-base">
+                           👉 Chỉ còn: 4.800.000 đ
+                        </CheckboxLabel>
+                      </>
+                    )}
+                  </VStack>
+                </CheckboxLabel>
+              </Checkbox>
+
+              <Checkbox value={"furniture"} className="items-start py-3">
+                <CheckboxIndicator>
+                  <CheckboxIcon as={CheckIcon} />
+                </CheckboxIndicator>
+                <CheckboxLabel className="flex-1  text-base">
+                  <CheckboxLabel className="text-base font-bold">
+                    🛋 Nội thất:{" "}
+                  </CheckboxLabel>
+                  {getPropertyNames(
+                    room.Furniture.split(","),
+                    propertiesMap
+                  ).join(", ")}
+                </CheckboxLabel>
+              </Checkbox>
+
+              <Checkbox value={"convention"} className="items-start py-3">
+                <CheckboxIndicator>
+                  <CheckboxIcon as={CheckIcon} />
+                </CheckboxIndicator>
+                <CheckboxLabel className="text-base flex-1">
+                  <CheckboxLabel className="text-base font-bold">
+                    🚀 Tiện nghi: {" "}
+                  </CheckboxLabel>
+                  {getPropertyNames(
+                    room.Convenience.split(","),
+                    propertiesMap
+                  ).join(", ")}
+                </CheckboxLabel>
+              </Checkbox>
+              <Checkbox value={"commonConvention"} className="items-start py-3">
+                <CheckboxIndicator>
+                  <CheckboxIcon as={CheckIcon} />
+                </CheckboxIndicator>
+                <CheckboxLabel className="text-base flex-1">
+                  <CheckboxLabel className="text-base font-bold">
+                    ✳ Tiện ích chung: {" "}
+                  </CheckboxLabel>
+                  {getCommonConvention(building, propertiesMap).join(", ")}
+                </CheckboxLabel>
+              </Checkbox>
+
+              <Checkbox value={"special"} className="items-start py-3">
+                <CheckboxIndicator>
+                  <CheckboxIcon as={CheckIcon} />
+                </CheckboxIndicator>
+                <CheckboxLabel className="text-base flex-1">
+                  <CheckboxLabel className="text-base font-bold">
+                    💎 Điểm nổi bật: {" "}
+                  </CheckboxLabel>
+                  {building.Highlight.split(",")
+                    .map((id: string) => specialOptionsMap[id]?.name)
+                    .filter(Boolean)
+                    .join(", ")}
+                </CheckboxLabel>
+              </Checkbox>
+
+              <Checkbox value={"policy"} className="items-start py-3">
+                <CheckboxIndicator>
+                  <CheckboxIcon as={CheckIcon} />
+                </CheckboxIndicator>
+                <CheckboxLabel className="text-base flex-1">
+                  <VStack className="">
+                    <CheckboxLabel className="text-base font-bold">
+                      📜 Chính sách:
+                    </CheckboxLabel>
+                    <CheckboxLabel className="text-base">
+                      + Thời gian thuê tối thiểu: {building.MinRentalPeriod}{" "}
+                      tháng
+                    </CheckboxLabel>
+                    <CheckboxLabel className="text-base">
+                      + Đặt cọc: {building.SecurityDeposit} tháng
+                    </CheckboxLabel>
+                    <CheckboxLabel className="text-base">
+                      + Thời gian thanh toán: {building.Payment} tháng/lần
+                    </CheckboxLabel>
+                    <CheckboxLabel className="text-base">
+                      + Nuôi thú cưng: {building.IsKeepPets ? "Có" : "Không"}
+                    </CheckboxLabel>
+                    <CheckboxLabel className="text-base">
+                      + Để xe điện: {building.IsEVParking ? "Có" : "Không"}
+                    </CheckboxLabel>
+                    <CheckboxLabel className="text-base">
+                      + Giờ giấc:{" "}
+                      {building.HomeTime ? "Thời gian về trước" : "Tự do"}
+                    </CheckboxLabel>
+                    <CheckboxLabel className="text-base">
+                      + Chủ nhà không ở cùng:{" "}
+                      {building.IsResidentLandlord ? "Đúng" : "Không đúng"}
+                    </CheckboxLabel>
+                  </VStack>
+                </CheckboxLabel>
+              </Checkbox>
+
+              <Checkbox value={"servicePrices"} className="items-start py-3">
+                <CheckboxIndicator>
+                  <CheckboxIcon as={CheckIcon} />
+                </CheckboxIndicator>
+                <CheckboxLabel className="text-base flex-1">
+                  <VStack className="">
+                    <CheckboxLabel className="text-base font-bold">
+                      💵 Phí dịch vụ:
+                    </CheckboxLabel>
+                    <CheckboxLabel className="text-base">
+                      + Điện: 4.000 đ/số
+                    </CheckboxLabel>
+                    <CheckboxLabel className="text-base">
+                      + Nước:{" "}
+                      {!building.WaterBill?.Value
+                        ? "Miễn phí"
+                        : `${numberFormat(building.WaterBill?.Value)} ${
+                            building.WaterBill?.UnitTypeStr
+                          }`}
+                    </CheckboxLabel>
+                    <CheckboxLabel className="text-base">
+                      + Gửi xe máy:{" "}
+                      {!building.ParkingFee?.Value
+                        ? "Miễn phí"
+                        : `${numberFormat(building.ParkingFee?.Value)} ${
+                            building.ParkingFee?.UnitTypeStr
+                          }`}
+                    </CheckboxLabel>
+                    <CheckboxLabel className="text-base">
+                      + Internet:{" "}
+                      {!building.InternetFee?.Value
+                        ? "Miễn phí"
+                        : `${numberFormat(building.InternetFee?.Value)} ${
+                            building.InternetFee?.UnitTypeStr
+                          }`}
+                    </CheckboxLabel>
+                    <CheckboxLabel className="text-base">
+                      + Vệ sinh:{" "}
+                      {!building.CleaningFee?.Value
+                        ? "Miễn phí"
+                        : `${numberFormat(building.CleaningFee?.Value)} ${
+                            building.CleaningFee?.UnitTypeStr
+                          }`}
+                    </CheckboxLabel>
+                    <CheckboxLabel className="text-base">
+                      + Giặt sấy:{" "}
+                      {!building.CommunalLaundryFee?.Value
+                        ? "Miễn phí"
+                        : `${numberFormat(
+                            building.CommunalLaundryFee?.Value
+                          )} ${building.CommunalLaundryFee?.UnitTypeStr}`}
+                    </CheckboxLabel>
+                    <CheckboxLabel className="text-base">
+                      + Dịch vụ khác:{" "}
+                      {!building.OtherServiceFee?.Value
+                        ? "Miễn phí"
+                        : `${numberFormat(building.OtherServiceFee?.Value)} ${
+                            building.OtherServiceFee?.UnitTypeStr
+                          }`}
+                    </CheckboxLabel>
+                  </VStack>
+                </CheckboxLabel>
+              </Checkbox>
+            </VStack>
+          </CheckboxGroup>
+        </ScrollView>
+      </VStack>
+
+      <Container
+        className="pt-6"
+        style={{
+          boxShadow: "0px -2px 4px 0px #0000000D",
+        }}
+      >
+        <HStack className="gap-3">
+          <Button variant="link" onPress={handleCopyInfo}>
+            <SvgIcon
+              name="copy"
+              width={24}
+              height={24}
+              color={Colors.default.primary}
+            />
+            <ButtonText className="font-medium underline">Copy</ButtonText>
+          </Button>
+          <Button onPress={handleShareInfo} className="flex-1 px-0">
+            <ButtonText>Gửi thông tin</ButtonText>
+          </Button>
+          <Button
+            onPress={handleShareMedias}
+            className="flex-1  px-0"
+            variant="outline"
+          >
+            <ButtonText>Gửi ảnh/video</ButtonText>
+          </Button>
+        </HStack>
+      </Container>
+    </CommonSheet>
+  );
+};
+const getPropertyNames = (ids: string[], propertiesMap: any) => {
+  return ids.map((id) => propertiesMap[id]?.Name).filter(Boolean);
+};
+
+const getCommonConvention = (building: any, propertiesMap: any) => {
+  const result = [];
+
+  if (building.DrivewayParking) {
+    result.push("Ô tô đỗ cửa");
+  }
+
+  const generalSecurity = getPropertyNames(
+    building.GeneralSecurity?.split(",") || [],
+    propertiesMap
+  );
+
+  const sharedFireProtection = getPropertyNames(
+    building.SharedFireProtection?.split(",") || [],
+    propertiesMap
+  );
+
+  const otherAmenities = getPropertyNames(
+    building.OtherAmenities?.split(",") || [],
+    propertiesMap
+  );
+
+  result.push(...generalSecurity, ...sharedFireProtection, ...otherAmenities);
+
+  return result;
+};
+const generateData = (room: any, building: any, propertiesMap: any) => {
+  const data: any = {
+    fullAddress: `🏠 Địa chỉ:  ${building.Address}`,
+    halfAddress: `🏠 Địa chỉ: ${building.Address}`,
+    id: `🚩 ID: ${room.Id}`,
+    name: `🌟 ${room.FullName?.toUpperCase()} 🌟 `,
+    generalInfo: `💫 Thông tin phòng:
+      + Số người ở tối đa: ${room.OccupancyMax}
+      + Số xe máy gửi tối đa: ${room.MotorcycleMax}
+      + Số phòng tắm: ${room.BathRoomNumber}
+      + Diện tích: ${room.Acreage} m2
+      + Tầng: ${room.FloorNumber}
+      + ${room.DirectionStr}`,
+    price: `💰 Giá gốc: 6.000.000 đ
+      + Giảm còn: 5.100.000 đ ~ giảm 15% (Áp dụng từ 1/3/2025 tới 8/3/2025)
+      + Thưởng hoàn tiền mặt: 300.000 đ (Áp dụng từ 1/3/2025 tới 8/3/2025)
+      👉 Chỉ còn: 4.800.000 đ`,
+    furniture: `🛋 Nội thất: ${getPropertyNames(
+      room.Furniture?.split(","),
+      propertiesMap
+    ).join(", ")}`,
+    convention: `🚀 Tiện nghi: ${getPropertyNames(
+      room.Convenience?.split(","),
+      propertiesMap
+    ).join(", ")}`,
+    commonConvention: `✳ Tiện ích chung: ${getCommonConvention(
+      building,
+      propertiesMap
+    ).join(", ")}`,
+    special: `💎 Điểm nổi bật: ${building.Highlight.split(",")
+      .map((id: string) => specialOptionsMap[id]?.name)
+      .filter(Boolean)
+      .join(", ")}`,
+    policy: `📜 Chính sách:
+      + Thời gian thuê tối thiểu: ${building.MinRentalPeriod} tháng
+      + Đặt cọc: ${building.SecurityDeposit} tháng
+      + Thời gian thanh toán: ${building.Payment} tháng/lần
+      + Nuôi thú cưng: ${building.IsKeepPets ? "Có" : "Không"}
+      + Để xe điện: ${building.IsEVParking ? "Có" : "Không"}
+      + Giờ giấc: ${building.HomeTime ? "Thời gian về trước" : "Tự do"}
+      + Chủ nhà không ở cùng: ${
+        building.IsResidentLandlord ? "Đúng" : "Không đúng"
+      }`,
+    servicePrices: ` 💵 Phí dịch vụ:
+      + Điện: ${
+        !building.ElectricityBill?.Value
+          ? "Miễn phí"
+          : `${numberFormat(building.ElectricityBill?.Value)} ${
+              building.ElectricityBill?.UnitTypeStr
+            }`
+      }
+      + Nước: ${
+        !building.WaterBill?.Value
+          ? "Miễn phí"
+          : `${numberFormat(building.WaterBill?.Value)} ${
+              building.WaterBill?.UnitTypeStr
+            }`
+      }
+      + Gửi xe máy: ${
+        !building.ParkingFee?.Value
+          ? "Miễn phí"
+          : `${numberFormat(building.ParkingFee?.Value)} ${
+              building.ParkingFee?.UnitTypeStr
+            }`
+      }
+      + Internet: ${
+        !building.InternetFee?.Value
+          ? "Miễn phí"
+          : `${numberFormat(building.InternetFee?.Value)} ${
+              building.InternetFee?.UnitTypeStr
+            }`
+      }
+      + Vệ sinh: ${
+        !building.CleaningFee?.Value
+          ? "Miễn phí"
+          : `${numberFormat(building.CleaningFee?.Value)} ${
+              building.CleaningFee?.UnitTypeStr
+            }`
+      }
+      + Giặt sấy: ${
+        !building.CommunalLaundryFee?.Value
+          ? "Miễn phí"
+          : `${numberFormat(building.CommunalLaundryFee?.Value)} ${
+              building.CommunalLaundryFee?.UnitTypeStr
+            }`
+      }
+      + Dịch vụ khác: ${
+        !building.OtherServiceFee?.Value
+          ? "Miễn phí"
+          : `${numberFormat(building.OtherServiceFee?.Value)} ${
+              building.OtherServiceFee?.UnitTypeStr
+            }`
+      }`,
+    contact: `📞 Liên hệ: Phương Anh - 0985644322`,
+  };
+
+  return data;
 };
 
 const CarouselShareMenu = (props: {
@@ -615,7 +1422,6 @@ const CarouselShareMenu = (props: {
   onClose?: () => any;
   room?: any;
 }) => {
-
   const handlePress = (item: any) => {
     if (item.to) router.navigate(item.to);
   };
@@ -636,9 +1442,7 @@ const CarouselShareMenu = (props: {
       {...props}
       title={
         <HStack className="gap-1">
-          <Text className="font-medium text-primary-0">
-            ẢNH PHÒNG
-          </Text>
+          <Text className="font-medium text-primary-0">ẢNH PHÒNG</Text>
         </HStack>
       }
       items={items}
@@ -646,4 +1450,3 @@ const CarouselShareMenu = (props: {
     />
   );
 };
-

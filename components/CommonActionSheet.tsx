@@ -32,11 +32,11 @@ export default function CommonActionSheet(props: CommonSheetProps & {
 
         { children }
 
-        <Container>
-          {!!actionContent && <Button disabled={disabledAction} onPress={props.onActionPress} className="mt-3" action={disabledAction ? 'disabled' : (actionType || "primary")}>
+        {!!actionContent && <Container>
+          <Button disabled={disabledAction} onPress={props.onActionPress} className="mt-3" action={disabledAction ? 'disabled' : (actionType || "primary")}>
             <ButtonText>{ actionContent }</ButtonText>
-          </Button>}
-        </Container>
+          </Button>
+        </Container>}
       </VStack>
     </CommonSheet>
   )

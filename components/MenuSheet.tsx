@@ -49,7 +49,7 @@ export default function MenuSheet(props: MenuSheetProps) {
             <ActionsheetItem key={index} onPress={() => handlePress(item)}>
               <HStack className="px-7 py-3 gap-3 items-center">
                 { (item.icon || defaultIcon) &&
-                  <SvgIcon name={item.icon ?? defaultIcon} color={item.iconColor} width={24} height={24}/>
+                  <SvgIcon name={item.icon ?? defaultIcon} variant={item.iconVariant} color={item.iconColor} width={24} height={24}/>
                 }
 
                 <Text>{item.name}</Text>

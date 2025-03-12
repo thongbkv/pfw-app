@@ -11,6 +11,7 @@ import { numberFormat } from "@/utils";
 import { forwardRef, useEffect, useState } from "react";
 import { Colors } from "@/constants/Colors";
 import { SvgIcon } from "./ui";
+import { ClearButton } from "./commons/DropdownSelect";
 
 type FormInputProps = {
   label?: string;
@@ -36,6 +37,7 @@ type FormInputProps = {
   allowShowTextPassword?: boolean;
   bgColor?: string;
   multiline?: boolean;
+  clearable?: boolean;
 };
 
 const FormInput = forwardRef((props: FormInputProps, ref: any) => {
@@ -60,6 +62,7 @@ const FormInput = forwardRef((props: FormInputProps, ref: any) => {
     allowShowTextPassword,
     bgColor,
     multiline,
+    clearable,
   } = props;
   const [value, setValue] = useState<any>(givenValue);
   const [showPassword, setShowPassword] = useState(false);
@@ -159,6 +162,7 @@ const FormInput = forwardRef((props: FormInputProps, ref: any) => {
               )}
               onChangeText={handleChange}
             />
+            {!!value?.toString()?.length && clearable && <InputSlot className="mr-3"><ClearButton onPress={() => handleChange('')} /></InputSlot>}
             {!!rightSlot && <InputSlot className="mr-3">{rightSlot}</InputSlot>}
             {allowShowTextPassword && <InputSlot className="mr-3" onPress={toggleShowPassword}>
               {showPassword ? (

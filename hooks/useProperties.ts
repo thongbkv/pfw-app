@@ -31,6 +31,8 @@ export const useProperties = () => {
 
         setGroup({...result.group})
         setMap({...result.map})
+
+        result.properties = data.Data;
       });
     }
   }, []);

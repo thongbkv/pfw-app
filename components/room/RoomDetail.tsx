@@ -1,16 +1,12 @@
-import { ScrollView, SectionList, TouchableOpacity, View } from "react-native";
+import { ScrollView, TouchableOpacity, View } from "react-native";
 import SafeContainer from "../commons/SafeContainer";
 import ContentContainer from "../ContentContainer";
 import Container from "../commons/Container";
 import {
-  Badge,
-  BadgeText,
-  Box,
   Button,
   ButtonText,
   HStack,
   SvgIcon,
-  SvgIconButton,
   Text,
   Image,
   VStack,
@@ -24,11 +20,10 @@ import {
 } from "../ui";
 import { Colors } from "@/constants/Colors";
 import { useEffect, useMemo, useState } from "react";
-import { XDivider, YDivider } from "../Divider";
+import { XDivider } from "../Divider";
 import { router, useLocalSearchParams, useRouter } from "expo-router";
 import MenuSheet from "../MenuSheet";
 import Carousel from "../gallery/Carousel";
-import { mediaData, mediaData2 } from "@/api/sampleData";
 import UserNavigate from "../commons/UserNavigate";
 import {
   copyToClipboard,
@@ -45,8 +40,6 @@ import { specialOptionsMap } from "@/constants/room";
 import { useProperties } from "@/hooks/useProperties";
 import { saveImages } from "../gallery";
 import { shareMediaList } from "@/utils/share";
-import CommonActionSheet from "../CommonActionSheet";
-import FormCheckbox from "../FormCheckbox";
 import CommonSheet from "../CommonSheet";
 import LoadingScreen from "../commons/LoadingScreen";
 
@@ -66,7 +59,7 @@ const Gallery = (props: {
 
   return (
     <VStack className="gap-1">
-      <TouchableOpacity onPress={() => setOpenCarousel(0)}>
+      {processedMediaData[0] &&<TouchableOpacity onPress={() => setOpenCarousel(0)}>
         <Image
           alt="image"
           className="w-full h-[260px]"
@@ -74,9 +67,9 @@ const Gallery = (props: {
           style={{
             width: "100%",
           }}
-          source={require("assets/images/room-1.png")}
+          source={processedMediaData[0]}
         />
-      </TouchableOpacity>
+      </TouchableOpacity>}
       <HStack className="gap-1">
         {processedMediaData
           .filter((image, index) => index > 0 && index < 4)
@@ -105,7 +98,7 @@ const Gallery = (props: {
         rightActionIcon={"share"}
         onRightActionPress={(image) => setOpenShareMenu(image)}
         onClose={() => setOpenCarousel(null)}
-        data={mediaData2}
+        data={processedMediaData}
         activeMediaIndex={openCarousel}
       />
       <ShareMenu
@@ -120,7 +113,7 @@ const Gallery = (props: {
   );
 };
 
-const processMediaData = (data: any[]) => {
+const processMediaData = (data: any[]): {type: 'video' | 'image', uri: string}[] => {
   return data
     .sort((a, b) => a.DisplayOrder - b.DisplayOrder)
     .map((item) => ({
@@ -282,16 +275,34 @@ export default function () {
                       <Text className="text-sm w-1/3 text-text-extra">
                         Giá ưu đãi
                       </Text>
-                      <Text
-                        style={{
-                          textDecorationLine: promotion.CashbackBonus
-                            ? "line-through"
-                            : "none",
-                        }}
-                        className="flex-1 text-sm"
-                      >
-                        {currencyFormat(promotion.PromotionPrice)}
-                      </Text>
+                      <HStack className="flex-1 gap-1">
+                        <Text
+                          style={{
+                            textDecorationLine: promotion.CashbackBonus
+                              ? "line-through"
+                              : "none",
+                          }}
+                          className="text-sm"
+                        >
+                          {currencyFormat(promotion.PromotionPrice)}
+                        </Text>
+                        {!!promotion.PromotionPrice && (
+                          <View
+                            className="flex items-center  p-0 rounded relative"
+                            style={{
+                              padding: 1,
+                              paddingHorizontal: 4,
+                              backgroundColor: Colors.default.pinkExtra,
+                            }}
+                          >
+                            <View className="absolute left-0 -ml-1 top-1 w-0 h-0 border-y-4 border-y-transparent border-r-4 border-r-[#EF6A85]"></View>
+                            <Text className="text-white text-[12px] m-0 p-0 leading-0 ">
+                              -{promotion.PromotionPercent}%
+                            </Text>
+                          </View>
+                        )}
+                        <View></View>
+                      </HStack>
                     </HStack>
                     {!!promotion.StartDate && !!promotion.EndDate && (
                       <HStack className="gap-3 items-center justify-between">
@@ -331,7 +342,7 @@ export default function () {
                         Chỉ còn
                       </Text>
                       <Text className="flex-1 text-sm">
-                        {currencyFormat(apartment.Price)}
+                        {currencyFormat(promotion.FinalPrice)}
                       </Text>
                     </HStack>
                   )}
@@ -628,9 +639,7 @@ export default function () {
               <HStack className="gap-2">
                 <SvgIcon name="time" />
                 <Text>Để xe điện</Text>
-                <Text className="text-secondary-0">
-                  {building.IsEVParking ? "Có" : "Không"}
-                </Text>
+                <SvgIcon name={building.IsEVParking ? "checked" : "no"} />
               </HStack>
               <HStack className="gap-2">
                 <SvgIcon name="time" />
@@ -745,7 +754,7 @@ export default function () {
   );
 }
 
-const ShareMenu = (props: {
+export const ShareMenu = (props: {
   isOpen?: boolean;
   onClose?: () => any;
   room?: any;
@@ -868,7 +877,7 @@ const ShareInfoSheet = (props: {
 
   const data = useMemo(() => {
     if (room.Id) {
-      return generateData(room, building, propertiesMap);
+      return generateData(room, building, promotion, propertiesMap);
     } else {
       return {};
     }
@@ -961,7 +970,7 @@ const ShareInfoSheet = (props: {
                   <CheckboxLabel className="font-bold text-base">
                     🏠 Địa chỉ:{" "}
                   </CheckboxLabel>
-                  {building.Address}
+                  {building.FullAddress}
                 </CheckboxLabel>
               </Checkbox>
               <Checkbox value={"halfAddress"} className="items-start py-3">
@@ -1088,7 +1097,7 @@ const ShareInfoSheet = (props: {
                             )}
                         </CheckboxLabel>
                         <CheckboxLabel className=" text-base">
-                           👉 Chỉ còn: 4.800.000 đ
+                           👉 Chỉ còn: {currencyFormat(promotion.FinalPrice)}
                         </CheckboxLabel>
                       </>
                     )}
@@ -1199,7 +1208,12 @@ const ShareInfoSheet = (props: {
                       💵 Phí dịch vụ:
                     </CheckboxLabel>
                     <CheckboxLabel className="text-base">
-                      + Điện: 4.000 đ/số
+                      + Điện:{" "}
+                      {!building.ElectricityBill?.Value
+                        ? "Miễn phí"
+                        : `${numberFormat(building.ElectricityBill?.Value)} ${
+                            building.ElectricityBill?.UnitTypeStr
+                          }`}
                     </CheckboxLabel>
                     <CheckboxLabel className="text-base">
                       + Nước:{" "}
@@ -1318,9 +1332,39 @@ const getCommonConvention = (building: any, propertiesMap: any) => {
 
   return result;
 };
-const generateData = (room: any, building: any, propertiesMap: any) => {
+const generateData = (
+  room: any,
+  building: any,
+  promotion: any,
+  propertiesMap: any
+) => {
+  let priceStr = `💰 Giá gốc: ${currencyFormat(room.Price)}`;
+  if (!!promotion.PromotionPrice) {
+    priceStr += `\n+ Giảm còn: ${currencyFormat(
+      promotion.PromotionPrice
+    )} ~ giảm ${promotion.PromotionPercent}%`;
+
+    if (promotion.StartDate && promotion.EndDate) {
+      priceStr += ` (Áp dụng từ ${formatDate(
+        promotion.StartDate
+      )} tới ${formatDate(promotion.EndDate)})`;
+    }
+
+    if (promotion.CashbackBonus) {
+      priceStr += `\n+ Thưởng hoàn tiền mặt: ${currencyFormat(
+        promotion.CashbackBonus
+      )}`;
+
+      if (promotion.CashbackStartDate && promotion.CashbackEndDate) {
+        priceStr += ` (Áp dụng từ ${formatDate(
+          promotion.CashbackStartDate
+        )} tới ${formatDate(promotion.CashbackEndDate)})`;
+      }
+      priceStr += `\nChỉ còn: ${currencyFormat(promotion.FinalPrice)}`;
+    }
+  }
   const data: any = {
-    fullAddress: `🏠 Địa chỉ:  ${building.Address}`,
+    fullAddress: `🏠 Địa chỉ: ${building.FullAddress}`,
     halfAddress: `🏠 Địa chỉ: ${building.Address}`,
     id: `🚩 ID: ${room.Id}`,
     name: `🌟 ${room.FullName?.toUpperCase()} 🌟 `,
@@ -1331,10 +1375,7 @@ const generateData = (room: any, building: any, propertiesMap: any) => {
       + Diện tích: ${room.Acreage} m2
       + Tầng: ${room.FloorNumber}
       + ${room.DirectionStr}`,
-    price: `💰 Giá gốc: 6.000.000 đ
-      + Giảm còn: 5.100.000 đ ~ giảm 15% (Áp dụng từ 1/3/2025 tới 8/3/2025)
-      + Thưởng hoàn tiền mặt: 300.000 đ (Áp dụng từ 1/3/2025 tới 8/3/2025)
-      👉 Chỉ còn: 4.800.000 đ`,
+    price: priceStr,
     furniture: `🛋 Nội thất: ${getPropertyNames(
       room.Furniture?.split(","),
       propertiesMap

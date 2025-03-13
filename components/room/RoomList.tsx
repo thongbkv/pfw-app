@@ -342,6 +342,7 @@ const Item = (props: any) => {
     () => JSON.parse(item.MediaJson || "[]"),
     [item.MediaJson]
   );
+  const [openShareMenu, setOpenShareMenu] = useState(false);
 
   const navigateToDetail = () => router.navigate({pathname: "/detail-room", params: {id: item.Id}});
 
@@ -369,6 +370,12 @@ const Item = (props: any) => {
             <Text className="text-sm text-text-extra">
               {item.BuildingAddress}
             </Text>
+          </VStack>
+          <VStack className="h-full">
+          <TouchableOpacity
+          >
+            <SvgIcon name="threeDot"/>
+          </TouchableOpacity>
           </VStack>
         </HStack>
         <XDivider />

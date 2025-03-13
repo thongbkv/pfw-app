@@ -123,6 +123,7 @@ export const chinhSachOptions = [
     value: "3",
   },
   { name: "Chủ nhà không ở cùng", value: "4" },
+  { name: "Để xe điện", value: "5" },
 ];
 
 export const chinhSachOptionsMap = toHash(chinhSachOptions, 'value');

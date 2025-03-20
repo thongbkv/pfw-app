@@ -16,6 +16,7 @@ import {
 } from "@/constants/kpi";
 import { useDataSync } from "@/hooks/useDataSync";
 import useFormKpi from "@/hooks/useFormKpi";
+import useAutoHideComponent from "@/hooks/useSuccess";
 import useToast from "@/hooks/useToast";
 import { loadAllData } from "@/hooks/utils";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -40,6 +41,7 @@ export default function NewKpi() {
   const mode = !!params.id ? "edit" : "new";
   const [officeOptionData, setOfficeOptionData] = useState<any>({loading: true});
   const [groupOptionData, setGroupOptionData] = useState<any>({loading: false});
+  const { show: showSucess } = useAutoHideComponent();
 
   useEffect(() => {
     loadAllData({params: {TypeId: 2}, fetchHandler: getGroups, listKey: 'lstGroup'}).then((data: any[]) => {
@@ -73,13 +75,9 @@ export default function NewKpi() {
     handleSubmit({
       mode,
       onDone: () => {
-        showToast({
-          message: 'Thành công!',
-          onCloseComplete: () => {
-            router.back();
-          },
-          action: 'success'
-        })
+        showSucess({onAutoClose: () => {
+          router.back();
+        }})
         markOutdated("kpis-list");
       },
       onError: (error) => {

@@ -3,6 +3,7 @@ import { getProfile } from "@/api/main/profile";
 import { useSession } from "../session/Provider";
 import LoadingScreen from "@/components/commons/LoadingScreen";
 import useToast from "@/hooks/useToast";
+import { AutoHideProvider } from "@/hooks/useSuccess";
 
 export const AppContext = createContext<{
   loadProfile: () => any;
@@ -69,7 +70,9 @@ export function AppProvider({ children }: PropsWithChildren) {
         isLoading,
       }}
     >
+      <AutoHideProvider duration={2000}>
       {children}
+      </AutoHideProvider>
     </AppContext.Provider>
   );
 }

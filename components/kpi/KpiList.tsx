@@ -37,7 +37,7 @@ export default function (props: any) {
   const currentTime = useMemo(() => dayjs(), []);
   const [searchParams, setSearchParams] = useState<any>({
     year: currentTime.year(),
-    month: currentTime.month()
+    month: currentTime.month() + 1
   });
   const router = useRouter();
   const {
@@ -100,7 +100,7 @@ export default function (props: any) {
 
   return (
     <SafeContainer loading={loading && currentPage === 1}>
-      <ContentContainer>
+      <ContentContainer refreshing={loading} onRefresh={reload}>
         <VStack className="gap-6">
           <Container className="mx-0">
             <VStack className="gap-6">

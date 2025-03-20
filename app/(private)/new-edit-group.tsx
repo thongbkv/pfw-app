@@ -10,6 +10,7 @@ import { Button, ButtonText, HStack, VStack } from "@/components/ui";
 import { groupTypes, groupTypesMap, parentTypeGroupId } from "@/constants/group";
 import { useDataSync } from "@/hooks/useDataSync";
 import useFormGroup from "@/hooks/useFormGroup";
+import useAutoHideComponent from "@/hooks/useSuccess";
 import useToast from "@/hooks/useToast";
 import { loadAllData } from "@/hooks/utils";
 import { ConfirmDeleteButton } from "@/utils";
@@ -36,6 +37,7 @@ export default function GroupForm() {
   const [parentOptions, setParentOptions] = useState<any[]>([{name: 'check', value: 6}]);
   const [optionLoading, setOptionLoading] = useState(false);
   const groupsMap = useRef<any>({});
+  const { show: showSucess } = useAutoHideComponent();
 
   useEffect(() => {
     const params: any = {};
@@ -85,13 +87,9 @@ export default function GroupForm() {
       extraData,
       mode,
       onDone: () => {
-        showToast({
-          message: 'Thành công!',
-          onCloseComplete: () => {
-            router.back();
-          },
-          action: 'success'
-        })
+        showSucess({onAutoClose: () => {
+          router.back();
+        }})
         markOutdated("groups-list");
       },
       onError: (error) => {

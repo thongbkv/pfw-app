@@ -31,14 +31,22 @@ import { Image } from "expo-image";
 import { currencyFormat, handleLoadBuildingsSelections } from "@/utils";
 import UserNavigate from "../commons/UserNavigate";
 import useListData from "@/hooks/useListData";
-import { getRooms } from "@/api/main/room";
+import { getRoom, getRooms } from "@/api/main/room";
 import { useDataSync } from "@/hooks/useDataSync";
 import { buildListFilterNames, serializeSearchParams } from "./utils";
 import { RoomAdvancedFilter } from "./RoomAdvancedFilter";
+import useToast from "@/hooks/useToast";
+import LoadingScreen from "../commons/LoadingScreen";
+import { ShareMenu } from "./RoomDetail";
+import FormCheckbox from "../FormCheckbox";
 
 export default function (props: any) {
-  const [searchParams, setSearchParams] = useState<any>({});
-  const [searchParamTags, setSearchParamTags] = useState<any>({});
+  const [searchParams, setSearchParams] = useState<any>({
+    LeaseStatusId: 5
+  });
+  const [searchParamTags, setSearchParamTags] = useState<any>({
+    LeaseStatusId: RoomStatus.dangTrongSapTrong.name
+  });
   const [showAdvancedFilter, setShowAdvancedFilter] = useState(false);
   const {
     cities,
@@ -60,7 +68,7 @@ export default function (props: any) {
   const { outdatedData, markUpdated } = useDataSync();
 
   useEffect(() => {
-    load({});
+    load({params: serializeSearchParams(searchParams)});
   }, []);
 
   useFocusEffect(
@@ -113,7 +121,7 @@ export default function (props: any) {
         }
       );
       searchParams[tag.field] = searchParams[tag.field].filter(
-        (id: string) => id !== tag.value
+        (id: string) => id.toString() !== tag.value.toString()
       );
     }
     setSearchParamTags({ ...searchParamTags });
@@ -123,7 +131,7 @@ export default function (props: any) {
 
   return (
     <SafeContainer loading={loading && currentPage === 1}>
-      <ContentContainer>
+      <ContentContainer refreshing={loading} onRefresh={reload}>
         <VStack className="gap-6">
           <Container className="pt-0">
             <VStack className="gap-6">
@@ -230,7 +238,19 @@ export default function (props: any) {
                     );
                   }}
                 />
-                <FormCustom label="Gửi khách thuê">
+                <FormCheckbox
+                  label="Gửi khách thuê"
+                  value={searchParams.customerView ? ['1'] : []}
+                    selections={[{name: '', value: "1"}]}
+                    onChange={values => {
+                      const newSearchParams = {
+                        ...searchParams,
+                        customerView: !!values[0],
+                      };
+                      setSearchParams(newSearchParams);
+                    }}
+                  />
+                {/* <FormCustom label="Gửi khách thuê">
                   <Checkbox
                     value={searchParams.customerView}
                     onChange={(checked) => {
@@ -245,7 +265,7 @@ export default function (props: any) {
                       <CheckboxIcon as={CheckIcon} />
                     </CheckboxIndicator>
                   </Checkbox>
-                </FormCustom>
+                </FormCustom> */}
               </VStack>
               <VStack className="gap-3">
                 <TouchableOpacity onPress={() => setShowAdvancedFilter(true)}>
@@ -342,12 +362,44 @@ const Item = (props: any) => {
     () => JSON.parse(item.MediaJson || "[]"),
     [item.MediaJson]
   );
-  const [openShareMenu, setOpenShareMenu] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [isOpenShare, setIsOpenShare] = useState(false);
+  const [data, setData] = useState<any>({});
+  const { show: showToast } = useToast();
+  const apartment = data.Apartment || {};
+  const promotion = data.Promotion || {};
+  const building = data.Building || {};
+  
+  const levelText = useMemo(() => {
+    if (item.FloorNumber === -1) {
+      return 'Hầm';
+    } else if (item.FloorNumber === 0) {
+      return 'Trệt';
+    } else {
+      return item.FloorNumber;
+    }
+  }, [item.FloorNumber])
+
+  const onShare = () => {
+    setLoading(true);
+    getRoom(item.Id)
+      .then((res: any) => {
+        setData(res.Data);
+        setIsOpenShare(true);
+      })
+      .catch((err) => {
+        showToast({ message: err.message });
+      })
+      .finally(() => setLoading(false));
+
+  }
 
   const navigateToDetail = () => router.navigate({pathname: "/detail-room", params: {id: item.Id}});
 
   return (
     <Box className="rounded-xl border-[1.5px] p-2">
+      <LoadingScreen show={loading} mode="dark" />
+      <ShareMenu medias={medias} building={building} promotion={promotion} room={apartment} isOpen={isOpenShare} onClose={() => setIsOpenShare(false)}/>
       <VStack className="gap-3">
         <HStack className="items-center gap-3">
           <TouchableOpacity
@@ -373,6 +425,7 @@ const Item = (props: any) => {
           </VStack>
           <VStack className="h-full">
           <TouchableOpacity
+            onPress={onShare}
           >
             <SvgIcon name="threeDot"/>
           </TouchableOpacity>
@@ -397,7 +450,7 @@ const Item = (props: any) => {
                   source={medias?.[0]?.MediaUrl}
                 />
               </Box>
-              {(medias?.length || 1) - 1 && <Text>+{medias?.length - 1}</Text>}
+              {!!((medias?.length || 1) - 1) && <Text>+{medias?.length - 1}</Text>}
             </VStack>
           </TouchableOpacity>
           <VStack className="flex-1 gap-2">
@@ -432,7 +485,7 @@ const Item = (props: any) => {
             </HStack>
             <HStack className="gap-2">
               <Text className="w-1/3 text-text-extra text-sm">Tầng</Text>
-              <Text className="flex-1 text-sm">{item.FloorNumber}</Text>
+              <Text className="flex-1 text-sm">{levelText}</Text>
             </HStack>
             <HStack className="gap-2">
               <Text className="w-1/3 text-text-extra text-sm">Giá</Text>

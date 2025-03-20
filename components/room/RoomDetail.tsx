@@ -862,12 +862,12 @@ export const ShareMenu = (props: {
   );
 };
 
-const ShareInfoSheet = (props: {
+export const ShareInfoSheet = (props: {
   isOpen?: boolean;
   onClose?: () => any;
   room?: any;
-  building: any;
-  promotion: any;
+  building?: any;
+  promotion?: any;
   medias: any[];
 }) => {
   const { isOpen, onClose, room, building, promotion } = props;
@@ -882,7 +882,7 @@ const ShareInfoSheet = (props: {
       return {};
     }
   }, [room]);
-  const [selected, setSelected] = useState<string[]>(Object.keys(data));
+  const [selected, setSelected] = useState<string[]>(Object.keys(data).filter(key => key !== "fullAddress"));
 
   const handleShareMedias = () => {
     if (!props.medias?.length) return;
@@ -934,7 +934,7 @@ const ShareInfoSheet = (props: {
   return (
     <CommonSheet isOpen={isOpen} onClose={onClose}>
       <LoadingScreen show={loading} mode="dark" />
-      <VStack className="px-8 py-3 gap-3 w-full">
+      <VStack className="px-8 gap-3 w-full">
         <HStack className="justify-between items-center">
           <HStack className="gap-1">
             <SvgIcon
@@ -956,7 +956,7 @@ const ShareInfoSheet = (props: {
           </TouchableOpacity>
         </HStack>
 
-        <ScrollView className="h-[70vh]">
+        <ScrollView className="h-[70vh] p-0">
           <CheckboxGroup
             value={selected}
             onChange={(checked) => setSelected(checked)}
@@ -1114,7 +1114,7 @@ const ShareInfoSheet = (props: {
                     🛋 Nội thất:{" "}
                   </CheckboxLabel>
                   {getPropertyNames(
-                    room.Furniture.split(","),
+                    room.Furniture?.split(","),
                     propertiesMap
                   ).join(", ")}
                 </CheckboxLabel>
@@ -1129,7 +1129,7 @@ const ShareInfoSheet = (props: {
                     🚀 Tiện nghi: {" "}
                   </CheckboxLabel>
                   {getPropertyNames(
-                    room.Convenience.split(","),
+                    room.Convenience?.split(","),
                     propertiesMap
                   ).join(", ")}
                 </CheckboxLabel>
@@ -1154,7 +1154,7 @@ const ShareInfoSheet = (props: {
                   <CheckboxLabel className="text-base font-bold">
                     💎 Điểm nổi bật: {" "}
                   </CheckboxLabel>
-                  {building.Highlight.split(",")
+                  {building.Highlight?.split(",")
                     .map((id: string) => specialOptionsMap[id]?.name)
                     .filter(Boolean)
                     .join(", ")}
@@ -1303,7 +1303,7 @@ const ShareInfoSheet = (props: {
   );
 };
 const getPropertyNames = (ids: string[], propertiesMap: any) => {
-  return ids.map((id) => propertiesMap[id]?.Name).filter(Boolean);
+  return (ids || []).map((id) => propertiesMap[id]?.Name).filter(Boolean);
 };
 
 const getCommonConvention = (building: any, propertiesMap: any) => {
@@ -1388,7 +1388,7 @@ const generateData = (
       building,
       propertiesMap
     ).join(", ")}`,
-    special: `💎 Điểm nổi bật: ${building.Highlight.split(",")
+    special: `💎 Điểm nổi bật: ${(building.Highlight?.split(",") || [])
       .map((id: string) => specialOptionsMap[id]?.name)
       .filter(Boolean)
       .join(", ")}`,

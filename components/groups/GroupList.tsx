@@ -2,7 +2,7 @@ import { TouchableOpacity } from "react-native";
 import SafeContainer from "../commons/SafeContainer";
 import ContentContainer from "../ContentContainer";
 import { Box, Button, ButtonText, HStack, SvgIcon, Text, VStack } from "../ui";
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Colors } from "@/constants/Colors";
 import ListItems from "../ListItems";
 import { router, useFocusEffect, useRouter } from "expo-router";
@@ -11,6 +11,8 @@ import useListData from "@/hooks/useListData";
 import { getGroups } from "@/api/main/group";
 import { useDataSync } from "@/hooks/useDataSync";
 import { groupTypes, groupTypesMap } from "@/constants/group";
+import FormSelect from "../FormSelect";
+import { loadAllData } from "@/hooks/utils";
 
 export default function (props: any) {
   const router = useRouter();
@@ -25,10 +27,20 @@ export default function (props: any) {
     reload,
   } = useListData(getGroups, "lstGroup");
   const { outdatedData, markUpdated } = useDataSync();
+  const [searchParams, setSearchParams] = useState<any>({});
+  const [parentOptionData, setParentOptionData] = useState<any>({loading: true});
 
   useEffect(() => {
     load({});
   }, []);
+
+  useEffect(() => {
+    loadAllData({params: {TypeId: [2, 1]}, fetchHandler: getGroups, listKey: 'lstGroup'}).then((data: any[]) => {
+      setParentOptionData({options: data.map((item) => ({name: item.Name, value: item.Id})), loading: false});
+    }).catch(err => {
+      setParentOptionData({loadError: err.message, loading: false});
+    })
+  }, [])
 
   useFocusEffect(
     useCallback(() => {
@@ -39,9 +51,18 @@ export default function (props: any) {
     }, [outdatedData[`groups-list`]])
   );
 
+  const handleSearchChange = (field: string, value: any) => {
+    const newItem = {
+      ...searchParams,
+      [field]: value,
+    };
+    load({params: newItem})
+    setSearchParams(newItem);
+  }
+
   return (
     <SafeContainer loading={loading && currentPage === 1}>
-      <ContentContainer>
+      <ContentContainer refreshing={loading} onRefresh={reload}>
         <VStack className="gap-6">
           <Container className="mx-0">
             <VStack className="gap-6">
@@ -58,6 +79,24 @@ export default function (props: any) {
                   color={"white"}
                 />
               </Button>
+              <VStack className="gap-2">
+                <FormSelect
+                  label="Văn phòng / Công ty"
+                  value={searchParams.BranchId}
+                  placeholder="Chọn văn phòng/công ty"
+                  clearable
+                  selections={parentOptionData.options || []}
+                  loading={parentOptionData.loading}
+                  loadError={parentOptionData.loadError}
+                  onChange={(selected) => {
+                    searchParams.GroupId = null;
+
+                    handleSearchChange('ParentId', selected?.value);
+                  }}
+                  selectedBackgroundColor="white"
+                  inputBackgroundColor="white"
+                />
+              </VStack>
             </VStack>
           </Container>
           <ListItems

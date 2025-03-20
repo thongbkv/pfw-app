@@ -77,7 +77,7 @@ export const RoomAdvancedFilter = (props: {
       (groupedProperties[2] || []).map((item: any) => {
         const option = {
           name: item.Name,
-          value: item.Id,
+          value: item.Id.toString(),
         };
         return option;
       })
@@ -86,7 +86,7 @@ export const RoomAdvancedFilter = (props: {
       (groupedProperties[4] || []).map((item: any) => {
         const option = {
           name: item.Name,
-          value: item.Id,
+          value: item.Id.toString(),
         };
         return option;
       })
@@ -95,7 +95,7 @@ export const RoomAdvancedFilter = (props: {
       (groupedProperties[5] || []).map((item: any) => {
         const option = {
           name: item.Name,
-          value: item.Id,
+          value: item.Id.toString(),
         };
         return option;
       })
@@ -414,7 +414,7 @@ export const RoomAdvancedFilter = (props: {
           clearable
           placeholder="Chọn khoảng diện tích"
           onChange={(selected) => {
-            const [AcreageMin, AcreageMax] = selected?.value?.split("-");
+            const [AcreageMin, AcreageMax] = selected?.value?.split("-") || [];
             handleSearchTagChange("Acreage", selected?.name);
 
             searchParams["AcreageMax"] = AcreageMax;

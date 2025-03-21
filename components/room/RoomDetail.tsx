@@ -191,8 +191,11 @@ export default function () {
           }}
         >
           <HStack className="justify-between">
-            <Text className="text-primary-0 font-semibold text-lg">
-              {apartment.FullName}
+            <Text className="text-primary-0 text-lg">
+            <Text className="font-semibold text-primary-0 text-lg">
+              {apartment.Id} - {apartment.FullName}
+            </Text>{" "}
+            ({apartment.Name})
             </Text>
             <TouchableOpacity onPress={() => setOpenShare(true)}>
               <SvgIcon name="share" color={Colors.default.primary} />

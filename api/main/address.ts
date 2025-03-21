@@ -18,6 +18,10 @@ export const loadStreets = async (searchText?: string | null | undefined) => {
   return doGet(`Location/SearchStreet`, {Keyword: searchText});
 };
 
+export const loadTargetAreas = async () => {
+  return doGet(`Location/GetTargetAreas`);
+};
+
 const districts = [
   {
     Id: 1,

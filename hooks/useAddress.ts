@@ -118,6 +118,7 @@ const processAddress = (data: {
     districtGroupCityId[district.CityId].push(district);
 
     district.wards = wardGroupDistrictId[district.Id];
+    district.streets = streetGroupDistrictId[district.Id];
   });
 
   data.cities.forEach((city) => {

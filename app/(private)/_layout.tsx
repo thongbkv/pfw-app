@@ -38,14 +38,14 @@ export default function RootLayout() {
           }}
         />
         <Stack.Screen
-          name="new-user"
+          name="new-edit-user"
           options={{
             title: "Tạo/Sửa người dùng",
             ...headerOptions,
           }}
         />
         <Stack.Screen
-          name="new-staff"
+          name="new-edit-staff"
           options={{
             title: "Tạo/Sửa nhân viên",
             ...headerOptions,

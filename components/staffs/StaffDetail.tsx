@@ -100,7 +100,7 @@ export default function () {
                     </VStack>
                   </HStack>
                   <TouchableOpacity
-                    onPress={() => router.navigate("/(private)/new-staff")}
+                    onPress={() => router.navigate("/(private)/new-edit-staff")}
                   >
                     <SvgIcon name="edit" color={Colors.default.primary} />
                   </TouchableOpacity>
@@ -303,7 +303,7 @@ const StickyHeader = (props: {
                 </VStack>
               </HStack>
               <TouchableOpacity
-                onPress={() => router.navigate("/(private)/new-staff")}
+                onPress={() => router.navigate("/(private)/new-edit-staff")}
               >
                 <SvgIcon name="edit" color={Colors.default.primary} />
               </TouchableOpacity>

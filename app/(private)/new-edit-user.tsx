@@ -1,5 +1,5 @@
 import UserForm from "@/components/users/Form";
 
 export default function NewUser() {
-  return <UserForm type="tenant"/>
+  return <UserForm type="user"/>
 };

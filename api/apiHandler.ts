@@ -54,6 +54,7 @@ class ApiHandler {
       },
       (error) => {
         checkUnauthenticated(error);
+        console.log('API Error:', error.response?.data || error.data || error.message, error);
 
         if (error.response?.data) {
           return Promise.reject({
@@ -96,7 +97,6 @@ class ApiHandler {
       }
       return response.data
     }).catch(error => {
-      console.log('API Error:', error.response?.data || error.data || error.message, error);
       return Promise.reject({
         code: error.code || error.data?.ErrorCode || 'common',
         message: error.message || error.data?.Message || 'Có lỗi xảy ra'
@@ -122,12 +122,14 @@ class ApiHandler {
 
   async uploadFile<T>(
     url: string,
-    file: { uri: string; name: string; type: string },
+    files: { uri: string; name: string; type: string }[],
     additionalData?: Record<string, string | number>
   ): Promise<T> {
     const formData = new FormData();
-    // @ts-ignore
-    formData.append('files', file);
+    files.forEach(file => {
+      // @ts-ignore
+      formData.append('files', file);
+    })
     if (additionalData) {
       Object.keys(additionalData).forEach((key) => {
         formData.append(key, String(additionalData[key]));

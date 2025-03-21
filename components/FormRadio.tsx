@@ -24,7 +24,7 @@ type FormInputProps = {
   errorMessage?: string;
   isInvalid?: boolean;
   uninline?: boolean;
-  selections?: { name: string; value: string }[];
+  selections?: { name: string; value: string, disabled?: boolean }[];
   multiline?: boolean;
   containerItemStyle?: any;
 };
@@ -100,7 +100,7 @@ export default function FormRadio(props: FormInputProps) {
                   style={containerItemStyle}
                   className="mb-2"
                 >
-                  <Radio key={index} className="flex-1" value={selection.value}>
+                  <Radio disabled={selection.disabled} key={index} className="flex-1" value={selection.value}>
                     <RadioIndicator>
                       <RadioIcon as={CircleIcon} />
                     </RadioIndicator>

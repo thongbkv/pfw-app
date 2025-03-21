@@ -43,7 +43,7 @@ export default function (props: any) {
             <VStack className="gap-6">
               <Button
                 action="secondary"
-                onPress={() => router.navigate("/(private)/new-staff")}
+                onPress={() => router.navigate("/(private)/new-edit-staff")}
               >
                 <ButtonText>Tạo nhân viên</ButtonText>
                 <SvgIcon
@@ -322,7 +322,7 @@ const UserMenu = (props: {
     {
       name: "Chỉnh sửa",
       icon: "edit",
-      to: "/(private)/new-staff",
+      to: "/(private)/new-edit-staff",
     },
     {
       name: "Tạo mật khẩu mới",

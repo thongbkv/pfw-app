@@ -26,7 +26,7 @@ export const doDelete = async (api: string, id?: number) => {
 };
 
 export const doUpload = async (api: string, data?: any) => {
-  return mainApi.uploadFile(`${schemes}://${BASE_URL}/${api}`, data);
+  return mainApi.uploadFile(`https://api.phongtot.com/${api}`, data);
 };
 
 export const serializeParamsObject = (params?: {[key: string]: any}) => {

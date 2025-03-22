@@ -25,7 +25,7 @@ import {
   UserSources,
   UserStatuses,
 } from "@/constants/user";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import FormSelect from "../FormSelect";
 import FormSearchableSelect from "../FormSearchableSelect";
 import FormDateRange from "../FormDateRange";
@@ -52,20 +52,113 @@ import {
 } from "../ui/date-range-input/DateRangePicker";
 import dayjs from "dayjs";
 import { DATE_FORMAT } from "@/constants/formats";
+import { getHistoryCheckins, getPersionalCheckins } from "@/api/main/checkin";
+import useToast from "@/hooks/useToast";
+import { toHash } from "@/utils";
 
 export default function (props: any) {
-  const [searchParams, setSearchParams] = useState<any>({});
+  const [searchParams, setSearchParams] = useState<any>({
+    month: dayjs().format("MM/YYYY"),
+  });
   const [openMenuUser, setOpenMenuUser] = useState<any>();
   const [currentTab, setCurrentTab] = useState<"checkin" | "history">(
     "checkin"
   );
   const router = useRouter();
+  const [checkinData, setCheckinData] = useState<any>();
+
+  const [historyData, setHistoryData] = useState<any>();
+  const [loading, setLoading] = useState(false);
+  const { show: showToast } = useToast();
+  const [refreshing, setRefreshing] = useState(false);
+
+  useEffect(() => {
+    if (currentTab === "checkin" && !checkinData) {
+      loadCheckInData();
+    }
+
+    if (currentTab === "history" && !historyData) {
+      loadHistoryData();
+    }
+  }, [currentTab]);
+
+  const loadCheckInData = (newSearchParams?: any) => {
+    const applySearchParams = newSearchParams || searchParams;
+    const [month, year] = applySearchParams.month.split("/");
+    setLoading(true);
+    getPersionalCheckins({
+      params: {
+        month,
+        year,
+      },
+    })
+      .then((res: any) => {
+        setCheckinData(res.Data);
+      })
+      .catch((err) => {
+        showToast({ message: err.message });
+      })
+      .finally(() => {
+        setLoading(false);
+        setRefreshing(false);
+      });
+  };
+
+  const loadHistoryData = (newSearchParams?: any) => {
+    const applySearchParams = newSearchParams || searchParams;
+    const [month, year] = applySearchParams.month.split("/");
+    setLoading(true);
+    getHistoryCheckins({
+      params: {
+        month,
+        year,
+      },
+    })
+      .then((res: any) => {
+        setHistoryData(res.Data);
+      })
+      .catch((err) => {
+        showToast({ message: err.message });
+      })
+      .finally(() => {
+        setLoading(false);
+        setRefreshing(false);
+      });
+  };
+
+  const handleRefresh = () => {
+    setRefreshing(true);
+    setCheckinData(null);
+    setHistoryData(null);
+    if (currentTab === "checkin") {
+      loadCheckInData(searchParams);
+    }
+
+    if (currentTab === "history") {
+      loadHistoryData(searchParams);
+    }
+  };
+
+  const handleSearchChange = (name: string, value: string) => {
+    setCheckinData(null);
+    setHistoryData(null);
+    const newSearchParams = { ...searchParams, [name]: value };
+    setSearchParams(newSearchParams);
+
+    if (currentTab === "checkin") {
+      loadCheckInData(newSearchParams);
+    }
+
+    if (currentTab === "history") {
+      loadHistoryData(newSearchParams);
+    }
+  };
 
   const TabContent = currentTab === "checkin" ? CheckInTab : HistoryTab;
 
   return (
-    <SafeContainer>
-      <ContentContainer>
+    <SafeContainer loading={loading && !refreshing}>
+      <ContentContainer onRefresh={handleRefresh} refreshing={refreshing}>
         <VStack className="gap-6">
           <Container className="mx-0">
             <VStack className="gap-6">
@@ -73,8 +166,7 @@ export default function (props: any) {
                 <FormDate
                   type="month"
                   value={`01/2025`}
-                  // iconName={"dropdown"}
-                  // onChange={handleMonthChange}
+                  onChange={(value) => handleSearchChange("month", value)}
                   className="flex-1"
                   label="Thời gian"
                   displayFormat="[Tháng] MM/YYYY"
@@ -136,7 +228,10 @@ export default function (props: any) {
                     </Text>
                   </TouchableOpacity>
                 </HStack>
-                <TabContent />
+                <TabContent
+                  month={searchParams.month}
+                  data={currentTab === "checkin" ? checkinData : historyData}
+                />
               </VStack>
             </Container>
           </View>
@@ -178,9 +273,11 @@ const CountBadge = (props: {
   );
 };
 
-const Calendar = () => {
+const Calendar = (props: { data: { [key: string]: any }; month: string }) => {
+  const { data: workdayData } = props;
   const today = dayjs();
-  const data = generateDaysInMonth(today);
+  const monthObject = dayjs(props.month, "MM/YYYY");
+  const data = generateDaysInMonth(monthObject);
   const todayStr = today.format(DATE_FORMAT);
 
   return (
@@ -190,8 +287,8 @@ const Calendar = () => {
           key={day}
           style={{
             flexBasis: "14.285%",
-            backgroundColor: '#E7EDEF',
-            paddingVertical: 8
+            backgroundColor: "#E7EDEF",
+            paddingVertical: 8,
           }}
         >
           <Text className="text-center">{day}</Text>
@@ -204,18 +301,43 @@ const Calendar = () => {
           isToday={todayStr === day.dayValue && day.month === data.monthStr}
           month={data.monthStr}
           day={day}
+          workday={workdayData[day.dayValue]?.workday}
         />
       ))}
     </View>
   );
 };
 
+const workDayTypeMap: any = {
+  remote: {
+    color: "#FF971A",
+    label: "H",
+    text: "Làm từ xa",
+  },
+  company: {
+    color: "#356DF1",
+    label: "X",
+    text: "Tại công ty",
+  },
+  offline: {
+    color: "#EF6A85",
+    label: "P",
+    text: "Nghỉ phép",
+  },
+};
+
 const Day = (props: {
   isToday: boolean;
   month: string;
   day: { day: number; month: string; dayValue: string };
+  workday?: {
+    count: number;
+    type: "remote" | "company" | "offline";
+  };
 }) => {
-  const { day, month, isToday } = props;
+  const { day, month, isToday, workday } = props;
+  const workdayValue = workday?.type ? workDayTypeMap[workday.type] : null;
+
   return (
     <View
       style={{
@@ -237,13 +359,46 @@ const Day = (props: {
         >
           {day.day || ""}
         </Text>
-        {<Text style={{ color: "#FF971A" }}>{day.month === month && isToday && "0.5H"}</Text>}
+        {
+          <Text style={{ color: workdayValue?.color }}>
+            {day.month === month &&
+              workday &&
+              `${workday?.type !== "offline" && workday?.count}${
+                workdayValue?.label
+              }`}
+          </Text>
+        }
       </VStack>
     </View>
   );
 };
 
-const CheckInTab = () => {
+const CheckInTab = (props: { data: any; month: string }) => {
+  const data = props.data || {};
+  const checkinByDay = useMemo(() => {
+    const result: any = {};
+    (data.LstKPI || []).forEach((item: any) => {
+      const [date] = item.Day.split("T");
+      const [year, month, day] = date.split("-");
+
+      item.workday = {
+        count: item.WorkingDay,
+      };
+      // offline
+      if (item.Type === 3) {
+        item.workday.type = "offline";
+      } else {
+        if (item.IsCompany) {
+          item.workday.type = "company";
+        } else {
+          item.workday.type = "remote";
+        }
+      }
+      result[[day, month, year].join("/")] = item;
+    });
+    return result;
+  }, [data.LstKPI]);
+
   return (
     <VStack className="gap-6">
       <Button
@@ -254,12 +409,12 @@ const CheckInTab = () => {
         <ButtonText>Chấm công</ButtonText>
         <SvgIcon name="newCheckin" width={20} height={20} color={"white"} />
       </Button>
-      <Calendar />
+      <Calendar data={checkinByDay} month={props.month} />
       <VStack className="gap-2">
         <HStack className="gap-2">
           <CountBadge
             text={"Tổng ngày công"}
-            metric={"22"}
+            metric={data.Total}
             color={"#00597F"}
             bgColor={"#CCD6DA4D"}
             icon={"badgeCountJob"}
@@ -275,7 +430,7 @@ const CheckInTab = () => {
           />
           <CountBadge
             text={"Ngày công tại công ty (X)"}
-            metric={"50"}
+            metric={data.DayCompany}
             color={"#356DF1"}
             bgColor={"#EBF5FF"}
             icon={"badgeCountX"}
@@ -284,14 +439,14 @@ const CheckInTab = () => {
         <HStack className="gap-2">
           <CountBadge
             text={"Ngày công làm từ xa (H)"}
-            metric={"60"}
+            metric={data.DayRemote}
             color={"#FF971A"}
             bgColor={"#FFF7ED"}
             icon={"badgeCountH"}
           />
           <CountBadge
             text={"Ngày nghỉ phép (P)"}
-            metric={"60"}
+            metric={data.Onleave}
             color={"#EF6A85"}
             bgColor={"#FFF3FC"}
             icon={"badgeCountP"}
@@ -302,7 +457,44 @@ const CheckInTab = () => {
   );
 };
 
-const HistoryTab = () => {
+const processData = (data: any[]) => {
+  data.forEach((item) => {
+    item.dayObject = dayjs(item.Day);
+    item.dayLabel = item.dayObject.format('[Ngày] DD-MM-YYYY');
+    item.workday = {
+      count: item.WorkingDay,
+    };
+    // offline
+    if (item.Type === 3) {
+      item.workday.type = "offline";
+    } else {
+      if (item.IsCompany) {
+        item.workday.type = "company";
+      } else {
+        item.workday.type = "remote";
+      }
+    }
+  });
+
+  const sortedData = data.sort((a, b) => b.dayObject.unix() - a.dayObject.unix());
+  const grouped: any = {};
+  sortedData.forEach(item => {
+    if (!grouped[item.dayLabel]) grouped[item.dayLabel] = [];
+    grouped[item.dayLabel].push(item)
+  })
+
+  const result = Object.keys(grouped).map(key => ({
+    title: key,
+    data: grouped[key]
+  }))
+
+  return result
+};
+
+const HistoryTab = (props: { data: any; month: string }) => {
+  const data = props.data || {};
+  const processedData = processData(data.LstKPI || [])
+
   return (
     <VStack className="gap-6">
       <FormSearchableSelect
@@ -318,14 +510,14 @@ const HistoryTab = () => {
         <HStack className="gap-2">
           <CountBadge
             text={"Nhân viên"}
-            metric={"10"}
+            metric={data.CountStaff}
             color={"#2AC6C5"}
             bgColor={"#E8F8F4"}
             icon={"badgeCountStaff"}
           />
           <CountBadge
             text={"Tổng ngày công"}
-            metric={"50"}
+            metric={data.Total}
             color={"#00597F"}
             bgColor={"#CCD6DA4D"}
             icon={"badgeCountCheckin"}
@@ -334,14 +526,14 @@ const HistoryTab = () => {
         <HStack className="gap-2">
           <CountBadge
             text={"Ngày công tại công ty (X)"}
-            metric={"50"}
+            metric={data.DayCompany}
             color={"#356DF1"}
             bgColor={"#EBF5FF"}
             icon={"badgeCountX"}
           />
           <CountBadge
             text={"Ngày công làm từ xa (H)"}
-            metric={"60"}
+            metric={data.DayRemote}
             color={"#FF971A"}
             bgColor={"#FFF7ED"}
             icon={"badgeCountH"}
@@ -350,7 +542,7 @@ const HistoryTab = () => {
         <HStack className="gap-2">
           <CountBadge
             text={"Ngày nghỉ phép (P)"}
-            metric={"60"}
+            metric={data.Onleave}
             color={"#EF6A85"}
             bgColor={"#FFF3FC"}
             icon={"badgeCountP"}
@@ -363,9 +555,9 @@ const HistoryTab = () => {
           ItemSeparatorComponent={({ highlighted }) => (
             <View className="w-full h-3 bg-white" />
           )}
-          keyExtractor={(item, index) => `checkin-${item.id}-${index}`}
+          keyExtractor={(item, index) => `checkin-${item.Id}-${index}`}
           scrollEnabled={false}
-          sections={checkinData}
+          sections={processedData}
           renderItem={({ section, item, index, separators }) => (
             <Item key={`checkin-${index}`} item={item} />
           )}
@@ -383,7 +575,7 @@ const HistoryTab = () => {
 
 const Item = (props: { item: any }) => {
   const { item } = props;
-
+  const workdayValue = item.workday?.type ? workDayTypeMap[item.workday.type] : null;
   return (
     <Box className="rounded-xl border-[1.5px] border-primary-0 p-2">
       <VStack className="gap-4">
@@ -400,7 +592,7 @@ const Item = (props: { item: any }) => {
 
             <VStack>
               <Text className="text-primary-0 font-medium">
-                Minh Trang - trangvm
+                Minh Trang - {item.Staff}
               </Text>
               <HStack className="items-center gap-1">
                 <Text className="text-secondary-0 text-xs font-medium">
@@ -428,33 +620,33 @@ const Item = (props: { item: any }) => {
             </VStack>
           </HStack>
           <Text
-            style={{ backgroundColor: checkinTypes[item.type].color }}
+            style={{ backgroundColor: workdayValue.color }}
             className="rounded-lg py-1 px-2 text-sm font-medium text-white"
           >
-            {checkinTypes[item.type].name}
+            {workdayValue?.text}
           </Text>
         </HStack>
         <XDivider />
-        {item.type !== "offline" ? (
+        {item.workday?.type !== "offline" ? (
           <VStack className="gap-2">
             <HStack className="gap-3 justify-between">
               <Text className=" text-text-extra text-sm">Check-in</Text>
-              <Text className="text-sm">{item.checkInTime}</Text>
+              <Text className="text-sm">{item.Checkin}</Text>
             </HStack>
             <HStack className="gap-3 justify-between">
               <Text className=" text-text-extra text-sm">Check-out</Text>
-              <Text className="text-sm">{item.checkoutTime}</Text>
+              <Text className="text-sm">{item.Checkout}</Text>
             </HStack>
             <HStack className="gap-3 justify-between">
               <Text className=" text-text-extra text-sm">Ngày công</Text>
-              <Text className="text-sm">{item.workCount}</Text>
+              <Text className="text-sm">{item.WorkingDay}</Text>
             </HStack>
           </VStack>
         ) : (
           <VStack className="gap-2">
             <HStack className="gap-3 justify-between">
               <Text className=" text-text-extra text-sm">Lý do</Text>
-              <Text className="text-sm">{item.reason}</Text>
+              <Text className="text-sm">{item.Note}</Text>
             </HStack>
             <HStack>
               <Button action="disabled" className="flex-1 rounded">

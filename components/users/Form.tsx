@@ -549,10 +549,9 @@ export default function UserForm(props: { type: "user" | "staff" }) {
                   <FormInput
                     label="Người giới thiệu (Affiliate)"
                     value={item.AffiliateName}
-                    isRequired
                     isDisabled
                   />
-                  <FormInput label="Nhân viên quản lý" value={item.Manager} />
+                  <FormInput label="Nhân viên quản lý" value={item.Manager} isDisabled />
                   <FormSearchableMultiSelect
                     value={(item.TargetArea || "")
                       .split(",")

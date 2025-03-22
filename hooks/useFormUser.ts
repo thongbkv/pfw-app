@@ -56,6 +56,9 @@ const validate = (item: any = {}) => {
     "GenderId",
     "UserName",
     "Password",
+    "CityId",
+    "TargetArea",
+    "IsActive",
     // "AffiliateName",
     // "Manager",
   ]);

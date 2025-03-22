@@ -89,7 +89,7 @@ class ApiHandler {
       headers,
       data: body,
     };
-    console.log('Request: ', config.url, config, 'Search params string:', config.params?.toString())
+    console.log('Request: ', config.url, JSON.stringify(config), 'Search params string:', config.params?.toString())
 
     return this.axiosInstance.request<T>(config).then((response: any) => {
       if (response.data?.IsSuccess === false) {

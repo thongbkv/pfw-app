@@ -17,17 +17,37 @@ import {
   VStack,
   Text,
 } from "@/components/ui";
-import { checkinKinds, checkinTypes } from "@/constants/checkin";
+import { checkinKindIdMap, checkinKinds, checkinTypes } from "@/constants/checkin";
 import { Colors } from "@/constants/Colors";
+import { DATETIME_FORMAT, UPDATE_DATETIME_FORMAT } from "@/constants/formats";
+import { useDataSync } from "@/hooks/useDataSync";
+import useFormCheckin from "@/hooks/useFormCheckin";
+import useAutoHideComponent from "@/hooks/useSuccess";
+import useToast from "@/hooks/useToast";
+import dayjs from "dayjs";
+import { useLocalSearchParams, useRouter } from "expo-router";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { TouchableOpacity, View } from "react-native";
 
 export default function NewCheckin() {
-  const [item, setItem] = useState<any>({
-    kind: "checkin",
-  });
   const [openLocation, setOpenLocation] = useState(false);
+  const params: any = useLocalSearchParams();
+  const router = useRouter();
+  const currentTime = useMemo(() => dayjs(), []);
+  const {
+    item,
+    loading,
+    handleChange,
+    changed,
+    handleSubmit,
+    reload,
+    isValid,
+  } = useFormCheckin({initItem: {Day: currentTime.format(UPDATE_DATETIME_FORMAT)}});
+  const { show: showToast } = useToast();
+  const { markOutdated } = useDataSync();
+  const mode = !!params.id ? "edit" : "new";
+  const { show: showSucess } = useAutoHideComponent();
 
   return (
     <FormContainer>
@@ -38,39 +58,34 @@ export default function NewCheckin() {
               label="Chấm công"
               selections={Object.keys(checkinKinds).map((key) => {
                 return {
-                  value: key,
+                  value: checkinKinds[key].id,
                   name: checkinKinds[key].name,
                 };
               })}
-              value={item.kind}
+              value={item.Type}
               placeholder="Chọn loại chấm công"
               isRequired
-              onChange={(selected) => {
-                const newItem = {
-                  ...item,
-                  kind: selected?.value,
-                };
-                setItem(newItem);
-              }}
+              onChange={(selected) => handleChange('Type', selected?.value)}
               selectedBackgroundColor="white"
               inputBackgroundColor="white"
             />
-            {item.kind === "offline" ? (
+            {checkinKindIdMap[item.Type] === "offline" ? (
               <FormDate label="Ngày" isRequired />
             ) : (
               <FormInput
                 label="Ngày"
-                value={"12/12/2024 10:15"}
+                value={currentTime.format(DATETIME_FORMAT)}
                 isDisabled
                 isRequired
                 rightSlot={<SvgIcon name="calendar" color={"#CDCDCF"} />}
               />
             )}
-            {item.kind !== "offline" ? (
+            {checkinKindIdMap[item.Type] !== "offline" ? (
               <FormRadio
                 label="Hình thức làm việc"
                 isRequired
-                onChange={(value: string) => setItem({ ...item, type: value })}
+                value={item.IsCompany === false ? 'remote' : item.IsCompany ? 'office' : undefined}
+                onChange={(value: string) => handleChange('IsCompany', value === 'office' ? true : false)}
                 selections={[
                   {
                     name: "Tại công ty",
@@ -83,11 +98,11 @@ export default function NewCheckin() {
                 ]}
               />
             ) : (
-              <FormInput multiline isRequired label="Lý do" />
+              <FormInput multiline isRequired label="Lý do" value={item.Note} onChange={value => handleChange('Note', value)} />
             )}
 
-            {(item.kind === "checkin" || item.kind === "checkout") &&
-              item.type === "office" && (
+            {(checkinKindIdMap[item.Type] === "checkin" || checkinKindIdMap[item.Type] === "checkout") &&
+              item.IsCompany && (
                 <FormCustom vCenter label="Vị trí" isRequired>
                   <VStack className="gap-2">
                     <TouchableOpacity onPress={() => setOpenLocation(true)}>
@@ -114,7 +129,7 @@ export default function NewCheckin() {
                   <CurrentLocationActionSheet
                     title="Bản đồ định vị"
                     actionLabel="Định vị"
-                    onChange={(address) => setItem({ ...item, address })}
+                    onChange={(address) => handleChange('address', address)}
                     isOpen={openLocation}
                     onClose={() => setOpenLocation(false)}
                   />

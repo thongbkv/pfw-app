@@ -491,8 +491,9 @@ const processData = (data: any[]) => {
   return result
 };
 
-const HistoryTab = (props: { data: any; month: string }) => {
+const HistoryTab = (props: { data: any; month: string, searchParams?: any, updateSearchParams?: any }) => {
   const data = props.data || {};
+  const searchParams = props.searchParams  || {};
   const processedData = processData(data.LstKPI || [])
 
   return (
@@ -505,6 +506,7 @@ const HistoryTab = (props: { data: any; month: string }) => {
         }))}
         placeholder="Tìm theo họ tên, tên đăng nhập, số điện thoại"
         clearable
+        value={searchParams.staffObject}
       />
       <VStack className="gap-2">
         <HStack className="gap-2">

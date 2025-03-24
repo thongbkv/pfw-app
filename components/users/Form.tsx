@@ -78,7 +78,7 @@ export default function UserForm(props: { type: "user" | "staff" }) {
     handleSubmit,
     reload,
     isValid,
-  } = useFormUser(params.userName as string, { type });
+  } = useFormUser(params.username as string, { type });
   const { markOutdated } = useDataSync();
   const mode = !!params.id ? "edit" : "new";
   // const [item, setItem] = useState<any>({});
@@ -258,7 +258,7 @@ export default function UserForm(props: { type: "user" | "staff" }) {
     [item.SourceTypes]
   );
 
-  const isEditing = !!params.userName;
+  const isEditing = !!params.username;
   const isNew = !isEditing;
   const canSubmit = ((isEditing && changed) || isNew) && isValid;
 

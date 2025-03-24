@@ -561,4 +561,10 @@ const icons: {
   newReminder: {
     default: require('./icons/new-reminder.svg').default,
   },
+  playingVideo: {
+    default: require('./icons/playing-video.svg').default,
+  },
+  pausedVideo: {
+    default: require('./icons/paused-video.svg').default,
+  },
 }

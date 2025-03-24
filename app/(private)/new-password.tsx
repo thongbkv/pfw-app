@@ -24,7 +24,7 @@ export default function NewPassword() {
   const handleSubmit = () => {
     setLoading(true);
     updatePassword({
-      UserName: params.userName || '96was8',
+      UserName: params.username,
       Password: item.password,
       ConfirmPassword: item.confirmPassword,
     })

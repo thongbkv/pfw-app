@@ -47,7 +47,8 @@
             "imageWidth": 150
           }
         }
-      ]
+      ],
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": true

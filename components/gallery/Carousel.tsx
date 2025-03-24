@@ -67,6 +67,7 @@ export default function Carousel(props: CarouselProps) {
   const [miniImageSize, setMiniImageSize] = useState<any>({ width: 50 });
   const video = useRef(null);
   const [startTouchX, setStartTouchX] = useState(-1);
+  const [videoPlaying, setVideoPlaying] = useState(false);
 
   useEffect(() => {
     setCurrentIndex(activeMediaIndex || 0);
@@ -152,7 +153,7 @@ export default function Carousel(props: CarouselProps) {
               />
             )}
             {open && data[currentIndex || 0].type === "video" && (
-              <VideoView source={data[currentIndex || 0]} />
+              <VideoView onUpdateVideoStatus={(status: any) => setVideoPlaying(status.isPlaying) } source={data[currentIndex || 0]} />
             )}
             {!disabledControl && (
               <TouchableOpacity
@@ -237,7 +238,7 @@ export default function Carousel(props: CarouselProps) {
                           source={item.uri}
                         />
                       ) : (
-                        <VideoThumbnail source={item} />
+                        <VideoThumbnail isPlaying={currentIndex === index && videoPlaying} source={item} />
                       )}
                     </TouchableOpacity>
                   ))}
@@ -254,9 +255,11 @@ export default function Carousel(props: CarouselProps) {
 type VideoProps = {
   source: any;
   shouldPlay?: boolean;
+  onUpdateVideoStatus?: any;
 };
 
 export const VideoView = (props: VideoProps) => {
+  const {onUpdateVideoStatus} = props;
   const video = useRef<any>(null);
   const width = Dimensions.get("window").width;
   const [status, setStatus] = useState<any>({});
@@ -271,22 +274,26 @@ export const VideoView = (props: VideoProps) => {
               : video.current.playAsync()
           }
           className="absolute top-1/2 left-1/2 z-50 transform -translate-x-1/2 -translate-y-1/2 rounded-md p-1"
-          style={{ backgroundColor: "rgba(255, 255, 255, 0.8)" }}
         >
           <SvgIcon
-            name="video"
-            width={40}
-            height={40}
+            name="pausedVideo"
+            width={60}
+            height={60}
             color={Colors.default.secondary}
           />
         </TouchableOpacity>
       )}
       <Video
         ref={video}
-        onPlaybackStatusUpdate={(status) => setStatus(() => status)}
+        onPlaybackStatusUpdate={(status) => {
+          setStatus(() => status);
+          onUpdateVideoStatus?.(status);
+        }}
+        onError={(error) => console.log('Error:', error)}
         style={{ width: width, height: "100%" }}
         source={props.source}
         useNativeControls
+        onLoad={(status) => console.log(status.isLoaded)}
         resizeMode={ResizeMode.CONTAIN}
         isLooping
         shouldPlay={props.shouldPlay}
@@ -311,18 +318,17 @@ const styles = StyleSheet.create({
   },
 });
 
-export const VideoThumbnail = ({ source }: { source: any }) => {
+export const VideoThumbnail = ({ source, isPlaying, iconWidth, iconHeight }: {iconHeight?: number, iconWidth?: number, source: any, isPlaying?: boolean }) => {
   const video = useRef<any>(null);
   return (
     <View style={styles.videoViewcontainer} className="relative">
       <Center
         className="absolute top-1/2 left-1/2 z-50 transform -translate-x-1/2 -translate-y-1/2 rounded-md p-1"
-        style={{ backgroundColor: "rgba(255, 255, 255, 0.8)" }}
       >
         <SvgIcon
-          name="video"
-          width={14}
-          height={14}
+          name={isPlaying ? "playingVideo" : "pausedVideo"}
+          width={iconHeight || 14}
+          height={iconWidth || 14}
           color={Colors.default.secondary}
         />
       </Center>
@@ -332,6 +338,7 @@ export const VideoThumbnail = ({ source }: { source: any }) => {
         source={source}
         useNativeControls={false}
         shouldPlay={false}
+        onError={(error) => console.log('Error:', error)}
         resizeMode={ResizeMode.COVER}
       />
     </View>

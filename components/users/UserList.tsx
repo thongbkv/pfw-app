@@ -15,30 +15,70 @@ import {
 import { staffs, users } from "@/api/sampleData";
 import {
   UserLevels,
+  UserRoleIdMap,
   UserRoles,
   UserSources,
+  UserSourcesIdMap,
   UserStatuses,
 } from "@/constants/user";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import FormSelect from "../FormSelect";
 import FormSearchableSelect from "../FormSearchableSelect";
 import FormDateRange from "../FormDateRange";
 import { Colors } from "@/constants/Colors";
 import ListItems from "../ListItems";
 import MenuSheet from "../MenuSheet";
-import { router, useRouter } from "expo-router";
+import { router, useFocusEffect, useRouter } from "expo-router";
 import Container from "../commons/Container";
 import { XDivider } from "../Divider";
 import UserNavigate from "../commons/UserNavigate";
+import useListData from "@/hooks/useListData";
+import { getUsers } from "@/api/main/user";
+import { useDataSync } from "@/hooks/useDataSync";
+import { DATE_FORMAT, UPDATE_DATE_FORMAT } from "@/constants/formats";
+import { formatDate } from "@/utils";
 
 export default function (props: any) {
+  const {
+    data,
+    load,
+    currentPage,
+    canLoadMore,
+    loading,
+    metaData,
+    loadMore,
+    reload,
+  } = useListData(getUsers, "Users");
+  const { outdatedData, markUpdated } = useDataSync();
   const [searchParams, setSearchParams] = useState<any>({});
   const [openMenuUser, setOpenMenuUser] = useState<any>();
   const router = useRouter();
 
+  useEffect(() => {
+    load({});
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (outdatedData[`user-list`]) {
+        reload();
+        markUpdated(`user-list`);
+      }
+    }, [outdatedData[`user-list`]])
+  );
+
+  const handleSearchChange = (field: string, value: any) => {
+    const newItem = {
+      ...searchParams,
+      [field]: value,
+    };
+    load({ params: serializeSearchParams(newItem) });
+    setSearchParams(newItem);
+  };
+
   return (
-    <SafeContainer>
-      <ContentContainer>
+    <SafeContainer loading={loading && currentPage === 1}>
+      <ContentContainer refreshing={loading} onRefresh={reload}>
         <VStack className="gap-6">
           <Container>
             <VStack className="gap-6">
@@ -93,22 +133,16 @@ export default function (props: any) {
                   label="Vai trò"
                   selections={Object.keys(UserRoles).map((key) => {
                     return {
-                      value: key,
+                      value: UserRoles[key].id,
                       name: UserRoles[key].name,
                       icon: "dot",
                       iconColor: UserRoles[key].color,
                     };
                   })}
-                  value={searchParams.role}
+                  value={searchParams.RoleId}
                   placeholder="Chọn vai trò"
                   clearable
-                  onChange={(selected) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      role: selected?.value,
-                    };
-                    setSearchParams(newSearchParams);
-                  }}
+                  onChange={(selected) => handleSearchChange('RoleId', selected?.value)}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
@@ -116,22 +150,16 @@ export default function (props: any) {
                   label="Giai đoạn"
                   selections={Object.keys(UserLevels).map((key) => {
                     return {
-                      value: key,
+                      value: UserLevels[key].id,
                       name: UserLevels[key].name,
                       icon: "dot",
                       iconColor: UserLevels[key].color,
                     };
                   })}
-                  value={searchParams.level}
+                  value={searchParams.StageId}
                   placeholder="Chọn giai đoạn"
                   clearable
-                  onChange={(selected) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      level: selected?.value,
-                    };
-                    setSearchParams(newSearchParams);
-                  }}
+                  onChange={(selected) => handleSearchChange('StageId', selected?.value)}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
@@ -139,76 +167,74 @@ export default function (props: any) {
                   label="Trạng thái"
                   selections={Object.keys(UserStatuses).map((key) => {
                     return {
-                      value: key,
+                      value: UserStatuses[key].id,
                       name: UserStatuses[key].name,
                       icon: "dot",
                       iconColor: UserStatuses[key].color,
                     };
                   })}
-                  value={searchParams.status}
+                  value={searchParams.StatusId}
                   placeholder="Chọn trạng thái"
                   clearable
-                  onChange={(selected) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      status: selected?.value,
-                    };
-                    setSearchParams(newSearchParams);
-                  }}
+                  onChange={(selected) => handleSearchChange('StatusId', selected?.value)}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
                 <FormDateRange
                   label="Ngày tác động gần nhất"
+                  clearable
                   onChange={(value) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      updatedRange: value,
-                    };
-                    setSearchParams(newSearchParams);
+                    const [from, to] = value?.split(' - ') || [];
+                    searchParams.FromModifiedDate = from
+                    handleSearchChange('ToModifiedDate', to)
                   }}
                   placeholder="Chọn khoảng thời gian"
-                  value={searchParams.updatedRange}
+                  value={
+                    searchParams.FromModifiedDate && searchParams.ToModifiedDate
+                      ? [searchParams.FromModifiedDate, searchParams.ToModifiedDate].join(" - ")
+                      : null
+                  }
                 />
                 <FormDateRange
-                  onChange={(value) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      createdRange: value,
-                    };
-                    setSearchParams(newSearchParams);
-                  }}
-                  value={searchParams.createdRange}
+                  clearable
                   label="Ngày tạo tài khoản"
+                  value={
+                    searchParams.FromDate && searchParams.ToDate
+                      ? [searchParams.FromDate, searchParams.ToDate].join(" - ")
+                      : null
+                  }
+                  onChange={(value) => {
+                    const [from, to] = value?.split(' - ') || [];
+                    searchParams.FromDate = from
+                    handleSearchChange('ToDate', to)
+                  }}
                   placeholder="Chọn khoảng thời gian"
                 />
                 <FormSelect
                   label="Nguồn"
                   selections={Object.keys(UserSources).map((key) => {
                     return {
-                      value: key,
+                      value: UserSources[key].id,
                       name: UserSources[key].name,
                     };
                   })}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
-                  value={searchParams.source}
+                  value={searchParams.SourceId}
                   placeholder="Chọn nguồn"
                   clearable
-                  onChange={(selected) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      source: selected?.value,
-                    };
-                    setSearchParams(newSearchParams);
-                  }}
+                  onChange={(selected) => handleSearchChange('SourceId', selected?.value)}
                 />
               </VStack>
             </VStack>
           </Container>
           <ListItems
             emptyMessage="Không có kết quả nào phù hợp với bộ lọc của bạn! Hãy thử điều chỉnh các tiêu chí lọc để cải thiện kết quả."
-            data={[{}, {}, {}, {}, {}, {}]}
+            data={data}
+            loading={loading}
+            currentPage={currentPage}
+            loadMore={canLoadMore}
+            onPressLoadMore={loadMore}
             itemRenderer={UserItem}
             itemProps={{
               onOpenMenu: (user: any) => setOpenMenuUser(user),
@@ -224,7 +250,7 @@ export default function (props: any) {
                 <Text className="w-fit text-primary text-xl font-semibold items-center">
                   Có{" "}
                   <Text className="text-secondary  text-xl font-semibold">
-                    20
+                    {metaData.TotalRecords}
                   </Text>{" "}
                   người dùng
                 </Text>
@@ -242,14 +268,16 @@ export default function (props: any) {
   );
 }
 
-const UserItem = (props: { onOpenMenu: (item: any) => void }) => {
-  const { onOpenMenu } = props;
+const UserItem = (props: { onOpenMenu: (item: any) => void, item: any }) => {
+  const { onOpenMenu, item } = props;
   return (
     <Box className="rounded-xl border-[1.5px] p-2">
       <VStack className="gap-3">
         <VStack className="gap-3">
           <HStack className="justify-between items-center">
-            <TouchableOpacity onPress={() => onOpenMenu({ FullName: "Nguyễn Đức Anh" })}>
+            <TouchableOpacity
+              onPress={() => onOpenMenu(item)}
+            >
               <HStack className="items-center">
                 <SvgIcon
                   width={20}
@@ -257,34 +285,37 @@ const UserItem = (props: { onOpenMenu: (item: any) => void }) => {
                   name={"user"}
                   color={Colors.default.primary}
                 />
-                <Text className="text-primary font-medium">Nguyễn Đức Anh</Text>
+                <Text className="text-primary font-medium">{item.FullName}</Text>
               </HStack>
             </TouchableOpacity>
             <SvgIconButton
               name="threeDot"
-              onPress={() => onOpenMenu({ FullName: "Nguyễn Đức Anh" })}
+              onPress={() => onOpenMenu(item)}
             />
           </HStack>
           <HStack className="items-center gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Vai trò</Text>
-            <Text className="w-fit text-sm px-2 py-1 bg-primary-0 rounded-lg text-white">
-              Chủ nhà
-            </Text>
+            {item.RoleIds.map((roleId: string, index: number) =>
+            <Text key={index} style={{backgroundColor: UserRoles[UserRoleIdMap[roleId]]?.color}} className="w-fit text-sm px-2 py-1 rounded-lg text-white">
+              {UserRoles[UserRoleIdMap[roleId]]?.name}
+            </Text>)}
           </HStack>
           <HStack className="items-center gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Nhân viên</Text>
-            <UserNavigate type="staff" item={{name: 'trangvm'}}/>
+            <HStack>
+              <UserNavigate type="staff" item={{ name: "trangvm" }} />
+            </HStack>
           </HStack>
           <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Nguồn</Text>
-            <Text className="w-fit text-sm">Tự tìm kiếm</Text>
+            <Text className="w-fit text-sm">{item.SourceName}</Text>
           </HStack>
         </VStack>
-        <XDivider/>
+        <XDivider />
         <VStack className="gap-2">
           <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Số điện thoại</Text>
-            <Text className="w-fit text-sm">0981234***</Text>
+            <Text className="w-fit text-sm">{item.PhoneNumber}</Text>
           </HStack>
           <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Giai đoạn</Text>
@@ -297,7 +328,10 @@ const UserItem = (props: { onOpenMenu: (item: any) => void }) => {
           </HStack>
           <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Trạng thái</Text>
-            <Text className="w-fit text-sm font-medium text-primary-0" style={{color: UserStatuses.daGuiThongTin.color}}>
+            <Text
+              className="w-fit text-sm font-medium text-primary-0"
+              style={{ color: UserStatuses.daGuiThongTin.color }}
+            >
               {UserStatuses.daGuiThongTin.name}
             </Text>
           </HStack>
@@ -319,11 +353,11 @@ const UserItem = (props: { onOpenMenu: (item: any) => void }) => {
             <Text className="w-1/3 text-text-extra text-sm">
               Ngày tác động gần nhất
             </Text>
-            <Text className="w-fit text-sm">22/11/2024 08:00</Text>
+            <Text className="w-fit text-sm">{item.UpdatedDateStr}</Text>
           </HStack>
           <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Ngày tạo</Text>
-            <Text className="w-fit text-sm">22/11/2024 08:00</Text>
+            <Text className="w-fit text-sm">{item.UpdatedDateStr}</Text>
           </HStack>
         </VStack>
       </VStack>
@@ -340,8 +374,9 @@ const UserMenu = (props: {
   const router = useRouter();
 
   const handlePress = (item: any) => {
-    if (item.to) router.navigate(item.to);
+    if (item.to) router.navigate({pathname: item.to, params: item.params});
   };
+  console.log(user)
 
   const items = [
     {
@@ -372,11 +407,17 @@ const UserMenu = (props: {
       name: "Chỉnh sửa",
       icon: "edit",
       to: "/(private)/new-edit-user",
+      params: {
+        username: user?.UserName
+      }
     },
     {
       name: "Tạo mật khẩu mới",
       icon: "key",
       to: "/(private)/new-password",
+      params: {
+        username: user?.UserName
+      }
     },
     {
       name: "Khoá",
@@ -397,4 +438,22 @@ const UserMenu = (props: {
       onPress={handlePress}
     />
   );
+};
+
+export const serializeSearchParams = (params: { [key: string]: any }) => {
+  const result: any = {};
+  Object.keys(params).forEach((key) => {
+    if (params[key] === 0 || params[key]) {
+      let value = params[key];
+      if (['ToModifiedDate', 'FromModifiedDate', 'FromDate', 'ToDate'].includes(key)) {
+        value = formatDate(params[key], {
+          valueFormat: DATE_FORMAT,
+          outputFormat: UPDATE_DATE_FORMAT,
+        });
+      }
+      result[key] = value;
+    }
+  });
+
+  return result;
 };

@@ -23,7 +23,7 @@ import { useEffect, useMemo, useState } from "react";
 import { XDivider } from "../Divider";
 import { router, useLocalSearchParams, useRouter } from "expo-router";
 import MenuSheet from "../MenuSheet";
-import Carousel from "../gallery/Carousel";
+import Carousel, { VideoThumbnail, VideoView } from "../gallery/Carousel";
 import UserNavigate from "../commons/UserNavigate";
 import {
   copyToClipboard,
@@ -36,7 +36,7 @@ import {
 import { getRoom } from "@/api/main/room";
 import useToast from "@/hooks/useToast";
 import { Image as ExpoImage } from "expo-image";
-import { specialOptionsMap } from "@/constants/room";
+import { RoomStatus, RoomStatusMap, specialOptionsMap } from "@/constants/room";
 import { useProperties } from "@/hooks/useProperties";
 import { saveImages } from "../gallery";
 import { shareMediaList } from "@/utils/share";
@@ -59,27 +59,29 @@ const Gallery = (props: {
 
   return (
     <VStack className="gap-1">
-      {processedMediaData[0] &&<TouchableOpacity onPress={() => setOpenCarousel(0)}>
-        <Image
-          alt="image"
-          className="w-full h-[260px]"
-          resizeMode="cover"
-          style={{
-            width: "100%",
-          }}
-          source={processedMediaData[0]}
-        />
+      {processedMediaData[0] &&<TouchableOpacity className="relative" onPress={() => setOpenCarousel(0)}>
+      {processedMediaData[0].type === 'video' && <View className="h-[260px]"><VideoThumbnail iconHeight={60} iconWidth={60} source={processedMediaData[0]} /></View>}
+      {processedMediaData[0].type === 'image' && <Image
+        alt="image"
+        className="w-full h-[260px]"
+        resizeMode="cover"
+        style={{
+          width: "100%",
+        }}
+        source={processedMediaData[0]}
+      />}
       </TouchableOpacity>}
       <HStack className="gap-1">
         {processedMediaData
           .filter((image, index) => index > 0 && index < 4)
-          .map((image, index) => (
+          .map((media, index) => (
             <TouchableOpacity
               key={index}
               className="w-1/3 aspect-square"
               onPress={() => setOpenCarousel(index + 1)}
             >
-              <Image className="w-full h-full" alt="image" source={image.uri} />
+              {media.type === 'image' && <Image className="w-full h-full" alt="image" source={media.uri} />}
+              {media.type === 'video' && <VideoThumbnail iconHeight={40} iconWidth={40} source={media} />}
               {index === 2 && processedMediaData.length > 4 && (
                 <Center
                   className="absolute transform w-full h-full"
@@ -115,9 +117,9 @@ const Gallery = (props: {
 
 const processMediaData = (data: any[]): {type: 'video' | 'image', uri: string}[] => {
   return data
-    .sort((a, b) => a.DisplayOrder - b.DisplayOrder)
+    // .sort((a, b) => a.DisplayOrder - b.DisplayOrder)
     .map((item) => ({
-      type: item.MediaUrl.match(/mp4$/) ? "video" : "image",
+      type: item.type || 'image',
       uri: item.MediaUrl,
     }));
 };
@@ -148,8 +150,17 @@ export default function () {
   }, [params.id]);
 
   const medias = useMemo(() => {
-    return JSON.parse(apartment.MediaJson || "[]");
-  }, [apartment.MediaJson]);
+    const videos = (apartment.VideoUrls || []).map((video: string) => ({
+      MediaUrl: video,
+      // DisplayOrder: 99999,
+      type: 'video',
+    }));
+
+    return [
+      ...JSON.parse(apartment.MediaJson || "[]"),
+      ...videos,
+    ];
+  }, [apartment.MediaJson, apartment.VideoUrls]);
 
   const furnitureMap = useMemo(() => {
     const result: any = {};
@@ -257,6 +268,19 @@ export default function () {
                 </HStack>
                 <XDivider />
                 <VStack className="gap-3 flex-1 w-full">
+                  <HStack className="gap-3 items-center justify-between">
+                    <Text className="text-sm w-1/3 text-text-extra">
+                      Trạng thái
+                    </Text>
+                      <Text
+                        style={{
+                          color: RoomStatus[RoomStatusMap[apartment.LeaseStatusId]]?.color,
+                        }}
+                        className="flex-1 font-medium text-sm"
+                      >
+                        {apartment.LeaseStatusName}
+                      </Text>
+                  </HStack>
                   <HStack className="gap-3 items-center justify-between">
                     <Text className="text-sm w-1/3 text-text-extra">
                       Giá gốc
@@ -430,6 +454,12 @@ export default function () {
                           type="staff"
                           item={{ name: "trangvm" }}
                         />
+                      </HStack>
+                      <HStack className="gap-3 items-center justify-between">
+                        <Text className="text-sm w-1/3 text-text-extra">
+                          Tác động
+                        </Text>
+                        <Text className="flex-1 text-sm">{apartment.UpdatedDateStr}</Text>
                       </HStack>
                     </>
                   )}

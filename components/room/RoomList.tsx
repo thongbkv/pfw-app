@@ -438,7 +438,7 @@ const Item = (props: any) => {
             onPress={navigateToDetail}
           >
             <VStack className="gap-2">
-              <Box className="w-full aspect-square">
+              <Box className="w-full aspect-square relative">
                 <Image
                   alt="image"
                   className="w-full aspect-square rounded"
@@ -449,21 +449,22 @@ const Item = (props: any) => {
                   }}
                   source={medias?.[0]?.MediaUrl}
                 />
+                {!!item.VideoUrls.length && <TouchableOpacity
+                  className="rounded-lg absolute bottom-[-12px] right-[-12px] z-50 transform -translate-x-1/2 -translate-y-1/2 p-1"
+                >
+                  <SvgIcon
+                    name="pausedVideo"
+                    width={24}
+                    height={24}
+                    color={Colors.default.secondary}
+                  />
+                </TouchableOpacity>}
               </Box>
               {!!((medias?.length || 1) - 1) && <Text>+{medias?.length - 1}</Text>}
             </VStack>
           </TouchableOpacity>
           <VStack className="flex-1 gap-2">
-            {!props.customerView && (
-              <HStack className="items-center gap-2">
-                <Text className="w-1/3 text-text-extra text-sm">Nhân viên</Text>
-                <UserNavigate
-                  className="flex-1"
-                  type="staff"
-                  item={{ name: "trangvm" }}
-                />
-              </HStack>
-            )}
+
             <HStack className="gap-2">
               <Text className="w-1/3 text-text-extra text-sm">Trạng thái</Text>
               <Text
@@ -475,10 +476,7 @@ const Item = (props: any) => {
                 {item.LeaseStatusName}
               </Text>
             </HStack>
-            <HStack className="gap-2">
-              <Text className="w-1/3 text-text-extra text-sm">Tác động</Text>
-              <Text className="flex-1 text-sm">{item.UpdatedDateStr}</Text>
-            </HStack>
+
             <HStack className="gap-2">
               <Text className="w-1/3 text-text-extra text-sm">Loại hình</Text>
               <Text className="flex-1 text-sm">{item.TypeStr}</Text>
@@ -506,6 +504,20 @@ const Item = (props: any) => {
                 </Text>
               </HStack>
             )}
+            {!props.customerView && (
+              <HStack className="items-center gap-2">
+                <Text className="w-1/3 text-text-extra text-sm">Nhân viên</Text>
+                <UserNavigate
+                  className="flex-1"
+                  type="staff"
+                  item={{ name: "trangvm" }}
+                />
+              </HStack>
+            )}
+            <HStack className="gap-2">
+              <Text className="w-1/3 text-text-extra text-sm">Tác động</Text>
+              <Text className="flex-1 text-sm">{item.UpdatedDateStr}</Text>
+            </HStack>
           </VStack>
         </HStack>
       </VStack>

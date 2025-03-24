@@ -163,7 +163,7 @@ export const Item = (props: { item: any; openCarousel: (data: any) => void, show
                   name="info"
                   variant="circleOutline"
                   color={Colors.default.primary}
-                  // onPress={() => router.navigate("/(private)/new-reminder")}
+                  // onPress={() => router.navigate("/(private)/new-edit-reminder")}
                 />
               </TouchableOpacity>
             ) : schema.action === "showMenu" ? (
@@ -171,7 +171,7 @@ export const Item = (props: { item: any; openCarousel: (data: any) => void, show
                 <SvgIcon
                   name="threeDot"
                   color={Colors.default.primary}
-                  // onPress={() => router.navigate("/(private)/new-reminder")}
+                  // onPress={() => router.navigate("/(private)/new-edit-reminder")}
                 />
               </TouchableOpacity>
             ) : null}

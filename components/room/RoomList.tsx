@@ -510,7 +510,7 @@ const Item = (props: any) => {
                 <UserNavigate
                   className="flex-1"
                   type="staff"
-                  item={{ name: "trangvm" }}
+                  item={{ value: item.DigmanUserName}}
                 />
               </HStack>
             )}

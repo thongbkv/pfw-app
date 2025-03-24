@@ -378,7 +378,7 @@ const RevItem = (props: { item: any }) => {
               </HStack>
               <HStack className="items-center gap-3">
                 <Text className="w-1/3 text-text-extra text-sm">Nhân viên</Text>
-                <UserNavigate className="flex-1" item={{name: item.staff}}/>
+                <UserNavigate className="flex-1" item={{value: item.staff}}/>
               </HStack>
             </>
           )}

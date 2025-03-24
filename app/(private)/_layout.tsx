@@ -73,7 +73,7 @@ export default function RootLayout() {
           }}
         />
         <Stack.Screen
-          name="new-reminder"
+          name="new-edit-reminder"
           options={{
             title: "Tạo/sửa nhắc lịch",
             ...headerOptions,

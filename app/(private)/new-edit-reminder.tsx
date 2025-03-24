@@ -34,12 +34,12 @@ import {
 import { Colors } from "@/constants/Colors";
 import { UserSources } from "@/constants/user";
 import { useAddress } from "@/hooks/useAddress";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { Image } from "expo-image";
 import ConfirmAvatar from "@/components/users/ConfirmAvatar";
 import { headerOptions } from "./_layout";
-import { useLocalSearchParams, useNavigation } from "expo-router";
+import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import useToast from "@/hooks/useToast";
 import { uploadMedia } from "@/api/main/uploader";
 import { UploadSourceActionSheet } from "@/components/upload";
@@ -47,19 +47,66 @@ import CommonActionSheet from "@/components/CommonActionSheet";
 import { buildings, users } from "@/api/sampleData";
 import { JobTypes } from "@/constants/job";
 import { ReminderStatuses } from "@/constants/reminder";
+import useFormReminder from "@/hooks/useFormReminder";
+import { useDataSync } from "@/hooks/useDataSync";
+import useAutoHideComponent from "@/hooks/useSuccess";
 
 export default function NewReminder() {
-  const [item, setItem] = useState<any>({});
+  const params: any = useLocalSearchParams();
+  const router = useRouter();
   const {
-    cities,
-    idToDistrict,
-    idToCity,
-    loading: addressLoading,
-  } = useAddress();
-  const navigation = useNavigation();
-  const params: any = useLocalSearchParams()
-
+    item,
+    loading,
+    handleChange,
+    changed,
+    handleDelete,
+    handleSubmit,
+    reload,
+    isValid,
+  } = useFormReminder(params.id as string);
   const { show: showToast } = useToast();
+  const { markOutdated } = useDataSync();
+  const mode = !!params.id ? "edit" : "new";
+  const { show: showSucess } = useAutoHideComponent();
+
+
+  const handleCancel = () => {
+    router.back();
+  };
+
+  const onDelete = () => {
+    handleDelete({
+      done: () => {
+        router.back();
+        markOutdated("reminders-list");
+      },
+      errorCallback: (error) => {
+        showToast({ message: error.message });
+      },
+    });
+  };
+
+  const onSubmit = () => {
+
+
+    handleSubmit({
+      mode,
+      onDone: () => {
+        showSucess({onAutoClose: () => {
+          router.back();
+        }})
+        markOutdated("reminders-list");
+      },
+      onError: (error) => {
+        showToast({ message: error.message });
+      },
+      disableReload: mode === "new",
+    });
+  };
+
+  const isEditing = !!params.id;
+  const isNew = !isEditing;
+  const canSubmit = ((isEditing && changed) || isNew) && isValid;
 
   return (
     <FormContainer>
@@ -82,7 +129,7 @@ export default function NewReminder() {
                   ...item,
                   jobType: selected?.value,
                 };
-                setItem(newSearchParams);
+                // setItem(newSearchParams);
               }}
               selectedBackgroundColor="white"
               inputBackgroundColor="white"
@@ -96,7 +143,7 @@ export default function NewReminder() {
               }))}
               clearable
               onChange={(selected) => {
-                setItem({ ...item, buildingId: selected?.value });
+                // setItem({ ...item, buildingId: selected?.value });
               }}
               value={item.buildingId}
               selectedBackgroundColor="white"
@@ -125,7 +172,7 @@ export default function NewReminder() {
                   ...item,
                   status: selected?.value,
                 };
-                setItem(newSearchParams);
+                // setItem(newSearchParams);
               }}
               selectedBackgroundColor="white"
               inputBackgroundColor="white"
@@ -139,9 +186,7 @@ export default function NewReminder() {
               }))}
               clearable
               placeholder="Tìm theo họ tên, tên đăng nhập, số điện thoại"
-              onChange={(selected) => {
-                setItem({ ...item, userId: selected?.value });
-              }}
+              onChange={(selected) => handleChange('UserName', selected?.value)}
               value={item.userId}
               selectedBackgroundColor="white"
               inputBackgroundColor="white"

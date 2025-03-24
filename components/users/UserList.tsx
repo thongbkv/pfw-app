@@ -302,8 +302,9 @@ const UserItem = (props: { onOpenMenu: (item: any) => void, item: any }) => {
           </HStack>
           <HStack className="items-center gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Nhân viên</Text>
-            <HStack>
-              <UserNavigate type="staff" item={{ name: "trangvm" }} />
+            <HStack className="gap-2">
+              {!!item.Manager?.length && <UserNavigate type="staff" item={{ value: item.Manager }} />}
+              {!!item.AffiliateName?.length && <UserNavigate type="staff" item={{ value: item.AffiliateName }} />}
             </HStack>
           </HStack>
           <HStack className="gap-3">
@@ -376,7 +377,6 @@ const UserMenu = (props: {
   const handlePress = (item: any) => {
     if (item.to) router.navigate({pathname: item.to, params: item.params});
   };
-  console.log(user)
 
   const items = [
     {
@@ -396,7 +396,7 @@ const UserMenu = (props: {
     {
       name: "Tạo nhắc lịch",
       icon: "reminderAdd",
-      to: "/(private)/new-reminder",
+      to: "/(private)/new-edit-reminder",
     },
     {
       name: "Tạo cơ hội",

@@ -25,7 +25,7 @@ export const ReminderTab = (props: {type?: string}) => {
       </HStack>
       <Button
         action="secondary"
-        onPress={() => router.navigate("/(private)/new-reminder")}
+        onPress={() => router.navigate("/(private)/new-edit-reminder")}
       >
         <ButtonText>Tạo nhắc lịch</ButtonText>
         <SvgIcon name="reminderAdd" color={"white"} />
@@ -49,7 +49,7 @@ export const ReminderTab = (props: {type?: string}) => {
         scrollEnabled={false}
         sections={jobData}
         renderItem={({ section, item, index, separators }) => (
-          <ReminderItem disableUser={type === 'user'} key={`reminder-${index}`} item={item} />
+          <ReminderItem disableUser={type === 'user'} disableStaff={type==='staff'} key={`reminder-${index}`} item={item} />
         )}
         SectionSeparatorComponent={({ leadingItem }) =>
           leadingItem && <View className="w-full h-6 bg-white" />

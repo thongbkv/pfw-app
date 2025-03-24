@@ -5,6 +5,7 @@ import {
   ScrollViewProps,
   RefreshControl,
   StyleSheet,
+  Platform,
 } from "react-native";
 import { twMerge } from "tailwind-merge";
 import AnimatedLoading from "./commons/AnimatedLoading";
@@ -80,7 +81,7 @@ const ContentContainer = forwardRef(
         >
           {children}
         </Component>
-        {triggerRefreshing && (
+        {Platform.OS === 'ios' && triggerRefreshing && (
           <View style={styles.customIndicator}>
             <AnimatedLoading />
           </View>

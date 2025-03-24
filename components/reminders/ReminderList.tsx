@@ -20,35 +20,72 @@ import {
   UserSources,
   UserStatuses,
 } from "@/constants/user";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import FormSelect from "../FormSelect";
 import FormSearchableSelect from "../FormSearchableSelect";
 import FormDateRange from "../FormDateRange";
 import { Colors } from "@/constants/Colors";
 import ListItems from "../ListItems";
 import MenuSheet from "../MenuSheet";
-import { router, useRouter } from "expo-router";
+import { router, useFocusEffect, useRouter } from "expo-router";
 import Container from "../commons/Container";
 import { JobTypes } from "@/constants/job";
 import { ReminderStatuses } from "@/constants/reminder";
 import DropdownSelect from "../commons/DropdownSelect";
 import { XDivider } from "../Divider";
 import UserNavigate from "../commons/UserNavigate";
+import useListData from "@/hooks/useListData";
+import { useDataSync } from "@/hooks/useDataSync";
+import { getReminders } from "@/api/main/reminder";
 
 export default function (props: any) {
-  const [searchParams, setSearchParams] = useState<any>({});
-  const [openMenuUser, setOpenMenuUser] = useState<any>();
   const router = useRouter();
+  const {
+    data,
+    load,
+    currentPage,
+    canLoadMore,
+    loading,
+    metaData,
+    loadMore,
+    reload,
+  } = useListData(getReminders, "lstKPI");
+  const { outdatedData, markUpdated } = useDataSync();
+  const [searchParams, setSearchParams] = useState<any>({});
+  const [parentOptionData, setParentOptionData] = useState<any>({loading: true});
+
+  useEffect(() => {
+    load({});
+  }, []);
+
+
+  useFocusEffect(
+    useCallback(() => {
+      if (outdatedData[`reminders-list`]) {
+        reload();
+        markUpdated(`reminders-list`);
+      }
+    }, [outdatedData[`reminders-list`]])
+  );
+
+  const handleSearchChange = (field: string, value: any) => {
+    const newItem = {
+      ...searchParams,
+      [field]: value,
+    };
+    load({params: newItem})
+    setSearchParams(newItem);
+  }
 
   return (
-    <SafeContainer>
-      <ContentContainer>
+    <SafeContainer loading={loading && currentPage === 1}>
+      <ContentContainer refreshing={loading} onRefresh={reload}>
         <VStack className="gap-6">
           <Container className="pt-0">
             <VStack className="gap-6">
               <Button
                 action="secondary"
-                onPress={() => router.navigate({pathname: "/(private)/new-reminder", params: {hideStaff: 1}})}
+                onPress={() => router.navigate({pathname: "/(private)/new-edit-reminder", params: {hideStaff: 1}})}
               >
                 <ButtonText>Tạo nhắc lịch</ButtonText>
                 <SvgIcon name="addReminder" color={"white"} />
@@ -96,7 +133,7 @@ export default function (props: any) {
                   label="Vai trò"
                   selections={Object.keys(UserRoles).map((key) => {
                     return {
-                      value: key,
+                      value: UserRoles[key].id,
                       name: UserRoles[key].name,
                       icon: "dot",
                       iconColor: UserRoles[key].color,
@@ -105,13 +142,7 @@ export default function (props: any) {
                   value={searchParams.role}
                   placeholder="Chọn vai trò"
                   clearable
-                  onChange={(selected) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      role: selected?.value,
-                    };
-                    setSearchParams(newSearchParams);
-                  }}
+                  onChange={(selected) => handleSearchChange('RoleUser', selected?.value)}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
@@ -148,38 +179,40 @@ export default function (props: any) {
                   })}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
-                  value={searchParams.status}
+                  value={searchParams.IsDone === false ? 'chuaXuLy' : searchParams.IsDone ? 'daXuLy' : undefined}
                   placeholder="Chọn trạng thái"
                   clearable
                   onChange={(selected) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      status: selected?.value,
-                    };
-                    setSearchParams(newSearchParams);
+                    handleSearchChange('IsDone', selected ? (selected.value === 'chuaXuLy' ? false : true) : undefined)
                   }}
+
                 />
                 <FormDateRange
                   label="Hạn hoàn thành"
+                  value={
+                    searchParams.DateLineFrom && searchParams.DateLineTo
+                      ? [searchParams.DateLineFrom, searchParams.DateLineTo].join(" - ")
+                      : null
+                  }
                   onChange={(value) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      deadline: value,
-                    };
-                    setSearchParams(newSearchParams);
+                    const [from, to] = value?.split(' - ') || [];
+                    searchParams.DateLineFrom = from
+                    handleSearchChange('DateLineTo', to)
                   }}
                   placeholder="Chọn khoảng thời gian"
-                  value={searchParams.deadline}
                 />
                 <FormDateRange
+                  value={
+                    searchParams.CreatedDateFrom && searchParams.CreatedDateTo
+                      ? [searchParams.CreatedDateFrom, searchParams.CreatedDateTo].join(" - ")
+                      : null
+                  }
                   onChange={(value) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      createdRange: value,
-                    };
-                    setSearchParams(newSearchParams);
+                    const [from, to] = value?.split(' - ') || [];
+                    searchParams.CreatedDateFrom = from
+                    handleSearchChange('CreatedDateTo', to)
                   }}
-                  value={searchParams.createdRange}
+                  
                   label="Ngày tạo"
                   placeholder="Chọn khoảng thời gian"
                 />
@@ -188,10 +221,13 @@ export default function (props: any) {
           </Container>
           <ListItems
             emptyMessage="Không có kết quả nào phù hợp với bộ lọc của bạn! Hãy thử điều chỉnh các tiêu chí lọc để cải thiện kết quả."
-            data={[{}, {}, {}, {}, {}, {}]}
+            itemProps={{}}
+            loading={loading}
+            currentPage={currentPage}
+            loadMore={canLoadMore}
+            onPressLoadMore={loadMore}
             itemRenderer={ReminderItem}
-            itemProps={{
-            }}
+            data={data}
             header={
               <HStack className="items-center gap-2">
                 <SvgIcon
@@ -203,7 +239,7 @@ export default function (props: any) {
                 <Text className="w-fit text-primary text-xl font-semibold items-center">
                   Có{" "}
                   <Text className="text-secondary  text-xl font-semibold">
-                    20
+                    {metaData.TotalRecords}
                   </Text>{" "}
                   nhắc lịch{" "}
                   <Text className="text-secondary  text-xl font-semibold">
@@ -221,6 +257,8 @@ export default function (props: any) {
 }
 
 export const ReminderItem = (props: any) => {
+  const {item} = props;
+
   return (
     <Box className="rounded-xl border-[1.5px] p-2">
       <VStack className="gap-3">
@@ -237,7 +275,7 @@ export const ReminderItem = (props: any) => {
                 <SvgIcon
                   name="edit"
                   color={Colors.default.primary}
-                  onPress={() => router.navigate("/(private)/new-reminder")}
+                  onPress={() => router.navigate("/(private)/new-edit-reminder")}
                 />
               </TouchableOpacity>
             </HStack>
@@ -248,7 +286,7 @@ export const ReminderItem = (props: any) => {
           </HStack>
           <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Nội dung</Text>
-            <Text className="flex-1 text-sm">Hẹn đến chụp ảnh phòng</Text>
+            <Text className="flex-1 text-sm">{item.Contents}</Text>
           </HStack>
           <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">
@@ -286,9 +324,9 @@ export const ReminderItem = (props: any) => {
               </HStack>
             </VStack>
           </HStack>}
-          {props.disableUser && <HStack className="items-center gap-3">
+          {!props.disableStaff && <HStack className="items-center gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Nhân viên</Text>
-            <UserNavigate className="flex-1" type="staff" item={{name: 'trangvm'}}/>
+            <UserNavigate className="flex-1" type="staff" item={{value: item.Employee}}/>
           </HStack>}
         </VStack>
         <XDivider/>
@@ -300,65 +338,6 @@ export const ReminderItem = (props: any) => {
         </VStack>
       </VStack>
     </Box>
-  );
-};
-
-const UserMenu = (props: {
-  isOpen?: boolean;
-  onClose?: () => any;
-  user?: any;
-}) => {
-  const { user } = props;
-  const router = useRouter();
-
-  const handlePress = (item: any) => {
-    if (item.to) router.navigate(item.to);
-  };
-
-  const items = [
-    {
-      name: "Thông tin",
-      icon: "infoCircleOutline",
-    },
-    {
-      name: "Tạo công việc",
-      icon: "jobAdd",
-    },
-    {
-      name: "Tạo nhắc lịch",
-      icon: "reminderAdd",
-    },
-    {
-      name: "Tạo cơ hội",
-      icon: "starAdd",
-    },
-    {
-      name: "Chỉnh sửa",
-      icon: "edit",
-    },
-    {
-      name: "Tạo mật khẩu mới",
-      icon: "key",
-      to: "/(private)/new-password",
-    },
-    {
-      name: "Khoá",
-      icon: "unlock",
-    },
-  ];
-
-  return (
-    <MenuSheet
-      {...props}
-      title={
-        <HStack className="gap-1">
-          <SvgIcon name="user" color={Colors.default.primary} />
-          <Text className="font-medium text-primary-0">{user?.FullName}</Text>
-        </HStack>
-      }
-      items={items}
-      onPress={handlePress}
-    />
   );
 };
 

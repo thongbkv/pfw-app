@@ -452,7 +452,7 @@ export default function () {
                         <UserNavigate
                           className="flex-1"
                           type="staff"
-                          item={{ name: "trangvm" }}
+                          item={{ name: apartment.DigmanUserName, value: apartment.DigmanUserName }}
                         />
                       </HStack>
                       <HStack className="gap-3 items-center justify-between">

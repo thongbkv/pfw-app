@@ -54,7 +54,7 @@ import dayjs from "dayjs";
 import { DATE_FORMAT } from "@/constants/formats";
 import { getHistoryCheckins, getPersionalCheckins } from "@/api/main/checkin";
 import useToast from "@/hooks/useToast";
-import { toHash } from "@/utils";
+import { handleLoadStaffSelections, toHash } from "@/utils";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({
@@ -112,6 +112,7 @@ export default function (props: any) {
       params: {
         month,
         year,
+        staff: applySearchParams.staff,
       },
     })
       .then((res: any) => {
@@ -165,7 +166,7 @@ export default function (props: any) {
               <VStack className="gap-2">
                 <FormDate
                   type="month"
-                  value={`01/2025`}
+                  value={searchParams.month}
                   onChange={(value) => handleSearchChange("month", value)}
                   className="flex-1"
                   label="Thời gian"
@@ -231,6 +232,7 @@ export default function (props: any) {
                 <TabContent
                   month={searchParams.month}
                   data={currentTab === "checkin" ? checkinData : historyData}
+                  updateSearchParams={handleSearchChange}
                 />
               </VStack>
             </Container>
@@ -500,13 +502,12 @@ const HistoryTab = (props: { data: any; month: string, searchParams?: any, updat
     <VStack className="gap-6">
       <FormSearchableSelect
         label="Nhân viên"
-        selections={staffs.map((user) => ({
-          name: `${user.FullName} - ${user.UserName}`,
-          value: user.UserName,
-        }))}
+        loadSelections={handleLoadStaffSelections}
+        defaultLoadSelection
         placeholder="Tìm theo họ tên, tên đăng nhập, số điện thoại"
         clearable
-        value={searchParams.staffObject}
+        onChange={selected => props.updateSearchParams('staff', selected?.value)}
+        value={searchParams.staff}
       />
       <VStack className="gap-2">
         <HStack className="gap-2">

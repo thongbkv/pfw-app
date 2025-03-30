@@ -28,6 +28,18 @@ export const UserRoleIdMap: any = {
   Management: 'quanLyToaNha',
 }
 
+export const AllRoleIdMapNames: any = {
+  Everyone: 'Khách thuê',
+  Owner: 'Chủ nhà',
+  F1: 'Chủ đầu tư',
+  Management: 'Quản lý toà nhà',
+  Salesman: 'Salesman',
+  Digman: 'Digman',
+  Leader: 'Leader',
+  Manager: 'Manager',
+  Admin: 'Admin',
+}
+
 export const UserLevels: any = {
   dangKy: {
     name: "Đăng ký",
@@ -71,7 +83,7 @@ export const UserLevels: any = {
   },
 }
 
-export const UserLevelIdMap = {
+export const UserLevelIdMap: any = {
   1: 'dangKy',
   2: 'quanTam',
   3: 'tiemNangMarketing',

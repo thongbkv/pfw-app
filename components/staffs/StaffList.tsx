@@ -13,12 +13,6 @@ import {
   VStack,
 } from "../ui";
 import { groups, offices, staffs, users } from "@/api/sampleData";
-import {
-  UserLevels,
-  UserRoles,
-  UserSources,
-  UserStatuses,
-} from "@/constants/user";
 import { useCallback, useEffect, useState } from "react";
 import FormSelect from "../FormSelect";
 import FormSearchableSelect from "../FormSearchableSelect";
@@ -35,6 +29,8 @@ import { useDataSync } from "@/hooks/useDataSync";
 import { serializeSearchParams } from "../users/UserList";
 import { loadAllData } from "@/hooks/utils";
 import { getGroups } from "@/api/main/group";
+import { handleLoadStaffSelections } from "@/utils";
+import { AllRoleIdMapNames, UserRoleIdMap, UserRoles } from "@/constants/user";
 
 export default function (props: any) {
   const {
@@ -122,20 +118,12 @@ export default function (props: any) {
               <VStack className="gap-2">
                 <FormSearchableSelect
                   label="Nhân viên"
-                  selections={staffs.map((user) => ({
-                    name: `${user.UserName} - ${user.FullName}`,
-                    value: user.UserName,
-                  }))}
-                  value={searchParams.staff}
+                  loadSelections={handleLoadStaffSelections}
+                  defaultLoadSelection
+                  value={searchParams.Manager}
                   placeholder="Tìm theo họ tên, tên đăng nhập"
                   clearable
-                  onChange={(selected) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      staff: selected?.value,
-                    };
-                    setSearchParams(newSearchParams);
-                  }}
+                  onChange={(selected) => handleSearchChange('Manager', selected?.value)}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
@@ -211,15 +199,17 @@ export default function (props: any) {
                 />
                 <FormDateRange
                   label="Ngày hoạt động gần nhất"
+                  value={
+                    searchParams.FromModifiedDate && searchParams.ToModifiedDate
+                      ? [searchParams.FromModifiedDate, searchParams.ToModifiedDate].join(" - ")
+                      : null
+                  }
                   onChange={(value) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      updatedRange: value,
-                    };
-                    setSearchParams(newSearchParams);
+                    const [from, to] = value?.split(' - ') || [];
+                    searchParams.FromModifiedDate = from
+                    handleSearchChange('ToModifiedDate', to)
                   }}
                   placeholder="Chọn khoảng thời gian"
-                  value={searchParams.updatedRange}
                 />
               </VStack>
             </VStack>
@@ -301,12 +291,12 @@ const UserItem = (props: {item: any, onOpenMenu: (item: any) => void }) => {
         <HStack className="gap-3">
           <Text className="w-1/3 text-text-extra text-sm">Vai trò</Text>
           <Text className="w-fit text-sm font-medium text-secondary-0">
-            Digman, Salesman
+            {(item.RoleIds || []).map((roleId: string, index: number) => AllRoleIdMapNames[roleId]).join(', ')}
           </Text>
         </HStack>
         <HStack className="gap-3">
           <Text className="w-1/3 text-text-extra text-sm">Nhóm</Text>
-          <Text className="w-fit text-sm">Ngân Hà / Bình Thạnh</Text>
+          <Text className="w-fit text-sm">{(!!item.OfficeName?.length || !!item.TeamName?.length) && [item.OfficeName, item.TeamName].join(' / ')}</Text>
         </HStack>
         <HStack className="gap-3">
           <Text className="w-1/3 text-text-extra text-sm">Ngày tạo</Text>
@@ -317,9 +307,9 @@ const UserItem = (props: {item: any, onOpenMenu: (item: any) => void }) => {
             Trạng thái hoạt động
           </Text>
           <Text className="w-fit text-sm font-medium" style={{
-            color: StaffStatuses[item.status]?.color
+            color: StaffStatuses[item.IsActive ? 'hoatDong' : 'daKhoa']?.color
           }}>
-            {StaffStatuses[item.status]?.name}
+            {item.ActiveName}
           </Text>
         </HStack>
         <HStack className="gap-3">

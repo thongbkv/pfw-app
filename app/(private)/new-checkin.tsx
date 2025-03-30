@@ -46,11 +46,31 @@ export default function NewCheckin() {
   } = useFormCheckin({initItem: {Day: currentTime.format(UPDATE_DATETIME_FORMAT)}});
   const { show: showToast } = useToast();
   const { markOutdated } = useDataSync();
-  const mode = !!params.id ? "edit" : "new";
+  const mode = "new";
   const { show: showSucess } = useAutoHideComponent();
 
+  const onSubmit = () => {
+    handleSubmit({
+      mode,
+      onDone: () => {
+        showSucess({onAutoClose: () => {
+          router.back();
+        }})
+        markOutdated("checkins-list");
+      },
+      onError: (error) => {
+        showToast({ message: error.message });
+      },
+      disableReload: mode === "new",
+    });
+  };
+
+  const isNew = true;
+  const isEditing = false;
+  const canSubmit = ((isEditing && changed) || isNew) && isValid;
+
   return (
-    <FormContainer>
+    <FormContainer loading={loading}>
       <ContentContainer>
         <Container>
           <VStack className="gap-6">
@@ -129,7 +149,11 @@ export default function NewCheckin() {
                   <CurrentLocationActionSheet
                     title="Bản đồ định vị"
                     actionLabel="Định vị"
-                    onChange={(address) => handleChange('address', address)}
+                    onChange={({address, location}) => {
+                      item.address = address;
+                      item.Lat = location.lat;
+                      handleChange('Long', location.long)
+                    }}
                     isOpen={openLocation}
                     onClose={() => setOpenLocation(false)}
                   />
@@ -149,7 +173,11 @@ export default function NewCheckin() {
           <Container>
             <VStack className="gap-2">
               <HStack className="w-full gap-2">
-                <Button className="flex-1 py-3">
+                <Button className="flex-1 py-3"
+                disabled={!canSubmit}
+                onPress={onSubmit}
+                action={canSubmit ? "primary" : "disabled"}
+                >
                   <ButtonText className="font-medium">Lưu</ButtonText>
                 </Button>
                 <Button variant="outline" className="flex-1 py-3">

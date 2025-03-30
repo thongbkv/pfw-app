@@ -469,7 +469,7 @@ export default function () {
                     onPress={() => setShowMore(!showMore)}
                   >
                     <ButtonText className="text-primary-0 text-sm font-medium">
-                      Xem thêm
+                      {showMore ? "Thu gọn" : "Xem thêm"}
                     </ButtonText>
                     <SvgIcon
                       name={showMore ? "up" : "dropdown"}
@@ -875,7 +875,7 @@ export const ShareMenu = (props: {
         loading={loading}
         title={
           <HStack className="gap-1">
-            <Text className="font-medium text-primary-0">{room.FullName}</Text>
+            <Text className="font-medium text-primary-0">{room.Id} - {room.FullName}</Text>
           </HStack>
         }
         items={items}

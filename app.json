@@ -2,18 +2,29 @@
   "expo": {
     "name": "Phòngtốt fW",
     "slug": "phongtotfw",
-    "version": "2.25.0314",
+    "version": "2.25.0325",
     "orientation": "portrait",
     "icon": "./assets/images/icon-1.png",
     "scheme": "myapp",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "This app requires access to your location when open."
+      },
+      "config": {
+        "googleMapsApiKey":  "AIzaSyAFpA3fLgsMps0jtPYpwEmEelFPBmI8rjI"
+        },
       "supportsTablet": true,
       "bundleIdentifier": "com.phongtot.forwork",
-      "buildNumber": "8"
+      "buildNumber": "10"
     },
     "android": {
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSyCdGBLx_gVI1CwdTmIBVMZ_i2jbjSZlI7Y"
+        }
+      },
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/icon-1.png",
         "backgroundColor": "#ffffff"
@@ -47,8 +58,7 @@
             "imageWidth": 150
           }
         }
-      ],
-      "expo-video"
+      ]
     ],
     "experiments": {
       "typedRoutes": true

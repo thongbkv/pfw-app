@@ -6,3 +6,5 @@ export const getUserFormData = ({typeId, userName}: {typeId?: number; userName?:
 export const updateUser = (data: any) => doPost(`User/CreateUpdate`, data);
 export const createUser = (data: any) => doPost(`User/CreateUpdate`, data);
 export const updatePassword = (data: any) => doPost(`User/ResetPassword`, data);
+export const getUsersByKeywords = (keyword?: string) => doGet(`User/Autocomplete`, { Keyword: keyword, TypeId: 1});
+export const getStaffsByKeywords = (keyword?: string) => doGet(`User/Autocomplete`, { Keyword: keyword, TypeId: 2});

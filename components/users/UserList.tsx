@@ -14,12 +14,14 @@ import {
 } from "../ui";
 import { staffs, users } from "@/api/sampleData";
 import {
+  UserLevelIdMap,
   UserLevels,
   UserRoleIdMap,
   UserRoles,
   UserSources,
   UserSourcesIdMap,
   UserStatuses,
+  UserStatusIdMap,
 } from "@/constants/user";
 import { useCallback, useEffect, useState } from "react";
 import FormSelect from "../FormSelect";
@@ -36,7 +38,7 @@ import useListData from "@/hooks/useListData";
 import { getUsers } from "@/api/main/user";
 import { useDataSync } from "@/hooks/useDataSync";
 import { DATE_FORMAT, UPDATE_DATE_FORMAT } from "@/constants/formats";
-import { formatDate } from "@/utils";
+import { formatDate, handleLoadStaffSelections, handleLoadUserSelections } from "@/utils";
 
 export default function (props: any) {
   const {
@@ -93,39 +95,23 @@ export default function (props: any) {
               <VStack className="gap-2">
                 <FormSearchableSelect
                   label="Người dùng"
-                  selections={users.map((user) => ({
-                    name: `${user.FullName} - ${user.PhoneNumber}`,
-                    value: user.UserName,
-                  }))}
-                  value={searchParams.user}
+                  loadSelections={handleLoadUserSelections}
+                  defaultLoadSelection
+                  value={searchParams.UserName}
                   placeholder="Tìm theo họ tên, số điện thoại, tên đăng nhập"
                   clearable
-                  onChange={(selected) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      user: selected?.value,
-                    };
-                    setSearchParams(newSearchParams);
-                  }}
+                  onChange={(selected) => handleSearchChange('UserName', selected?.value)}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
                 <FormSearchableSelect
                   label="Nhân viên"
-                  selections={staffs.map((user) => ({
-                    name: `${user.UserName} - ${user.FullName}`,
-                    value: user.UserName,
-                  }))}
-                  value={searchParams.staff}
+                  loadSelections={handleLoadStaffSelections}
+                  defaultLoadSelection
+                  value={searchParams.Manager}
                   placeholder="Tìm theo họ tên, tên đăng nhập"
                   clearable
-                  onChange={(selected) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      staff: selected?.value,
-                    };
-                    setSearchParams(newSearchParams);
-                  }}
+                  onChange={(selected) => handleSearchChange('Manager', selected?.value)}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
@@ -295,10 +281,12 @@ const UserItem = (props: { onOpenMenu: (item: any) => void, item: any }) => {
           </HStack>
           <HStack className="items-center gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Vai trò</Text>
-            {item.RoleIds.map((roleId: string, index: number) =>
-            <Text key={index} style={{backgroundColor: UserRoles[UserRoleIdMap[roleId]]?.color}} className="w-fit text-sm px-2 py-1 rounded-lg text-white">
-              {UserRoles[UserRoleIdMap[roleId]]?.name}
-            </Text>)}
+            <HStack className="gap-2">
+              {item.RoleIds?.map((roleId: string, index: number) =>
+              <Text key={index} style={{backgroundColor: UserRoles[UserRoleIdMap[roleId]]?.color}} className="w-fit text-sm px-2 py-1 rounded-lg text-white">
+                {UserRoles[UserRoleIdMap[roleId]]?.name}
+              </Text>)}
+            </HStack>
           </HStack>
           <HStack className="items-center gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Nhân viên</Text>
@@ -322,18 +310,18 @@ const UserItem = (props: { onOpenMenu: (item: any) => void, item: any }) => {
             <Text className="w-1/3 text-text-extra text-sm">Giai đoạn</Text>
             <Text
               className="w-fit text-sm font-medium"
-              style={{ color: UserLevels.tiemNangSales.color }}
+              style={{ color: UserLevels[UserLevelIdMap[item.UserStageId]]?.color }}
             >
-              {UserLevels.tiemNangSales.name}
+              {item.UserStageName}
             </Text>
           </HStack>
           <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Trạng thái</Text>
             <Text
               className="w-fit text-sm font-medium text-primary-0"
-              style={{ color: UserStatuses.daGuiThongTin.color }}
+              style={{ color: UserStatuses[UserStatusIdMap[item.JobStatusId]]?.color }}
             >
-              {UserStatuses.daGuiThongTin.name}
+              {item.UserStatusName}
             </Text>
           </HStack>
           <HStack className="gap-3">
@@ -348,7 +336,7 @@ const UserItem = (props: { onOpenMenu: (item: any) => void, item: any }) => {
           </HStack>
           <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Nội dung</Text>
-            <Text className="w-fit text-sm">Tư vấn về quy trình hợp tác</Text>
+            <Text className="w-fit text-sm">{item.JobTypeName}</Text>
           </HStack>
           <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">

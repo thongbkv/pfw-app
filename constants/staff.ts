@@ -31,3 +31,21 @@ export const StaffRoles: any = {
     id: 5,
   },
 }
+
+export const StaffRolesIdMap: any = {
+  Salesman: {
+    name: "Salesman",
+  },
+  Digman: {
+    name: "Digman",
+  },
+  Leader: {
+    name: "Leader",
+  },
+  Manager: {
+    name: "Manager",
+  },
+  Admin: {
+    name: "Admin",
+  },
+}

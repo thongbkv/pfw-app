@@ -28,7 +28,7 @@ import UserNavigate from "../commons/UserNavigate";
 import useListData from "@/hooks/useListData";
 import { getKPIs } from "@/api/main/kpi";
 import { useDataSync } from "@/hooks/useDataSync";
-import { numberFormat } from "@/utils";
+import { handleLoadStaffSelections, numberFormat } from "@/utils";
 import { loadAllData } from "@/hooks/utils";
 import { getGroups } from "@/api/main/group";
 import dayjs from "dayjs";
@@ -90,6 +90,7 @@ export default function (props: any) {
   );
 
   const handleSearchChange = (field: string, value: any) => {
+    console.log(value)
     const newItem = {
       ...searchParams,
       [field]: value,
@@ -170,16 +171,14 @@ export default function (props: any) {
                 />
                 <FormSearchableSelect
                   label="Nhân viên"
-                  selections={staffs.map((user) => ({
-                    name: `${user.FullName} - ${user.UserName}`,
-                    value: user.UserName,
-                  }))}
                   value={searchParams.Staff}
                   placeholder="Tìm theo họ tên, tên đăng nhập, số điện thoại"
                   clearable
                   onChange={(selected) => handleSearchChange('Staff', selected?.value)}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
+                  loadSelections={handleLoadStaffSelections}
+                  defaultLoadSelection
                 />
                 <FormSelect
                   label="Vai trò"

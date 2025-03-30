@@ -10,8 +10,8 @@ import {
   Text,
   VStack,
 } from "../ui";
-import MapView, { Marker } from "react-native-maps";
-import { Linking, View } from "react-native";
+import MapView, { Marker, PROVIDER_DEFAULT, PROVIDER_GOOGLE } from "react-native-maps";
+import { Linking, Platform, View } from "react-native";
 import { Colors } from "@/constants/Colors";
 
 const locationPermissionMessage =
@@ -187,7 +187,7 @@ export default function (props: Props) {
   return (
     <CommonActionSheet
       onActionPress={() => {
-        onChange?.(formatAddress(address));
+        onChange?.({address: formatAddress(address), location: {long: location?.coords?.longitude, lat: location?.coords?.latitude}});
         onClose?.();
       }}
       actionContent={actionLabel}
@@ -201,6 +201,7 @@ export default function (props: Props) {
       <View>
         <VStack className="gap-6">
           <MapView
+            // provider={PROVIDER_GOOGLE}
             style={{
               width: "100%",
               aspectRatio: "1/1",

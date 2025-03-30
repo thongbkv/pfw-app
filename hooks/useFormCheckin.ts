@@ -13,9 +13,16 @@ const createItem = (data: any, done: any, onError: any) => {
 }
 
 const validate = (item: any = {}) => {
-  const { valid, errors } = requiredValidate(item, ['Type', 'Day']);
+  let result;
+  if (item.Type === 3) {
+    result = requiredValidate(item, ['Type', 'Day', 'Note']);
+  } else if (item.IsCompany) {
+    result = requiredValidate(item, ['Type', 'Day', 'Lat', 'Long', 'IsCompany']);
+  } else {
+    result = requiredValidate(item, ['Type', 'Day', 'IsCompany']);
+  }
 
-  return { valid, errors };
+  return result;;
 }
 
 export default useFormCheckin;

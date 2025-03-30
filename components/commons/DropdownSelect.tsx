@@ -127,7 +127,7 @@ export default function DropdownSelect(props: DropdownSelectProps) {
   const MenuTopComponent = menuTopComponent;
 
   useEffect(() => {
-    if (!items && defaultLoadSelection && loadSelections) {
+    if (!items?.length && defaultLoadSelection && loadSelections) {
       loadSelections().then(res => {
         setItems(res);
       })
@@ -346,7 +346,7 @@ export default function DropdownSelect(props: DropdownSelectProps) {
           onSelect={onSubmit}
           isInvalid={isInvalid}
           isDisabled={isDisabled}
-          disableDropdownArrow={!!loadSelections}
+          disableDropdownArrow={!!loadSelections && !defaultLoadSelection}
           allwayShowIcon={allwayShowIcon}
           onLayout={(event) => onTriggerLayout?.(event) }
           dropdownIcon={isDisabled ? null : <DropdownIcon color={isDisabled ? Colors.default.disableText : Colors.default.primary}/>}
@@ -422,7 +422,7 @@ export default function DropdownSelect(props: DropdownSelectProps) {
                     dropdownIcon={<DropdownIcon />}
                     containerProps={{}}
                     onTextSearch={onTextSearch}
-                    disableDropdownArrow={!!loadSelections}
+                    disableDropdownArrow={!!loadSelections && !defaultLoadSelection}
                     currentTextSearch={currentText}
                   />
                 )}
@@ -439,7 +439,7 @@ export default function DropdownSelect(props: DropdownSelectProps) {
                     dropdownIcon={<DropdownIcon />}
                     containerProps={{}}
                     onTextSearch={onTextSearch}
-                    disableDropdownArrow={!!loadSelections}
+                    disableDropdownArrow={!!loadSelections && !defaultLoadSelection}
                   />
                 )}
               </View>

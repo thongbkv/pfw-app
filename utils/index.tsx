@@ -13,6 +13,7 @@ import { buildings } from "@/api/sampleData";
 import { getBuildingSelections } from "@/api/main/building";
 const _ = require('lodash');
 import { v4 as uuidv4 } from 'uuid';
+import { getStaffsByKeywords, getUsersByKeywords } from "@/api/main/user";
 
 /**
  * Get height from onLayout callback
@@ -342,4 +343,24 @@ export const toHash = (items: any[], indexBy: string) => {
 
 export function generateRandomId(): string {
   return uuidv4();
+}
+
+export const handleLoadUserSelections = (text?: string) => {
+  return getUsersByKeywords(text).then((response: any) => {
+    return response.map((user: any) => ({
+      name: `${user.FullName} - ${user.PhoneNumber}`,
+      value: user.UserName,
+      data: user
+    }))
+  })
+}
+
+export const handleLoadStaffSelections = (text?: string) => {
+  return getStaffsByKeywords(text).then((response: any) => {
+    return response.map((user: any) => ({
+      name: `${user.UserName} - ${user.FullName}`,
+      value: user.UserName,
+      data: user
+    }))
+  })
 }

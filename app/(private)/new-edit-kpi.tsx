@@ -19,6 +19,7 @@ import useFormKpi from "@/hooks/useFormKpi";
 import useAutoHideComponent from "@/hooks/useSuccess";
 import useToast from "@/hooks/useToast";
 import { loadAllData } from "@/hooks/utils";
+import { handleLoadStaffSelections } from "@/utils";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
 import { useEffect, useState } from "react";
@@ -145,10 +146,8 @@ export default function NewKpi() {
             <FormSearchableSelect
               label="Nhân viên"
               isRequired
-              selections={staffs.map((user) => ({
-                name: `${user.FullName} - ${user.UserName}`,
-                value: user.UserName,
-              }))}
+              loadSelections={handleLoadStaffSelections}
+              defaultLoadSelection
               value={item.staff}
               placeholder="Tìm theo họ tên, tên đăng nhập, số điện thoại"
               clearable

@@ -36,6 +36,8 @@ import { PriceFilter } from "../building/BuildingList";
 import {
   currencyFormat,
   handleLoadBuildingsSelections,
+  handleLoadStaffSelections,
+  handleLoadUserSelections,
   isPresent,
 } from "@/utils";
 import { getProperties } from "@/api/main/room";
@@ -335,17 +337,15 @@ export const RoomAdvancedFilter = (props: {
           />
           <FormSearchableSelect
             label="Người dùng"
-            selections={users.map((user) => ({
-              name: `${user.FullName} - ${user.PhoneNumber}`,
-              value: user.UserName,
-            }))}
-            value={searchParams.user}
+            loadSelections={handleLoadUserSelections}
+            defaultLoadSelection
+            value={searchParams.UserName}
             placeholder="Tìm theo họ tên, số điện thoại, tên đăng nhập"
             clearable
             onChange={(selected) => {
               const newSearchParams = {
                 ...searchParams,
-                user: selected?.value,
+                UserName: selected?.value,
               };
               setSearchParams(newSearchParams);
             }}
@@ -354,17 +354,15 @@ export const RoomAdvancedFilter = (props: {
           />
           <FormSearchableSelect
             label="Nhân viên"
-            selections={users.map((user) => ({
-              name: `${user.FullName} - ${user.PhoneNumber}`,
-              value: user.UserName,
-            }))}
-            value={searchParams.staff}
-            placeholder="Tìm theo họ tên, số điện thoại, tên đăng nhập"
+            loadSelections={handleLoadStaffSelections}
+            defaultLoadSelection
+            value={searchParams.WorkerName}
+            placeholder="Tìm theo họ tên, tên đăng nhập"
             clearable
             onChange={(selected) => {
               const newSearchParams = {
                 ...searchParams,
-                staff: selected?.value,
+                WorkerName: selected?.value,
               };
               setSearchParams(newSearchParams);
             }}

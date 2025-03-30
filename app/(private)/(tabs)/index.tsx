@@ -1,5 +1,6 @@
 import { userImportData } from "@/api/sampleData";
 import Container from "@/components/commons/Container";
+import LoadingScreen from "@/components/commons/LoadingScreen";
 import SafeContainer from "@/components/commons/SafeContainer";
 import FormDateRange from "@/components/FormDateRange";
 import FormSelect from "@/components/FormSelect";
@@ -19,6 +20,9 @@ import AlertBadge from "@/components/ui/alert-badge";
 import { ImportUserItem } from "@/components/users/ImportUser";
 import { Colors } from "@/constants/Colors";
 import { groupOptions } from "@/constants/kpi";
+import { StaffRoles, StaffRolesIdMap } from "@/constants/staff";
+import { AllRoleIdMapNames, UserRoleIdMap } from "@/constants/user";
+import { useAppContext } from "@/lib/app/Provider";
 import { router } from "expo-router";
 import { useState } from "react";
 import {
@@ -32,14 +36,17 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function () {
   const insets = useSafeAreaInsets();
+  const { profileData, isLoading } = useAppContext();
+
   return (
     <View>
       <View
         style={{ height: insets.top, width: "100%" }}
         className="bg-white"
       />
-      <ScrollView stickyHeaderIndices={[0]} stickyHeaderHiddenOnScroll>
-        <HomeHeader />
+      <ScrollView stickyHeaderIndices={[1]} stickyHeaderHiddenOnScroll>
+        <LoadingScreen show={isLoading}/>
+        <HomeHeader profileData={profileData}/>
         <VStack
           className="mt-6 gap-6"
           style={{
@@ -58,7 +65,9 @@ export default function () {
   );
 }
 
-const HomeHeader = () => {
+const HomeHeader = (props: any) => {
+  const profileData = props.profileData || {};
+
   return (
     <Container
       className="bg-white"
@@ -73,19 +82,18 @@ const HomeHeader = () => {
               <AvatarImage
                 className="rounded-xl"
                 borderRadius={12}
-                source={{
-                  uri: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=687&q=80",
-                }}
+                source={profileData.Avatar ? {
+                  uri: profileData.Avatar,
+                } : require('/assets/images/default-avatar.png')}
               />
             </Avatar>
             <VStack className="flex-1">
-              <Text className="font-medium text-sm">Minh Trang - trangvm</Text>
+              <Text className="font-medium text-sm">{profileData.FullName} - {profileData.UserName}</Text>
               <HStack className="items-center">
-                <Text className="text-primary-0 text-xs">Digman</Text>
-                <Dot />
-                <Text className="text-primary-0 text-xs">Salesman</Text>
-                <Dot />
-                <Text className="text-primary-0 text-xs">Leader</Text>
+                {(profileData.RoleIds || []).map((roleId: string, index: number) => <HStack key={index} className="items-center">
+                  <Text className="text-primary-0 text-xs">{AllRoleIdMapNames[roleId] || roleId}</Text>
+                  {index + 1 < (profileData.RoleIds || []).length && <Dot />}
+                </HStack>)}
               </HStack>
             </VStack>
           </HStack>

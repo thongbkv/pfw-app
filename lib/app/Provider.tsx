@@ -40,8 +40,8 @@ export function AppProvider({ children }: PropsWithChildren) {
   const loadProfile = async () => {
     setIsLoading(true);
     try {
-      const response = await getProfile();
-      setProfileData(response);
+      const response: any = await getProfile();
+      setProfileData(response.Data.User);
       setIsLoading(false);
     } catch (error: any) {
       showToast({message: error.message})
@@ -70,7 +70,7 @@ export function AppProvider({ children }: PropsWithChildren) {
         isLoading,
       }}
     >
-      <AutoHideProvider duration={2000}>
+      <AutoHideProvider duration={1000}>
       {children}
       </AutoHideProvider>
     </AppContext.Provider>

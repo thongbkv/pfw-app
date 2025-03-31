@@ -1,3 +1,4 @@
+import { getOfficeLocation } from "@/api/main/checkin";
 import Container from "@/components/commons/Container";
 import SafeContainer, {
   FormContainer,
@@ -9,6 +10,7 @@ import FormInput from "@/components/FormInput";
 import FormRadio from "@/components/FormRadio";
 import FormSelect from "@/components/FormSelect";
 import CurrentLocationActionSheet from "@/components/location/CurrentLocationActionSheet";
+import { calculateDistance } from "@/components/location/unit";
 import {
   Button,
   ButtonText,
@@ -27,7 +29,7 @@ import useToast from "@/hooks/useToast";
 import dayjs from "dayjs";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { TouchableOpacity, View } from "react-native";
 
 export default function NewCheckin() {
@@ -48,15 +50,29 @@ export default function NewCheckin() {
   const { markOutdated } = useDataSync();
   const mode = "new";
   const { show: showSucess } = useAutoHideComponent();
+  const [officeLocation, setOfficeLocation] = useState<any>({});
+  const [locationValid, setLocationValid] = useState<any>({});
+
+  useEffect(() => {
+    if (!officeLocation.data) {
+      setOfficeLocation({loading: true});
+      getOfficeLocation().then((res: any) => {
+        setOfficeLocation({loading: false, data: res.Data});
+      }).catch(err => {
+        showToast({message: err.message});
+        setOfficeLocation({loading: false, error: err.message});
+      })
+    }
+  }, [item.IsCompany])
 
   const onSubmit = () => {
     handleSubmit({
       mode,
       onDone: () => {
+        markOutdated("checkins-list");
         showSucess({onAutoClose: () => {
           router.back();
         }})
-        markOutdated("checkins-list");
       },
       onError: (error) => {
         showToast({ message: error.message });
@@ -70,7 +86,7 @@ export default function NewCheckin() {
   const canSubmit = ((isEditing && changed) || isNew) && isValid;
 
   return (
-    <FormContainer loading={loading}>
+    <FormContainer loading={loading || officeLocation.loading}>
       <ContentContainer>
         <Container>
           <VStack className="gap-6">
@@ -137,12 +153,12 @@ export default function NewCheckin() {
                         {!item.address ? "Click vào đây" : item.address}
                       </Text>
                     </TouchableOpacity>
-                    {item.address && (
+                    {item.address && !!locationValid.message && (
                       <Text
                         className="font-medium"
-                        style={{ color: "#356DF1" }}
+                        style={{ color: locationValid.valid ? "#356DF1" : "#F02D00" }}
                       >
-                        Vị trí chính xác
+                        {locationValid.message}
                       </Text>
                     )}
                   </VStack>
@@ -150,9 +166,18 @@ export default function NewCheckin() {
                     title="Bản đồ định vị"
                     actionLabel="Định vị"
                     onChange={({address, location}) => {
-                      item.address = address;
-                      item.Lat = location.lat;
-                      handleChange('Long', location.long)
+                      const distance = calculateDistance({latitude: location.lat, longitude: location.long}, {latitude: officeLocation.data?.Lat, longitude: officeLocation.data?.Long});
+                      if (distance === 0 || distance &&  distance <= officeLocation.data.CheckinRadius) {
+                        item.address = address;
+                        item.Lat = location.lat;
+                        handleChange('Long', location.long);
+                        setLocationValid({valid: true, message: "Vị trí chính xác"})
+                      } else {
+                        item.address = address;
+                        item.Lat = "";
+                        handleChange('Long', "");
+                        setLocationValid({valid: false, message: `Vị trí chưa chính xác`})
+                      }
                     }}
                     isOpen={openLocation}
                     onClose={() => setOpenLocation(false)}

@@ -35,10 +35,12 @@ import Container from "../commons/Container";
 import { XDivider } from "../Divider";
 import UserNavigate from "../commons/UserNavigate";
 import useListData from "@/hooks/useListData";
-import { getUsers } from "@/api/main/user";
+import { blockUser, getUsers, unblockUser } from "@/api/main/user";
 import { useDataSync } from "@/hooks/useDataSync";
 import { DATE_FORMAT, UPDATE_DATE_FORMAT } from "@/constants/formats";
 import { formatDate, handleLoadStaffSelections, handleLoadUserSelections } from "@/utils";
+import useToast from "@/hooks/useToast";
+import useAutoHideComponent from "@/hooks/useSuccess";
 
 export default function (props: any) {
   const {
@@ -281,7 +283,7 @@ const UserItem = (props: { onOpenMenu: (item: any) => void, item: any }) => {
           </HStack>
           <HStack className="items-center gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Vai trò</Text>
-            <HStack className="gap-2">
+            <HStack className="gap-2 flex-wrap flex-1">
               {item.RoleIds?.map((roleId: string, index: number) =>
               <Text key={index} style={{backgroundColor: UserRoles[UserRoleIdMap[roleId]]?.color}} className="w-fit text-sm px-2 py-1 rounded-lg text-white">
                 {UserRoles[UserRoleIdMap[roleId]]?.name}
@@ -361,9 +363,15 @@ const UserMenu = (props: {
 }) => {
   const { user } = props;
   const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const { show: showToast } = useToast();
+  const { show: showSuccess } = useAutoHideComponent()
 
   const handlePress = (item: any) => {
     if (item.to) router.navigate({pathname: item.to, params: item.params});
+    if (item.action) {
+      item.action.handle()
+    }
   };
 
   const items = [
@@ -407,15 +415,44 @@ const UserMenu = (props: {
         username: user?.UserName
       }
     },
-    {
+    user?.IsActive && {
       name: "Khoá",
       icon: "unlock",
+      action: {
+        handle: () => {
+          setLoading(true);
+          blockUser(user?.UserName).then(res => {
+            showSuccess({message: 'Đã khoá thành công!'})
+          }).catch(err => {
+            showToast({message: err.message})
+          }).finally(() => {
+            setLoading(false);
+          })
+        }
+      }
     },
-  ];
+    !user?.IsActive && {
+      name: "Mở khoá",
+      icon: "unlock",
+      action: {
+        handle: () => {
+          setLoading(true);
+          unblockUser(user?.UserName).then(res => {
+            showSuccess({message: 'Đã mở khoá thành công!'})
+          }).catch(err => {
+            showToast({message: err.message})
+          }).finally(() => {
+            setLoading(false);
+          })
+        }
+      }
+    },
+  ].filter(Boolean);
 
   return (
     <MenuSheet
       {...props}
+      loading={loading}
       title={
         <HStack className="gap-1">
           <SvgIcon name="user" color={Colors.default.primary} />

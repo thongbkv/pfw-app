@@ -24,13 +24,15 @@ import { useFocusEffect, useRouter } from "expo-router";
 import Container from "../commons/Container";
 import { StaffRoles, StaffStatuses } from "@/constants/staff";
 import useListData from "@/hooks/useListData";
-import { getStaffs } from "@/api/main/user";
+import { blockUser, getStaffs, unblockUser } from "@/api/main/user";
 import { useDataSync } from "@/hooks/useDataSync";
 import { serializeSearchParams } from "../users/UserList";
 import { loadAllData } from "@/hooks/utils";
 import { getGroups } from "@/api/main/group";
 import { handleLoadStaffSelections } from "@/utils";
 import { AllRoleIdMapNames, UserRoleIdMap, UserRoles } from "@/constants/user";
+import useToast from "@/hooks/useToast";
+import useAutoHideComponent from "@/hooks/useSuccess";
 
 export default function (props: any) {
   const {
@@ -120,10 +122,10 @@ export default function (props: any) {
                   label="Nhân viên"
                   loadSelections={handleLoadStaffSelections}
                   defaultLoadSelection
-                  value={searchParams.Manager}
+                  value={searchParams.UserName}
                   placeholder="Tìm theo họ tên, tên đăng nhập"
                   clearable
-                  onChange={(selected) => handleSearchChange('Manager', selected?.value)}
+                  onChange={(selected) => handleSearchChange('UserName', selected?.value)}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
@@ -330,9 +332,16 @@ const UserMenu = (props: {
 }) => {
   const { user } = props;
   const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const { show: showToast } = useToast();
+  const { show: showSuccess } = useAutoHideComponent()
 
   const handlePress = (item: any) => {
-    if (item.to) router.navigate(item.to);
+    if (item.to) router.navigate({pathname: item.to, params: item.params});
+
+    if (item.action) {
+      item.action.handle()
+    }
   };
 
   const items = [
@@ -353,21 +362,56 @@ const UserMenu = (props: {
       name: "Chỉnh sửa",
       icon: "edit",
       to: "/(private)/new-edit-staff",
+      params: {
+        username: user?.UserName
+      }
     },
     {
       name: "Tạo mật khẩu mới",
       icon: "key",
       to: "/(private)/new-password",
+      params: {
+        username: user?.UserName
+      }
     },
-    {
+    user?.IsActive && {
       name: "Khoá",
       icon: "unlock",
+      action: {
+        handle: () => {
+          setLoading(true);
+          blockUser(user?.UserName).then(res => {
+            showSuccess({message: 'Đã khoá thành công!'})
+          }).catch(err => {
+            showToast({message: err.message})
+          }).finally(() => {
+            setLoading(false);
+          })
+        }
+      }
     },
-  ];
+    !user?.IsActive && {
+      name: "Mở khoá",
+      icon: "unlock",
+      action: {
+        handle: () => {
+          setLoading(true);
+          unblockUser(user?.UserName).then(res => {
+            showSuccess({message: 'Đã mở khoá thành công!'})
+          }).catch(err => {
+            showToast({message: err.message})
+          }).finally(() => {
+            setLoading(false);
+          })
+        }
+      }
+    },
+  ].filter(Boolean);
 
   return (
     <MenuSheet
       {...props}
+      loading={loading}
       title={
         <HStack className="gap-1 items-center">
           <SvgIcon name="staff" variant="bold" color={Colors.default.primary} />

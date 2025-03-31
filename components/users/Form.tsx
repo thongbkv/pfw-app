@@ -587,6 +587,7 @@ export default function UserForm(props: { type: "user" | "staff" }) {
                   <FormInput
                     label="Tên đăng nhập"
                     isRequired
+                    isDisabled={isEditing}
                     value={item.UserName}
                     onChange={(value) => handleChange("UserName", value)}
                   />
@@ -594,6 +595,7 @@ export default function UserForm(props: { type: "user" | "staff" }) {
                     type="password"
                     label="Mật khẩu"
                     isRequired
+                    isDisabled={isEditing}
                     value={item.Password}
                     onChange={(value) => handleChange("Password", value)}
                   />

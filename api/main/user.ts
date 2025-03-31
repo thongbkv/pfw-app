@@ -8,3 +8,5 @@ export const createUser = (data: any) => doPost(`User/CreateUpdate`, data);
 export const updatePassword = (data: any) => doPost(`User/ResetPassword`, data);
 export const getUsersByKeywords = (keyword?: string) => doGet(`User/Autocomplete`, { Keyword: keyword, TypeId: 1});
 export const getStaffsByKeywords = (keyword?: string) => doGet(`User/Autocomplete`, { Keyword: keyword, TypeId: 2});
+export const blockUser = (username: string) => doPost(`User/BlockUser?userName=${username}`);
+export const unblockUser = (username: string) => doPost(`User/UnBlockUser?userName=${username}`);

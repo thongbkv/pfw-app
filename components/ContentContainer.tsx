@@ -45,7 +45,7 @@ const ContentContainer = forwardRef(
 
     const handleRefresh = () => {
       onRefresh?.();
-      setTriggerRefreshing(true);
+      setTriggerRefreshing(!!onRefresh);
     }
 
     useEffect(() => {

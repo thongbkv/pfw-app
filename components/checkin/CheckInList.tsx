@@ -1,6 +1,4 @@
 import {
-  Platform,
-  ScrollView,
   SectionList,
   TouchableOpacity,
   View,
@@ -11,40 +9,18 @@ import {
   Box,
   Button,
   ButtonText,
-  Divider,
   HStack,
   SvgIcon,
-  SvgIconButton,
   Text,
   VStack,
 } from "../ui";
-import { checkinData, groups, offices, staffs, users } from "@/api/sampleData";
-import {
-  UserLevels,
-  UserRoles,
-  UserSources,
-  UserStatuses,
-} from "@/constants/user";
-import { useEffect, useMemo, useState } from "react";
-import FormSelect from "../FormSelect";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import FormSearchableSelect from "../FormSearchableSelect";
-import FormDateRange from "../FormDateRange";
 import { Colors } from "@/constants/Colors";
-import ListItems from "../ListItems";
-import MenuSheet from "../MenuSheet";
-import { router, useRouter } from "expo-router";
+import { router, useFocusEffect, useRouter } from "expo-router";
 import Container from "../commons/Container";
-import { StaffRoles, StaffStatuses } from "@/constants/staff";
-import {
-  groupOptions,
-  kpiStatus,
-  monthFilter,
-  officesOptions,
-  yearFilter,
-} from "@/constants/kpi";
 import FormDate from "../FormDate";
 import { Image } from "expo-image";
-import { checkinTypes } from "@/constants/checkin";
 import { XDivider } from "../Divider";
 import {
   daysOfWeek,
@@ -52,15 +28,15 @@ import {
 } from "../ui/date-range-input/DateRangePicker";
 import dayjs from "dayjs";
 import { DATE_FORMAT } from "@/constants/formats";
-import { getHistoryCheckins, getPersionalCheckins } from "@/api/main/checkin";
+import { deleteCheckin, getHistoryCheckins, getPersionalCheckins } from "@/api/main/checkin";
 import useToast from "@/hooks/useToast";
-import { handleLoadStaffSelections, toHash } from "@/utils";
+import { handleLoadStaffSelections } from "@/utils";
+import { useDataSync } from "@/hooks/useDataSync";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({
     month: dayjs().format("MM/YYYY"),
   });
-  const [openMenuUser, setOpenMenuUser] = useState<any>();
   const [currentTab, setCurrentTab] = useState<"checkin" | "history">(
     "checkin"
   );
@@ -71,6 +47,16 @@ export default function (props: any) {
   const [loading, setLoading] = useState(false);
   const { show: showToast } = useToast();
   const [refreshing, setRefreshing] = useState(false);
+  const { outdatedData, markUpdated } = useDataSync();
+
+  useFocusEffect(
+    useCallback(() => {
+      if (outdatedData[`checkins-list`]) {
+        handleRefresh();
+        markUpdated(`checkins-list`);
+      }
+    }, [outdatedData[`checkins-list`]])
+  );
 
   useEffect(() => {
     if (currentTab === "checkin" && !checkinData) {
@@ -139,6 +125,17 @@ export default function (props: any) {
       loadHistoryData(searchParams);
     }
   };
+
+  const handleDeleteItem = (item: any) => {
+    setLoading(true);
+    deleteCheckin(item.Id).then(res => {
+      setLoading(false);
+      handleRefresh();
+    }).catch(err => {
+      setLoading(false);
+      showToast({message: err.message})
+    })
+  }
 
   const handleSearchChange = (name: string, value: string) => {
     setCheckinData(null);
@@ -233,6 +230,7 @@ export default function (props: any) {
                   month={searchParams.month}
                   data={currentTab === "checkin" ? checkinData : historyData}
                   updateSearchParams={handleSearchChange}
+                  handleDeleteItem={handleDeleteItem}
                 />
               </VStack>
             </Container>
@@ -493,7 +491,7 @@ const processData = (data: any[]) => {
   return result
 };
 
-const HistoryTab = (props: { data: any; month: string, searchParams?: any, updateSearchParams?: any }) => {
+const HistoryTab = (props: { data: any; month: string, searchParams?: any, updateSearchParams?: any, handleDeleteItem?: any }) => {
   const data = props.data || {};
   const searchParams = props.searchParams  || {};
   const processedData = processData(data.LstKPI || [])
@@ -562,7 +560,7 @@ const HistoryTab = (props: { data: any; month: string, searchParams?: any, updat
           scrollEnabled={false}
           sections={processedData}
           renderItem={({ section, item, index, separators }) => (
-            <Item key={`checkin-${index}`} item={item} />
+            <Item key={`checkin-${index}`} item={item} handleDeleteItem={props.handleDeleteItem} />
           )}
           SectionSeparatorComponent={({ leadingItem }) =>
             leadingItem && <View className="w-full h-6 bg-white" />
@@ -576,8 +574,8 @@ const HistoryTab = (props: { data: any; month: string, searchParams?: any, updat
   );
 };
 
-const Item = (props: { item: any }) => {
-  const { item } = props;
+const Item = (props: { item: any, handleDeleteItem: any }) => {
+  const { item, handleDeleteItem } = props;
   const workdayValue = item.workday?.type ? workDayTypeMap[item.workday.type] : null;
   return (
     <Box className="rounded-xl border-[1.5px] border-primary-0 p-2">
@@ -595,30 +593,20 @@ const Item = (props: { item: any }) => {
 
             <VStack>
               <Text className="text-primary-0 font-medium">
-                Minh Trang - {item.Staff}
+                {item.ProfileUsername?.FullName} - {item.Staff}
               </Text>
               <HStack className="items-center gap-1">
-                <Text className="text-secondary-0 text-xs font-medium">
-                  Digman
+                {(item.ProfileUsername?.Roles || []).map((role: string, index: number) => <HStack className=" gap-1 items-center">
+                  <Text className="text-secondary-0 text-xs font-medium">
+                  {role}
                 </Text>
-                <SvgIcon
+                {index < (item.ProfileUsername?.Roles || []).length -1 && <SvgIcon
                   name="dot"
                   width={4}
                   height={4}
                   color={Colors.default.secondary}
-                />
-                <Text className="text-secondary-0 text-xs font-medium">
-                  Salesman
-                </Text>
-                <SvgIcon
-                  name="dot"
-                  width={4}
-                  height={4}
-                  color={Colors.default.secondary}
-                />
-                <Text className="text-secondary-0 text-xs font-medium">
-                  Leader
-                </Text>
+                />}
+                </HStack>)}
               </HStack>
             </VStack>
           </HStack>
@@ -652,7 +640,7 @@ const Item = (props: { item: any }) => {
               <Text className="text-sm">{item.Note}</Text>
             </HStack>
             <HStack>
-              <Button action="disabled" className="flex-1 rounded">
+              <Button onPress={() => handleDeleteItem(item)} action="disabled" className="flex-1 rounded">
                 <SvgIcon name="trash" color={Colors.default.primary} />
                 <ButtonText className="text-primary-0 text-sm font-medium">
                   Xoá

@@ -1,12 +1,6 @@
 import { createUser, getUserFormData, updateUser } from "@/api/main/user";
 import useData from "./useFormData";
 import { requiredValidate } from "./utils";
-import {
-  getGroup,
-  deleteGroup,
-  updateGroup,
-  createGroup,
-} from "@/api/main/group";
 
 const useFormUser = (id: string, options: { params?: any; type: string }) => {
   return useData(id, {
@@ -55,13 +49,13 @@ const validate = (item: any = {}) => {
     "PhoneNumber",
     "GenderId",
     "UserName",
-    "Password",
+    !item.Id && "Password" as any,
     "CityId",
     "TargetArea",
     "IsActive",
     // "AffiliateName",
     // "Manager",
-  ]);
+  ].filter(Boolean));
 
   return { valid, errors };
 };

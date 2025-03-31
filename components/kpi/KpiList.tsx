@@ -90,7 +90,6 @@ export default function (props: any) {
   );
 
   const handleSearchChange = (field: string, value: any) => {
-    console.log(value)
     const newItem = {
       ...searchParams,
       [field]: value,

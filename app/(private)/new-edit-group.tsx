@@ -128,6 +128,22 @@ export default function GroupForm() {
               selectedBackgroundColor="white"
               inputBackgroundColor="white"
             />}
+            <FormInput
+              isRequired
+              inputContainerClassName="bg-white"
+              label="Vĩ độ"
+              bgColor="white"
+              value={item.Lat?.toString()}
+              onChange={(value) => handleChange("Lat", value)}
+            />
+            <FormInput
+              isRequired
+              inputContainerClassName="bg-white"
+              label="Kinh độ"
+              bgColor="white"
+              value={item.Long?.toString()}
+              onChange={(value) => handleChange("Long", value)}
+            />
           </VStack>
         </Container>
       </ContentContainer>

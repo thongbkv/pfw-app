@@ -33,6 +33,7 @@ import { handleLoadStaffSelections } from "@/utils";
 import { AllRoleIdMapNames, UserRoleIdMap, UserRoles } from "@/constants/user";
 import useToast from "@/hooks/useToast";
 import useAutoHideComponent from "@/hooks/useSuccess";
+import { useAppContext } from "@/lib/app/Provider";
 
 export default function (props: any) {
   const {
@@ -61,9 +62,9 @@ export default function (props: any) {
   }, [])
 
   useEffect(() => {
-    if (searchParams.BranchId) {
+    if (searchParams.OfficeId) {
       setGroupOptionData({loading: true});
-      loadAllData({params: {ParentId: searchParams.BranchId}, fetchHandler: getGroups, listKey: 'lstGroup'}).then((data: any[]) => {
+      loadAllData({params: {ParentId: searchParams.OfficeId}, fetchHandler: getGroups, listKey: 'lstGroup'}).then((data: any[]) => {
         setGroupOptionData({options: data.map((item) => ({name: item.Name, value: item.Id})), loading: false});
       }).catch(err => {
         setGroupOptionData({loadError: err.message, loading: false});
@@ -72,7 +73,7 @@ export default function (props: any) {
       setGroupOptionData({loading: false});
     }
 
-  }, [searchParams.BranchId])
+  }, [searchParams.OfficeId])
 
   useEffect(() => {
     load({});
@@ -186,16 +187,16 @@ export default function (props: any) {
                   label="Trạng thái hoạt động"
                   selections={Object.keys(StaffStatuses).map((key) => {
                     return {
-                      value: StaffStatuses[key].id,
+                      value: key,
                       name: StaffStatuses[key].name,
                       icon: "dot",
                       iconColor: StaffStatuses[key].color,
                     };
                   })}
-                  value={searchParams.StatusId}
+                  value={searchParams.IsActive ? 'hoatDong' : searchParams.IsActive === false ? "daKhoa" : null }
                   placeholder="Chọn trạng thái"
                   clearable
-                  onChange={(selected) => handleSearchChange('StatusId', selected?.value)}
+                  onChange={(selected) => handleSearchChange('IsActive', selected?.value === 'hoatDong' ? true : selected?.value === 'daKhoa' ? false : null )}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
@@ -239,11 +240,11 @@ export default function (props: any) {
                 <Text className="w-fit text-primary text-xl font-semibold items-center">
                   Có{" "}
                   <Text className="text-secondary  text-xl font-semibold">
-                    20
+                    {metaData.TotalRecords}
                   </Text>{" "}
                   nhân viên{" "}
                   <Text className="text-secondary  text-xl font-semibold">
-                    2
+                    {metaData.TotalTeams}
                   </Text>{" "}
                   nhóm
                 </Text>
@@ -335,6 +336,7 @@ const UserMenu = (props: {
   const [loading, setLoading] = useState(false);
   const { show: showToast } = useToast();
   const { show: showSuccess } = useAutoHideComponent()
+  const { profileData } = useAppContext();
 
   const handlePress = (item: any) => {
     if (item.to) router.navigate({pathname: item.to, params: item.params});
@@ -366,7 +368,7 @@ const UserMenu = (props: {
         username: user?.UserName
       }
     },
-    {
+    profileData.RoleIds?.includes("Admin") && {
       name: "Tạo mật khẩu mới",
       icon: "key",
       to: "/(private)/new-password",
@@ -374,7 +376,7 @@ const UserMenu = (props: {
         username: user?.UserName
       }
     },
-    user?.IsActive && {
+    profileData.RoleIds?.includes("Admin") && user?.IsActive && {
       name: "Khoá",
       icon: "unlock",
       action: {
@@ -390,7 +392,7 @@ const UserMenu = (props: {
         }
       }
     },
-    !user?.IsActive && {
+    profileData.RoleIds?.includes("Admin") && !user?.IsActive && {
       name: "Mở khoá",
       icon: "unlock",
       action: {

@@ -138,6 +138,14 @@ export default function DropdownSelect(props: DropdownSelectProps) {
   }, [givenItems])
 
   useEffect(() => {
+    if (loadSelections) {
+      loadSelections().then(res => {
+        setItems(res);
+      })
+    }
+  }, [loadSelections])
+
+  useEffect(() => {
     setInternalSelected(selected);
   }, [selected])
 

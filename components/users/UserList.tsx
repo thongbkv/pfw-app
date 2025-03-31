@@ -41,6 +41,7 @@ import { DATE_FORMAT, UPDATE_DATE_FORMAT } from "@/constants/formats";
 import { formatDate, handleLoadStaffSelections, handleLoadUserSelections } from "@/utils";
 import useToast from "@/hooks/useToast";
 import useAutoHideComponent from "@/hooks/useSuccess";
+import { useAppContext } from "@/lib/app/Provider";
 
 export default function (props: any) {
   const {
@@ -250,6 +251,7 @@ export default function (props: any) {
       <UserMenu
         user={openMenuUser}
         isOpen={!!openMenuUser}
+        reload={reload}
         onClose={() => setOpenMenuUser(null)}
       />
     </SafeContainer>
@@ -331,14 +333,17 @@ const UserItem = (props: { onOpenMenu: (item: any) => void, item: any }) => {
               Tác động gần nhất
             </Text>
             <Text className="w-fit text-sm">
-              Gọi điện {"("}Tổng:{" "}
-              <Text className="text-sm text-error-0">50</Text>
-              {")"}
+              {item.JobTypeName} {item.JobTypeName !== "--" &&
+              <>
+              <Text className="text-sm">{"("}Tổng:{" "}</Text>
+              <Text className="text-sm text-error-0">{item.JobTotal}</Text>
+              <Text className="text-sm">{")"}</Text>
+              </>}
             </Text>
           </HStack>
           <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Nội dung</Text>
-            <Text className="w-fit text-sm">{item.JobTypeName}</Text>
+            <Text className="w-fit text-sm">{item.JobName}</Text>
           </HStack>
           <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">
@@ -360,12 +365,14 @@ const UserMenu = (props: {
   isOpen?: boolean;
   onClose?: () => any;
   user?: any;
+  reload: any
 }) => {
-  const { user } = props;
+  const { user, reload } = props;
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const { show: showToast } = useToast();
   const { show: showSuccess } = useAutoHideComponent()
+  const { profileData } = useAppContext();
 
   const handlePress = (item: any) => {
     if (item.to) router.navigate({pathname: item.to, params: item.params});
@@ -407,7 +414,7 @@ const UserMenu = (props: {
         username: user?.UserName
       }
     },
-    {
+    profileData.RoleIds?.includes("Admin") && {
       name: "Tạo mật khẩu mới",
       icon: "key",
       to: "/(private)/new-password",
@@ -415,14 +422,16 @@ const UserMenu = (props: {
         username: user?.UserName
       }
     },
-    user?.IsActive && {
+    profileData.RoleIds?.includes("Admin") && user?.IsActive && {
       name: "Khoá",
       icon: "unlock",
       action: {
         handle: () => {
           setLoading(true);
           blockUser(user?.UserName).then(res => {
-            showSuccess({message: 'Đã khoá thành công!'})
+            showSuccess({message: 'Đã khoá thành công!', onAutoClose: () => {
+              reload();
+            },})
           }).catch(err => {
             showToast({message: err.message})
           }).finally(() => {
@@ -431,14 +440,16 @@ const UserMenu = (props: {
         }
       }
     },
-    !user?.IsActive && {
+    profileData.RoleIds?.includes("Admin") && !user?.IsActive && {
       name: "Mở khoá",
       icon: "unlock",
       action: {
         handle: () => {
           setLoading(true);
           unblockUser(user?.UserName).then(res => {
-            showSuccess({message: 'Đã mở khoá thành công!'})
+            showSuccess({message: 'Đã mở khoá thành công!', onAutoClose: () => {
+              reload();
+            }});
           }).catch(err => {
             showToast({message: err.message})
           }).finally(() => {
@@ -468,7 +479,7 @@ const UserMenu = (props: {
 export const serializeSearchParams = (params: { [key: string]: any }) => {
   const result: any = {};
   Object.keys(params).forEach((key) => {
-    if (params[key] === 0 || params[key]) {
+    if (params[key] === 0 || params[key] || params[key] === false) {
       let value = params[key];
       if (['ToModifiedDate', 'FromModifiedDate', 'FromDate', 'ToDate'].includes(key)) {
         value = formatDate(params[key], {

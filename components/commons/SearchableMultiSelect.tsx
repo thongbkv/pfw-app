@@ -157,7 +157,7 @@ const SearchInput = forwardRef(
 
     const backgroundColor = !showValue
       ? "white"
-      : selected
+      : selected?.length
       ? props.selectedBackgroundColor || "white"
       : inputBackgroundColor ?? Colors.default.bg3;
 
@@ -170,9 +170,9 @@ const SearchInput = forwardRef(
       <Input
         {...containerProps}
         style={{
-          borderWidth: !isDisabled && selected ? 1 : 0,
+          borderWidth: !isDisabled && selected?.length ? 1 : 0,
           borderColor:
-            showValue && selected
+            showValue && selected?.length
               ? props.selectedBorderColor || Colors.default.base
               : backgroundColor,
           backgroundColor,

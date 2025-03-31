@@ -20,7 +20,7 @@ const useListData = (
     setCurrentPage(1);
     setSearchParams(params)
 
-    fetchHandler({params: {...(params || {}), PageIndex: currentPage}}).then((data: any) => {
+    fetchHandler({params: {...(params || {}), PageIndex: 1}}).then((data: any) => {
       const list: any[] = data.Data[listKey];
       setData(list);
       setMetaData(data.Data);

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Phòngtốt fW",
     "slug": "phongtotfw",
-    "version": "2.25.0325",
+    "version": "2.25.0331",
     "orientation": "portrait",
     "icon": "./assets/images/icon-1.png",
     "scheme": "myapp",
@@ -17,7 +17,7 @@
         },
       "supportsTablet": true,
       "bundleIdentifier": "com.phongtot.forwork",
-      "buildNumber": "10"
+      "buildNumber": "11"
     },
     "android": {
       "config": {

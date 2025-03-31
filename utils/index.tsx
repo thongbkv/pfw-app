@@ -355,8 +355,8 @@ export const handleLoadUserSelections = (text?: string) => {
   })
 }
 
-export const handleLoadStaffSelections = (text?: string) => {
-  return getStaffsByKeywords(text).then((response: any) => {
+export const handleLoadStaffSelections = (text?: string, officeId?: number, teamId?: number) => {
+  return getStaffsByKeywords(text, {OfficeId: officeId, TeamId: teamId}).then((response: any) => {
     return response.map((user: any) => ({
       name: `${user.UserName} - ${user.FullName}`,
       value: user.UserName,

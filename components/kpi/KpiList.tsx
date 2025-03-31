@@ -98,6 +98,8 @@ export default function (props: any) {
     setSearchParams(newItem);
   }
 
+  const handleLoadStaffOptions = useCallback((text?: string) => handleLoadStaffSelections(text, searchParams.BranchId, searchParams.GroupId), [searchParams.BranchId, searchParams.GroupId])
+
   return (
     <SafeContainer loading={loading && currentPage === 1}>
       <ContentContainer refreshing={loading} onRefresh={reload}>
@@ -176,7 +178,7 @@ export default function (props: any) {
                   onChange={(selected) => handleSearchChange('Staff', selected?.value)}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
-                  loadSelections={handleLoadStaffSelections}
+                  loadSelections={handleLoadStaffOptions}
                   defaultLoadSelection
                 />
                 <FormSelect

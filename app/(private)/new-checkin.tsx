@@ -81,6 +81,10 @@ export default function NewCheckin() {
     });
   };
 
+  const handleCancel = () => {
+    router.back();
+  };
+
   const isNew = true;
   const isEditing = false;
   const canSubmit = ((isEditing && changed) || isNew) && isValid;
@@ -205,7 +209,7 @@ export default function NewCheckin() {
                 >
                   <ButtonText className="font-medium">Lưu</ButtonText>
                 </Button>
-                <Button variant="outline" className="flex-1 py-3">
+                <Button onPress={handleCancel} variant="outline" className="flex-1 py-3">
                   <ButtonText className="font-medium">Huỷ</ButtonText>
                 </Button>
               </HStack>

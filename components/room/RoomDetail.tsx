@@ -201,8 +201,8 @@ export default function () {
             boxShadow: "0px 2px 4px 0px rgba(0, 0, 0, 0.03)",
           }}
         >
-          <HStack className="justify-between">
-            <Text className="text-primary-0 text-lg">
+          <HStack className="justify-between items-center flex-1">
+            <Text className="text-primary-0 flex-1 text-lg">
             <Text className="font-semibold text-primary-0 text-lg">
               {apartment.Id} - {apartment.FullName}
             </Text>{" "}

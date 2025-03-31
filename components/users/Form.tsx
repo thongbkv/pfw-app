@@ -154,7 +154,7 @@ export default function UserForm(props: { type: "user" | "staff" }) {
         setTargetAreasData({
           options: data.map((item: any) => ({
             name: item.Name,
-            value: item.Id,
+            value: item.Id.toString(),
           })),
           loading: false,
         });
@@ -209,6 +209,7 @@ export default function UserForm(props: { type: "user" | "staff" }) {
 
   const onSubmit = () => {
     handleSubmit({
+      extraData: {TypeId: type === 'user' ? 1 : type === 'staff' ? 2 : 0},
       mode,
       onDone: () => {
         showSucess({
@@ -243,7 +244,7 @@ export default function UserForm(props: { type: "user" | "staff" }) {
     () =>
       (item.Genders || []).map((gender: any) => ({
         name: gender.Text,
-        value: parseInt(gender.Value),
+        value: gender.Value,
         disabled: gender.Disabled,
       })),
     [item.Genders]
@@ -440,7 +441,7 @@ export default function UserForm(props: { type: "user" | "staff" }) {
                   <FormRadio
                     label="Giới tính"
                     isRequired
-                    value={item.GenderId}
+                    value={item.GenderId?.toString()}
                     onChange={(value) => handleChange("GenderId", value)}
                     selections={gendersOptions}
                   />
@@ -555,8 +556,7 @@ export default function UserForm(props: { type: "user" | "staff" }) {
                   <FormSearchableMultiSelect
                     value={(item.TargetArea || "")
                       .split(",")
-                      .map((id: string) => parseInt(id))
-                      .filter(Boolean)}
+                      .filter((id: string) => id.length)}
                     onChange={(selected) =>
                       handleChange(
                         "TargetArea",

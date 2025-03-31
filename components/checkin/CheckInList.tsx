@@ -423,7 +423,7 @@ const CheckInTab = (props: { data: any; month: string }) => {
         <HStack className="gap-2">
           <CountBadge
             text={"Tổng ngày công chuẩn"}
-            metric={"26"}
+            metric={data.WorkingDayOfMonth}
             color={"#00597F"}
             bgColor={"#CCD6DA4D"}
             icon={"badgeCountCheckin"}
@@ -596,7 +596,7 @@ const Item = (props: { item: any, handleDeleteItem: any }) => {
                 {item.ProfileUsername?.FullName} - {item.Staff}
               </Text>
               <HStack className="items-center gap-1">
-                {(item.ProfileUsername?.Roles || []).map((role: string, index: number) => <HStack className=" gap-1 items-center">
+                {(item.ProfileUsername?.Roles || []).map((role: string, index: number) => <HStack key={index} className=" gap-1 items-center">
                   <Text className="text-secondary-0 text-xs font-medium">
                   {role}
                 </Text>

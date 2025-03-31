@@ -2,33 +2,35 @@ export const StaffStatuses: any = {
   hoatDong: {
     name: "Hoạt động",
     color: "#2AC6C5",
+    id: true,
   },
   daKhoa: {
     name: "Đã khoá",
     color: "#F02D00",
+    id: false,
   },
 }
 
 export const StaffRoles: any = {
   salesman: {
     name: "Salesman",
-    id: 1,
+    id: "salesman",
   },
   digman: {
     name: "Digman",
-    id: 2,
+    id: "digman",
   },
   leader: {
     name: "Leader",
-    id: 3,
+    id: "leader",
   },
   manager: {
     name: "Manager",
-    id: 4,
+    id: "manager",
   },
   admin: {
     name: "Admin",
-    id: 5,
+    id: "admin",
   },
 }
 

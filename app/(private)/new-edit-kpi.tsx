@@ -94,7 +94,10 @@ export default function NewKpi() {
 
   return (
     <FormContainer loading={loading}>
-      <ContentContainer>
+      <ContentContainer
+        onRefresh={isEditing ? reload : undefined}
+        refreshing={loading}
+      >
         <Container>
           <VStack className="gap-6">
             <FormSelect

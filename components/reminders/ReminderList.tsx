@@ -49,6 +49,8 @@ export default function (props: any) {
     metaData,
     loadMore,
     reload,
+    reloading,
+    loadingMore,
   } = useListData(getReminders, "lstKPI");
   const { outdatedData, markUpdated } = useDataSync();
   const [searchParams, setSearchParams] = useState<any>({});
@@ -78,8 +80,8 @@ export default function (props: any) {
   }
 
   return (
-    <SafeContainer loading={loading && currentPage === 1}>
-      <ContentContainer refreshing={loading} onRefresh={reload}>
+    <SafeContainer loading={loading && !reloading && !loadingMore}>
+      <ContentContainer refreshing={reloading} onRefresh={reload}>
         <VStack className="gap-6">
           <Container className="pt-0">
             <VStack className="gap-6">
@@ -222,7 +224,7 @@ export default function (props: any) {
           <ListItems
             emptyMessage="Không có kết quả nào phù hợp với bộ lọc của bạn! Hãy thử điều chỉnh các tiêu chí lọc để cải thiện kết quả."
             itemProps={{}}
-            loading={loading}
+            loading={loadingMore}
             currentPage={currentPage}
             loadMore={canLoadMore}
             onPressLoadMore={loadMore}

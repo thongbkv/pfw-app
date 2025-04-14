@@ -8,6 +8,7 @@ import {
   StyleSheet,
   Button,
   Dimensions,
+  Platform,
 } from "react-native";
 import {
   Image,
@@ -115,7 +116,7 @@ export default function Carousel(props: CarouselProps) {
   return (
     <Modal isOpen={open} size="full" className="border-none" onClose={onClose}>
       <ModalBackdrop opacity={0.8} />
-      <ModalContent className={"relative border-0 p-0 h-full bg-transparent"}>
+      <ModalContent className={"relative bg-black border-0 p-0 h-full bg-transdparent"}>
         <ModalBody
           className="m-0"
           contentContainerStyle={{
@@ -141,7 +142,11 @@ export default function Carousel(props: CarouselProps) {
             {!disabledControl && (
               <TouchableOpacity
                 onPress={handlePrev}
-                className="absolute transform items-center -translate-y-1/2 h-[70%] left-0 pr-7 z-50 "
+                style={{
+                  height: Platform.OS === 'ios' ? '70%' : 450,
+                  bottom: Platform.OS === 'ios' ? undefined : 0
+                }}
+                className="absolute transform items-center -translate-y-1/2 left-0 pr-7 z-50 "
               >
                 <Center className="bg-white rounded p-1 ml-4 my-auto">
                   <SvgIcon name="arrowLeft" color="white" />
@@ -168,7 +173,11 @@ export default function Carousel(props: CarouselProps) {
             {!disabledControl && (
               <TouchableOpacity
                 onPress={handleNext}
-                className="absolute transform -translate-y-1/2 right-0 h-[70%] pl-7"
+                style={{
+                  height: Platform.OS === 'ios' ? '70%' : 450,
+                  bottom: Platform.OS === 'ios' ? undefined : 0
+                }}
+                className="absolute transform -translate-y-1/2 right-0 z-50 pl-7"
               >
                 <Center className="bg-white rounded p-1 mr-4 my-auto">
                   <SvgIcon name="arrowRight" color="white" />

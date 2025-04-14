@@ -42,6 +42,7 @@ import { saveImages } from "../gallery";
 import { shareMediaList } from "@/utils/share";
 import CommonSheet from "../CommonSheet";
 import LoadingScreen from "../commons/LoadingScreen";
+import { useAppContext } from "@/lib/app/Provider";
 
 const Gallery = (props: {
   data: {
@@ -907,10 +908,11 @@ export const ShareInfoSheet = (props: {
   const { map: propertiesMap } = useProperties();
   const [loading, setLoading] = useState(false);
   const { show: showToast } = useToast();
+  const { profileData } = useAppContext();
 
   const data = useMemo(() => {
     if (room.Id) {
-      return generateData(room, building, promotion, propertiesMap);
+      return generateData(room, building, promotion, propertiesMap, profileData);
     } else {
       return {};
     }
@@ -1299,6 +1301,17 @@ export const ShareInfoSheet = (props: {
                   </VStack>
                 </CheckboxLabel>
               </Checkbox>
+              <Checkbox value={"contact"} className="items-start py-3">
+                <CheckboxIndicator>
+                  <CheckboxIcon as={CheckIcon} />
+                </CheckboxIndicator>
+                <CheckboxLabel className="text-base flex-1">
+                    <CheckboxLabel className="text-base font-bold">
+                    📞 Liên hệ:{" "}
+                    </CheckboxLabel>
+                    {profileData.FullName} - {profileData.PhoneNumber || ''}
+                </CheckboxLabel>
+              </Checkbox>
             </VStack>
           </CheckboxGroup>
         </ScrollView>
@@ -1369,7 +1382,8 @@ const generateData = (
   room: any,
   building: any,
   promotion: any,
-  propertiesMap: any
+  propertiesMap: any,
+  currentUser: any,
 ) => {
   let priceStr = `💰 Giá gốc: ${currencyFormat(room.Price)}`;
   if (!!promotion.PromotionPrice) {
@@ -1485,7 +1499,7 @@ const generateData = (
               building.OtherServiceFee?.UnitTypeStr
             }`
       }`,
-    contact: `📞 Liên hệ: Phương Anh - 0985644322`,
+    contact: `📞 Liên hệ: ${currentUser.FullName} - ${currentUser.PhoneNumber || ''}`,
   };
 
   return data;

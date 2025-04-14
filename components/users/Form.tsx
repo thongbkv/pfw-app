@@ -283,7 +283,7 @@ export default function UserForm(props: { type: "user" | "staff" }) {
       >
         <ContentContainer
           className="flex-grow"
-          onRefresh={reload}
+          onRefresh={isEditing ? reload : undefined}
           refreshing={loading}
         >
           <VStack className="gap-6">

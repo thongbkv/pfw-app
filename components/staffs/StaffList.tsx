@@ -45,6 +45,8 @@ export default function (props: any) {
     metaData,
     loadMore,
     reload,
+    reloading,
+    loadingMore,
   } = useListData(getStaffs, "Users");
   const { outdatedData, markUpdated } = useDataSync();
   const [searchParams, setSearchParams] = useState<any>({});
@@ -99,8 +101,8 @@ export default function (props: any) {
 
 
   return (
-    <SafeContainer>
-      <ContentContainer>
+    <SafeContainer loading={loading && !reloading && !loadingMore}>
+      <ContentContainer refreshing={reloading} onRefresh={reload}>
         <VStack className="gap-6">
           <Container className="pt-0">
             <VStack className="gap-6">
@@ -219,7 +221,7 @@ export default function (props: any) {
           </Container>
           <ListItems
             data={data}
-            loading={loading}
+            loading={loadingMore}
             currentPage={currentPage}
             loadMore={canLoadMore}
             onPressLoadMore={loadMore}

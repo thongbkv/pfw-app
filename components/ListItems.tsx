@@ -69,7 +69,7 @@ export default function (props: {
               ))}
             </Grid>
             {loading && currentPage > 1
-              ? (<AnimatedLoading />)
+              ? (<AnimatedLoading className="mt-6" />)
               :
               (
                 loadMore && <Button variant="outline" onPress={onPressLoadMore} className="mt-6 mr-2"><ButtonText>Xem thêm</ButtonText><SvgIcon name="arrowRight"/></Button>

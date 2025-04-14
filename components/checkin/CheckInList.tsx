@@ -26,12 +26,13 @@ import {
   daysOfWeek,
   generateDaysInMonth,
 } from "../ui/date-range-input/DateRangePicker";
-import dayjs from "dayjs";
+import dayjs, { Dayjs } from "dayjs";
 import { DATE_FORMAT } from "@/constants/formats";
 import { deleteCheckin, getHistoryCheckins, getPersionalCheckins } from "@/api/main/checkin";
 import useToast from "@/hooks/useToast";
 import { handleLoadStaffSelections } from "@/utils";
 import { useDataSync } from "@/hooks/useDataSync";
+import CommonActionSheet from "../CommonActionSheet";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({
@@ -363,7 +364,7 @@ const Day = (props: {
           <Text style={{ color: workdayValue?.color }}>
             {day.month === month &&
               workday &&
-              `${workday?.type !== "offline" && workday?.count}${
+              `${workday?.type !== "offline" ? workday?.count : ''}${
                 workdayValue?.label
               }`}
           </Text>
@@ -495,6 +496,7 @@ const HistoryTab = (props: { data: any; month: string, searchParams?: any, updat
   const data = props.data || {};
   const searchParams = props.searchParams  || {};
   const processedData = processData(data.LstKPI || [])
+  const currentDay = dayjs().startOf('day');
 
   return (
     <VStack className="gap-6">
@@ -559,8 +561,9 @@ const HistoryTab = (props: { data: any; month: string, searchParams?: any, updat
           keyExtractor={(item, index) => `checkin-${item.Id}-${index}`}
           scrollEnabled={false}
           sections={processedData}
+          initialNumToRender={10000}
           renderItem={({ section, item, index, separators }) => (
-            <Item key={`checkin-${index}`} item={item} handleDeleteItem={props.handleDeleteItem} />
+            <Item key={`checkin-${index}`} item={item} currentDay={currentDay} handleDeleteItem={props.handleDeleteItem} />
           )}
           SectionSeparatorComponent={({ leadingItem }) =>
             leadingItem && <View className="w-full h-6 bg-white" />
@@ -574,9 +577,14 @@ const HistoryTab = (props: { data: any; month: string, searchParams?: any, updat
   );
 };
 
-const Item = (props: { item: any, handleDeleteItem: any }) => {
+const Item = (props: { item: any, handleDeleteItem: any, currentDay: Dayjs }) => {
   const { item, handleDeleteItem } = props;
   const workdayValue = item.workday?.type ? workDayTypeMap[item.workday.type] : null;
+  const [showConfirmDelete, setShowConfirmDelete] = useState(false);
+  const showDelete = useMemo(() => {
+    return props.currentDay.unix() <= dayjs(item.Day).startOf('day').unix()
+  }, [item.Day])
+
   return (
     <Box className="rounded-xl border-[1.5px] border-primary-0 p-2">
       <VStack className="gap-4">
@@ -622,11 +630,11 @@ const Item = (props: { item: any, handleDeleteItem: any }) => {
           <VStack className="gap-2">
             <HStack className="gap-3 justify-between">
               <Text className=" text-text-extra text-sm">Check-in</Text>
-              <Text className="text-sm">{item.Checkin}</Text>
+              <Text className="text-sm">{item.CheckinStr}</Text>
             </HStack>
             <HStack className="gap-3 justify-between">
               <Text className=" text-text-extra text-sm">Check-out</Text>
-              <Text className="text-sm">{item.Checkout}</Text>
+              <Text className="text-sm">{item.CheckoutStr}</Text>
             </HStack>
             <HStack className="gap-3 justify-between">
               <Text className=" text-text-extra text-sm">Ngày công</Text>
@@ -639,13 +647,28 @@ const Item = (props: { item: any, handleDeleteItem: any }) => {
               <Text className=" text-text-extra text-sm">Lý do</Text>
               <Text className="text-sm">{item.Note}</Text>
             </HStack>
+            <HStack className="gap-3 justify-between">
+              <Text className=" text-text-extra text-sm">Ngày tạo</Text>
+              <Text className="text-sm">{item.CreatedDateStr}</Text>
+            </HStack>
             <HStack>
-              <Button onPress={() => handleDeleteItem(item)} action="disabled" className="flex-1 rounded">
+              {showDelete && <><Button onPress={() => setShowConfirmDelete(true)} action="disabled" className="flex-1 rounded">
                 <SvgIcon name="trash" color={Colors.default.primary} />
                 <ButtonText className="text-primary-0 text-sm font-medium">
                   Xoá
                 </ButtonText>
               </Button>
+              <CommonActionSheet
+                actionType="negative"
+                icon={"redTrash"}
+                isOpen={showConfirmDelete}
+                onClose={() => setShowConfirmDelete(false)}
+                actionContent={'Xoá'}
+                onActionPress={() => handleDeleteItem(item)}
+              >
+                <Text>Bạn có chắc chắn muốn xóa ngày nghỉ phép này?</Text>
+              </CommonActionSheet>
+              </>}
             </HStack>
           </VStack>
         )}

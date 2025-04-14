@@ -49,6 +49,8 @@ export default function (props: any) {
     metaData,
     loadMore,
     reload,
+    reloading,
+    loadingMore,
   } = useListData(getKPIs, "lstKPI");
   const { outdatedData, markUpdated } = useDataSync();
   const [officeOptionData, setOfficeOptionData] = useState<any>({loading: true});
@@ -101,8 +103,8 @@ export default function (props: any) {
   const handleLoadStaffOptions = useCallback((text?: string) => handleLoadStaffSelections(text, searchParams.BranchId, searchParams.GroupId), [searchParams.BranchId, searchParams.GroupId])
 
   return (
-    <SafeContainer loading={loading && currentPage === 1}>
-      <ContentContainer refreshing={loading} onRefresh={reload}>
+    <SafeContainer loading={loading && !reloading && !loadingMore}>
+      <ContentContainer refreshing={reloading} onRefresh={reload}>
         <VStack className="gap-6">
           <Container className="mx-0">
             <VStack className="gap-6">
@@ -218,7 +220,7 @@ export default function (props: any) {
             emptyMessage="Không có kết quả nào!"
             data={data}
             itemRenderer={Item}
-            loading={loading}
+            loading={loadingMore}
             currentPage={currentPage}
             loadMore={canLoadMore}
             onPressLoadMore={loadMore}

@@ -17,7 +17,7 @@ const LoadingScreen = (props: { show?: boolean, mode?: 'light' | 'dark' }) => {
   return (
     <Modal isOpen={show} size="full" className="border-none">
       <ModalBackdrop style={{ backgroundColor: mode === 'dark' ? 'black' : 'white' }} opacity={mode === 'dark' ? 0.7 : 1} />
-      <ModalContent className={"relative border-0 p-0 h-full bg-transparent"}>
+      <ModalContent className={"relative border-0 p-0 h-full bg-transparent shadow-none"}>
         <ModalBody
           className="m-0"
           contentContainerStyle={{

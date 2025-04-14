@@ -343,11 +343,8 @@ export const RoomAdvancedFilter = (props: {
             placeholder="Tìm theo họ tên, số điện thoại, tên đăng nhập"
             clearable
             onChange={(selected) => {
-              const newSearchParams = {
-                ...searchParams,
-                UserName: selected?.value,
-              };
-              setSearchParams(newSearchParams);
+              handleSearchTagChange("UserName", selected?.name);
+              handleSearchChange("UserName", selected?.value, selected?.name);
             }}
             selectedBackgroundColor="white"
             inputBackgroundColor="white"
@@ -360,11 +357,8 @@ export const RoomAdvancedFilter = (props: {
             placeholder="Tìm theo họ tên, tên đăng nhập"
             clearable
             onChange={(selected) => {
-              const newSearchParams = {
-                ...searchParams,
-                WorkerName: selected?.value,
-              };
-              setSearchParams(newSearchParams);
+              handleSearchTagChange("WorkerName", selected?.name);
+              handleSearchChange("WorkerName", selected?.value, selected?.name);
             }}
             selectedBackgroundColor="white"
             inputBackgroundColor="white"

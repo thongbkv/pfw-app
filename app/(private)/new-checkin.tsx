@@ -21,11 +21,12 @@ import {
 } from "@/components/ui";
 import { checkinKindIdMap, checkinKinds, checkinTypes } from "@/constants/checkin";
 import { Colors } from "@/constants/Colors";
-import { DATETIME_FORMAT, UPDATE_DATETIME_FORMAT } from "@/constants/formats";
+import { DATE_FORMAT, DATETIME_FORMAT, UPDATE_DATE_FORMAT, UPDATE_DATETIME_FORMAT } from "@/constants/formats";
 import { useDataSync } from "@/hooks/useDataSync";
 import useFormCheckin from "@/hooks/useFormCheckin";
 import useAutoHideComponent from "@/hooks/useSuccess";
 import useToast from "@/hooks/useToast";
+import { formatDate } from "@/utils";
 import dayjs from "dayjs";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
@@ -70,7 +71,7 @@ export default function NewCheckin() {
       mode,
       onDone: () => {
         markOutdated("checkins-list");
-        showSucess({onAutoClose: () => {
+        showSucess({message: 'Bạn đã chấm công thành công!', onAutoClose: () => {
           router.back();
         }})
       },
@@ -110,7 +111,19 @@ export default function NewCheckin() {
               inputBackgroundColor="white"
             />
             {checkinKindIdMap[item.Type] === "offline" ? (
-              <FormDate label="Ngày" isRequired />
+              <FormDate label="Ngày" isRequired
+                type="date"
+                value={item.Day ? formatDate(item.Day) : null}
+                onChange={(value) =>
+                  handleChange(
+                    "Day",
+                    formatDate(value, {
+                      valueFormat: DATE_FORMAT,
+                      outputFormat: UPDATE_DATE_FORMAT,
+                    })
+                  )
+                }
+              />
             ) : (
               <FormInput
                 label="Ngày"

@@ -100,11 +100,15 @@ export default function GroupForm() {
   };
 
   const typeId = useMemo(() => {
+    let result: any;
     if (!item.TypeId || mode === 'new') {
-      return (groupsMap.current[item.ParentId]?.TypeId || 0) + 1;
+      result = (groupsMap.current[item.ParentId]?.TypeId || 0) + 1;
+      handleChange("tempTypeId", result);
     } else {
-      return item.TypeId;
+      result = item.TypeId;
     }
+
+    return result;
   }, [item.TypeId, mode, item.ParentId])
 
   const isEditing = !!params.id;
@@ -116,7 +120,10 @@ export default function GroupForm() {
 
   return (
     <FormContainer loading={loading || optionLoading}>
-      <ContentContainer>
+      <ContentContainer
+        onRefresh={isEditing ? reload : undefined}
+        refreshing={loading}
+      >
         <Container>
           <VStack className="gap-6">
             <FormInput
@@ -138,7 +145,6 @@ export default function GroupForm() {
             />}
             {(typeId === 1 || typeId === 2) && <>
               <FormInput
-                isRequired
                 inputContainerClassName="bg-white"
                 label="Vĩ độ"
                 bgColor="white"
@@ -146,7 +152,6 @@ export default function GroupForm() {
                 onChange={(value) => handleChange("Lat", value)}
               />
               <FormInput
-                isRequired
                 inputContainerClassName="bg-white"
                 label="Kinh độ"
                 bgColor="white"

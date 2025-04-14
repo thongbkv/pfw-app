@@ -31,9 +31,14 @@ const createItem = (data: any, done: any, onError: any) => {
 }
 
 const validate = (item: any = {}) => {
-  const { valid, errors } = requiredValidate(item, ['Name', 'ParentId']);
+  let result: any = {};
+  if ((item.TypeId) === 1) {
+    result = requiredValidate(item, ['Name']);
+  } else {
+    result = requiredValidate(item, ['Name', 'ParentId']); 
+  }
 
-  return { valid, errors };
+  return result;
 }
 
 export default useFormGroup;

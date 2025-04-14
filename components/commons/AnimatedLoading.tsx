@@ -2,15 +2,17 @@ import { Colors } from "@/constants/Colors";
 import { HStack, SvgIcon, Text } from "../ui";
 import { Animated, View } from "react-native";
 import { useEffect, useRef } from "react";
+import { twMerge } from "tailwind-merge";
 
 export default function AnimatedLoading(props: {
   size?: number;
+  className?: string;
 }) {
   const defaultSize = props.size ?? 30;
   const [scales, maxSize] = useAnimationEffect(defaultSize);
 
   return (
-    <HStack className="gap-1 items-center justify-center">
+    <HStack className={twMerge("gap-1 items-center justify-center", props.className)}>
       <AnimatedItem
         scale={scales[0]}
         maxSize={maxSize}

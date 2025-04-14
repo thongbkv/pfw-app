@@ -109,8 +109,12 @@ export default function NewReminder() {
   const canSubmit = ((isEditing && changed) || isNew) && isValid;
 
   return (
-    <FormContainer>
-      <ContentContainer>
+    <FormContainer
+      loading={loading}
+    >
+      <ContentContainer
+        onRefresh={reload}
+        refreshing={loading}>
         <Container>
           <VStack className="gap-6">
             <FormSelect

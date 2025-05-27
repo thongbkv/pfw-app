@@ -19,7 +19,7 @@ const downloadMedias = async (urls: string | string[]) => {
 };
 
 const savemMediasToGallery = async (mediaUris: string | string[]) => {
-  const { status } = await MediaLibrary.requestPermissionsAsync();
+  const { status } = await MediaLibrary.requestPermissionsAsync(true, []);
   if (status !== 'granted') {
     Alert.alert('Thông báo', 'Cần quyền lưu trữ để lưu hình ảnh.');
     return;

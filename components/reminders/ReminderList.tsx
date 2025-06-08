@@ -15,7 +15,9 @@ import {
 } from "../ui";
 import { users } from "@/api/sampleData";
 import {
+  AllRoleIdMapNames,
   UserLevels,
+  UserRoleIdMap,
   UserRoles,
   UserSources,
   UserStatuses,
@@ -30,13 +32,15 @@ import MenuSheet from "../MenuSheet";
 import { router, useFocusEffect, useRouter } from "expo-router";
 import Container from "../commons/Container";
 import { JobTypes } from "@/constants/job";
-import { ReminderStatuses } from "@/constants/reminder";
+import { IdToReminderType, ReminderStatuses } from "@/constants/reminder";
 import DropdownSelect from "../commons/DropdownSelect";
 import { XDivider } from "../Divider";
 import UserNavigate from "../commons/UserNavigate";
 import useListData from "@/hooks/useListData";
 import { useDataSync } from "@/hooks/useDataSync";
 import { getReminders } from "@/api/main/reminder";
+import dayjs from "dayjs";
+import { handleLoadStaffSelections, handleLoadUserSelections } from "@/utils";
 
 export default function (props: any) {
   const router = useRouter();
@@ -95,39 +99,23 @@ export default function (props: any) {
               <VStack className="gap-2">
                 <FormSearchableSelect
                   label="Người dùng"
-                  selections={users.map((user) => ({
-                    name: `${user.FullName} - ${user.PhoneNumber}`,
-                    value: user.UserName,
-                  }))}
-                  value={searchParams.user}
+                  loadSelections={handleLoadUserSelections}
+                  defaultLoadSelection
+                  value={searchParams.UserName}
                   placeholder="Tìm theo họ tên, số điện thoại, tên đăng nhập"
                   clearable
-                  onChange={(selected) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      user: selected?.value,
-                    };
-                    setSearchParams(newSearchParams);
-                  }}
+                  onChange={(selected) => handleSearchChange('UserName', selected?.value)}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
                 <FormSearchableSelect
                   label="Nhân viên"
-                  selections={users.map((user) => ({
-                    name: `${user.FullName} - ${user.PhoneNumber}`,
-                    value: user.UserName,
-                  }))}
-                  value={searchParams.staff}
-                  placeholder="Tìm theo họ tên, số điện thoại, tên đăng nhập"
+                  loadSelections={handleLoadStaffSelections}
+                  defaultLoadSelection
+                  value={searchParams.Employee}
+                  placeholder="Tìm theo họ tên, tên đăng nhập"
                   clearable
-                  onChange={(selected) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      staff: selected?.value,
-                    };
-                    setSearchParams(newSearchParams);
-                  }}
+                  onChange={(selected) => handleSearchChange('Employee', selected?.value)}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
@@ -141,7 +129,7 @@ export default function (props: any) {
                       iconColor: UserRoles[key].color,
                     };
                   })}
-                  value={searchParams.role}
+                  value={searchParams.RoleUser}
                   placeholder="Chọn vai trò"
                   clearable
                   onChange={(selected) => handleSearchChange('RoleUser', selected?.value)}
@@ -152,19 +140,15 @@ export default function (props: any) {
                   label="Loại công việc"
                   selections={Object.keys(JobTypes).map((key) => {
                     return {
-                      value: key,
+                      value: JobTypes[key].id,
                       name: JobTypes[key].name,
                     };
                   })}
-                  value={searchParams.jobType}
+                  value={searchParams.TypeJob}
                   placeholder="Chọn loại công việc"
                   clearable
                   onChange={(selected) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      jobType: selected?.value,
-                    };
-                    setSearchParams(newSearchParams);
+                    handleSearchChange('TypeJob', selected?.value)
                   }}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
@@ -241,11 +225,11 @@ export default function (props: any) {
                 <Text className="w-fit text-primary text-xl font-semibold items-center">
                   Có{" "}
                   <Text className="text-secondary  text-xl font-semibold">
-                    {metaData.TotalRecords}
+                    {metaData.TotalReminder}
                   </Text>{" "}
                   nhắc lịch{" "}
                   <Text className="text-secondary  text-xl font-semibold">
-                    80
+                    {metaData.TotalUser}
                   </Text>{" "}
                   người dùng
                 </Text>
@@ -261,6 +245,21 @@ export default function (props: any) {
 export const ReminderItem = (props: any) => {
   const {item} = props;
 
+  const userRoles = item.ProfileUsername?.Roles?.map((r: any) => {
+    const roleCode = UserRoleIdMap[r]
+    if (roleCode) {
+      return {
+        name: UserRoles[roleCode].name,
+        color: UserRoles[roleCode].color,
+      };
+    } else {
+      return {
+        name: AllRoleIdMapNames[r] || r,
+        color: "#96969E",
+      };
+    }
+  });
+
   return (
     <Box className="rounded-xl border-[1.5px] p-2">
       <VStack className="gap-3">
@@ -271,21 +270,21 @@ export const ReminderItem = (props: any) => {
             </Text>
             <HStack className="flex-1 justify-between items-center">
               <Text className="font-medium text-sm text-primary-0">
-                Khảo sát phòng
+                {IdToReminderType[item.TypeId]?.name || "Không xác định"}
               </Text>
               <TouchableOpacity>
                 <SvgIcon
                   name="edit"
                   color={Colors.default.primary}
-                  onPress={() => router.navigate("/(private)/new-edit-reminder")}
+                  onPress={() => router.navigate({pathname: "/(private)/new-edit-reminder", params: {id: item.Id}})}
                 />
               </TouchableOpacity>
             </HStack>
           </HStack>
-          <HStack className="gap-3">
+          {['danKhachXemPhong', 'khaoSatPhong'].includes(IdToReminderType[item.TypeId]?.code) && <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Tòa nhà</Text>
-            <Text className="flex-1 text-sm">AT Cozy House Tân Bình</Text>
-          </HStack>
+            <Text className="flex-1 text-sm">{item.BuildingName}</Text>
+          </HStack>}
           <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Nội dung</Text>
             <Text className="flex-1 text-sm">{item.Contents}</Text>
@@ -294,7 +293,7 @@ export const ReminderItem = (props: any) => {
             <Text className="w-1/3 text-text-extra text-sm">
               Hạn hoàn thành
             </Text>
-            <Text className="flex-1 text-sm">18/01/2025 10:00</Text>
+            <Text className="flex-1 text-sm">{item.DatelineStr}</Text>
           </HStack>
           <HStack className="gap-3 items-center">
             <Text className="w-1/3 text-text-extra text-sm">
@@ -313,18 +312,21 @@ export const ReminderItem = (props: any) => {
           </HStack>
           {!props.disableUser && <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Người dùng</Text>
-            <VStack className="gap-1 flex-1">
-              <UserNavigate item={{name: 'Trần Anh Tuấn - 0988833236'}}/>
+            {!!item.ProfileUsername && <VStack className="gap-1 flex-1">
+              <UserNavigate item={{name: `${item.ProfileUsername.FullName} - ${item.ProfileUsername.Mobile}`, value: item.ProfileUsername.UserName}}/>
 
               <HStack>
-                <Text
-                  style={{ backgroundColor: UserRoles.khachThue.color }}
-                  className="w-fit text-sm text-white  py-1 px-2 rounded-lg"
-                >
-                  {UserRoles.khachThue.name}
-                </Text>
+                {userRoles?.map((role: any, index: number) => (
+                  <Text
+                    key={index}
+                    style={{ backgroundColor: role.color }}
+                    className="w-fit text-sm text-white  py-1 px-2 rounded-lg"
+                  >
+                    {role.name}
+                  </Text>
+                ))}
               </HStack>
-            </VStack>
+            </VStack>}
           </HStack>}
           {!props.disableStaff && <HStack className="items-center gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Nhân viên</Text>
@@ -335,7 +337,7 @@ export const ReminderItem = (props: any) => {
         <VStack className="gap-2">
           <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Ngày tạo</Text>
-            <Text className=" flex-1 text-sm">22/11/2024 08:00</Text>
+            <Text className=" flex-1 text-sm">{item.CreatedDateStr}</Text>
           </HStack>
         </VStack>
       </VStack>

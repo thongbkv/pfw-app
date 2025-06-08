@@ -20,14 +20,14 @@ import {
   UserSources,
   UserStatuses,
 } from "@/constants/user";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import FormSelect from "../FormSelect";
 import FormSearchableSelect from "../FormSearchableSelect";
 import FormDateRange from "../FormDateRange";
 import { Colors } from "@/constants/Colors";
 import ListItems from "../ListItems";
 import MenuSheet from "../MenuSheet";
-import { router, useRouter } from "expo-router";
+import { router, useFocusEffect, useRouter } from "expo-router";
 import Container from "../commons/Container";
 import { JobTypes } from "@/constants/job";
 import { ReminderStatuses } from "@/constants/reminder";
@@ -36,15 +36,56 @@ import { XDivider } from "../Divider";
 import { opportunityLevels } from "@/constants/opportunity";
 import { Item } from "../users/components/ReactTab";
 import { revMethods, revRange, revStatus } from "@/constants/rev";
-import { copyToClipboard, currencyFormat } from "@/utils";
+import { copyToClipboard, currencyFormat, handleLoadStaffSelections, handleLoadUserSelections } from "@/utils";
 import Carousel from "../gallery/Carousel";
 import { saveImages } from "../gallery";
+import { useDataSync } from "@/hooks/useDataSync";
+import useListData from "@/hooks/useListData";
+import { getJobs } from "@/api/main/job";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({});
   const [openMenuUser, setOpenMenuUser] = useState<any>();
   const router = useRouter();
   const [openCarousel, setOpenCarousel] = useState<any>(null);
+  const {
+    data,
+    load,
+    currentPage,
+    canLoadMore,
+    loading,
+    metaData,
+    loadMore,
+    reload,
+    reloading,
+    loadingMore,
+  } = useListData(getJobs, "lstKPI");
+  const { outdatedData, markUpdated } = useDataSync();
+  const [parentOptionData, setParentOptionData] = useState<any>({
+    loading: true,
+  });
+
+  useEffect(() => {
+    load({});
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (outdatedData[`reminders-list`]) {
+        reload();
+        markUpdated(`reminders-list`);
+      }
+    }, [outdatedData[`reminders-list`]])
+  );
+
+  const handleSearchChange = (field: string, value: any) => {
+    const newItem = {
+      ...searchParams,
+      [field]: value,
+    };
+    load({ params: newItem });
+    setSearchParams(newItem);
+  };
 
   return (
     <SafeContainer>
@@ -61,49 +102,32 @@ export default function (props: any) {
                 }
               >
                 <ButtonText>Tạo công việc</ButtonText>
-                <SvgIcon
-                  name="jobAdd"
-                  width={20}
-                  height={20}
-                  color={"white"}
-                />
+                <SvgIcon name="jobAdd" width={20} height={20} color={"white"} />
               </Button>
               <VStack className="gap-2">
                 <FormSearchableSelect
                   label="Người dùng"
-                  selections={users.map((user) => ({
-                    name: `${user.FullName} - ${user.PhoneNumber}`,
-                    value: user.UserName,
-                  }))}
-                  value={searchParams.user}
+                  loadSelections={handleLoadUserSelections}
+                  defaultLoadSelection
+                  value={searchParams.UserName}
                   placeholder="Tìm theo họ tên, số điện thoại, tên đăng nhập"
                   clearable
-                  onChange={(selected) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      user: selected?.value,
-                    };
-                    setSearchParams(newSearchParams);
-                  }}
+                  onChange={(selected) =>
+                    handleSearchChange("UserName", selected?.value)
+                  }
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
                 <FormSearchableSelect
                   label="Nhân viên"
-                  selections={users.map((user) => ({
-                    name: `${user.FullName} - ${user.PhoneNumber}`,
-                    value: user.UserName,
-                  }))}
-                  value={searchParams.staff}
-                  placeholder="Tìm theo họ tên, số điện thoại, tên đăng nhập"
+                  loadSelections={handleLoadStaffSelections}
+                  defaultLoadSelection
+                  value={searchParams.Employee}
+                  placeholder="Tìm theo họ tên, tên đăng nhập"
                   clearable
-                  onChange={(selected) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      staff: selected?.value,
-                    };
-                    setSearchParams(newSearchParams);
-                  }}
+                  onChange={(selected) =>
+                    handleSearchChange("Employee", selected?.value)
+                  }
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
@@ -111,22 +135,18 @@ export default function (props: any) {
                   label="Vai trò"
                   selections={Object.keys(UserRoles).map((key) => {
                     return {
-                      value: key,
+                      value: UserRoles[key].id,
                       name: UserRoles[key].name,
                       icon: "dot",
                       iconColor: UserRoles[key].color,
                     };
                   })}
-                  value={searchParams.role}
+                  value={searchParams.RoleUser}
                   placeholder="Chọn vai trò"
                   clearable
-                  onChange={(selected) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      role: selected?.value,
-                    };
-                    setSearchParams(newSearchParams);
-                  }}
+                  onChange={(selected) =>
+                    handleSearchChange("RoleUser", selected?.value)
+                  }
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
@@ -134,32 +154,31 @@ export default function (props: any) {
                   label="Loại công việc"
                   selections={Object.keys(JobTypes).map((key) => {
                     return {
-                      value: key,
+                      value: JobTypes[key].id,
                       name: JobTypes[key].name,
                     };
                   })}
-                  value={searchParams.jobType}
+                  value={searchParams.TypeJob}
                   placeholder="Chọn loại công việc"
                   clearable
                   onChange={(selected) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      jobType: selected?.value,
-                    };
-                    setSearchParams(newSearchParams);
+                    handleSearchChange('TypeJob', selected?.value)
                   }}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
                 <FormDateRange
+                  value={
+                    searchParams.CreatedDateFrom && searchParams.CreatedDateTo
+                      ? [searchParams.CreatedDateFrom, searchParams.CreatedDateTo].join(" - ")
+                      : null
+                  }
                   onChange={(value) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      dateRev: value,
-                    };
-                    setSearchParams(newSearchParams);
+                    const [from, to] = value?.split(' - ') || [];
+                    searchParams.CreatedDateFrom = from
+                    handleSearchChange('CreatedDateTo', to)
                   }}
-                  value={searchParams.dateRev}
+                  
                   label="Ngày tạo"
                   placeholder="Chọn khoảng thời gian"
                 />
@@ -168,8 +187,12 @@ export default function (props: any) {
           </Container>
           <ListItems
             emptyMessage="Không có kết quả nào phù hợp với bộ lọc của bạn! Hãy thử điều chỉnh các tiêu chí lọc để cải thiện kết quả."
-            data={jobData[0].data}
+            data={data}
             itemRenderer={Item}
+            loading={loadingMore}
+            currentPage={currentPage}
+            loadMore={canLoadMore}
+            onPressLoadMore={loadMore}
             itemProps={{
               onOpenMenu: (user: any) => setOpenMenuUser(user),
               openCarousel: (data: any) => setOpenCarousel(data),
@@ -188,11 +211,11 @@ export default function (props: any) {
                   <Text className="text-secondary  text-xl font-semibold">
                     100
                   </Text>{" "}
-                    công việc{" "}
+                  công việc{" "}
                   <Text className="text-secondary  text-xl font-semibold">
                     15
                   </Text>{" "}
-                    người dùng
+                  người dùng
                 </Text>
               </HStack>
             }
@@ -204,8 +227,8 @@ export default function (props: any) {
             onClose={() => setOpenCarousel(null)}
             data={openCarousel}
             rightActionIcon={"exporter"}
-            onRightActionPress={async(image) => {
-              console.log(image)
+            onRightActionPress={async (image) => {
+              console.log(image);
               await saveImages([image.uri]);
             }}
           />

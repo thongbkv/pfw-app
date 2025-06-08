@@ -1,7 +1,7 @@
-import { createReminder, getReminder, updateReminder } from "@/api/main/reminder";
+import { createReminder, getReminder, updateReminder, deleteReminder } from "@/api/main/reminder";
 import useData from "./useFormData";
 import { requiredValidate } from "./utils";
-import { getGroup, deleteGroup, updateGroup, createGroup } from "@/api/main/group";
+import { IdToReminderType } from "@/constants/reminder";
 
 const useFormReminder = (id: string, options?: {params?: any}) => {
   return useData(id, {fetchItem: fetchItem, deleteItem, updateItem, createItem, validateHandler: validate})
@@ -14,7 +14,7 @@ const useFormReminder = (id: string, options?: {params?: any}) => {
   }
 
 const deleteItem = (id: string, done: any, onError: any) => {
-  deleteGroup(id).then((respone: any) => {
+  deleteReminder(id).then((respone: any) => {
     done(respone);
   }).catch(error => onError(error));
 }
@@ -32,9 +32,13 @@ const createItem = (data: any, done: any, onError: any) => {
 }
 
 const validate = (item: any = {}) => {
-  const { valid, errors } = requiredValidate(item, ['TypeJob', 'Deadline', 'IsDone', 'UserName']);
-
-  return { valid, errors };
+  let result: any = {};
+  if (['danKhachXemPhong', 'khaoSatPhong'].includes(IdToReminderType[item.TypeId]?.code)) {
+    result = requiredValidate(item, ['TypeId', 'Dateline', 'IsDone', 'UserName', 'BuildingId', 'RoomId']);
+  } else {
+    result = requiredValidate(item, ['TypeId', 'Dateline', 'IsDone', 'UserName']);
+  }
+  return result;
 }
 
 export default useFormReminder;

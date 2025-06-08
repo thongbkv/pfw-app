@@ -6,9 +6,9 @@ import Carousel from "@/components/gallery/Carousel";
 import { StatusSelect } from "@/components/reminders/ReminderList";
 import { HStack, SvgIcon, VStack, Text, Box } from "@/components/ui";
 import { Colors } from "@/constants/Colors";
-import { JobTypes } from "@/constants/job";
+import { IdToJobType, JobTypes } from "@/constants/job";
 import { opportunityLevels } from "@/constants/opportunity";
-import { UserRoles, UserStatuses } from "@/constants/user";
+import { AllRoleIdMapNames, UserRoleIdMap, UserRoles, UserStatuses } from "@/constants/user";
 import { router } from "expo-router";
 import { useState } from "react";
 import { SectionList, TouchableOpacity, View } from "react-native";
@@ -117,17 +117,43 @@ const itemSchema: any = {
       "estimatedTimeStar",
     ],
   },
+  dangTin: {
+    name: "Đăng tin",
+    action: "edit",
+    icon: "jobBold",
+    fields: ["BuildingName", "Note"],
+  },
 };
 
-export const Item = (props: { item: any; openCarousel: (data: any) => void, showUser?: boolean }) => {
+export const Item = (props: { item: any; openCarousel: (data: any) => void, disableUser?: boolean, disableStaff?: boolean }) => {
   const { openCarousel } = props;
   const item = props.item;
-  const schema = itemSchema[item.type];
+  const schema = itemSchema[IdToJobType[item.TypeId]?.code];
+  console.log("Item schema", schema, item, IdToJobType[item.TypeId]?.code, IdToJobType[item.TypeId]);
 
   const hanClickAction = () => {
     if (schema.action === "edit") {
       router.navigate("/(private)/new-job")
     }
+  }
+
+  const userRoles = item.ProfileUsername?.Roles?.map((r: any) => {
+    const roleCode = UserRoleIdMap[r]
+    if (roleCode) {
+      return {
+        name: UserRoles[roleCode].name,
+        color: UserRoles[roleCode].color,
+      };
+    } else {
+      return {
+        name: AllRoleIdMapNames[r] || r,
+        color: "#96969E",
+      };
+    }
+  });
+
+  if (!schema) {
+    return null;
   }
 
   return (
@@ -184,31 +210,35 @@ export const Item = (props: { item: any; openCarousel: (data: any) => void, show
               onOpenCarousel={openCarousel}
             />
           ))}
-          {props.showUser && <HStack className="gap-3">
+          {!props.disableUser && <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Người dùng</Text>
-            <VStack className="gap-1 flex-1">
-              <UserNavigate className="flex-1" item={{name: `${item.user.FullName} - ${item.user.PhoneNumber}`}}/>
+            {!!item.ProfileUsername && <VStack className="gap-1 flex-1">
+              <UserNavigate item={{name: `${item.ProfileUsername.FullName} - ${item.ProfileUsername.Mobile}`, value: item.ProfileUsername.UserName}}/>
+
               <HStack>
-                <Text
-                  style={{ backgroundColor: UserRoles[item.user.role].color }}
-                  className="w-fit text-sm text-white  py-1 px-2 rounded-lg"
-                >
-                  {UserRoles[item.user.role].name}
-                </Text>
+                {userRoles?.map((role: any, index: number) => (
+                  <Text
+                    key={index}
+                    style={{ backgroundColor: role.color }}
+                    className="w-fit text-sm text-white  py-1 px-2 rounded-lg"
+                  >
+                    {role.name}
+                  </Text>
+                ))}
               </HStack>
-            </VStack>
+            </VStack>}
           </HStack>}
 
-          {!props.showUser &&<HStack className="items-center gap-3">
+          {!props.disableStaff &&<HStack className="items-center gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Nhân viên</Text>
-            <UserNavigate className="flex-1" item={{name: `trangvm`}}/>
+            <UserNavigate className="flex-1" type="staff" item={{value: item.Employee}}/>
           </HStack>}
         </VStack>
         <XDivider />
         <VStack className="gap-2">
           <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Ngày tạo</Text>
-            <Text className=" flex-1 text-sm">22/11/2024 08:00</Text>
+            <Text className=" flex-1 text-sm">{item.CreatedDateStr}</Text>
           </HStack>
         </VStack>
       </VStack>
@@ -326,12 +356,12 @@ const attributeNameMap: any = {
   levelOpportunity: { name: "Giai đoạn cơ hội" },
   valueOpportunity: { name: "Giá trị cơ hội" },
   estimatedTimeStar: { name: "Ngày thu tiền dự kiến" },
-  content: { name: "Nội dung" },
+  Note: { name: "Nội dung" },
   images: { name: "Hình ảnh" },
   jobType: { name: "Loại công việc" },
   deadline: { name: "Hạn hoàn thành" },
   reminderStatus: { name: "Trạng thái xử lý" },
   detail: { name: "Chi tiết" },
-  buildingName: { name: "Toà nhà" },
+  BuildingName: { name: "Toà nhà" },
   checkin: { name: "Check-in" },
 };

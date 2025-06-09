@@ -82,6 +82,27 @@ export default function (props: any) {
     setSearchParams(newItem);
   }
 
+  const formatCreatedDate = () => {
+    if (searchParams.CreatedDateFrom && searchParams.CreatedDateTo) {
+      const froms = searchParams.CreatedDateFrom.split('-');
+      const tos = searchParams.CreatedDateTo.split('-');
+      return `${froms[2]}/${froms[1]}/${froms[0]} - ${tos[2]}/${tos[1]}/${tos[0]}`;
+    } else {
+      return null;
+    }
+  }
+
+
+  const formatDatelineDate = () => {
+    if (searchParams.DateLineFrom && searchParams.DateLineTo) {
+      const froms = searchParams.DateLineFrom.split('-');
+      const tos = searchParams.DateLineTo.split('-');
+      return `${froms[2]}/${froms[1]}/${froms[0]} - ${tos[2]}/${tos[1]}/${tos[0]}`;
+    } else {
+      return null;
+    }
+  }
+
   return (
     <SafeContainer loading={loading && !reloading && !loadingMore}>
       <ContentContainer refreshing={reloading} onRefresh={reload}>
@@ -173,29 +194,41 @@ export default function (props: any) {
 
                 />
                 <FormDateRange
+                  clearable
                   label="Hạn hoàn thành"
                   value={
-                    searchParams.DateLineFrom && searchParams.DateLineTo
-                      ? [searchParams.DateLineFrom, searchParams.DateLineTo].join(" - ")
-                      : null
+                    formatDatelineDate() || null
                   }
                   onChange={(value) => {
                     const [from, to] = value?.split(' - ') || [];
-                    searchParams.DateLineFrom = from
-                    handleSearchChange('DateLineTo', to)
+                    if (from && to) {
+                      const froms = from.split('/');
+                      const tos = to.split('/');
+                      searchParams.DateLineFrom = `${froms[2]}-${froms[1]}-${froms[0]}`;
+                      handleSearchChange('DateLineTo',  `${tos[2]}-${tos[1]}-${tos[0]}`);
+                    } else  {
+                      searchParams.DateLineFrom = null;
+                      handleSearchChange('DateLineTo',  null);
+                    }
                   }}
                   placeholder="Chọn khoảng thời gian"
                 />
                 <FormDateRange
+                  clearable
                   value={
-                    searchParams.CreatedDateFrom && searchParams.CreatedDateTo
-                      ? [searchParams.CreatedDateFrom, searchParams.CreatedDateTo].join(" - ")
-                      : null
+                    formatCreatedDate() || null
                   }
                   onChange={(value) => {
                     const [from, to] = value?.split(' - ') || [];
-                    searchParams.CreatedDateFrom = from
-                    handleSearchChange('CreatedDateTo', to)
+                    if (from && to) {
+                      const froms = from.split('/');
+                      const tos = to.split('/');
+                      searchParams.CreatedDateFrom = `${froms[2]}-${froms[1]}-${froms[0]}`;
+                      handleSearchChange('CreatedDateTo',  `${tos[2]}-${tos[1]}-${tos[0]}`);
+                    } else  {
+                      searchParams.CreatedDateFrom = null;
+                      handleSearchChange('CreatedDateTo',  null);
+                    }
                   }}
                   
                   label="Ngày tạo"

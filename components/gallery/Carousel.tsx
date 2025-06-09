@@ -154,7 +154,7 @@ export default function Carousel(props: CarouselProps) {
               </TouchableOpacity>
             )}
 
-            {open && data[currentIndex || 0].type === "image" && (
+            {open && data[currentIndex || 0]?.type === "image" && (
               <Image
                 alt="Image"
                 resizeMode="contain"
@@ -162,7 +162,7 @@ export default function Carousel(props: CarouselProps) {
                 source={data[currentIndex || 0].uri}
               />
             )}
-            {open && data[currentIndex || 0].type === "video" && (
+            {open && data[currentIndex || 0]?.type === "video" && (
               <VideoView
                 onUpdateVideoStatus={(status: any) =>
                   setVideoPlaying(status.isPlaying)

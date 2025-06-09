@@ -26,7 +26,7 @@ export const JobTab = (props: {type?: string}) => {
       </HStack>
       <Button
         action="secondary"
-        onPress={() => router.navigate("/(private)/new-job")}
+        onPress={() => router.navigate("/(private)/new-edit-job")}
       >
         <ButtonText>Tạo công việc</ButtonText>
         <SvgIcon name="jobAdd" color={"white"} />

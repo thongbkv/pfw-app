@@ -68,25 +68,25 @@ const itemSchema: any = {
     name: "Dẫn khách xem phòng",
     icon: "jobBold",
     action: "edit",
-    fields: ["buildingName", "content", "images", "checkin"],
+    fields: ["BuildingName", "Note", "Urls", "checkin"],
   },
   khaoSatPhong: {
     name: "Khảo sát phòng",
     icon: "jobBold",
     action: "edit",
-    fields: ["buildingName", "content", "images", "checkin"],
+    fields: ["BuildingName", "Note", "Urls", "checkin"],
   },
   goiDien: {
     name: "Gọi điện",
     icon: "jobBold",
     action: "edit",
-    fields: ["content", "images"],
+    fields: ["Note", "Urls"],
   },
   nhanTin: {
     name: "Nhắn tin",
     icon: "jobBold",
     action: "edit",
-    fields: ["content", "images"],
+    fields: ["Note", "Urls"],
   },
   thayDoiThongTin: {
     name: "Thay đổi thông tin",
@@ -98,13 +98,13 @@ const itemSchema: any = {
     name: "Nhắc lịch",
     icon: "reminderBold",
     action: "edit",
-    fields: ["jobType", "content", "deadline", "reminderStatus"],
+    fields: ["jobType", "Note", "deadline", "reminderStatus"],
   },
   ghiChu: {
     name: "Ghi chú",
     icon: "jobBold",
     action: "edit",
-    fields: ["content", "images"],
+    fields: ["Note", "Urls"],
   },
   coHoi: {
     name: "Cơ hội",
@@ -129,11 +129,15 @@ export const Item = (props: { item: any; openCarousel: (data: any) => void, disa
   const { openCarousel } = props;
   const item = props.item;
   const schema = itemSchema[IdToJobType[item.TypeId]?.code];
-  console.log("Item schema", schema, item, IdToJobType[item.TypeId]?.code, IdToJobType[item.TypeId]);
+
+  const navigateToEdit = () => {
+    router.navigate({pathname: "/(private)/new-edit-job", params: { id: item.Id } });
+  }
 
   const hanClickAction = () => {
     if (schema.action === "edit") {
-      router.navigate("/(private)/new-job")
+      console.log(item)
+      router.navigate({pathname: "/(private)/new-edit-job", params: { id: item.Id } });
     }
   }
 
@@ -180,7 +184,7 @@ export const Item = (props: { item: any; openCarousel: (data: any) => void, disa
                 <SvgIcon
                   name="edit"
                   color={Colors.default.primary}
-                  onPress={() => router.navigate("/(private)/new-job")}
+                  onPress={navigateToEdit}
                 />
               </TouchableOpacity>
             ) : schema.action === "view" ? (
@@ -259,14 +263,14 @@ const AttributeRow = (props: {
   if (code === "checkin") {
     LeftComponent = () => (
       <Text className="flex-1 text-sm text-primary-0 font-medium underline">
-        {data[code]}
+        {data['CheckinAddress']}
       </Text>
     );
-  } else if (code === "images") {
+  } else if (code === "Urls") {
     LeftComponent = () => (
-      <TouchableOpacity
+      !!data[code]?.length ? <TouchableOpacity
         className="flex-1"
-        onPress={() => onOpenCarousel(mediaData)}
+        onPress={() => onOpenCarousel(data[code]?.map((item: any) => ({type: "image", uri: item})))}
       >
         <HStack className="gap-1 items-center">
           <SvgIcon name="eyeImage" color="#356DF1" />
@@ -277,7 +281,7 @@ const AttributeRow = (props: {
             Xem
           </Text>
         </HStack>
-      </TouchableOpacity>
+      </TouchableOpacity> : <></>
     );
   } else if (code === "detail") {
     LeftComponent = () => (
@@ -357,7 +361,7 @@ const attributeNameMap: any = {
   valueOpportunity: { name: "Giá trị cơ hội" },
   estimatedTimeStar: { name: "Ngày thu tiền dự kiến" },
   Note: { name: "Nội dung" },
-  images: { name: "Hình ảnh" },
+  Urls: { name: "Hình ảnh" },
   jobType: { name: "Loại công việc" },
   deadline: { name: "Hạn hoàn thành" },
   reminderStatus: { name: "Trạng thái xử lý" },

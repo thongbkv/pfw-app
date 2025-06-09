@@ -122,7 +122,7 @@ export default function RootLayout() {
           }}
         />
         <Stack.Screen
-          name="new-job"
+          name="new-edit-job"
           options={{
             title: "Tạo/sửa công việc",
             ...headerOptions,

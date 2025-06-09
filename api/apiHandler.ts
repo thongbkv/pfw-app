@@ -36,7 +36,6 @@ class ApiHandler {
     this.axiosInstance.interceptors.request.use(
       (config) => {
         if (this.token) {
-          console.log(this.token)
           config.headers.Authorization = `Bearer ${this.token}`;
         }
         return config;

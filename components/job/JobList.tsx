@@ -61,9 +61,6 @@ export default function (props: any) {
     loadingMore,
   } = useListData(getJobs, "lstKPI");
   const { outdatedData, markUpdated } = useDataSync();
-  const [parentOptionData, setParentOptionData] = useState<any>({
-    loading: true,
-  });
 
   useEffect(() => {
     load({});
@@ -71,11 +68,11 @@ export default function (props: any) {
 
   useFocusEffect(
     useCallback(() => {
-      if (outdatedData[`reminders-list`]) {
+      if (outdatedData[`jobs-list`]) {
         reload();
-        markUpdated(`reminders-list`);
+        markUpdated(`jobs-list`);
       }
-    }, [outdatedData[`reminders-list`]])
+    }, [outdatedData[`jobs-list`]])
   );
 
   const handleSearchChange = (field: string, value: any) => {
@@ -87,9 +84,19 @@ export default function (props: any) {
     setSearchParams(newItem);
   };
 
+  const formatCreatedDate = () => {
+    if (searchParams.CreatedDateFrom && searchParams.CreatedDateTo) {
+      const froms = searchParams.CreatedDateFrom.split('-');
+      const tos = searchParams.CreatedDateTo.split('-');
+      return `${froms[2]}/${froms[1]}/${froms[0]} - ${tos[2]}/${tos[1]}/${tos[0]}`;
+    } else {
+      return null;
+    }
+  }
+
   return (
-    <SafeContainer>
-      <ContentContainer>
+    <SafeContainer loading={loading && !reloading && !loadingMore}>
+      <ContentContainer refreshing={reloading} onRefresh={reload}>
         <VStack className="gap-6">
           <Container className="pt-0">
             <VStack className="gap-6">
@@ -97,7 +104,7 @@ export default function (props: any) {
                 action="secondary"
                 onPress={() =>
                   router.navigate({
-                    pathname: "/(private)/new-job",
+                    pathname: "/(private)/new-edit-job",
                   })
                 }
               >
@@ -158,25 +165,31 @@ export default function (props: any) {
                       name: JobTypes[key].name,
                     };
                   })}
-                  value={searchParams.TypeJob}
+                  value={searchParams.TypeId}
                   placeholder="Chọn loại công việc"
                   clearable
                   onChange={(selected) => {
-                    handleSearchChange('TypeJob', selected?.value)
+                    handleSearchChange('TypeId', selected?.value)
                   }}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
                 <FormDateRange
+                  clearable
                   value={
-                    searchParams.CreatedDateFrom && searchParams.CreatedDateTo
-                      ? [searchParams.CreatedDateFrom, searchParams.CreatedDateTo].join(" - ")
-                      : null
+                    formatCreatedDate() || null
                   }
                   onChange={(value) => {
                     const [from, to] = value?.split(' - ') || [];
-                    searchParams.CreatedDateFrom = from
-                    handleSearchChange('CreatedDateTo', to)
+                    if (from && to) {
+                      const froms = from.split('/');
+                      const tos = to.split('/');
+                      searchParams.CreatedDateFrom = `${froms[2]}-${froms[1]}-${froms[0]}`;
+                      handleSearchChange('CreatedDateTo',  `${tos[2]}-${tos[1]}-${tos[0]}`);
+                    } else  {
+                      searchParams.CreatedDateFrom = null;
+                      handleSearchChange('CreatedDateTo',  null);
+                    }
                   }}
                   
                   label="Ngày tạo"
@@ -209,11 +222,11 @@ export default function (props: any) {
                 <Text className="w-fit text-primary text-xl font-semibold items-center">
                   Có{" "}
                   <Text className="text-secondary  text-xl font-semibold">
-                    100
+                    {metaData?.TotalJob || 0}
                   </Text>{" "}
                   công việc{" "}
                   <Text className="text-secondary  text-xl font-semibold">
-                    15
+                    {metaData?.TotalUser || 0}
                   </Text>{" "}
                   người dùng
                 </Text>

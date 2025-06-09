@@ -23,25 +23,89 @@ import {
   Grid,
   GridItem,
   Image,
+  ButtonSpinner,
 } from "@/components/ui";
 import { UploadSourceActionSheet } from "@/components/upload";
 import { Colors } from "@/constants/Colors";
-import { JobTypes } from "@/constants/job";
+import { IdToJobType, JobTypes } from "@/constants/job";
+import { useDataSync } from "@/hooks/useDataSync";
+import useFormJob from "@/hooks/useFormJob";
+import useAutoHideComponent from "@/hooks/useSuccess";
 import useToast from "@/hooks/useToast";
-import { ConfirmDeleteButton, handleLoadBuildingsSelections } from "@/utils";
+import { useAppContext } from "@/lib/app/Provider";
+import { ConfirmDeleteButton, handleLoadBuildingsSelections, handleLoadUserSelections } from "@/utils";
 import * as ImagePicker from "expo-image-picker";
+import { useLocalSearchParams, useRouter } from "expo-router";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { TouchableOpacity, View } from "react-native";
 
-export default function NewJob() {
+export default function JobForm() {
   const [showActionSheet, setShowActionSheet] = useState(false);
-  const [item, setItem] = useState<any>({});
   const [uploading, setUploading] = useState(false);
-  const { show: showToast } = useToast();
-  const [openCarousel, setOpenCarousel] = useState<string>();
+  const [openCarousel, setOpenCarousel] = useState<string | null> ();
   const [openLocation, setOpenLocation] = useState(false);
   const [showDeleteImageConfirm, setShowDeleteImageConfirm] = useState<number | null>(null);
+  const params: any = useLocalSearchParams();
+  const router = useRouter();
+  const {
+    item,
+    loading,
+    handleChange,
+    changed,
+    handleDelete,
+    handleSubmit,
+    reload,
+    isValid,
+  } = useFormJob(params.id as string);
+  const { show: showToast } = useToast();
+  const { markOutdated } = useDataSync();
+  const mode = !!params.id ? "edit" : "new";
+  const { show: showSucess } = useAutoHideComponent();
+  const { profileData, isLoading } = useAppContext();
+
+
+  const handleCancel = () => {
+    router.back();
+  };
+
+  const onDelete = () => {
+    handleDelete({
+      done: () => {
+        router.back();
+        markOutdated("jobs-list");
+      },
+      errorCallback: (error) => {
+        showToast({ message: error.message });
+      },
+    });
+  };
+
+  const onSubmit = () => {
+    handleSubmit({
+      mode,
+      onDone: () => {
+        showSucess({onAutoClose: () => {
+          router.back();
+        }})
+        markOutdated("jobs-list");
+      },
+      onError: (error) => {
+        showToast({ message: error.message });
+      },
+      disableReload: mode === "new",
+    });
+  };
+  
+  useEffect(() => {
+    if (mode === "new") {
+      handleChange("Employee", profileData?.UserName || '');
+    }
+  }, [item.Id, profileData?.UserName]);
+
+  const isEditing = !!params.id;
+  const isNew = !isEditing;
+  const canSubmit = ((isEditing && changed) || isNew) && isValid;
 
   const onSelectImage = async (assets: ImagePicker.ImagePickerAsset[]) => {
     setUploading(true);
@@ -49,7 +113,7 @@ export default function NewJob() {
     try {
       const response: any = await uploadMedia(assets);
       setUploading(false);
-      setItem({ ...item, images: response.Urls });
+      handleChange("Urls", [...response.Urls.map((image: any) => image.Url), ...item.Urls || []]);
     } catch (error: any) {
       setUploading(false);
       showToast({ message: error.message });
@@ -57,13 +121,14 @@ export default function NewJob() {
   };
 
   const onDeleteImage = () => {
-    item.images = item.images.filter((img: any, index: number) => index !== showDeleteImageConfirm);
-    setItem({...item});
+    handleChange("Urls", item.Urls.filter((img: any, index: number) => index !== showDeleteImageConfirm));
     setShowDeleteImageConfirm(null)
   }
 
   return (
-    <FormContainer>
+    <FormContainer
+      loading={loading}
+    >
       <ContentContainer>
         <Container>
           <VStack className="gap-6">
@@ -71,72 +136,80 @@ export default function NewJob() {
               label="Loại công việc"
               selections={Object.keys(JobTypes).map((key) => {
                 return {
-                  value: key,
+                  value: JobTypes[key].id,
                   name: JobTypes[key].name,
                 };
               })}
-              value={item.jobType}
+              value={item.TypeId}
               placeholder="Chọn loại công việc"
               isRequired
               onChange={(selected) => {
-                const newItem = {
-                  ...item,
-                  jobType: selected?.value,
-                };
-                setItem(newItem);
+                handleChange("TypeId", selected?.value);
               }}
               selectedBackgroundColor="white"
               inputBackgroundColor="white"
             />
-            {item.jobType === "khaoSatPhong" && (
+            {['danKhachXemPhong', 'khaoSatPhong'].includes(IdToJobType[item.TypeId]?.code) &&  (
               <FormSearchableSelect
                 isRequired
                 label={"Toà nhà"}
                 loadSelections={handleLoadBuildingsSelections}
                 clearable
                 onChange={(selected) => {
-                  setItem({ ...item, buildingId: selected?.value });
+                  item.BuildingName = selected?.name;
+
+                  handleChange("BuildingId", selected?.value);
                 }}
-                value={item.buildingId}
+                value={item.BuildingId ? { value: item.BuildingId, name: item.BuildingName } : undefined}
                 selectedBackgroundColor="white"
                 inputBackgroundColor="white"
               />
             )}
-            <FormInput multiline label="Nội dung" bgColor="white" />
+            <FormInput multiline label="Nội dung" bgColor="white" value={item.Note} onChange={(text) => handleChange("Note", text)} />
             <FormCustom label="Hình ảnh" isRequired>
-              <TouchableOpacity onPress={() => setShowActionSheet(true)}>
+              {uploading ? <HStack className="gap-1 items-center">
+                  <ButtonSpinner size="small" color={Colors.default.disableText}/>
+                  <Text
+                    style={{
+                      color: Colors.default.disableText,
+                    }}
+                    className="text-secondary-0 underline font-medium text-base"
+                  >
+                    Đang tải ảnh lên...
+                  </Text>
+                </HStack> : <TouchableOpacity onPress={() => setShowActionSheet(true)}>
                 <HStack className="gap-1 items-center">
                   <SvgIcon
                     name="upload"
                     color={
-                      item.images?.length
+                      item.Urls?.length
                         ? Colors.default.primary
                         : Colors.default.secondary
                     }
                   />
                   <Text
                     style={{
-                      color: item.images?.length
+                      color: item.Urls?.length
                         ? Colors.default.primary
                         : Colors.default.secondary,
                     }}
                     className="text-secondary-0 underline font-medium text-base"
                   >
-                    {!item.images?.length
+                    {!item.Urls?.length
                       ? "Nhấp vào đây để đăng ảnh"
                       : "Đăng thêm ảnh"}
                   </Text>
                 </HStack>
-              </TouchableOpacity>
+              </TouchableOpacity>}
             </FormCustom>
-            {!!item.images?.length && (
+            {!!item.Urls?.length && (
               <Grid
                 className="gap-2"
                 _extra={{
                   className: "grid-cols-3",
                 }}
               >
-                {item.images?.map((image: any, index: number) => (
+                {item.Urls?.map((image: any, index: number) => (
                   <GridItem
                     key={index}
                     className="relative"
@@ -145,7 +218,7 @@ export default function NewJob() {
                     }}
                   >
                     <TouchableOpacity
-                      onPress={() => setOpenCarousel(image.Url)}
+                      onPress={() => setOpenCarousel(image)}
                       className="absolute z-10 rounded p-1 bg-white"
                       style={{ bottom: 12, left: 12 }}
                     >
@@ -165,14 +238,14 @@ export default function NewJob() {
                       className="aspect-square w-full rounded-lg"
                       size="none"
                       alt="job image"
-                      source={{ uri: image.Url }}
+                      source={{ uri: image }}
                     />
                   </GridItem>
                 ))}
               </Grid>
             )}
 
-            {item.jobType === "khaoSatPhong" && (
+            {IdToJobType[item.TypeId]?.code === "khaoSatPhong" && (
               <FormCustom vCenter label="Check-in" isRequired>
                 <TouchableOpacity onPress={() => setOpenLocation(true)}>
                   <Text
@@ -183,13 +256,17 @@ export default function NewJob() {
                     }}
                     className="text-secondary-0 underline font-medium text-base"
                   >
-                    {!item.address ? "Nhấp vào đây" : item.address}
+                    {!item.CheckinAddress ? "Nhấp vào đây" : item.CheckinAddress}
                   </Text>
                 </TouchableOpacity>
                 <CurrentLocationActionSheet
                   title="Check-in"
                   actionLabel="Check-in"
-                  onChange={(address) => setItem({ ...item, address })}
+                  onChange={({location, address}) => {
+                    item.Long = location.long;
+                    item.CheckinAddress = address;
+                    handleChange("Lat", location.lat);
+                  }}
                   isOpen={openLocation}
                   onClose={() => setOpenLocation(false)}
                 />
@@ -198,26 +275,17 @@ export default function NewJob() {
             <FormSearchableSelect
               isRequired
               label="Người dùng"
-              selections={users.map((user: any) => ({
-                name: `${user.FullName} - ${user.PhoneNumber}`,
-                value: user.UserName,
-              }))}
+              loadSelections={handleLoadUserSelections}
+              defaultLoadSelection
               clearable
               placeholder="Tìm theo họ tên, tên đăng nhập, số điện thoại"
-              onChange={(selected) => {
-                setItem({ ...item, userId: selected?.value });
-              }}
-              value={item.userId}
+              onChange={(selected) => handleChange('UserName', selected?.value)}
+              value={item.UserName}
               selectedBackgroundColor="white"
               inputBackgroundColor="white"
             />
-            <FormInput
-              label="Nhân viên"
-              bgColor="white"
-              isDisabled
-              isRequired
-              value={"trangvm"}
-            />
+            <FormInput label="Nhân viên" isRequired isDisabled value={item.Employee} bgColor="white"/>
+
           </VStack>
         </Container>
       </ContentContainer>
@@ -233,7 +301,10 @@ export default function NewJob() {
         // closePosition={rightHeaderPosition}
         onClose={() => setOpenCarousel(null)}
         disabledControl
-        data={[{ type: "image", uri: openCarousel || "" }]}
+        data={(item.Urls || []).map((url: string) => ({
+          uri: url,
+          type: "image",
+        }))}
       />
       <CommonActionSheet
         actionType="negative"
@@ -250,7 +321,7 @@ export default function NewJob() {
               className="aspect-square w-full"
               size="none"
               alt="job image"
-              source={showDeleteImageConfirm !== null && item.images && {uri: item.images[showDeleteImageConfirm]?.Url}}
+              source={showDeleteImageConfirm !== null && item.Urls && {uri: item.Urls[showDeleteImageConfirm]}}
             />
           </VStack>
         </Container>
@@ -265,16 +336,23 @@ export default function NewJob() {
           <Container>
             <VStack className="gap-2">
               <HStack className="w-full gap-2">
-                <Button className="flex-1 py-3">
+                <Button className="flex-1 py-3"
+                  disabled={!canSubmit}
+                  onPress={onSubmit}
+                  action={canSubmit ? "primary" : "disabled"}
+                >
                   <ButtonText className="font-medium">Lưu</ButtonText>
                 </Button>
-                <Button variant="outline" className="flex-1 py-3">
+                <Button variant="outline" className="flex-1 py-3"
+                  onPress={handleCancel}
+                >
                   <ButtonText className="font-medium">Huỷ</ButtonText>
                 </Button>
               </HStack>
               <HStack className="justify-center">
                 <ConfirmDeleteButton
-                  // onConfirm={onDelete}
+                  onConfirm={onDelete}
+                  disabled={isNew}
                   message="Bạn có chắc chắn muốn xóa công việc này?"
                 />
               </HStack>

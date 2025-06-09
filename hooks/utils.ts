@@ -4,7 +4,7 @@ export const requiredValidate = (item: any = {}, fields: string[]) => {
   const requiredFields = fields
 
   requiredFields.forEach(field => {
-    if (item[field] === null || item[field] === undefined || (typeof(item[field]) === 'string' ? !item[field].length : (item[field] !== false && !item[field]))) {
+    if (item[field] === null || item[field] === undefined || (typeof(item[field]) === 'string' ? !item[field].length : (Array.isArray(item[field]) ? !item[field].length : (item[field] !== false && !item[field])))) {
       valid = false;
       errors[field] = 'required';
     }

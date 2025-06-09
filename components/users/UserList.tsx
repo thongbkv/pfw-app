@@ -396,7 +396,7 @@ const UserMenu = (props: {
     {
       name: "Tạo công việc",
       icon: "jobAdd",
-      to: "/(private)/new-job",
+      to: "/(private)/new-edit-job",
     },
     {
       name: "Tạo nhắc lịch",

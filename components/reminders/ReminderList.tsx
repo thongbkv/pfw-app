@@ -58,7 +58,6 @@ export default function (props: any) {
   } = useListData(getReminders, "lstKPI");
   const { outdatedData, markUpdated } = useDataSync();
   const [searchParams, setSearchParams] = useState<any>({});
-  const [parentOptionData, setParentOptionData] = useState<any>({loading: true});
 
   useEffect(() => {
     load({});
@@ -144,11 +143,11 @@ export default function (props: any) {
                       name: JobTypes[key].name,
                     };
                   })}
-                  value={searchParams.TypeJob}
+                  value={searchParams.TypeId}
                   placeholder="Chọn loại công việc"
                   clearable
                   onChange={(selected) => {
-                    handleSearchChange('TypeJob', selected?.value)
+                    handleSearchChange('TypeId', selected?.value)
                   }}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"

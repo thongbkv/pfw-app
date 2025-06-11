@@ -137,11 +137,13 @@ function Trigger({
 
 const Field = (props: any) => {
   const { item, placeholder, placeholderClassName, inputClassName } = props;
-
-  if (item) return <Text className={inputClassName}><Item textClassName={inputClassName} item={item}/></Text>;
+  const itemColorStyle = {
+    color: item?.color || Colors.default.text,
+  }
+  if (item) return <Text className={inputClassName}><Item textClassName={inputClassName} style={item?.color ? itemColorStyle : undefined} item={item}/></Text>;
 
   return (
-    <Text className={twMerge("text-text-extra", placeholderClassName)}>
+    <Text style={{color: item?.color}} className={twMerge("text-text-extra", placeholderClassName)}>
       {placeholder}
     </Text>
   );
@@ -149,17 +151,19 @@ const Field = (props: any) => {
 
 const Item = (props: {
   textClassName?: string;
+  style?: any;
   item: {
     name: string;
     value: string;
+    color?: string;
     extras: { text: string; color: string }[];
   };
 }) => {
-  const { item, textClassName } = props;
+  const { item, textClassName, style } = props;
 
   return (
     <Text className="flex-wrap">
-      <Text className={textClassName}>{item.name}</Text>
+      <Text className={textClassName} style={style}>{item.name}</Text>
       {item.extras?.map((extra: any, index: number) => (
         <Text key={index} className={textClassName}>
           {" "}

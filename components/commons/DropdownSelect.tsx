@@ -341,7 +341,7 @@ export default function DropdownSelect(props: DropdownSelectProps) {
           15
         ) : screenH - triggerMeasure.y - triggerMeasure.h > keyboardHeight ? screenH - triggerMeasure.y - triggerMeasure.h + (Platform.OS === 'android' ? StatusBar.currentHeight || 0 : 0) : keyboardHeight;
   const shouldShow = !props.waitKeyboard || keyboardShown || placeBottom;
-
+  const dropdownColor = internalSelected?.color || Colors.default.primary;
   return (
     <>
       <TouchableOpacity disabled={isDisabled} onPress={doOpen} activeOpacity={0.5}>
@@ -357,7 +357,7 @@ export default function DropdownSelect(props: DropdownSelectProps) {
           disableDropdownArrow={!!loadSelections && !defaultLoadSelection}
           allwayShowIcon={allwayShowIcon}
           onLayout={(event) => onTriggerLayout?.(event) }
-          dropdownIcon={isDisabled ? null : <DropdownIcon color={isDisabled ? Colors.default.disableText : Colors.default.primary}/>}
+          dropdownIcon={isDisabled ? null : <DropdownIcon color={isDisabled ? Colors.default.disableText : dropdownColor}/>}
           onTextSearch={onTextSearch}
           containerProps={{
             ref: inputRef,
@@ -427,7 +427,7 @@ export default function DropdownSelect(props: DropdownSelectProps) {
                     selected={internalSelected}
                     onSelect={onSubmit}
                     opened={opened}
-                    dropdownIcon={<DropdownIcon />}
+                    dropdownIcon={<DropdownIcon color={dropdownColor} />}
                     containerProps={{}}
                     onTextSearch={onTextSearch}
                     disableDropdownArrow={!!loadSelections && !defaultLoadSelection}
@@ -444,7 +444,7 @@ export default function DropdownSelect(props: DropdownSelectProps) {
                     selected={internalSelected}
                     onSelect={onSubmit}
                     opened={opened}
-                    dropdownIcon={<DropdownIcon />}
+                    dropdownIcon={<DropdownIcon color={dropdownColor} />}
                     containerProps={{}}
                     onTextSearch={onTextSearch}
                     disableDropdownArrow={!!loadSelections && !defaultLoadSelection}
@@ -596,5 +596,6 @@ export const ClearButton = (props: { onPress: (event: any) => void }) => {
 };
 
 const DropdownIcon = (props: {color?: string}) => {
+  console.log(props, 'DropdownIcon props');
   return <SvgIcon name="dropdown" color={props.color || Colors.default.primary} />;
 };

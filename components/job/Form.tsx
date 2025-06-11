@@ -28,6 +28,7 @@ import {
 import { UploadSourceActionSheet } from "@/components/upload";
 import { Colors } from "@/constants/Colors";
 import { IdToJobType, JobTypes } from "@/constants/job";
+import { UserStatuses } from "@/constants/user";
 import { useDataSync } from "@/hooks/useDataSync";
 import useFormJob from "@/hooks/useFormJob";
 import useAutoHideComponent from "@/hooks/useSuccess";
@@ -284,6 +285,40 @@ export default function JobForm() {
               selectedBackgroundColor="white"
               inputBackgroundColor="white"
             />
+            <FormCustom vCenter label="Trạng thái người dùng" isRequired>
+              <HStack className="gap-2">
+                <Image
+                  size="none"
+                  className="h-24 w-5" 
+                  alt="user avatar"
+                  resizeMode="center"
+                  source={require("@/assets/images/change-status.png")}
+                />
+                <VStack className="gap-5 flex-1">
+                  <Text style={{
+                    color: UserStatuses.chuaTacDong.color,
+                  }} className="tpx-3 text-sm">
+                    Chưa tác động
+                  </Text>
+                  <FormSelect
+                    selections={Object.keys(UserStatuses).map((key) => ({
+                      value: UserStatuses[key].id,
+                      name: UserStatuses[key].name,
+                      icon: "dot",
+                      iconColor: UserStatuses[key].color,
+                      color: UserStatuses[key].color,
+                    }))}
+                    value={item.StatusId}
+                    className="flex-1"
+                    placeholder="Chọn trạng thái"
+                    onChange={(selected) => handleChange("StatusId", selected?.value)}
+                    selectedBackgroundColor="#FFF7ED"
+                    selectedBorderColor="transparent"
+                    
+                  />
+                </VStack>
+                </HStack>
+            </FormCustom>
             <FormInput label="Nhân viên" isRequired isDisabled value={item.Employee} bgColor="white"/>
 
           </VStack>

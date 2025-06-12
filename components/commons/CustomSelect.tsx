@@ -143,7 +143,7 @@ const Field = (props: any) => {
   if (item) return <Text className={inputClassName}><Item textClassName={inputClassName} style={item?.color ? itemColorStyle : undefined} item={item}/></Text>;
 
   return (
-    <Text style={{color: item?.color}} className={twMerge("text-text-extra", placeholderClassName)}>
+    <Text className={twMerge("text-text-extra", placeholderClassName)}>
       {placeholder}
     </Text>
   );

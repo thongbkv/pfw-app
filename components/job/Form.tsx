@@ -28,7 +28,7 @@ import {
 import { UploadSourceActionSheet } from "@/components/upload";
 import { Colors } from "@/constants/Colors";
 import { IdToJobType, JobTypes } from "@/constants/job";
-import { UserStatuses } from "@/constants/user";
+import { UserStatuses, UserStatusIdMap } from "@/constants/user";
 import { useDataSync } from "@/hooks/useDataSync";
 import useFormJob from "@/hooks/useFormJob";
 import useAutoHideComponent from "@/hooks/useSuccess";
@@ -101,6 +101,10 @@ export default function JobForm() {
   useEffect(() => {
     if (mode === "new") {
       handleChange("Employee", profileData?.UserName || '');
+    }
+
+    if (item.Id) {
+      handleChange("OriginalStatusId", item.StatusId || 1);
     }
   }, [item.Id, profileData?.UserName]);
 
@@ -246,18 +250,18 @@ export default function JobForm() {
               </Grid>
             )}
 
-            {IdToJobType[item.TypeId]?.code === "khaoSatPhong" && (
+            {['danKhachXemPhong', 'khaoSatPhong'].includes(IdToJobType[item.TypeId]?.code) && (
               <FormCustom vCenter label="Check-in" isRequired>
                 <TouchableOpacity onPress={() => setOpenLocation(true)}>
                   <Text
                     style={{
-                      color: item.address
+                      color: item.checkinAddress
                         ? Colors.default.primary
                         : Colors.default.secondary,
                     }}
                     className="text-secondary-0 underline font-medium text-base"
                   >
-                    {!item.CheckinAddress ? "Nhấp vào đây" : item.CheckinAddress}
+                    {!item.checkinAddress ? "Nhấp vào đây" : item.checkinAddress}
                   </Text>
                 </TouchableOpacity>
                 <CurrentLocationActionSheet
@@ -265,7 +269,7 @@ export default function JobForm() {
                   actionLabel="Check-in"
                   onChange={({location, address}) => {
                     item.Long = location.long;
-                    item.CheckinAddress = address;
+                    item.checkinAddress = address;
                     handleChange("Lat", location.lat);
                   }}
                   isOpen={openLocation}
@@ -296,9 +300,9 @@ export default function JobForm() {
                 />
                 <VStack className="gap-5 flex-1">
                   <Text style={{
-                    color: UserStatuses.chuaTacDong.color,
+                    color: UserStatuses[UserStatusIdMap[item.OriginalStatusId]]?.color,
                   }} className="tpx-3 text-sm">
-                    Chưa tác động
+                    {UserStatuses[UserStatusIdMap[item.OriginalStatusId]]?.name || "--"}
                   </Text>
                   <FormSelect
                     selections={Object.keys(UserStatuses).map((key) => ({
@@ -308,7 +312,6 @@ export default function JobForm() {
                       iconColor: UserStatuses[key].color,
                       color: UserStatuses[key].color,
                     }))}
-                    value={item.StatusId}
                     className="flex-1"
                     placeholder="Chọn trạng thái"
                     onChange={(selected) => handleChange("StatusId", selected?.value)}

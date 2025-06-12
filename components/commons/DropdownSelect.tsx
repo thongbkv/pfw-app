@@ -596,6 +596,5 @@ export const ClearButton = (props: { onPress: (event: any) => void }) => {
 };
 
 const DropdownIcon = (props: {color?: string}) => {
-  console.log(props, 'DropdownIcon props');
   return <SvgIcon name="dropdown" color={props.color || Colors.default.primary} />;
 };

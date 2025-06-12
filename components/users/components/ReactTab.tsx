@@ -121,7 +121,7 @@ const itemSchema: any = {
     name: "Đăng tin",
     action: "edit",
     icon: "jobBold",
-    fields: ["BuildingName", "Note"],
+    fields: ["Note", "Urls"],
   },
 };
 
@@ -263,7 +263,7 @@ const AttributeRow = (props: {
   if (code === "checkin") {
     LeftComponent = () => (
       <Text className="flex-1 text-sm text-primary-0 font-medium underline">
-        {data['CheckinAddress']}
+        {data['checkinAddress']}
       </Text>
     );
   } else if (code === "Urls") {

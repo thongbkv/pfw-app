@@ -38,9 +38,10 @@ import { XDivider } from "../Divider";
 import UserNavigate from "../commons/UserNavigate";
 import useListData from "@/hooks/useListData";
 import { useDataSync } from "@/hooks/useDataSync";
-import { getReminders } from "@/api/main/reminder";
+import { getReminders, updateReminderStatus } from "@/api/main/reminder";
 import dayjs from "dayjs";
 import { handleLoadStaffSelections, handleLoadUserSelections } from "@/utils";
+import useToast from "@/hooks/useToast";
 
 export default function (props: any) {
   const router = useRouter();
@@ -58,6 +59,8 @@ export default function (props: any) {
   } = useListData(getReminders, "lstKPI");
   const { outdatedData, markUpdated } = useDataSync();
   const [searchParams, setSearchParams] = useState<any>({});
+  const [updating, setUpdating] = useState(false);
+  const { show: showToast } = useToast();
 
   useEffect(() => {
     load({});
@@ -103,8 +106,29 @@ export default function (props: any) {
     }
   }
 
+  const handleChangeStatus = (item: any, status: string) => {
+    const isDone = status === 'daXuLy';
+
+    if (item.IsDone !== isDone) {
+      setUpdating(true);
+      updateReminderStatus(item.Id, status === 'daXuLy').then(() => {
+        reload();
+        showToast({
+          action: "success",
+          message: "Cập nhật trạng thái nhắc lịch thành công",
+        });
+      }).catch((err) => {
+        showToast({
+          message: err.message || "Lỗi khi cập nhật trạng thái nhắc lịch",
+        });
+      }).finally(() => {
+        setUpdating(false);
+      })
+    }
+  }
+
   return (
-    <SafeContainer loading={loading && !reloading && !loadingMore}>
+    <SafeContainer loading={(updating || loading) && !reloading && !loadingMore}>
       <ContentContainer refreshing={reloading} onRefresh={reload}>
         <VStack className="gap-6">
           <Container className="pt-0">
@@ -239,7 +263,9 @@ export default function (props: any) {
           </Container>
           <ListItems
             emptyMessage="Không có kết quả nào phù hợp với bộ lọc của bạn! Hãy thử điều chỉnh các tiêu chí lọc để cải thiện kết quả."
-            itemProps={{}}
+            itemProps={{
+              onChangeStatus: handleChangeStatus
+            }}
             loading={loadingMore}
             currentPage={currentPage}
             loadMore={canLoadMore}
@@ -275,7 +301,7 @@ export default function (props: any) {
 }
 
 export const ReminderItem = (props: any) => {
-  const {item} = props;
+  const {item, onChangeStatus} = props;
 
   const userRoles = item.ProfileUsername?.Roles?.map((r: any) => {
     const roleCode = UserRoleIdMap[r]
@@ -333,12 +359,16 @@ export const ReminderItem = (props: any) => {
             </Text>
             <View className="flex-1">
               <StatusSelect
-                status={{
+                status={item.IsDone ? {
+                  value: "daXuLy",
+                  name: ReminderStatuses.daXuLy.name,
+                  color: ReminderStatuses.daXuLy.color,
+                } : {
                   value: "chuaXuLy",
-                  name: "Chưa xử lý",
-                  color: "#EF6A85",
+                  name: ReminderStatuses.chuaXuLy.name,
+                  color: ReminderStatuses.chuaXuLy.color,
                 }}
-                onSelect={() => {}}
+                onSelect={(selected) => onChangeStatus(item, selected?.value)}
               />
             </View>
           </HStack>
@@ -379,7 +409,7 @@ export const ReminderItem = (props: any) => {
 
 export function StatusSelect(props: {
   status: any;
-  onSelect: (selected: string) => any;
+  onSelect: (selected: any) => any;
 }) {
   const { status, onSelect } = props;
   const items = Object.keys(ReminderStatuses).map((k: string) => ({

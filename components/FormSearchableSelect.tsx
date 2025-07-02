@@ -81,6 +81,7 @@ export default function FormSelect(props: FormSelectProps) {
             onSelect={onChange}
             defaultLoadSelection={defaultLoadSelection}
             isDisabled={isDisabled}
+            autoFocus={true}
             loadSelections={loadSelections}
             textClassName="text-[14px] leading-[16px]"
             showBackdrop={true}

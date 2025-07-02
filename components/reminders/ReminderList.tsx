@@ -42,6 +42,7 @@ import { getReminders, updateReminderStatus } from "@/api/main/reminder";
 import dayjs from "dayjs";
 import { handleLoadStaffSelections, handleLoadUserSelections } from "@/utils";
 import useToast from "@/hooks/useToast";
+import CustomTouchableOpacity from "../CustomTouchableOpacity";
 
 export default function (props: any) {
   const router = useRouter();
@@ -330,13 +331,13 @@ export const ReminderItem = (props: any) => {
               <Text className="font-medium text-sm text-primary-0">
                 {IdToReminderType[item.TypeId]?.name || "Không xác định"}
               </Text>
-              <TouchableOpacity>
+              <CustomTouchableOpacity>
                 <SvgIcon
                   name="edit"
                   color={Colors.default.primary}
                   onPress={() => router.navigate({pathname: "/(private)/new-edit-reminder", params: {id: item.Id}})}
                 />
-              </TouchableOpacity>
+              </CustomTouchableOpacity>
             </HStack>
           </HStack>
           {['danKhachXemPhong', 'khaoSatPhong'].includes(IdToReminderType[item.TypeId]?.code) && <HStack className="gap-3">

@@ -161,11 +161,11 @@ export default function JobForm() {
                 loadSelections={handleLoadBuildingsSelections}
                 clearable
                 onChange={(selected) => {
-                  item.BuildingName = selected?.name;
+                  item.BuildName = selected?.name;
 
                   handleChange("BuildingId", selected?.value);
                 }}
-                value={item.BuildingId ? { value: item.BuildingId, name: item.BuildingName } : undefined}
+                value={item.BuildingId ? { value: item.BuildingId, name: item.BuildName } : undefined}
                 selectedBackgroundColor="white"
                 inputBackgroundColor="white"
               />
@@ -305,7 +305,7 @@ export default function JobForm() {
                     {UserStatuses[UserStatusIdMap[item.OriginalStatusId]]?.name || "--"}
                   </Text>
                   <FormSelect
-                    selections={Object.keys(UserStatuses).map((key) => ({
+                    selections={Object.keys(UserStatuses).filter(key => UserStatusIdMap[item.OriginalStatusId] !== key).map((key) => ({
                       value: UserStatuses[key].id,
                       name: UserStatuses[key].name,
                       icon: "dot",
@@ -313,8 +313,12 @@ export default function JobForm() {
                       color: UserStatuses[key].color,
                     }))}
                     className="flex-1"
+                    value={item.newStatusId}
                     placeholder="Chọn trạng thái"
-                    onChange={(selected) => handleChange("StatusId", selected?.value)}
+                    onChange={(selected) => {
+                      item.newStatusId = selected?.value;
+                      handleChange("StatusId", selected?.value)
+                    }}
                     selectedBackgroundColor="#FFF7ED"
                     selectedBorderColor="transparent"
                     

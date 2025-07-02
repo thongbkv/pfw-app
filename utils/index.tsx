@@ -14,6 +14,7 @@ import { getBuildingSelections } from "@/api/main/building";
 const _ = require('lodash');
 import { v4 as uuidv4 } from 'uuid';
 import { getStaffsByKeywords, getUsersByKeywords } from "@/api/main/user";
+import { getApartmentsByBuildingId } from "@/api/main/reminder";
 
 /**
  * Get height from onLayout callback
@@ -322,6 +323,17 @@ export const handleLoadRevCodesSelections = (text?: string) => {
     name: code,
     value: code,
   })))
+}
+
+export const handleLoadApartmentsSelectionsByBuilding = async (buildingId?: number | string) => {
+  if (!buildingId) return Promise.resolve([]) as any;
+
+  const data: any = await getApartmentsByBuildingId(buildingId);
+
+  return data.Data.map((apartment: any) => ({
+    name: apartment.Name,
+    value: apartment.Id,
+  }))
 }
 
 export const isPresent = (value: string | number | null | undefined) => value === 0 || !!value && value !== ''

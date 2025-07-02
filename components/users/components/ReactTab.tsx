@@ -1,5 +1,6 @@
 import { mediaData, reactData, staffs, users } from "@/api/sampleData";
 import UserNavigate from "@/components/commons/UserNavigate";
+import CustomTouchableOpacity from "@/components/CustomTouchableOpacity";
 import { XDivider } from "@/components/Divider";
 import FormSelect from "@/components/FormSelect";
 import Carousel from "@/components/gallery/Carousel";
@@ -165,7 +166,7 @@ export const Item = (props: { item: any; openCarousel: (data: any) => void, disa
       <VStack className="gap-3">
         <VStack className="gap-3">
           <HStack className="gap-1 items-center">
-            <TouchableOpacity className="flex-1" onPress={hanClickAction}>
+            <CustomTouchableOpacity className="flex-1" onPress={hanClickAction}>
               <HStack className="gap-1 items-center">
                 <SvgIcon
                   name={schema.icon}
@@ -177,33 +178,33 @@ export const Item = (props: { item: any; openCarousel: (data: any) => void, disa
                   {schema.name}
                 </Text>
               </HStack>
-            </TouchableOpacity>
+            </CustomTouchableOpacity>
 
             {schema.action === "edit" ? (
-              <TouchableOpacity>
+              <CustomTouchableOpacity>
                 <SvgIcon
                   name="edit"
                   color={Colors.default.primary}
                   onPress={navigateToEdit}
                 />
-              </TouchableOpacity>
+              </CustomTouchableOpacity>
             ) : schema.action === "view" ? (
-              <TouchableOpacity>
+              <CustomTouchableOpacity>
                 <SvgIcon
                   name="info"
                   variant="circleOutline"
                   color={Colors.default.primary}
                   // onPress={() => router.navigate("/(private)/new-edit-reminder")}
                 />
-              </TouchableOpacity>
+              </CustomTouchableOpacity>
             ) : schema.action === "showMenu" ? (
-              <TouchableOpacity>
+              <CustomTouchableOpacity>
                 <SvgIcon
                   name="threeDot"
                   color={Colors.default.primary}
                   // onPress={() => router.navigate("/(private)/new-edit-reminder")}
                 />
-              </TouchableOpacity>
+              </CustomTouchableOpacity>
             ) : null}
           </HStack>
           {schema.fields.map((field: string, index: number) => (
@@ -337,6 +338,10 @@ const AttributeRow = (props: {
           />
         </View>
       </HStack>
+    );
+  } else if (code === "BuildingName") {
+    LeftComponent = () => (
+      <Text className="flex-1 text-sm">{data.BuildName || "--"}</Text>
     );
   }
 

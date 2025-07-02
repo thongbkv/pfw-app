@@ -211,7 +211,8 @@ export default function UserForm(props: { type: "user" | "staff" }) {
     handleSubmit({
       extraData: {TypeId: type === 'user' ? 1 : type === 'staff' ? 2 : 0},
       mode,
-      onDone: () => {
+      onDone: (res) => {
+        console.log("Submit response:", res);
         showSucess({
           onAutoClose: () => {
             router.back();
@@ -573,6 +574,7 @@ export default function UserForm(props: { type: "user" | "staff" }) {
                     selections={sourceOptions}
                     value={item.SourceId}
                     placeholder="Chọn nguồn"
+                    isDisabled={isEditing && [1,2,3,4].includes(item.SourceId)}
                     clearable
                     onChange={(selected) =>
                       handleChange("SourceId", selected?.value)

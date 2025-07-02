@@ -340,7 +340,8 @@ export default function DropdownSelect(props: DropdownSelectProps) {
             (StatusBar.currentHeight ? StatusBar.currentHeight + 1 : 0),
           15
         ) : screenH - triggerMeasure.y - triggerMeasure.h > keyboardHeight ? screenH - triggerMeasure.y - triggerMeasure.h + (Platform.OS === 'android' ? StatusBar.currentHeight || 0 : 0) : keyboardHeight;
-  const shouldShow = !props.waitKeyboard || keyboardShown || placeBottom;
+  const shouldShow = true;
+  // const shouldShow = !props.waitKeyboard || keyboardShown || placeBottom;
   const dropdownColor = internalSelected?.color || Colors.default.primary;
   return (
     <>

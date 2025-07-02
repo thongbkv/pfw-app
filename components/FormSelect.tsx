@@ -88,7 +88,7 @@ export default function FormSelect(props: FormSelectProps) {
             loading={loading}
             loadError={loadError}
             items={selections || []}
-            clearable={!!props.clearable}
+            clearable={!!props.clearable && !isDisabled}
             isInvalid={isInvalid}
             onSelect={onChange}
             isDisabled={isDisabled}

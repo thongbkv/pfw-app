@@ -204,6 +204,7 @@ export default function (props: any) {
                 />
                 <FormDateRange
                   label="Ngày hoạt động gần nhất"
+                  clearable
                   value={
                     searchParams.FromModifiedDate && searchParams.ToModifiedDate
                       ? [searchParams.FromModifiedDate, searchParams.ToModifiedDate].join(" - ")

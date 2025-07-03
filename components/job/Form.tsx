@@ -100,6 +100,13 @@ export default function JobForm() {
   
   useEffect(() => {
     if (mode === "new") {
+      if (params.userName) {
+        item.UserName = params.userName;
+        item.ProfileUsername = {
+          FullName: params.fullName || '',
+          Mobile: params.mobile || '',
+        };
+      }
       handleChange("Employee", profileData?.UserName || '');
     }
 
@@ -284,8 +291,17 @@ export default function JobForm() {
               defaultLoadSelection
               clearable
               placeholder="Tìm theo họ tên, tên đăng nhập, số điện thoại"
-              onChange={(selected) => handleChange('UserName', selected?.value)}
-              value={item.UserName}
+              onChange={(selected) => {
+                item.ProfileUsername = selected ? {
+                  FullName: selected.data.FullName,
+                  Mobile: selected.data.PhoneNumber,
+                } : null;
+                handleChange('UserName', selected?.value)
+              }}
+              value={item.UserName ? {
+                name: `${item.ProfileUsername?.FullName || item.UserName} - ${item.ProfileUsername?.Mobile || ''}`,
+                value: item.UserName,
+              } : undefined}
               selectedBackgroundColor="white"
               inputBackgroundColor="white"
             />

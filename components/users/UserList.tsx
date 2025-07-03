@@ -102,10 +102,16 @@ export default function (props: any) {
                   label="Người dùng"
                   loadSelections={handleLoadUserSelections}
                   defaultLoadSelection
-                  value={searchParams.UserName}
+                  value={searchParams.UserName ? {
+                    name: searchParams.UserNameLabel || searchParams.UserName,
+                    value: searchParams.UserName,
+                  } : null}
                   placeholder="Tìm theo họ tên, số điện thoại, tên đăng nhập"
                   clearable
-                  onChange={(selected) => handleSearchChange('UserName', selected?.value)}
+                  onChange={(selected) => {
+                    searchParams.UserNameLabel = selected?.name;
+                    handleSearchChange('UserName', selected?.value)
+                  }}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
@@ -113,10 +119,16 @@ export default function (props: any) {
                   label="Nhân viên"
                   loadSelections={handleLoadStaffSelections}
                   defaultLoadSelection
-                  value={searchParams.Manager}
+                  value={searchParams.Manager ? {
+                    name: searchParams.ManagerLabel || searchParams.Manager,
+                    value: searchParams.Manager,
+                  } : null}
                   placeholder="Tìm theo họ tên, tên đăng nhập"
                   clearable
-                  onChange={(selected) => handleSearchChange('Manager', selected?.value)}
+                  onChange={(selected) => {
+                    searchParams.ManagerLabel = selected?.name;
+                    handleSearchChange('Manager', selected?.value)
+                  }}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
@@ -397,11 +409,21 @@ const UserMenu = (props: {
       name: "Tạo công việc",
       icon: "jobAdd",
       to: "/(private)/new-edit-job",
+      params: {
+        userName: user?.UserName,
+        fullName: user?.FullName,
+        mobile: user?.PhoneNumber,
+      }
     },
     {
       name: "Tạo nhắc lịch",
       icon: "reminderAdd",
       to: "/(private)/new-edit-reminder",
+      params: {
+        userName: user?.UserName,
+        fullName: user?.FullName,
+        mobile: user?.PhoneNumber,
+      }
     },
     {
       name: "Tạo cơ hội",

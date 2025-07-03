@@ -125,10 +125,16 @@ export default function (props: any) {
                   label="Nhân viên"
                   loadSelections={handleLoadStaffSelections}
                   defaultLoadSelection
-                  value={searchParams.UserName}
+                  value={searchParams.UserName ? {
+                    name: searchParams.UserNameLabel || searchParams.UserName,
+                    value: searchParams.UserName,
+                  } : null}
                   placeholder="Tìm theo họ tên, tên đăng nhập"
                   clearable
-                  onChange={(selected) => handleSearchChange('UserName', selected?.value)}
+                  onChange={(selected) => {
+                    searchParams.UserNameLabel = selected?.name;
+                    handleSearchChange('UserName', selected?.value)
+                  }}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />

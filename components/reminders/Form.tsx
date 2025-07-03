@@ -79,6 +79,14 @@ export default function ReminderForm() {
   
   useEffect(() => {
     if (mode === "new") {
+      if (params.userName) {
+        item.IsDone = false;
+        item.UserName = params.userName;
+        item.ProfileUsername = {
+          FullName: params.fullName || '',
+          Mobile: params.mobile || '',
+        };
+      }
       handleChange("Employee", profileData?.UserName || '');
     }
   }, [item.Id, profileData?.UserName]);
@@ -152,7 +160,7 @@ export default function ReminderForm() {
                 />
               </>
             }
-            <FormInput label="Nội dung" bgColor="white" value={item.Contents} onChange={(value) => handleChange('Contents', value)}/>
+            <FormInput label="Nội dung" multiline bgColor="white" value={item.Contents} onChange={(value) => handleChange('Contents', value)}/>
             <FormDate
               isRequired
               bgColor="white"
@@ -195,8 +203,17 @@ export default function ReminderForm() {
               defaultLoadSelection
               clearable
               placeholder="Tìm theo họ tên, tên đăng nhập, số điện thoại"
-              onChange={(selected) => handleChange('UserName', selected?.value)}
-              value={item.UserName}
+              onChange={(selected) => {
+                item.ProfileUsername = selected ? {
+                  FullName: selected.data.FullName,
+                  Mobile: selected.data.PhoneNumber,
+                } : null;
+                handleChange('UserName', selected?.value)
+              }}
+              value={item.UserName ? {
+                name: `${item.ProfileUsername?.FullName || item.UserName} - ${item.ProfileUsername?.Mobile || ''}`,
+                value: item.UserName,
+              } : null}
               selectedBackgroundColor="white"
               inputBackgroundColor="white"
             />

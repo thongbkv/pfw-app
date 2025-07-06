@@ -1,24 +1,15 @@
-import { ScrollView, TouchableOpacity, View } from "react-native";
 import SafeContainer from "../commons/SafeContainer";
 import ContentContainer from "../ContentContainer";
 import {
-  Box,
   Button,
   ButtonText,
-  Divider,
   HStack,
-  Input,
   SvgIcon,
-  SvgIconButton,
   Text,
   VStack,
 } from "../ui";
-import { jobData, oppData, revData, users } from "@/api/sampleData";
 import {
-  UserLevels,
   UserRoles,
-  UserSources,
-  UserStatuses,
 } from "@/constants/user";
 import { useCallback, useEffect, useState } from "react";
 import FormSelect from "../FormSelect";
@@ -26,17 +17,11 @@ import FormSearchableSelect from "../FormSearchableSelect";
 import FormDateRange from "../FormDateRange";
 import { Colors } from "@/constants/Colors";
 import ListItems from "../ListItems";
-import MenuSheet from "../MenuSheet";
-import { router, useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import Container from "../commons/Container";
 import { JobTypes } from "@/constants/job";
-import { ReminderStatuses } from "@/constants/reminder";
-import DropdownSelect from "../commons/DropdownSelect";
-import { XDivider } from "../Divider";
-import { opportunityLevels } from "@/constants/opportunity";
 import { Item } from "../users/components/ReactTab";
-import { revMethods, revRange, revStatus } from "@/constants/rev";
-import { copyToClipboard, currencyFormat, handleLoadStaffSelections, handleLoadUserSelections } from "@/utils";
+import { handleLoadStaffSelections, handleLoadUserSelections } from "@/utils";
 import Carousel from "../gallery/Carousel";
 import { saveImages } from "../gallery";
 import { useDataSync } from "@/hooks/useDataSync";
@@ -45,7 +30,6 @@ import { getJobs } from "@/api/main/job";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({});
-  const [openMenuUser, setOpenMenuUser] = useState<any>();
   const router = useRouter();
   const [openCarousel, setOpenCarousel] = useState<any>(null);
   const {
@@ -116,12 +100,16 @@ export default function (props: any) {
                   label="Người dùng"
                   loadSelections={handleLoadUserSelections}
                   defaultLoadSelection
-                  value={searchParams.UserName}
+                  value={searchParams.UserName ? {
+                    name: searchParams.UserNameLabel || searchParams.UserName,
+                    value: searchParams.UserName,
+                  } : null}
                   placeholder="Tìm theo họ tên, số điện thoại, tên đăng nhập"
                   clearable
-                  onChange={(selected) =>
+                  onChange={(selected) => {
+                    searchParams.UserNameLabel = selected?.name;
                     handleSearchChange("UserName", selected?.value)
-                  }
+                  }}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
@@ -129,12 +117,16 @@ export default function (props: any) {
                   label="Nhân viên"
                   loadSelections={handleLoadStaffSelections}
                   defaultLoadSelection
-                  value={searchParams.Employee}
+                  value={searchParams.Employee ? {
+                    name: searchParams.EmployeeLabel || searchParams.Employee,
+                    value: searchParams.Employee,
+                  } : null}
                   placeholder="Tìm theo họ tên, tên đăng nhập"
                   clearable
-                  onChange={(selected) =>
+                  onChange={(selected) => {
+                    searchParams.EmployeeLabel = selected?.name;
                     handleSearchChange("Employee", selected?.value)
-                  }
+                  }}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
@@ -207,7 +199,6 @@ export default function (props: any) {
             loadMore={canLoadMore}
             onPressLoadMore={loadMore}
             itemProps={{
-              onOpenMenu: (user: any) => setOpenMenuUser(user),
               openCarousel: (data: any) => setOpenCarousel(data),
               showUser: true,
             }}
@@ -241,7 +232,6 @@ export default function (props: any) {
             data={openCarousel}
             rightActionIcon={"exporter"}
             onRightActionPress={async (image) => {
-              console.log(image);
               await saveImages([image.uri]);
             }}
           />

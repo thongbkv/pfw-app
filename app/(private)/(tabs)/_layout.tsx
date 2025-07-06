@@ -29,6 +29,7 @@ import {
 import { headerOptions } from "../_layout";
 import CommonActionSheet from "@/components/CommonActionSheet";
 import { useState } from "react";
+import { useDataSync } from "@/hooks/useDataSync";
 
 export default function TabLayout() {
   return (
@@ -108,6 +109,7 @@ const TabBarItem = (props: {
   onOpenMenu: () => void;
 }) => {
   const { isFocused, route, options, navigation, onOpenMenu } = props;
+  const { markOutdated } = useDataSync();
 
   const onPress = () => {
     const event = navigation.emit({
@@ -121,6 +123,14 @@ const TabBarItem = (props: {
         onOpenMenu();
       } else if (!isFocused) {
         navigation.navigate(route.name, route.params);
+      } else {
+        if (route.name === 'users') {
+          markOutdated('user-list')
+        } else if (route.name === 'checkin') {
+          markOutdated('checkins-list')
+        } else {
+          markOutdated(`${route.name}-list`)
+        }
       }
     }
   };

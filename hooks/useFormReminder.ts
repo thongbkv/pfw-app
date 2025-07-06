@@ -34,7 +34,7 @@ const createItem = (data: any, done: any, onError: any) => {
 const validate = (item: any = {}) => {
   let result: any = {};
   if (['danKhachXemPhong', 'khaoSatPhong'].includes(IdToReminderType[item.TypeId]?.code)) {
-    result = requiredValidate(item, ['TypeId', 'Dateline', 'IsDone', 'UserName', 'BuildingId', 'RoomId']);
+    result = requiredValidate(item, ['TypeId', 'Dateline', 'IsDone', 'UserName', 'BuildingId']);
   } else {
     result = requiredValidate(item, ['TypeId', 'Dateline', 'IsDone', 'UserName']);
   }

@@ -1,8 +1,7 @@
 import { uploadMedia } from "@/api/main/uploader";
-import { buildings, staffs, users } from "@/api/sampleData";
 import CommonActionSheet from "@/components/CommonActionSheet";
 import Container from "@/components/commons/Container";
-import SafeContainer, {
+import {
   FormContainer,
 } from "@/components/commons/SafeContainer";
 import ContentContainer from "@/components/ContentContainer";
@@ -10,7 +9,6 @@ import FormCustom from "@/components/FormCustom";
 import FormInput from "@/components/FormInput";
 import FormSearchableSelect from "@/components/FormSearchableSelect";
 import FormSelect from "@/components/FormSelect";
-import FormTextarea from "@/components/FormTextarea";
 import Carousel from "@/components/gallery/Carousel";
 import CurrentLocationActionSheet from "@/components/location/CurrentLocationActionSheet";
 import {
@@ -34,7 +32,7 @@ import useFormJob from "@/hooks/useFormJob";
 import useAutoHideComponent from "@/hooks/useSuccess";
 import useToast from "@/hooks/useToast";
 import { useAppContext } from "@/lib/app/Provider";
-import { ConfirmDeleteButton, handleLoadBuildingsSelections, handleLoadUserSelections } from "@/utils";
+import { ConfirmDeleteButton, handleLoadApartmentsSelectionsByBuilding, handleLoadBuildingsSelections, handleLoadUserSelections } from "@/utils";
 import * as ImagePicker from "expo-image-picker";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
@@ -64,6 +62,7 @@ export default function JobForm() {
   const mode = !!params.id ? "edit" : "new";
   const { show: showSucess } = useAutoHideComponent();
   const { profileData, isLoading } = useAppContext();
+  const [apartmentOptions, setApartmentOptions] = useState<any[]>([]);
 
 
   const handleCancel = () => {
@@ -107,6 +106,21 @@ export default function JobForm() {
           Mobile: params.mobile || '',
         };
       }
+
+      if (params.typeId) {
+        item.TypeId = params.typeId;
+
+        if (params.buildingId) {
+          item.BuildingId = params.buildingId;
+          item.BuildName = params.buildingName || '';
+
+          if (params.roomId) {
+            item.RoomId = params.roomId;
+            item.RoomName = params.roomName || '';
+          }
+        }
+      }
+
       handleChange("Employee", profileData?.UserName || '');
     }
 
@@ -114,6 +128,16 @@ export default function JobForm() {
       handleChange("OriginalStatusId", item.StatusId || 1);
     }
   }, [item.Id, profileData?.UserName]);
+
+
+  useEffect(() => {
+    if (item.BuildingId) {
+      handleLoadApartmentsSelectionsByBuilding(item.BuildingId).then(options => {
+        setApartmentOptions(options)
+    })} else {
+      setApartmentOptions([]);
+    }
+  }, [item.BuildingId]);
 
   const isEditing = !!params.id;
   const isNew = !isEditing;
@@ -161,13 +185,16 @@ export default function JobForm() {
               selectedBackgroundColor="white"
               inputBackgroundColor="white"
             />
-            {['danKhachXemPhong', 'khaoSatPhong'].includes(IdToJobType[item.TypeId]?.code) &&  (
+            {['danKhachXemPhong', 'khaoSatPhong'].includes(IdToJobType[item.TypeId]?.code) &&  (<>
               <FormSearchableSelect
                 isRequired
                 label={"Toà nhà"}
                 loadSelections={handleLoadBuildingsSelections}
                 clearable
                 onChange={(selected) => {
+                  item.RoomId = null;
+                  item.RoomName = null;
+
                   item.BuildName = selected?.name;
 
                   handleChange("BuildingId", selected?.value);
@@ -176,6 +203,18 @@ export default function JobForm() {
                 selectedBackgroundColor="white"
                 inputBackgroundColor="white"
               />
+              <FormSearchableSelect
+                label={"Tên phòng"}
+                clearable
+                selections={apartmentOptions}
+                onChange={(selected) => {
+                  item.RoomName = selected?.name;
+                  handleChange('RoomId', selected?.value);
+                }}
+                value={item.RoomId ? { value: item.RoomId, name: item.RoomName } : undefined}
+                selectedBackgroundColor="white"
+                inputBackgroundColor="white"
+              /></>
             )}
             <FormInput multiline label="Nội dung" bgColor="white" value={item.Note} onChange={(text) => handleChange("Note", text)} />
             <FormCustom label="Hình ảnh" isRequired>
@@ -305,43 +344,45 @@ export default function JobForm() {
               selectedBackgroundColor="white"
               inputBackgroundColor="white"
             />
-            <FormCustom vCenter label="Trạng thái người dùng" isRequired>
-              <HStack className="gap-2">
-                <Image
-                  size="none"
-                  className="h-24 w-5" 
-                  alt="user avatar"
-                  resizeMode="center"
-                  source={require("@/assets/images/change-status.png")}
-                />
-                <VStack className="gap-5 flex-1">
-                  <Text style={{
-                    color: UserStatuses[UserStatusIdMap[item.OriginalStatusId]]?.color,
-                  }} className="tpx-3 text-sm">
-                    {UserStatuses[UserStatusIdMap[item.OriginalStatusId]]?.name || "--"}
-                  </Text>
-                  <FormSelect
-                    selections={Object.keys(UserStatuses).filter(key => UserStatusIdMap[item.OriginalStatusId] !== key).map((key) => ({
-                      value: UserStatuses[key].id,
-                      name: UserStatuses[key].name,
-                      icon: "dot",
-                      iconColor: UserStatuses[key].color,
-                      color: UserStatuses[key].color,
-                    }))}
-                    className="flex-1"
-                    value={item.newStatusId}
-                    placeholder="Chọn trạng thái"
-                    onChange={(selected) => {
-                      item.newStatusId = selected?.value;
-                      handleChange("StatusId", selected?.value)
-                    }}
-                    selectedBackgroundColor="#FFF7ED"
-                    selectedBorderColor="transparent"
-                    
+            {IdToJobType[item.TypeId]?.code !== 'dangTin' &&  (
+              <FormCustom vCenter label="Trạng thái người dùng" isRequired>
+                <HStack className="gap-2">
+                  <Image
+                    size="none"
+                    className="h-24 w-5" 
+                    alt="user avatar"
+                    resizeMode="center"
+                    source={require("@/assets/images/change-status.png")}
                   />
-                </VStack>
-                </HStack>
-            </FormCustom>
+                  <VStack className="gap-5 flex-1">
+                    <Text style={{
+                      color: UserStatuses[UserStatusIdMap[item.OriginalStatusId]]?.color,
+                    }} className="tpx-3 text-sm">
+                      {UserStatuses[UserStatusIdMap[item.OriginalStatusId]]?.name || "--"}
+                    </Text>
+                    <FormSelect
+                      selections={Object.keys(UserStatuses).filter(key => UserStatusIdMap[item.OriginalStatusId] !== key).map((key) => ({
+                        value: UserStatuses[key].id,
+                        name: UserStatuses[key].name,
+                        icon: "dot",
+                        iconColor: UserStatuses[key].color,
+                        color: UserStatuses[key].color,
+                      }))}
+                      className="flex-1"
+                      value={item.newStatusId}
+                      placeholder="Chọn trạng thái"
+                      onChange={(selected) => {
+                        item.newStatusId = selected?.value;
+                        handleChange("StatusId", selected?.value)
+                      }}
+                      selectedBackgroundColor="#FFF7ED"
+                      selectedBorderColor="transparent"
+                      
+                    />
+                  </VStack>
+                  </HStack>
+              </FormCustom>
+            )}
             <FormInput label="Nhân viên" isRequired isDisabled value={item.Employee} bgColor="white"/>
 
           </VStack>

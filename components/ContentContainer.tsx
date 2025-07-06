@@ -51,8 +51,10 @@ const ContentContainer = forwardRef(
     useEffect(() => {
       if (triggerRefreshing && !refreshing) {
         setTriggerRefreshing(false);
+      } else {
+        setTriggerRefreshing(refreshing);
       }
-    }, [refreshing])
+    }, [refreshing]);
 
     return (
       <>
@@ -95,7 +97,7 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   customIndicator: {
     position: "absolute",
-    top: 40, // Điều chỉnh vị trí
+    top: 30, // Điều chỉnh vị trí
     alignSelf: "center",
   },
 });

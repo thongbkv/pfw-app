@@ -38,7 +38,6 @@ export const DatePicker = (props: DatePickFormProps) => {
     const days: number[] = [];
     const daysInPreviousMonthIndex: number[] = [];
     const daysInNextMonthIndex: number[] = [];
-    console.log(previousMonthDays, selectedDate)
     Array.from(Array(previousMonthDays)).forEach((_, index) => {
       days.push(daysInPreviousMonth - previousMonthDays + index + 1);
       daysInPreviousMonthIndex.push(index);

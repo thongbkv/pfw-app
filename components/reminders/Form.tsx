@@ -87,6 +87,21 @@ export default function ReminderForm() {
           Mobile: params.mobile || '',
         };
       }
+
+      if (params.typeId) {
+        item.TypeId = params.typeId;
+
+        if (params.buildingId) {
+          item.BuildingId = params.buildingId;
+          item.BuildingName = params.buildingName || '';
+
+          if (params.roomId) {
+            item.RoomId = params.roomId;
+            item.RoomName = params.roomName || '';
+          }
+        }
+      }
+
       handleChange("Employee", profileData?.UserName || '');
     }
   }, [item.Id, profileData?.UserName]);
@@ -137,6 +152,9 @@ export default function ReminderForm() {
                   label={"Toà nhà"}
                   clearable
                   onChange={(selected) => {
+                    item.RoomId = null;
+                    item.RoomName = null;
+
                     item.BuildingName = selected?.name;
                     handleChange('BuildingId', selected?.value);
                   }}
@@ -146,7 +164,6 @@ export default function ReminderForm() {
                   loadSelections={handleLoadBuildingsSelections}
                 />
                 <FormSearchableSelect
-                  isRequired
                   label={"Tên phòng"}
                   clearable
                   selections={apartmentOptions}

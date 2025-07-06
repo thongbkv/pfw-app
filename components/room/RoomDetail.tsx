@@ -43,6 +43,7 @@ import { shareMediaList } from "@/utils/share";
 import CommonSheet from "../CommonSheet";
 import LoadingScreen from "../commons/LoadingScreen";
 import { useAppContext } from "@/lib/app/Provider";
+import { JobTypes } from "@/constants/job";
 
 const Gallery = (props: {
   data: {
@@ -848,9 +849,36 @@ export const ShareMenu = (props: {
       action: handleShare,
     },
     {
+      name: "Tạo công việc xem phòng",
+      icon: "jobAdd",
+      action: () => {
+        router.navigate({
+          pathname: "/(private)/new-edit-job",
+          params: {
+            typeId: JobTypes.danKhachXemPhong.id,
+            roomId: room.Id,
+            roomName: room.Name,
+            buildingId: building.Id,
+            buildingName: building.Name,
+          },
+        });
+      },
+    },
+    {
       name: "Tạo nhắc lịch xem phòng",
       icon: "newReminder",
-      action: () => {},
+      action: () => {
+        router.navigate({
+          pathname: "/(private)/new-edit-reminder",
+          params: {
+            typeId: JobTypes.danKhachXemPhong.id,
+            roomId: room.Id,
+            roomName: room.Name,
+            buildingId: building.Id,
+            buildingName: building.Name,
+          },
+        });
+      },
     },
     {
       name: "Copy link phòng",

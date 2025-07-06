@@ -1,26 +1,20 @@
-import { ScrollView, TouchableOpacity, View } from "react-native";
+import { View } from "react-native";
 import SafeContainer from "../commons/SafeContainer";
 import ContentContainer from "../ContentContainer";
 import {
   Box,
   Button,
   ButtonText,
-  Divider,
   HStack,
   Input,
   SvgIcon,
-  SvgIconButton,
   Text,
   VStack,
 } from "../ui";
-import { users } from "@/api/sampleData";
 import {
   AllRoleIdMapNames,
-  UserLevels,
   UserRoleIdMap,
   UserRoles,
-  UserSources,
-  UserStatuses,
 } from "@/constants/user";
 import { useCallback, useEffect, useState } from "react";
 import FormSelect from "../FormSelect";
@@ -28,7 +22,6 @@ import FormSearchableSelect from "../FormSearchableSelect";
 import FormDateRange from "../FormDateRange";
 import { Colors } from "@/constants/Colors";
 import ListItems from "../ListItems";
-import MenuSheet from "../MenuSheet";
 import { router, useFocusEffect, useRouter } from "expo-router";
 import Container from "../commons/Container";
 import { JobTypes } from "@/constants/job";
@@ -39,7 +32,6 @@ import UserNavigate from "../commons/UserNavigate";
 import useListData from "@/hooks/useListData";
 import { useDataSync } from "@/hooks/useDataSync";
 import { getReminders, updateReminderStatus } from "@/api/main/reminder";
-import dayjs from "dayjs";
 import { handleLoadStaffSelections, handleLoadUserSelections } from "@/utils";
 import useToast from "@/hooks/useToast";
 import CustomTouchableOpacity from "../CustomTouchableOpacity";
@@ -146,10 +138,16 @@ export default function (props: any) {
                   label="Người dùng"
                   loadSelections={handleLoadUserSelections}
                   defaultLoadSelection
-                  value={searchParams.UserName}
+                  value={searchParams.UserName ? {
+                    name: searchParams.UserNameLabel || searchParams.UserName,
+                    value: searchParams.UserName,
+                  } : null}
                   placeholder="Tìm theo họ tên, số điện thoại, tên đăng nhập"
                   clearable
-                  onChange={(selected) => handleSearchChange('UserName', selected?.value)}
+                  onChange={(selected) => {
+                    searchParams.UserNameLabel = selected?.name;
+                    handleSearchChange('UserName', selected?.value)
+                  }}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
@@ -157,10 +155,16 @@ export default function (props: any) {
                   label="Nhân viên"
                   loadSelections={handleLoadStaffSelections}
                   defaultLoadSelection
-                  value={searchParams.Employee}
+                  value={searchParams.Employee ? {
+                    name: searchParams.EmployeeLabel || searchParams.Employee,
+                    value: searchParams.Employee,
+                  } : null}
                   placeholder="Tìm theo họ tên, tên đăng nhập"
                   clearable
-                  onChange={(selected) => handleSearchChange('Employee', selected?.value)}
+                  onChange={(selected) => {
+                    searchParams.EmployeeLabel = selected?.name;
+                    handleSearchChange('Employee', selected?.value)
+                  }}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />

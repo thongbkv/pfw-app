@@ -1,3 +1,4 @@
+import { getLastUserStatus } from "@/api/main/job";
 import { uploadMedia } from "@/api/main/uploader";
 import CommonActionSheet from "@/components/CommonActionSheet";
 import Container from "@/components/commons/Container";
@@ -63,6 +64,7 @@ export default function JobForm() {
   const { show: showSucess } = useAutoHideComponent();
   const { profileData, isLoading } = useAppContext();
   const [apartmentOptions, setApartmentOptions] = useState<any[]>([]);
+  const [subLoading, setSubLoading] = useState(false);
 
 
   const handleCancel = () => {
@@ -105,6 +107,7 @@ export default function JobForm() {
           FullName: params.fullName || '',
           Mobile: params.mobile || '',
         };
+        handleLoadLastUserStatus(item.UserName);
       }
 
       if (params.typeId) {
@@ -122,10 +125,6 @@ export default function JobForm() {
       }
 
       handleChange("Employee", profileData?.UserName || '');
-    }
-
-    if (item.Id) {
-      handleChange("OriginalStatusId", item.StatusId || 1);
     }
   }, [item.Id, profileData?.UserName]);
 
@@ -161,9 +160,22 @@ export default function JobForm() {
     setShowDeleteImageConfirm(null)
   }
 
+  const handleLoadLastUserStatus = (username: string | null) => {
+    if (!username) return;
+
+    setSubLoading(true)
+    getLastUserStatus(username).then((response: any) => {
+      const statusId = response.Data.StatusId;
+      handleChange("BeforeStatusId", statusId);
+    }).catch((error: any) => {
+      showToast({ message: error.message });
+    }).finally(() => {
+      setSubLoading(false);
+    });
+  }
   return (
     <FormContainer
-      loading={loading}
+      loading={loading || subLoading}
     >
       <ContentContainer>
         <Container>
@@ -180,6 +192,10 @@ export default function JobForm() {
               placeholder="Chọn loại công việc"
               isRequired
               onChange={(selected) => {
+                if (selected?.value && IdToJobType[selected?.value]?.code === 'dangTin') {
+                  item.UserName = null;
+                  item.ProfileUsername = null;
+                }
                 handleChange("TypeId", selected?.value);
               }}
               selectedBackgroundColor="white"
@@ -323,65 +339,69 @@ export default function JobForm() {
                 />
               </FormCustom>
             )}
-            <FormSearchableSelect
-              isRequired
-              label="Người dùng"
-              loadSelections={handleLoadUserSelections}
-              defaultLoadSelection
-              clearable
-              placeholder="Tìm theo họ tên, tên đăng nhập, số điện thoại"
-              onChange={(selected) => {
-                item.ProfileUsername = selected ? {
-                  FullName: selected.data.FullName,
-                  Mobile: selected.data.PhoneNumber,
-                } : null;
-                handleChange('UserName', selected?.value)
-              }}
-              value={item.UserName ? {
-                name: `${item.ProfileUsername?.FullName || item.UserName} - ${item.ProfileUsername?.Mobile || ''}`,
-                value: item.UserName,
-              } : undefined}
-              selectedBackgroundColor="white"
-              inputBackgroundColor="white"
-            />
+            
             {IdToJobType[item.TypeId]?.code !== 'dangTin' &&  (
-              <FormCustom vCenter label="Trạng thái người dùng" isRequired>
-                <HStack className="gap-2">
-                  <Image
-                    size="none"
-                    className="h-24 w-5" 
-                    alt="user avatar"
-                    resizeMode="center"
-                    source={require("@/assets/images/change-status.png")}
-                  />
-                  <VStack className="gap-5 flex-1">
-                    <Text style={{
-                      color: UserStatuses[UserStatusIdMap[item.OriginalStatusId]]?.color,
-                    }} className="tpx-3 text-sm">
-                      {UserStatuses[UserStatusIdMap[item.OriginalStatusId]]?.name || "--"}
-                    </Text>
-                    <FormSelect
-                      selections={Object.keys(UserStatuses).filter(key => UserStatusIdMap[item.OriginalStatusId] !== key).map((key) => ({
-                        value: UserStatuses[key].id,
-                        name: UserStatuses[key].name,
-                        icon: "dot",
-                        iconColor: UserStatuses[key].color,
-                        color: UserStatuses[key].color,
-                      }))}
-                      className="flex-1"
-                      value={item.newStatusId}
-                      placeholder="Chọn trạng thái"
-                      onChange={(selected) => {
-                        item.newStatusId = selected?.value;
-                        handleChange("StatusId", selected?.value)
-                      }}
-                      selectedBackgroundColor="#FFF7ED"
-                      selectedBorderColor="transparent"
-                      
+              <>
+                <FormSearchableSelect
+                  isRequired
+                  label="Người dùng"
+                  loadSelections={handleLoadUserSelections}
+                  defaultLoadSelection
+                  clearable
+                  placeholder="Tìm theo họ tên, tên đăng nhập, số điện thoại"
+                  onChange={(selected) => {
+                    item.ProfileUsername = selected ? {
+                      FullName: selected.data.FullName,
+                      Mobile: selected.data.PhoneNumber,
+                    } : null;
+                    handleChange('UserName', selected?.value)
+                    handleLoadLastUserStatus(selected?.value);
+                  }}
+                  value={item.UserName ? {
+                    name: `${item.ProfileUsername?.FullName || item.UserName} - ${item.ProfileUsername?.Mobile || ''}`,
+                    value: item.UserName,
+                  } : undefined}
+                  selectedBackgroundColor="white"
+                  inputBackgroundColor="white"
+                />
+                <FormCustom vCenter label="Trạng thái người dùng" isRequired>
+                  <HStack className="gap-2 items-center">
+                    <Image
+                      size="none"
+                      className="h-[90px] w-5" 
+                      alt="user avatar"
+                      resizeMode="cover"
+                      source={require("@/assets/images/change-status.png")}
                     />
-                  </VStack>
+                    <VStack className="gap-5 flex-1">
+                      <Text style={{
+                        color: UserStatuses[UserStatusIdMap[item.BeforeStatusId]]?.color,
+                      }} className="tpx-3 text-sm">
+                        {UserStatuses[UserStatusIdMap[item.BeforeStatusId]]?.name || "--"}
+                      </Text>
+                      <FormSelect
+                        selections={Object.keys(UserStatuses).map((key) => ({
+                          value: UserStatuses[key].id,
+                          name: UserStatuses[key].name,
+                          icon: "dot",
+                          iconColor: UserStatuses[key].color,
+                          color: UserStatuses[key].color,
+                        }))}
+                        className="flex-1"
+                        value={item.AfterStatusId}
+                        placeholder="Chọn trạng thái"
+                        onChange={(selected) => {
+                          item.AfterStatusId = selected?.value;
+                          handleChange("StatusId", selected?.value)
+                        }}
+                        selectedBackgroundColor="#FFF7ED"
+                        selectedBorderColor="transparent"
+                        
+                      />
+                    </VStack>
                   </HStack>
-              </FormCustom>
+                </FormCustom>
+              </>
             )}
             <FormInput label="Nhân viên" isRequired isDisabled value={item.Employee} bgColor="white"/>
 

@@ -53,11 +53,13 @@ import { loadAllData } from "@/hooks/utils";
 import { getGroups } from "@/api/main/group";
 import { loadTargetAreas } from "@/api/main/address";
 import useAutoHideComponent from "@/hooks/useSuccess";
+import { useAppContext } from "@/lib/app/Provider";
 
 export default function UserForm(props: { type: "user" | "staff" }) {
   const { type } = props;
   const params: any = useLocalSearchParams();
   const router = useRouter();
+  const { profileData, isLoading } = useAppContext();
   const {
     item,
     loading,
@@ -252,6 +254,7 @@ export default function UserForm(props: { type: "user" | "staff" }) {
   const isEditing = !!params.username;
   const isNew = !isEditing;
   const canSubmit = ((isEditing && changed) || isNew) && isValid;
+  const isAdmin = profileData?.RoleIds?.includes("Admin");
 
   if (showConfirmAvatar) {
     return (
@@ -578,7 +581,7 @@ export default function UserForm(props: { type: "user" | "staff" }) {
                   <FormInput
                     label="Tên đăng nhập"
                     isRequired
-                    isDisabled={isEditing}
+                    isDisabled={isEditing || !isAdmin}
                     value={item.UserName}
                     onChange={(value) => handleChange("UserName", value)}
                   />
@@ -586,7 +589,7 @@ export default function UserForm(props: { type: "user" | "staff" }) {
                     type="password"
                     label="Mật khẩu"
                     isRequired
-                    isDisabled={isEditing}
+                    isDisabled={isEditing || !isAdmin}
                     value={item.Password}
                     onChange={(value) => handleChange("Password", value)}
                   />
@@ -661,6 +664,7 @@ export default function UserForm(props: { type: "user" | "staff" }) {
                   <FormRadio
                     label="Trạng thái hoạt động"
                     isRequired
+                    isDisabled={isAdmin ? false : true}
                     value={item.IsActive ? "active" : "blocked"}
                     onChange={(value) =>
                       handleChange(

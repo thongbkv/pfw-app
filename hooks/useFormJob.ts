@@ -33,13 +33,15 @@ const createItem = (data: any, done: any, onError: any) => {
 
 const validate = (item: any = {}) => {
   let result: any = {};
-  const baseValidateFields = ['TypeId', 'UserName', 'Employee', 'Urls', 'StatusId'];
+  const baseValidateFields = ['TypeId', 'Employee', 'Urls', ];
   if (['danKhachXemPhong'].includes(IdToJobType[item.TypeId]?.code)) {
     result = requiredValidate(item, [...baseValidateFields, 'BuildingId']);
   } else if(['khaoSatPhong'].includes(IdToJobType[item.TypeId]?.code)) {
     result = requiredValidate(item, [...baseValidateFields, 'BuildingId',  'Lat', 'Long']);
+  } else if(['dangTin'].includes(IdToJobType[item.TypeId]?.code)) {
+    result = requiredValidate(item, baseValidateFields);
   } else {
-    result = requiredValidate(item, [...baseValidateFields]);
+    result = requiredValidate(item, [...baseValidateFields, 'AfterStatusId', 'UserName']);
   }
   return result;
 }

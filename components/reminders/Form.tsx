@@ -79,8 +79,9 @@ export default function ReminderForm() {
   
   useEffect(() => {
     if (mode === "new") {
+      item.IsDone = false;
+
       if (params.userName) {
-        item.IsDone = false;
         item.UserName = params.userName;
         item.ProfileUsername = {
           FullName: params.fullName || '',

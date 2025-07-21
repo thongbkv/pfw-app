@@ -239,7 +239,7 @@ export const RoomAdvancedFilter = (props: {
           <FormSearchableSelect
             label="Đường/Phố"
             value={searchParams.StreetId}
-            selections={idToWard[searchParams.WardId]?.streets?.map(
+            selections={idToDistrict[searchParams.DistrictId]?.streets?.map(
               (street: any) => ({ name: street.Name, value: street.Id })
             )}
             clearable

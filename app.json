@@ -2,7 +2,7 @@
   "expo": {
     "name": "Phòngtốt fW",
     "slug": "phongtotfw",
-    "version": "2.25.0721",
+    "version": "2.25.0722",
     "orientation": "portrait",
     "icon": "./assets/images/icon-1.png",
     "scheme": "myapp",
@@ -11,6 +11,7 @@
     "ios": {
       "googleServicesFile": "./GoogleService-Info.plist",
       "infoPlist": {
+        "NSCameraUsageDescription": "Để bạn có thể sử dụng tính năng chụp ảnh đại diện, CCCD hoặc chốt điện nước.",
         "NSLocationWhenInUseUsageDescription": "This app requires access to your location when open."
       },
       "config": {
@@ -21,7 +22,7 @@
       "buildNumber": "1"
     },
     "android": {
-      "versionCode": 5,
+      "versionCode": 6,
       "googleServicesFile": "./google-services.json",
       "config": {
         "googleMaps": {
@@ -67,7 +68,10 @@
         {
           "ios": {
             "useFrameworks": "static"
-          }
+          },
+          "android": {
+			      "targetSdkVersion": 35
+		      }
         }
       ],
       [

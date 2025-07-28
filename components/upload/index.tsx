@@ -43,24 +43,32 @@ export const UploadSourceActionSheet = (props: {
 
   const pickImageAsync = async () => {
     let result = await ImagePicker.launchImageLibraryAsync({
-      allowsMultipleSelection: multiple,
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: multiple ? false : allowsEditing,
+      allowsEditing,
       quality: 1,
       aspect,
     });
+    close();
 
     if (!result.canceled) {
       onSelectImage && onSelectImage(result.assets);
     }
   };
 
-  const checkCameraPermissionAndLaunchCamera = () => {
+  const checkCameraPermissionAndLaunchCamera = async () => {
     if (cameraPermission?.granted) {
       launchCamera();
-      
+    } else if (cameraPermission?.canAskAgain || cameraPermission?.status === ImagePicker.PermissionStatus.UNDETERMINED) {
+      const requestResult = await requestCameraPermission();
+      if (requestResult.granted) {
+        launchCamera();
+      } else {
+        setShowCameraPermissionRequest(true);
+        close()
+      }
     } else {
       setShowCameraPermissionRequest(true);
+      // close()
     }
   };
 
@@ -74,13 +82,13 @@ export const UploadSourceActionSheet = (props: {
   };
 
   const launchCamera = async () => {
-    close();
     const result = await ImagePicker.launchCameraAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing,
       cameraType: ImagePicker.CameraType.front,
       aspect,
     });
+    close();
 
     if (!result.canceled) {
       onSelectImage && onSelectImage(result.assets);
@@ -138,14 +146,16 @@ export const UploadSourceActionSheet = (props: {
 const CameraPermissionRequest = (props: any) => {
   const { show, onClose, requestPermission, permission, launchCamera } = props;
 
+  const isDenied = permission?.status === ImagePicker.PermissionStatus.DENIED && !permission.canAskAgain;
+  const isUndetermined = permission?.status === ImagePicker.PermissionStatus.DENIED ||  permission?.status === ImagePicker.PermissionStatus.UNDETERMINED;
+
   const permissionHandler = async () => {
     if (permission) {
       if (
-        permission.status === ImagePicker.PermissionStatus.DENIED &&
-        !permission.canAskAgain
+       isDenied
       ) {
         await Linking.openSettings();
-      } else if (permission.status === ImagePicker.PermissionStatus.DENIED ||  permission.status === ImagePicker.PermissionStatus.UNDETERMINED) {
+      } else if (isUndetermined) {
         const requestResult = await requestPermission();
         if (requestResult.granted) {
           launchCamera();
@@ -164,12 +174,20 @@ const CameraPermissionRequest = (props: any) => {
       <ModalContent>
         <ModalBody>
           <VStack className="gap-6">
-            <Text style={{ textAlign: "center" }}>
-              Tính năng cần sử dụng máy ảnh
+            <Text className="font-bold" style={{ textAlign: "center" }}>
+              Quyền truy cập camera bị từ chối!
             </Text>
-            <Button className="w-fit block" onPress={permissionHandler}>
-              <ButtonText>Cho phép</ButtonText>
-            </Button>
+             <Text>
+              Vui lòng cấp quyền camera trong Cài đặt để sử dụng tính năng chụp ảnh đại diện, CCCD hoặc chốt điện nước.
+            </Text>
+            <HStack className="justify-between gap-2">
+              <Button action="disabled" className="" onPress={onClose}>
+                <ButtonText>Huỷ</ButtonText>
+              </Button>
+              <Button className="flex-1" onPress={() => Linking.openSettings()}>
+                <ButtonText>Mở Cài đặt</ButtonText>
+              </Button>
+            </HStack>
           </VStack>
         </ModalBody>
       </ModalContent>

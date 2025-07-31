@@ -6,7 +6,6 @@ import {
   TouchableWithoutFeedback,
   Pressable,
   StyleSheet,
-  Button,
   Dimensions,
   Platform,
 } from "react-native";
@@ -25,6 +24,8 @@ import {
   ModalHeader,
   ModalCloseButton,
   Center,
+  ButtonText,
+  Button,
 } from "@/components/ui";
 import React from "react";
 import { measureSize } from "@/utils";
@@ -37,6 +38,8 @@ import {
 } from "expo-av";
 import { Colors } from "@/constants/Colors";
 import { headerPosition } from "../commons/ScreenHeader";
+import * as ImagePicker from "expo-image-picker";
+import { Linking } from "react-native";
 
 type CarouselProps = {
   open?: boolean;
@@ -379,5 +382,35 @@ export const VideoThumbnail = ({
         resizeMode={ResizeMode.COVER}
       />
     </View>
+  );
+};
+
+export const SaveMediaPermissionRequest = (props: any) => {
+  const { show, onClose } = props;
+
+  return (
+    <Modal isOpen={show} onClose={onClose} size="md">
+      <ModalBackdrop />
+      <ModalContent>
+        <ModalBody>
+          <VStack className="gap-6">
+            <Text className="font-bold" style={{ textAlign: "center" }}>
+              Quyền lưu trữ ảnh bị từ chối!
+            </Text>
+             <Text>
+             Vui lòng cấp quyền lưu trữ trong Cài đặt để sử dụng tính năng lưu ảnh công việc vào thư viện ảnh điện thoại.
+            </Text>
+            <HStack className="justify-between gap-2">
+              <Button action="disabled" className="" onPress={onClose}>
+                <ButtonText>Huỷ</ButtonText>
+              </Button>
+              <Button className="flex-1" onPress={() => Linking.openSettings()}>
+                <ButtonText>Mở Cài đặt</ButtonText>
+              </Button>
+            </HStack>
+          </VStack>
+        </ModalBody>
+      </ModalContent>
+    </Modal>
   );
 };

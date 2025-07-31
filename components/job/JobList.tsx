@@ -22,7 +22,7 @@ import Container from "../commons/Container";
 import { JobTypes } from "@/constants/job";
 import { Item } from "../users/components/ReactTab";
 import { handleLoadStaffSelections, handleLoadUserSelections } from "@/utils";
-import Carousel from "../gallery/Carousel";
+import Carousel, { SaveMediaPermissionRequest } from "../gallery/Carousel";
 import { saveImages } from "../gallery";
 import { useDataSync } from "@/hooks/useDataSync";
 import useListData from "@/hooks/useListData";
@@ -45,6 +45,7 @@ export default function (props: any) {
     loadingMore,
   } = useListData(getJobs, "lstKPI");
   const { outdatedData, markUpdated } = useDataSync();
+  const [showSaveMediaPermissionRequest, setShowSaveMediaPermissionRequest] = useState(false);
 
   useEffect(() => {
     load({});
@@ -232,11 +233,18 @@ export default function (props: any) {
             data={openCarousel}
             rightActionIcon={"exporter"}
             onRightActionPress={async (image) => {
-              await saveImages([image.uri]);
+              const result = await saveImages([image.uri]);
+              if (!result.success && result.code === 'permission_denied') {
+                setShowSaveMediaPermissionRequest(true);
+              }
             }}
           />
         )}
       </ContentContainer>
+      <SaveMediaPermissionRequest
+        show={showSaveMediaPermissionRequest}
+        onClose={() => setShowSaveMediaPermissionRequest(false)}
+      />
     </SafeContainer>
   );
 }

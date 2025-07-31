@@ -178,7 +178,7 @@ const CameraPermissionRequest = (props: any) => {
               Quyền truy cập camera bị từ chối!
             </Text>
              <Text>
-              Vui lòng cấp quyền camera trong Cài đặt để sử dụng tính năng chụp ảnh đại diện, CCCD hoặc chốt điện nước.
+              Vui lòng cấp quyền camera trong Cài đặt để sử dụng tính năng chụp ảnh đại diện, CCCD hoặc tạo công việc.
             </Text>
             <HStack className="justify-between gap-2">
               <Button action="disabled" className="" onPress={onClose}>

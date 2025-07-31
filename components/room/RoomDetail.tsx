@@ -23,7 +23,7 @@ import { useEffect, useMemo, useState } from "react";
 import { XDivider } from "../Divider";
 import { router, useLocalSearchParams, useRouter } from "expo-router";
 import MenuSheet from "../MenuSheet";
-import Carousel, { VideoThumbnail, VideoView } from "../gallery/Carousel";
+import Carousel, { SaveMediaPermissionRequest, VideoThumbnail, VideoView } from "../gallery/Carousel";
 import UserNavigate from "../commons/UserNavigate";
 import {
   copyToClipboard,
@@ -802,7 +802,7 @@ export const ShareMenu = (props: {
   const processedMediaData = processMediaData(props.medias);
   const { show: showToast } = useToast();
   const [openShareInfoSheet, setOpenShareInfoSheet] = useState(false);
-
+  const [showSaveMediaPermissionRequest, setShowSaveMediaPermissionRequest] = useState(false);
   const handlePress = (item: any) => {
     if (item.to) router.navigate(item.to);
     if (item.action) item.action();
@@ -810,8 +810,12 @@ export const ShareMenu = (props: {
 
   const handleSaveImage = async () => {
     setLoading(true);
-    await saveImages(processedMediaData.map((media) => media.uri));
+    const result = await saveImages(processedMediaData.map((media) => media.uri));
     setLoading(false);
+
+    if (!result.success && result.code === 'permission_denied') {
+      setShowSaveMediaPermissionRequest(true);
+    }
   };
 
   const handleOpenWebView = () => {
@@ -920,6 +924,10 @@ export const ShareMenu = (props: {
           medias={processedMediaData}
         />
       )}
+      <SaveMediaPermissionRequest
+        show={showSaveMediaPermissionRequest}
+        onClose={() => setShowSaveMediaPermissionRequest(false)}
+      />
     </>
   );
 };

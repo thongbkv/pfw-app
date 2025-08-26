@@ -9,6 +9,7 @@ import { useCallback, useEffect, useState } from 'react';
 import 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SessionProvider } from '@/lib/session/Provider';
+import { ReactQueryProvider } from '@/lib/react-query';
 import Entypo from '@expo/vector-icons/Entypo';
 import * as Font from 'expo-font';
 
@@ -50,16 +51,18 @@ export default function RootLayout() {
     return null;
   }
 
-  return <GluestackUIProvider mode="light">
-  <SafeAreaProvider onLayout={onLayoutRootView}>
-    <ThemeProvider
-      value={DefaultTheme}
-    >
-      <SessionProvider>
-        <Slot />
-      </SessionProvider>
-      <StatusBar style="auto" />
-    </ThemeProvider>
-  </SafeAreaProvider>
-</GluestackUIProvider>;
+  return (
+    <ReactQueryProvider>
+      <GluestackUIProvider mode="light">
+        <SafeAreaProvider onLayout={onLayoutRootView}>
+          <ThemeProvider value={DefaultTheme}>
+            <SessionProvider>
+              <Slot />
+            </SessionProvider>
+            <StatusBar style="auto" />
+          </ThemeProvider>
+        </SafeAreaProvider>
+      </GluestackUIProvider>
+    </ReactQueryProvider>
+  );
 }

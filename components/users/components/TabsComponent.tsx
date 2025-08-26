@@ -6,12 +6,18 @@ import { JobTab } from "./JobTab";
 import { ReminderTab } from "./ReminderTab";
 import { OpportunityTab } from "./OpportunityTab";
 import { InfoTab } from "./InfoTab";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BuildingTab } from "./BuildingTab";
 
-export default function (props: {type: 'user'  | 'staff'}) {
+export default function (props: {type: 'user'  | 'staff', item: any}) {
+  const { type, item } = props;
   const [activeTab, setActiveTab] = useState("tacDong");
   const TabComponent = TabComponents[activeTab];
+  
+  if (type === "user") {
+    item.Manager = item.CreatedBy
+  }
+
   return (
     <VStack className="w-full max-w-[840px] mx-auto px-4 gap-6 py-6 bg-white">
       <Tabs activeTab={activeTab} onChangeTab={(tab) => setActiveTab(tab)} />

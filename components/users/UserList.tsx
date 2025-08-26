@@ -400,6 +400,9 @@ const UserMenu = (props: {
       name: "Thông tin",
       icon: "infoCircleOutline",
       to: "/(private)/detail-user",
+      params: {
+        username: user?.UserName
+      }
     },
     {
       name: "Nhận quản lý",

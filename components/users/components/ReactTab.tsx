@@ -1,4 +1,6 @@
+import { getReacts } from "@/api/main/react";
 import { mediaData, reactData, staffs, users } from "@/api/sampleData";
+import LoadMoreButton from "@/components/commons/LoadMoreButton";
 import UserNavigate from "@/components/commons/UserNavigate";
 import CustomTouchableOpacity from "@/components/CustomTouchableOpacity";
 import { XDivider } from "@/components/Divider";
@@ -10,13 +12,69 @@ import { Colors } from "@/constants/Colors";
 import { IdToJobType, JobTypes } from "@/constants/job";
 import { opportunityLevels } from "@/constants/opportunity";
 import { AllRoleIdMapNames, UserRoleIdMap, UserRoles, UserStatuses } from "@/constants/user";
+import useListData from "@/hooks/useListData";
+import { useApiQueryWithPagination } from "@/lib/react-query";
+import { handleLoadStaffSelections, handleLoadUserSelections } from "@/utils";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { SectionList, TouchableOpacity, View } from "react-native";
 
-export const ReactTab = (props: {type: string}) => {
+export const ReactTab = (props: {type: string, item: any}) => {
   const [openCarousel, setOpenCarousel] = useState<any>(null);
-  const { type } = props;
+  const [selectedUser, setSelectedUser] = useState<any>();
+  const [selectedEmployee, setSelectedEmployee] = useState<any>();
+  const [selectedJobType, setSelectedJobType] = useState<any>();
+  const { type, item } = props;
+  const [userStaffs, setUserStaffs] = useState<any[]>([]);
+
+  // Use React Query with pagination
+  const { 
+    data: reactsData, 
+    isLoading, 
+    error, 
+    refetch, 
+    hasMore, 
+    loadMore, 
+    resetPagination 
+  } = useApiQueryWithPagination(
+    ['reacts', type, item?.UserName, selectedUser, selectedEmployee, selectedJobType],
+    (pageIndex: number) => getReacts({ 
+      params: {
+        userName: type === 'staff' ? selectedUser?.value : item?.UserName,
+        employeeName: type === 'staff' ? item?.UserName : selectedEmployee?.value,
+        typeId: type === 'staff' ? 2 : 1,
+        actionId: selectedJobType?.value,
+        PageIndex: pageIndex
+      } as any
+    }),
+    {
+      enabled: !!item?.UserName,
+      staleTime: 1000 * 60 * 2, // 2 minutes
+      dataKey: 'Tracks' // Specify the key for data array
+    }
+  );
+
+  // Reset pagination when filters change
+  useEffect(() => {
+    resetPagination();
+  }, [selectedUser, selectedEmployee, selectedJobType, resetPagination]);
+
+  const reacts: any[] = useMemo(() => ((reactsData as any)?.Data?.Tracks || []).map((section: any) => ({
+    title: section.MonthYear,
+    data: section.Tracks,
+  })), [reactsData]);
+
+  useEffect(() => {
+    if (type === 'staff') {
+      handleLoadUserSelections().then((data: any) => {
+        setUserStaffs(data)
+      })
+    } else if (type === 'user') {
+      handleLoadStaffSelections().then((data: any) => {
+        setUserStaffs(data)
+      })
+    }
+  }, [type])
 
   return (
     <VStack className="w-full gap-6">
@@ -26,33 +84,64 @@ export const ReactTab = (props: {type: string}) => {
       </HStack>
       <HStack className="flex-1 items-center gap-2">
         <SvgIcon name="filter" color={Colors.default.primary} />
-        <FormSelect className="flex-1" placeholder="Loại tác động" />
         <FormSelect
-          selections={(type === 'staff' ? users : staffs).map((user) => ({
-            name: type === 'staff' ? user.FullName : `${user.UserName} - ${user.FullName}`,
-            value: user.UserName,
+          selections={Object.keys(JobTypes).map((key) => ({
+            name: JobTypes[key].name,
+            value: JobTypes[key].id,
           }))}
           className="flex-1"
+          placeholder="Loại tác động"
+          clearable
+          onChange={(value: any) => {
+            setSelectedJobType(value);
+          }}
+        />
+        <FormSelect
+          selections={userStaffs}
+          className="flex-1"
+          clearable
           placeholder={type === 'staff' ? 'Người dùng' : "Nhân viên"}
+          value={type === 'staff' ? selectedUser : selectedEmployee}
+          onChange={(value: any) => {
+            if (type === 'staff') {
+              setSelectedUser(value);
+            } else {
+              setSelectedEmployee(value);
+            }
+          }}
         />
       </HStack>
-      <SectionList
-        ItemSeparatorComponent={({ highlighted }) => (
-          <View className="w-full h-3 bg-white" />
-        )}
-        keyExtractor={(item, index) => `react-${item.id}-${index}`}
-        scrollEnabled={false}
-        sections={reactData}
-        renderItem={({ section, item, index, separators }) => (
-          <Item key={`react-${index}`} showUser={type === 'staff'} item={item} openCarousel={(data) => setOpenCarousel(data)} />
-        )}
-        SectionSeparatorComponent={({ leadingItem }) =>
-          leadingItem && <View className="w-full h-6 bg-white" />
-        }
-        renderSectionHeader={({ section: { title } }) => (
-          <Text className="font-medium mb-3">{title}</Text>
-        )}
-      />
+
+      {!isLoading && !error && reacts.length > 0 && (
+        <SectionList
+          ItemSeparatorComponent={({ highlighted }) => (
+            <View className="w-full h-3 bg-white" />
+          )}
+          keyExtractor={(item, index) => `react-${item.id}-${index}`}
+          scrollEnabled={false}
+          sections={reacts}
+          renderItem={({ section, item, index, separators }) => {
+            if (type === 'user') {
+              item.Employee = item.CreatedBy
+            }
+            if (type === 'staff') {
+              item.ProfileUsername = item.User
+            }
+            item.TypeId = item.ActionId;
+            return (
+            <Item key={`react-${index}`} item={item} openCarousel={(data) => setOpenCarousel(data)} disableUser={type !== 'staff'} disableStaff={type === 'staff'} />
+          )}}
+          SectionSeparatorComponent={({ leadingItem }) =>
+            leadingItem && <View className="w-full h-6 bg-white" />
+          }
+          renderSectionHeader={({ section: { title } }) => (
+            <Text className="font-medium mb-3">{title}</Text>
+          )}
+        />
+      )}
+
+      {hasMore && <LoadMoreButton onPress={loadMore} />}
+      
       {openCarousel && (
         <Carousel
           open={!!openCarousel}
@@ -93,7 +182,7 @@ const itemSchema: any = {
     name: "Thay đổi thông tin",
     icon: "react",
     action: "view",
-    fields: ["content", "detail"],
+    fields: ["detail"],
   },
   nhacLich: {
     name: "Nhắc lịch",
@@ -137,7 +226,6 @@ export const Item = (props: { item: any; openCarousel: (data: any) => void, disa
 
   const hanClickAction = () => {
     if (schema.action === "edit") {
-      console.log(item)
       router.navigate({pathname: "/(private)/new-edit-job", params: { id: item.Id } });
     }
   }
@@ -218,7 +306,7 @@ export const Item = (props: { item: any; openCarousel: (data: any) => void, disa
           {!props.disableUser && <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Người dùng</Text>
             {!!item.ProfileUsername && <VStack className="gap-1 flex-1">
-              <UserNavigate item={{name: `${item.ProfileUsername.FullName} - ${item.ProfileUsername.Mobile}`, value: item.ProfileUsername.UserName}}/>
+              <UserNavigate item={{name: `${item.ProfileUsername.FullName} - ${item.ProfileUsername.PhoneNumber}`, value: item.ProfileUsername.UserName}}/>
 
               <HStack>
                 {userRoles?.map((role: any, index: number) => (
@@ -303,6 +391,9 @@ const AttributeRow = (props: {
               {UserStatuses[data[code].statusTo].name}
             </Text>
           </HStack>
+        ) :
+        data.Content ? (
+          <Text className="flex-1 text-sm">{data.Content}</Text>
         ) : (
           "--"
         )}

@@ -10,3 +10,5 @@ export const getUsersByKeywords = (keyword?: string) => doGet(`User/Autocomplete
 export const getStaffsByKeywords = (keyword?: string, params?: any) => doGet(`User/Autocomplete`, { Keyword: keyword, TypeId: 2, ...(params || {})});
 export const blockUser = (username: string) => doPost(`User/BlockUser?userName=${username}`);
 export const unblockUser = (username: string) => doPost(`User/UnBlockUser?userName=${username}`);
+
+export const getUserDetail = (username: string) => doGet(`User/GetProfile?userName=${username}`);

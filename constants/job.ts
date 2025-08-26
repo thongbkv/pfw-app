@@ -28,6 +28,16 @@ export const JobTypes: any = {
     code: 'ghiChu',
     name: "Ghi chú",
     id: 6,
+  },
+  thayDoiThongTin: {
+    code: 'thayDoiThongTin',
+    name: "Thay đổi thông tin",
+    id: 7,
+  },
+  coHoi: {
+    code: 'coHoi',
+    name: "Cơ hội",
+    id: 8,
   }
 }
 
@@ -38,4 +48,6 @@ export const IdToJobType: any = {
   4: JobTypes.danKhachXemPhong,
   5: JobTypes.khaoSatPhong,
   6: JobTypes.ghiChu,
+  7: JobTypes.thayDoiThongTin,
+  8: JobTypes.coHoi,
 }

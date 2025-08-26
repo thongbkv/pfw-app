@@ -16,31 +16,36 @@ import {
 } from "../ui";
 import { Colors } from "@/constants/Colors";
 import { Image } from "expo-image";
-import { UserLevels, UserStatuses } from "@/constants/user";
+import { AllRoleIdMapNames, UserLevels, UserStatuses } from "@/constants/user";
 import { callNumber, copyToClipboard, measurePageY } from "@/utils";
 import { createRef, useEffect, useRef, useState } from "react";
 import FormSelect from "../FormSelect";
 import CustomSelect from "../commons/CustomSelect";
 import { XDivider, YDivider } from "../Divider";
 import TabsComponent from "../users/components/TabsComponent";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import UserNavigate from "../commons/UserNavigate";
 import useToast from "@/hooks/useToast";
 import { useHeaderHeight } from "@react-navigation/elements";
+import { useUserDetail } from "@/hooks/useReactQuery";
 
 export default function () {
+  const { username } = useLocalSearchParams();
   const { show: showToast } = useToast();
   const [headerY, setHeaderY] = useState(0);
   const stickyRef = createRef<any>();
   const headerHeight = useHeaderHeight();
 
+  const { data: userDetail, isLoading, error } = useUserDetail(username as string);
+
+  const user = userDetail?.Data || {};
   return (
     <SafeContainer className="bg-white">
       <StickyHeader
         headerY={headerY}
         show={false}
         stickyRef={stickyRef}
-        item={undefined}
+        item={user}
         headerHeight={headerHeight}
       />
       <ContentContainer className="bg-[#F4F4F4]"
@@ -62,7 +67,7 @@ export default function () {
                 <HStack className="flex-1 items-center justify-between gap-2">
                   <HStack className="flex-1 gap-2">
                     <Image
-                      source={require("assets/images/default-avatar.png")}
+                      source={user?.Avatar ?? require("assets/images/default-avatar.png")}
                       style={{
                         width: 36,
                         height: 36,
@@ -72,30 +77,13 @@ export default function () {
 
                     <VStack>
                       <Text className="text-primary-0 font-medium">
-                        Minh Trang - trangvm
+                        {user?.FullName ?? "--"} - {user?.UserName}
                       </Text>
                       <HStack className="items-center gap-1">
-                        <Text className="text-secondary-0 text-xs font-medium">
-                          Digman
-                        </Text>
-                        <SvgIcon
-                          name="dot"
-                          width={4}
-                          height={4}
-                          color={Colors.default.secondary}
-                        />
-                        <Text className="text-secondary-0 text-xs font-medium">
-                          Salesman
-                        </Text>
-                        <SvgIcon
-                          name="dot"
-                          width={4}
-                          height={4}
-                          color={Colors.default.secondary}
-                        />
-                        <Text className="text-secondary-0 text-xs font-medium">
-                          Leader
-                        </Text>
+                        {(user?.Roles || []).map((roleId: string, index: number) => <HStack key={index} className="items-center">
+                          <Text className="text-secondary-0 font-medium text-xs">{AllRoleIdMapNames[roleId] || roleId}</Text>
+                          {index + 1 < (user?.Roles || []).length && <Dot />}
+                        </HStack>)}
                       </HStack>
                     </VStack>
                   </HStack>
@@ -113,15 +101,15 @@ export default function () {
                     </Text>
                     <HStack className="gap-2 items-center">
                       <TouchableOpacity
-                        onPress={() => callNumber("0981234666")}
+                        onPress={() => callNumber(user?.PhoneNumber)}
                       >
                         <Text className=" text-sm text-secondary-0 font-medium underline">
-                          0981234666
+                          {user?.PhoneNumber ?? "--"}
                         </Text>
                       </TouchableOpacity>
                       <TouchableOpacity
                         onPress={() =>
-                          copyToClipboard("0981234666").then((res) =>
+                          copyToClipboard(user?.PhoneNumber).then((res) =>
                             showToast({ message: "Đã copy", action: "success" })
                           )
                         }
@@ -133,24 +121,24 @@ export default function () {
                   <HStack className="gap-3 items-center justify-between">
                     <Text className="text-sm text-text-extra">Quản lý bởi</Text>
                     <UserNavigate
-                      item={{ name: "ducbn" }}
+                      item={user?.Manager ?? { name: user.Manager, value: user.Manager }}
                       textClassName="font-medium"
                     />
                   </HStack>
                   <HStack className="gap-3 items-center justify-between">
                     <Text className="text-sm text-text-extra">Nhóm</Text>
-                    <Text className=" text-sm font-medium">Ngân Hà</Text>
+                    <Text className=" text-sm font-medium">{user?.TeamName}</Text>
                   </HStack>
                   <HStack className="gap-3 items-center justify-between">
                     <Text className="text-sm text-text-extra">Văn phòng</Text>
-                    <Text className=" text-sm font-medium">Bình Thạnh</Text>
+                    <Text className=" text-sm font-medium">{user?.OfficeName}</Text>
                   </HStack>
                 </VStack>
               </VStack>
             </View>
           </Container>
 
-          <TabsComponent type="staff" />
+          <TabsComponent type="staff" item={user} />
         </VStack>
       </ContentContainer>
     </SafeContainer>
@@ -265,7 +253,7 @@ const StickyHeader = (props: {
             <HStack className="flex-1 items-center justify-between gap-2">
               <HStack className="flex-1 gap-2">
                 <Image
-                  source={require("assets/images/default-avatar.png")}
+                  source={item?.Avatar ?? require("assets/images/default-avatar.png")}
                   style={{
                     width: 36,
                     height: 36,
@@ -275,31 +263,15 @@ const StickyHeader = (props: {
 
                 <VStack>
                   <Text className="text-primary-0 font-medium">
-                    Minh Trang - trangvm
+                    {item?.FullName ?? "--"} - {item?.UserName}
                   </Text>
                   <HStack className="items-center gap-1">
-                    <Text className="text-secondary-0 text-xs font-medium">
-                      Digman
-                    </Text>
-                    <SvgIcon
-                      name="dot"
-                      width={4}
-                      height={4}
-                      color={Colors.default.secondary}
-                    />
-                    <Text className="text-secondary-0 text-xs font-medium">
-                      Salesman
-                    </Text>
-                    <SvgIcon
-                      name="dot"
-                      width={4}
-                      height={4}
-                      color={Colors.default.secondary}
-                    />
-                    <Text className="text-secondary-0 text-xs font-medium">
-                      Leader
-                    </Text>
+                      {(item?.Roles || []).map((roleId: string, index: number) => <HStack key={index} className="items-center">
+                        <Text className="text-secondary-0 font-medium text-xs">{AllRoleIdMapNames[roleId] || roleId}</Text>
+                      {index + 1 < (item?.Roles || []).length && <Dot />}
+                    </HStack>)}
                   </HStack>
+
                 </VStack>
               </HStack>
               <TouchableOpacity
@@ -313,14 +285,14 @@ const StickyHeader = (props: {
               <HStack className="gap-3 items-center justify-between">
                 <Text className="text-sm  text-text-extra">Số điện thoại</Text>
                 <HStack className="gap-2 items-center">
-                  <TouchableOpacity onPress={() => callNumber("0981234666")}>
+                  <TouchableOpacity onPress={() => callNumber(item?.PhoneNumber ?? "")}>
                     <Text className=" text-sm text-secondary-0 font-medium underline">
-                      0981234666
+                      {item?.PhoneNumber ?? "--"}
                     </Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() =>
-                      copyToClipboard("0981234666").then((res) =>
+                      copyToClipboard(item?.PhoneNumber ?? "").then((res) =>
                         showToast({ message: "Đã copy", action: "success" })
                       )
                     }
@@ -334,5 +306,14 @@ const StickyHeader = (props: {
         </View>
       </Container>
     </Animated.View>
+  );
+};
+
+const Dot = () => {
+  return (
+    <View
+      style={{ width: 4, height: 4 }}
+      className="bg-secondary-0 rounded-full mx-1"
+    />
   );
 };

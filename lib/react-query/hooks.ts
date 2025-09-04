@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient, UseQueryOptions, UseMutationOptions } from '@tanstack/react-query';
 import { AxiosError, AxiosResponse } from 'axios';
-import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 
 // Generic query hook with better typing
 export function useApiQuery<TData = unknown, TError = AxiosError>(
@@ -72,17 +72,24 @@ export function useApiQueryWithPagination<TData = any>(
     pageSize?: number;
     dataKey?: string; // Key to access the data array (e.g., 'Tracks', 'Items', etc.)
     onDataChange?: (data: TData, pageIndex: number) => void;
+    disableCache?: boolean; // If true, always refetch and don't keep cache
   }
 ) {
   const [pageIndex, setPageIndex] = useState(1);
   const [allData, setAllData] = useState<TData | null>(null);
+  const dataArrayKey = options?.dataKey || 'Tracks';
+  const onDataChangeRef = useRef<typeof options.onDataChange>(options?.onDataChange);
+  useEffect(() => {
+    onDataChangeRef.current = options?.onDataChange;
+  }, [options?.onDataChange]);
+  const lastDataRef = useRef<any>(null);
   
   const { data, isLoading, error, refetch } = useApiQuery(
     [...queryKey, pageIndex.toString()],
     () => queryFn(pageIndex),
     {
       enabled: options?.enabled,
-      staleTime: options?.staleTime || 1000 * 60 * 2,
+      staleTime: options?.disableCache ? 0 : (options?.staleTime || 1000 * 60 * 2),
     }
   );
 
@@ -93,30 +100,42 @@ export function useApiQueryWithPagination<TData = any>(
     return PageIndex * PageSize < TotalRecords;
   }, [data]);
 
+  // Track loading-more state
+  const [loadingMore, setLoadingMore] = useState(false);
+
   // Accumulate data when new data comes in
   useEffect(() => {
-    if (data) {
-      if (pageIndex === 1) {
-        setAllData(data);
-      } else {
-        setAllData((prev: any) => {
-          if (!prev) return data;
-          const dataKey = options?.dataKey || 'Tracks'; // Default to 'Tracks' if not provided
-          return {
-            ...data,
-            Data: {
-              ...(data as any).Data,
-              [dataKey]: [...((prev as any).Data?.[dataKey] || []), ...((data as any).Data?.[dataKey] || [])]
-            }
-          };
-        });
-      }
-      options?.onDataChange?.(data, pageIndex);
+    if (!data) return;
+    // Prevent infinite loops: only act when incoming data reference changes
+    if (lastDataRef.current === data) return;
+    lastDataRef.current = data;
+    if (pageIndex === 1) {
+      setAllData(data as any);
+    } else {
+      setAllData((prev: any) => {
+        if (!prev) return data as any;
+        return {
+          ...(data as any),
+          Data: {
+            ...(data as any).Data,
+            [dataArrayKey]: [
+              ...(((prev as any).Data?.[dataArrayKey]) || []),
+              ...(((data as any).Data?.[dataArrayKey]) || []),
+            ],
+          },
+        };
+      });
     }
-  }, [data, pageIndex, options]);
+    // Data for current page loaded
+    setLoadingMore(false);
+    if (onDataChangeRef.current) {
+      onDataChangeRef.current(data, pageIndex);
+    }
+  }, [data, pageIndex, dataArrayKey]);
 
   const loadMore = useCallback(() => {
     if (hasMore) {
+      setLoadingMore(true);
       setPageIndex(prev => prev + 1);
     }
   }, [hasMore]);
@@ -124,6 +143,7 @@ export function useApiQueryWithPagination<TData = any>(
   const resetPagination = useCallback(() => {
     setPageIndex(1);
     setAllData(null);
+    setLoadingMore(false);
   }, []);
 
   return {
@@ -134,6 +154,7 @@ export function useApiQueryWithPagination<TData = any>(
     refetch,
     hasMore,
     loadMore,
+    loadingMore,
     resetPagination,
     pageIndex,
   };

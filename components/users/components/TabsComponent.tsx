@@ -9,7 +9,7 @@ import { InfoTab } from "./InfoTab";
 import { useEffect, useState } from "react";
 import { BuildingTab } from "./BuildingTab";
 
-export default function (props: {type: 'user'  | 'staff', item: any}) {
+export default function (props: {type: 'user'  | 'staff', item: any, triggerRefetch?: boolean}) {
   const { type, item } = props;
   const [activeTab, setActiveTab] = useState("tacDong");
   const TabComponent = TabComponents[activeTab];

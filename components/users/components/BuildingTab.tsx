@@ -1,3 +1,5 @@
+import { getBuildings } from "@/api/main/building";
+import { getReacts } from "@/api/main/react";
 import {
   jobData,
   mediaData,
@@ -28,11 +30,34 @@ import { Colors } from "@/constants/Colors";
 import { JobTypes } from "@/constants/job";
 import { opportunityLevels } from "@/constants/opportunity";
 import { UserStatuses } from "@/constants/user";
+import useListData from "@/hooks/useListData";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SectionList, TouchableOpacity, View } from "react-native";
 
-export const BuildingTab = () => {
+export const BuildingTab = (props: {type: string, item: any, triggerRefetch: boolean}) => {
+  const { type, item, triggerRefetch } = props;
+  const {
+    data,
+    load,
+    currentPage,
+    canLoadMore,
+    loading,
+    metaData,
+    loadMore,
+    reload,
+    reloading,
+    loadingMore,
+  } = useListData(getBuildings, "Buildings");
+
+  useEffect(() => {
+    item?.UserName && load({
+      // params: {
+      //   userName: type === 'staff' ? undefined : item?.UserName,
+      //   employeeName: type === 'staff' ? item?.UserName : undefined,
+      // },
+    });
+  }, [item?.UserName, type]);
   return (
     <VStack className="w-full gap-6">
       <HStack className="gap-2 items-center">
@@ -52,8 +77,8 @@ export const BuildingTab = () => {
       </HStack>
       <ListItems
         emptyMessage="Không có kết quả nào phù hợp với bộ lọc của bạn! Hãy thử điều chỉnh các tiêu chí lọc để cải thiện kết quả."
-        contentHeader={<BuildingSummary />}
-        data={revData}
+        contentHeader={<BuildingSummary data={metaData} />}
+        data={data}
         itemRenderer={Item}
         itemProps={{}}
         containerClassName="p-0"

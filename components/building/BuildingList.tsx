@@ -617,57 +617,58 @@ const getPercent = (value: number, total: number) =>
 export function BuildingSummary(props: any) {
   const data = props.data || {};
   const apartmentSummaryPercent: any = {
-    trong: data.apartmentTotal
-      ? getPercent(data.trongTotal, data.apartmentTotal)
+    vacant: data.ApartmentTotal
+      ? getPercent(data.VacantTotal, data.ApartmentTotal)
       : 0,
-    sapTrong: data.apartmentTotal
-      ? getPercent(data.sapTrongTotal, data.apartmentTotal)
+    pendingVacancy: data.ApartmentTotal
+      ? getPercent(data.PendingVacancyTotal, data.ApartmentTotal)
       : 0,
-    dangCoc: data.apartmentTotal
-      ? getPercent(data.dangCocTotal, data.apartmentTotal)
+    hold: data.ApartmentTotal
+      ? getPercent(data.HoldTotal, data.ApartmentTotal)
       : 0,
   };
 
-  apartmentSummaryPercent.dangO = data.apartmentTotal
+  apartmentSummaryPercent.occupied = data.ApartmentTotal
     ? 100 -
-      apartmentSummaryPercent.trong -
-      apartmentSummaryPercent.dangCoc -
-      apartmentSummaryPercent.sapTrong
+      apartmentSummaryPercent.vacant -
+      apartmentSummaryPercent.hold -
+      apartmentSummaryPercent.pendingVacancy
     : 0;
+  console.log(data);
 
   return (
     <VStack className="bg-bg-1 rounded-xl p-3 gap-3 w-full mb-6">
       <HStack className="justify-between">
-        <BuildingSummaryFirstItem number={"100"} title="Phòng" />
-        <BuildingSummaryFirstItem number={"6"} title="Người dùng" />
-        <BuildingSummaryFirstItem number={"8"} title="Nhân viên" />
+        <BuildingSummaryFirstItem number={data.ApartmentTotal} title="Phòng" />
+        <BuildingSummaryFirstItem number={data.UserTotal} title="Người dùng" />
+        <BuildingSummaryFirstItem number={data.EmployeeTotal} title="Nhân viên" />
       </HStack>
 
       <HStack className="justify-between pr-3">
         <BuildingSummarySecondItem
-          percent={`~20%`}
-          number={"20"}
+          percent={`~${apartmentSummaryPercent.vacant}%`}
+          number={data.VacantTotal}
           title="P. Đang trống"
           color={RoomStatus.trong.color}
         />
 
         <BuildingSummarySecondItem
-          percent={`~10%`}
-          number={"10"}
+          percent={`~${apartmentSummaryPercent.pendingVacancy}%`}
+          number={data.PendingVacancyTotal}
           title="P. Sắp trống"
           color={RoomStatus.sapTrong.color}
         />
 
         <BuildingSummarySecondItem
-          percent={`~10%`}
-          number={"10"}
+          percent={`~${apartmentSummaryPercent.hold}%`}
+          number={data.HoldTotal}
           title="P. Đang cọc"
           color={RoomStatus.dangCoc.color}
         />
 
         <BuildingSummarySecondItem
-          percent={`~60%`}
-          number={"60"}
+          percent={`~${apartmentSummaryPercent.occupied}%`}
+          number={data.OccupiedTotal}
           title="P. Đang ở"
           color={RoomStatus.dangO.color}
         />
@@ -726,20 +727,20 @@ export const Item = (props: { item: any }) => {
           <TouchableOpacity className="w-1/4 " onPress={navigateToBuildingDetail}>
             <VStack className=" gap-2 rounded w-full h-full items-center justify-center bg-[#F8F5F1]">
               <SvgIcon name="building" />
-              <Text className="text-xs">ID: 2212</Text>
+              <Text className="text-xs">ID: {item.Id}</Text>
             </VStack>
           </TouchableOpacity>
           <VStack className="flex-1 gap-2">
           <TouchableOpacity onPress={navigateToBuildingDetail}>
               <Text className="text-sm font-medium text-primary-0">
-                AT Cozy House Bình Thạnh
+                {item.Name}
               </Text>
             </TouchableOpacity>
             <Text className="text-sm">
-              Lê Quang Đạo, phường 14, quận Bình Thạnh, Hồ Chí Minh
+              {item.Address}
             </Text>
             <HStack className="justify-between">
-              <TouchableOpacity onPress={() => openLink('https://phongtot.com')}>
+              <TouchableOpacity onPress={() => openLink(item.Url)}>
                 <HStack className="items-center gap-1">
                   <SvgIcon
                     name="browser"
@@ -764,18 +765,18 @@ export const Item = (props: { item: any }) => {
         <XDivider />
         <VStack className="gap-3 flex-1 w-full">
           <HStack className="gap-3 items-center justify-between">
-            <Text className="text-sm w-1/3 text-text-extra">Giá thuê</Text>
-            <Text className="flex-1 text-sm">5.000.000đ - 8.000.000đ</Text>
+            <Text className="text-sm w-1/4 text-text-extra">Giá thuê</Text>
+            <Text className="flex-1 text-sm">{currencyFormat(item.PriceMin)}đ - {currencyFormat(item.PriceMax)}đ</Text>
           </HStack>
           <VStack className="gap-1">
             <HStack className="gap-3 items-center justify-between">
-              <Text className="text-sm w-1/3 text-text-extra">Số phòng</Text>
-              <Text className="flex-1 text-sm">16 phòng</Text>
+              <Text className="text-sm w-1/4 text-text-extra">Số phòng</Text>
+              <Text className="flex-1 text-sm">{item.ApartmentTotal} phòng</Text>
             </HStack>
           </VStack>
           <VStack className="gap-1">
             <HStack className="gap-3 justify-between">
-              <Text className="text-sm w-1/3 text-text-extra">Chi tiết</Text>
+              <Text className="text-sm w-1/4 text-text-extra">Chi tiết</Text>
               <Text className="flex-1 text-sm">
                 <ReactText
                   onPress={() =>
@@ -786,7 +787,7 @@ export const Item = (props: { item: any }) => {
                     color: RoomStatus.trong.color,
                   }}
                 >
-                  {formatNumber(5)} phòng <ReactText>Đang trống</ReactText>
+                  {formatNumber(item.VacantTotal)} phòng <ReactText>Đang trống</ReactText>
                 </ReactText>
                 ,{" "}
                 <ReactText
@@ -798,7 +799,7 @@ export const Item = (props: { item: any }) => {
                     color: RoomStatus.sapTrong.color,
                   }}
                 >
-                  {formatNumber(5)} phòng <ReactText>Sắp trống</ReactText>
+                  {formatNumber(item.PendingVacancyTotal)} phòng <ReactText>Sắp trống</ReactText>
                 </ReactText>
                 ,{" "}
                 <ReactText
@@ -810,7 +811,7 @@ export const Item = (props: { item: any }) => {
                     color: RoomStatus.dangCoc.color,
                   }}
                 >
-                  {formatNumber(5)} phòng <ReactText>Đang cọc</ReactText>
+                  {formatNumber(item.HoldTotal)} phòng <ReactText>Đang cọc</ReactText>
                 </ReactText>
                 ,{" "}
                 <ReactText
@@ -822,22 +823,23 @@ export const Item = (props: { item: any }) => {
                     color: RoomStatus.dangO.color,
                   }}
                 >
-                  {formatNumber(5)} phòng <ReactText>Đang ở</ReactText>
+                  {formatNumber(item.OccupiedTotal)} phòng <ReactText>Đang ở</ReactText>
                 </ReactText>
               </Text>
             </HStack>
           </VStack>
           <HStack className="gap-3 items-center justify-between">
-            <Text className="text-sm w-1/3 text-text-extra">Người dùng</Text>
+            <Text className="text-sm w-1/4 text-text-extra">Người dùng</Text>
             <HStack className="gap-2 flex-1">
-              <UserNavigate item={{name: 'Tuấn Anh'}}/>
-              <UserNavigate item={{name: 'Trà My'}}/>
-              <UserNavigate item={{name: 'Anh Tú'}}/>
+              {item.Managers?.map((user: any) => (
+                <UserNavigate item={{name: user.FullName, value: user.UserName}}/>
+              ))}
+
             </HStack>
           </HStack>
           <HStack className="gap-3 items-center justify-between">
-            <Text className="text-sm w-1/3 text-text-extra">Nhân viên</Text>
-            <UserNavigate type="staff" className="flex-1" type="staff" item={{name: 'trangvm'}}/>
+            <Text className="text-sm w-1/4 text-text-extra">Nhân viên</Text>
+            <UserNavigate type="staff" className="flex-1" item={{name: item.Employee.UserName, value: item.Employee.UserName}}/>
           </HStack>
 
           <Button action="disabled" onPress={() => navigateToBuildingDetail()}>

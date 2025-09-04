@@ -28,6 +28,7 @@ import UserNavigate from "../commons/UserNavigate";
 import useToast from "@/hooks/useToast";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useUserDetail } from "@/hooks/useReactQuery";
+import { getUserDetail } from "@/api/main/user";
 
 export default function () {
   const { username } = useLocalSearchParams();
@@ -35,12 +36,32 @@ export default function () {
   const [headerY, setHeaderY] = useState(0);
   const stickyRef = createRef<any>();
   const headerHeight = useHeaderHeight();
+  const [userDetail, setUserDetail] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [refetching, setRefetching] = useState(false);
 
-  const { data: userDetail, isLoading, error } = useUserDetail(username as string);
+  useEffect(() => {
+    setIsLoading(true);
+    getUserDetail(username as string).then((res) => {
+      setUserDetail(res);
+    }).finally(() => {
+      setIsLoading(false);
+    });
+  }, [username]);
+
+  const handleRefetch = () => {
+    setRefetching(true);
+    getUserDetail(username as string).then((res) => {
+      setUserDetail(res);
+      setRefetching(false);
+    }).finally(() => {
+      setRefetching(false);
+    });
+  };
 
   const user = userDetail?.Data || {};
   return (
-    <SafeContainer className="bg-white">
+    <SafeContainer loading={isLoading} className="bg-white">
       <StickyHeader
         headerY={headerY}
         show={false}
@@ -53,6 +74,8 @@ export default function () {
           const offset = event.nativeEvent.contentOffset;
           stickyRef.current.onScroll(offset.y);
         }}
+        onRefresh={handleRefetch}
+        refreshing={refetching}
       >
         <VStack className="gap-6">
           <Container className="flex-1">
@@ -138,7 +161,7 @@ export default function () {
             </View>
           </Container>
 
-          <TabsComponent type="staff" item={user} />
+          <TabsComponent type="staff" item={user} triggerRefetch={refetching} />
         </VStack>
       </ContentContainer>
     </SafeContainer>

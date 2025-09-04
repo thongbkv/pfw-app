@@ -16,7 +16,7 @@ import {
 } from "../ui";
 import { Colors } from "@/constants/Colors";
 import { Image } from "expo-image";
-import { UserLevelIdMap, UserLevels, UserStatuses, UserStatusIdMap } from "@/constants/user";
+import { UserLevelIdMap, UserLevels, UserRoleIdMap, UserRoles, UserStatuses, UserStatusIdMap } from "@/constants/user";
 import { callNumber, copyToClipboard, measurePageY } from "@/utils";
 import { createRef, useEffect, useRef, useState } from "react";
 import FormSelect from "../FormSelect";
@@ -39,6 +39,7 @@ import useToast from "@/hooks/useToast";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { router, useLocalSearchParams } from "expo-router";
 import { useUserDetail } from "@/hooks/useReactQuery";
+import { getUserDetail } from "@/api/main/user";
 
 export default function () {
   const { username } = useLocalSearchParams();
@@ -47,7 +48,28 @@ export default function () {
   const stickyRef = createRef<any>();
   const headerHeight = useHeaderHeight();
 
-  const { data: userDetail, isLoading, error } = useUserDetail(username as string);
+  const [userDetail, setUserDetail] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [refetching, setRefetching] = useState(false);
+
+  useEffect(() => {
+    setIsLoading(true);
+    getUserDetail(username as string).then((res) => {
+      setUserDetail(res);
+    }).finally(() => {
+      setIsLoading(false);
+    });
+  }, [username]);
+
+  const handleRefetch = () => {
+    setRefetching(true);
+    getUserDetail(username as string).then((res) => {
+      setUserDetail(res);
+      setRefetching(false);
+    }).finally(() => {
+      setRefetching(false);
+    });
+  };
 
   const user = userDetail?.Data || {};
   return (
@@ -61,6 +83,8 @@ export default function () {
       />
       <ContentContainer
         className="bg-[#F4F4F4]"
+        onRefresh={handleRefetch}
+        refreshing={refetching}
         onScroll={(event: any) => {
           const offset = event.nativeEvent.contentOffset;
           stickyRef.current.onScroll(offset.y);
@@ -96,9 +120,11 @@ export default function () {
                     <Text className="w-2/5 text-sm text-text-extra">
                       Vai trò
                     </Text>
-                    <Text className=" text-sm px-2 py-1 bg-primary-0 rounded-lg text-white">
-                      Chủ nhà
-                    </Text>
+                    <HStack className="gap-2 flex-wrap flex-1">
+                      {(user.Roles || []).map((roleId: string, index: number) => <Text key={index} style={{backgroundColor: UserRoles[UserRoleIdMap[roleId]]?.color}} className="w-fit text-sm px-2 py-1 rounded-lg text-white">
+                        {UserRoles[UserRoleIdMap[roleId]]?.name}
+                      </Text>)}
+                    </HStack>
                   </HStack>
                   <HStack className="gap-3 items-center">
                     <Text className="w-2/5 text-sm text-text-extra">
@@ -156,7 +182,7 @@ export default function () {
             </View>
           </Container>
 
-          <TabsComponent type="user" item={user} />
+          <TabsComponent type="user" item={user} triggerRefetch={refetching} />
         </VStack>
       </ContentContainer>
     </SafeContainer>

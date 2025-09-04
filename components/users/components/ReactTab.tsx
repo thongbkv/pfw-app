@@ -1,9 +1,9 @@
 import { getReacts } from "@/api/main/react";
-import { mediaData, reactData, staffs, users } from "@/api/sampleData";
 import LoadMoreButton from "@/components/commons/LoadMoreButton";
 import UserNavigate from "@/components/commons/UserNavigate";
 import CustomTouchableOpacity from "@/components/CustomTouchableOpacity";
 import { XDivider } from "@/components/Divider";
+import AnimatedLoading from "@/components/commons/AnimatedLoading";
 import FormSelect from "@/components/FormSelect";
 import Carousel from "@/components/gallery/Carousel";
 import { StatusSelect } from "@/components/reminders/ReminderList";
@@ -13,56 +13,63 @@ import { IdToJobType, JobTypes } from "@/constants/job";
 import { opportunityLevels } from "@/constants/opportunity";
 import { AllRoleIdMapNames, UserRoleIdMap, UserRoles, UserStatuses } from "@/constants/user";
 import useListData from "@/hooks/useListData";
-import { useApiQueryWithPagination } from "@/lib/react-query";
 import { handleLoadStaffSelections, handleLoadUserSelections } from "@/utils";
 import { router } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { SectionList, TouchableOpacity, View } from "react-native";
 
-export const ReactTab = (props: {type: string, item: any}) => {
+export const ReactTab = (props: {type: string, item: any, triggerRefetch: boolean}) => {
   const [openCarousel, setOpenCarousel] = useState<any>(null);
   const [selectedUser, setSelectedUser] = useState<any>();
   const [selectedEmployee, setSelectedEmployee] = useState<any>();
   const [selectedJobType, setSelectedJobType] = useState<any>();
-  const { type, item } = props;
+  const { type, item, triggerRefetch } = props;
   const [userStaffs, setUserStaffs] = useState<any[]>([]);
 
-  // Use React Query with pagination
-  const { 
-    data: reactsData, 
-    isLoading, 
-    error, 
-    refetch, 
-    hasMore, 
-    loadMore, 
-    resetPagination 
-  } = useApiQueryWithPagination(
-    ['reacts', type, item?.UserName, selectedUser, selectedEmployee, selectedJobType],
-    (pageIndex: number) => getReacts({ 
+  const {
+    data: reactsData,
+    load,
+    currentPage,
+    canLoadMore,
+    loading,
+    metaData,
+    loadMore,
+    reload,
+    reloading,
+    loadingMore,
+  } = useListData(getReacts, "Tracks");
+
+  useEffect(() => {
+
+    item?.UserName && load({
       params: {
         userName: type === 'staff' ? selectedUser?.value : item?.UserName,
         employeeName: type === 'staff' ? item?.UserName : selectedEmployee?.value,
         typeId: type === 'staff' ? 2 : 1,
         actionId: selectedJobType?.value,
-        PageIndex: pageIndex
-      } as any
-    }),
-    {
-      enabled: !!item?.UserName,
-      staleTime: 1000 * 60 * 2, // 2 minutes
-      dataKey: 'Tracks' // Specify the key for data array
-    }
-  );
+        PageIndex: 1,
+      }
+    });
+  }, [selectedUser, selectedEmployee?.value, selectedJobType?.value, triggerRefetch, type, item?.UserName]);
 
-  // Reset pagination when filters change
-  useEffect(() => {
-    resetPagination();
-  }, [selectedUser, selectedEmployee, selectedJobType, resetPagination]);
-
-  const reacts: any[] = useMemo(() => ((reactsData as any)?.Data?.Tracks || []).map((section: any) => ({
-    title: section.MonthYear,
-    data: section.Tracks,
-  })), [reactsData]);
+  const reacts: any[] = useMemo(() => {
+    const tracks = reactsData || [];
+    const merged = new Map<string, { key: string; title: string; data: any[] }>();
+    tracks.forEach((section: any) => {
+      const key = section.MonthYear;
+      const existing = merged.get(key);
+      if (existing) {
+        existing.data = existing.data.concat(section.Tracks || []);
+      } else {
+        merged.set(key, {
+          key,
+          title: key,
+          data: section.Tracks || [],
+        });
+      }
+    });
+    return Array.from(merged.values());
+  }, [reactsData]);
 
   useEffect(() => {
     if (type === 'staff') {
@@ -92,6 +99,7 @@ export const ReactTab = (props: {type: string, item: any}) => {
           className="flex-1"
           placeholder="Loại tác động"
           clearable
+          value={selectedJobType}
           onChange={(value: any) => {
             setSelectedJobType(value);
           }}
@@ -112,12 +120,12 @@ export const ReactTab = (props: {type: string, item: any}) => {
         />
       </HStack>
 
-      {!isLoading && !error && reacts.length > 0 && (
+      {reacts.length > 0 && (
         <SectionList
           ItemSeparatorComponent={({ highlighted }) => (
             <View className="w-full h-3 bg-white" />
           )}
-          keyExtractor={(item, index) => `react-${item.id}-${index}`}
+          keyExtractor={(item) => `react-${item?.Id ?? item?.id ?? ''}`}
           scrollEnabled={false}
           sections={reacts}
           renderItem={({ section, item, index, separators }) => {
@@ -129,7 +137,7 @@ export const ReactTab = (props: {type: string, item: any}) => {
             }
             item.TypeId = item.ActionId;
             return (
-            <Item key={`react-${index}`} item={item} openCarousel={(data) => setOpenCarousel(data)} disableUser={type !== 'staff'} disableStaff={type === 'staff'} />
+            <Item item={item} openCarousel={(data) => setOpenCarousel(data)} disableUser={type !== 'staff'} disableStaff={type === 'staff'} />
           )}}
           SectionSeparatorComponent={({ leadingItem }) =>
             leadingItem && <View className="w-full h-6 bg-white" />
@@ -137,10 +145,12 @@ export const ReactTab = (props: {type: string, item: any}) => {
           renderSectionHeader={({ section: { title } }) => (
             <Text className="font-medium mb-3">{title}</Text>
           )}
+          ListFooterComponent={canLoadMore ? (
+            loadingMore ? <AnimatedLoading /> : <LoadMoreButton onPress={loadMore} />
+          ) : null}
         />
       )}
-
-      {hasMore && <LoadMoreButton onPress={loadMore} />}
+      {loading || reloading && <AnimatedLoading />}
       
       {openCarousel && (
         <Carousel

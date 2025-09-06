@@ -44,6 +44,8 @@ export default function () {
     setIsLoading(true);
     getUserDetail(username as string).then((res) => {
       setUserDetail(res);
+    }).catch((err) => {
+      showToast({message: err.message});
     }).finally(() => {
       setIsLoading(false);
     });
@@ -54,6 +56,8 @@ export default function () {
     getUserDetail(username as string).then((res) => {
       setUserDetail(res);
       setRefetching(false);
+    }).catch((err) => {
+      showToast({message: err.message});
     }).finally(() => {
       setRefetching(false);
     });

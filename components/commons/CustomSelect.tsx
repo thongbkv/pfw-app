@@ -23,6 +23,7 @@ export type CustomSelectProps = Omit<
     selectedBorderColor?: string;
     placeholderClassName?: string;
     className?: string;
+    isSimpleText?: boolean;
   };
   items: {
     name: string;
@@ -86,6 +87,7 @@ function Trigger({
   isInvalid,
   loading,
   loadError,
+  isSimpleText,
 }: any) {
   const backgroundColor = selected
     ? selectedBackgroundColor || "white"
@@ -109,9 +111,10 @@ function Trigger({
         className
       )}
     >
-      <Field
+       <Field
         value={selected?.name ?? ""}
         item={selected}
+        isSimpleText={isSimpleText}
         placeholderClassName={placeholderClassName}
         inputClassName={twMerge(
           "flex-auto text-base-color",
@@ -136,11 +139,16 @@ function Trigger({
 }
 
 const Field = (props: any) => {
-  const { item, placeholder, placeholderClassName, inputClassName } = props;
+  const { item, placeholder, placeholderClassName, inputClassName, isSimpleText } = props;
   const itemColorStyle = {
     color: item?.color || Colors.default.text,
   }
-  if (item) return <Text className={inputClassName}><Item textClassName={inputClassName} style={item?.color ? itemColorStyle : undefined} item={item}/></Text>;
+  if (item) {
+    if (isSimpleText) {
+      return <Text className={inputClassName} numberOfLines={1} ellipsizeMode={"tail"}>{item.name}</Text>
+    }
+    return <Text className={inputClassName}><Item textClassName={inputClassName} style={item?.color ? itemColorStyle : undefined} item={item}/></Text>
+  };
 
   return (
     <Text className={twMerge("text-text-extra", placeholderClassName)}>

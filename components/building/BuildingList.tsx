@@ -766,7 +766,7 @@ export const Item = (props: { item: any }) => {
         <VStack className="gap-3 flex-1 w-full">
           <HStack className="gap-3 items-center justify-between">
             <Text className="text-sm w-1/4 text-text-extra">Giá thuê</Text>
-            <Text className="flex-1 text-sm">{currencyFormat(item.PriceMin)}đ - {currencyFormat(item.PriceMax)}đ</Text>
+            <Text className="flex-1 text-sm">{currencyFormat(item.PriceMin)} - {currencyFormat(item.PriceMax)}</Text>
           </HStack>
           <VStack className="gap-1">
             <HStack className="gap-3 items-center justify-between">
@@ -832,7 +832,7 @@ export const Item = (props: { item: any }) => {
             <Text className="text-sm w-1/4 text-text-extra">Người dùng</Text>
             <HStack className="gap-2 flex-1">
               {item.Managers?.map((user: any) => (
-                <UserNavigate item={{name: user.FullName, value: user.UserName}}/>
+                <UserNavigate key={user.UserName} item={{name: user.FullName, value: user.UserName}}/>
               ))}
 
             </HStack>

@@ -30,8 +30,8 @@ import {
 import { Colors } from "@/constants/Colors";
 import { JobTypes } from "@/constants/job";
 import { opportunityLevels } from "@/constants/opportunity";
-import { StaffStatuses } from "@/constants/staff";
-import { UserLevels, UserSources, UserStatuses } from "@/constants/user";
+import { StaffRoles, StaffRolesIdMap, StaffStatuses } from "@/constants/staff";
+import { UserLevelIdMap, UserLevels, UserRoleIdMap, UserRoles, UserSources, UserSourcesIdMap, UserStatuses, UserStatusIdMap } from "@/constants/user";
 import { useSession } from "@/lib/session/Provider";
 import { openLink, share } from "@/utils";
 import { useState } from "react";
@@ -40,9 +40,11 @@ import Constants from "expo-constants";
 import { useLocalSearchParams } from "expo-router";
 
 const appVersion = Constants.expoConfig?.version;
-export const InfoTab = (props: {type: 'user' | 'staff'}) => {
+export const InfoTab = (props: {type: 'user' | 'staff', item: any}) => {
   const { signOut } = useSession();
   const params: any = useLocalSearchParams();
+  const { item } = props;
+  console.log(props.type);
 
   return (
     <VStack className="w-full gap-6">
@@ -100,26 +102,26 @@ export const InfoTab = (props: {type: 'user' | 'staff'}) => {
               {props.type === 'user' && <HStack className="gap-3 items-center">
                 <Text className="flex-1 text-text-extra text-sm">Nguồn</Text>
                 <HStack className="flex-1">
-                  <Text className="px-2 py-1 w-fit text-sm font-medium bg-[#E7EDEF] rounded-lg" style={{color: UserSources["goiHotline"].color }}>{UserSources["goiHotline"].name}</Text>
+                  <Text className="px-2 py-1 w-fit text-sm font-medium bg-[#E7EDEF] rounded-lg">{item.SourceStr}</Text>
                 </HStack>
               </HStack>}
               {props.type === 'user' && <HStack className="gap-3 items-center">
                 <Text className="flex-1 text-text-extra text-sm">Giai đoạn</Text>
                 <HStack className="flex-1">
-                  <Text className="px-2 py-1 w-fit text-sm font-medium bg-[#EBF5FF] rounded-lg" style={{color: UserLevels["quanTam"].color }}>{UserLevels["quanTam"].name}</Text>
+                  <Text className="px-2 py-1 w-fit text-sm font-medium bg-[#EBF5FF] rounded-lg" style={{color: UserLevels[UserLevelIdMap[item.StageId]]?.color }}>{item.StageStr}</Text>
                 </HStack>
               </HStack>}
               {props.type === 'user' && <HStack className="gap-3 items-center">
                 <Text className="flex-1 text-text-extra text-sm">Trạng thái</Text>
                 <HStack className="flex-1">
-                  <Text className="px-2 py-1 w-fit text-sm font-medium bg-[#FFF7ED] rounded-lg" style={{color: UserStatuses["chuaLienHeDuoc"].color }}>{UserStatuses["chuaLienHeDuoc"].name}</Text>
+                  <Text className="px-2 py-1 w-fit text-sm font-medium bg-[#FFF7ED] rounded-lg" style={{color: UserStatuses[UserStatusIdMap[item.LastJobStatusId]]?.color }}>{item.LastJobStatusStr}</Text>
                 </HStack>
               </HStack>}
               <HStack className="gap-3">
                 <Text className="flex-1 text-text-extra text-sm">
                   Tên đăng nhập
                 </Text>
-                <Text className=" flex-1 text-sm">jh6677</Text>
+                <Text className=" flex-1 text-sm">{item.UserName}</Text>
               </HStack>
               <HStack className="gap-3">
                 <Text className="flex-1 text-text-extra text-sm">Mật khẩu</Text>
@@ -131,20 +133,20 @@ export const InfoTab = (props: {type: 'user' | 'staff'}) => {
                 </Text>
                 <Text
                   className=" flex-1 text-sm font-medium"
-                  style={{ color: StaffStatuses.hoatDong.color }}
+                  style={{ color: StaffStatuses[item.IsActive ? 'hoatDong' : 'daKhoa']?.color }}
                 >
-                  {StaffStatuses.hoatDong.name}
+                  {item.ActiveStr}
                 </Text>
               </HStack>
               <HStack className="gap-3">
                 <Text className="flex-1 text-text-extra text-sm">
                   Ngày hoạt động gần nhất
                 </Text>
-                <Text className=" flex-1 text-sm">18/01/2025 10:00</Text>
+                <Text className=" flex-1 text-sm">{item.UpdatedDateStr}</Text>
               </HStack>
               <HStack className="gap-3">
                 <Text className="flex-1 text-text-extra text-sm">Ngày tạo</Text>
-                <Text className=" flex-1 text-sm">18/01/2025 10:00</Text>
+                <Text className=" flex-1 text-sm">{item.CreatedDateStr}</Text>
               </HStack>
             </VStack>
           </AccordionContent>
@@ -198,57 +200,66 @@ export const InfoTab = (props: {type: 'user' | 'staff'}) => {
                 <Text className="flex-1 text-text-extra text-sm">
                   Họ và tên
                 </Text>
-                <Text className=" flex-1 text-sm">Hằng</Text>
+                <Text className=" flex-1 text-sm">{item.FullName}</Text>
               </HStack>
               <HStack className="gap-3">
                 <Text className="flex-1 text-text-extra text-sm">
                   Giới tính
                 </Text>
-                <Text className=" flex-1 text-sm">Nữ</Text>
+                <Text className=" flex-1 text-sm">{item.GenderStr}</Text>
               </HStack>
               <HStack>
                 <Text className="w-1/2 text-text-extra text-sm">Vai trò</Text>
-                <Text className="w-fit text-sm px-2 py-1 bg-primary-0 rounded-lg text-white">
-                  Chủ nhà
-                </Text>
+                {props.type === 'user' && <HStack className="gap-2 flex-wrap flex-1">
+                  {(item.Roles || []).map((roleId: string, index: number) => <Text key={index} style={{backgroundColor: UserRoles[UserRoleIdMap[roleId]]?.color}} className="w-fit text-sm px-2 py-1 rounded-lg text-white">
+                      {UserRoles[UserRoleIdMap[roleId]]?.name}
+                    </Text>)}
+                </HStack>}
+                {props.type === 'staff' && <HStack className="gap-2 flex-wrap flex-1">
+                   <Text className="ml-1 flex-1 text-sm font-medium text-secondary-0">{(item.Roles || []).join(', ')}</Text>
+                  </HStack>}
               </HStack>
               <HStack className="gap-3">
                 <Text className="flex-1 text-text-extra text-sm">
                   Số điện thoại chính
                 </Text>
-                <Text className=" flex-1 text-sm">0985432188</Text>
+                <Text className=" flex-1 text-sm">{item.PhoneNumber}</Text>
               </HStack>
               <HStack className="gap-3">
                 <Text className="flex-1 text-text-extra text-sm">
                   Số điện thoại phụ
                 </Text>
-                <Text className=" flex-1 text-sm text-text-extra">
+                {item.Mobile ? <Text className=" flex-1 text-sm">{item.Mobile}</Text> : <Text className=" flex-1 text-sm text-text-extra">
                   Chưa cập nhật
-                </Text>
+                </Text>}
               </HStack>
               <HStack className="gap-3">
                 <Text className="flex-1 text-text-extra text-sm">Email</Text>
-                <Text className=" flex-1 text-sm">Linhthuy123@gmail.com</Text>
+                {item.Email ? <Text className=" flex-1 text-sm">{item.Email}</Text> : <Text className=" flex-1 text-sm text-text-extra">
+                  Chưa cập nhật
+                </Text>}
               </HStack>
               <HStack className="gap-3">
                 <Text className="flex-1 text-text-extra text-sm">
                   Ngày sinh
                 </Text>
-                <Text className=" flex-1 text-sm text-text-extra">
+                {item.BirthDay ? <Text className=" flex-1 text-sm">{item.BirthDay}</Text> : <Text className=" flex-1 text-sm text-text-extra">
                   Chưa cập nhật
-                </Text>
+                </Text>}
               </HStack>
               <HStack className="gap-3">
                 <Text className="flex-1 text-text-extra text-sm">Số CCCD</Text>
-                <Text className=" flex-1 text-sm text-text-extra">
+                {item.CCCD ? <Text className=" flex-1 text-sm">{item.CCCD}</Text> : <Text className=" flex-1 text-sm text-text-extra">
                   Chưa cập nhật
-                </Text>
+                </Text>}
               </HStack>
               <HStack className="gap-3">
                 <Text className="flex-1 text-text-extra text-sm">Địa chỉ</Text>
-                <Text className=" flex-1 text-sm">
-                  Số 12, đường Nguyễn Kế Bính, Phường 2, Quận 3, Hồ Chí Minh{" "}
-                </Text>
+                {item.Address ? <Text className=" flex-1 text-sm">
+                  {item.Address}
+                </Text> : <Text className=" flex-1 text-sm text-text-extra">
+                  Chưa cập nhật
+                </Text>}
               </HStack>
             </VStack>
           </AccordionContent>

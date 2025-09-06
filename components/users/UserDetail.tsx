@@ -56,6 +56,8 @@ export default function () {
     setIsLoading(true);
     getUserDetail(username as string).then((res) => {
       setUserDetail(res);
+    }).catch((err) => {
+      showToast({message: err.message});
     }).finally(() => {
       setIsLoading(false);
     });
@@ -66,6 +68,8 @@ export default function () {
     getUserDetail(username as string).then((res) => {
       setUserDetail(res);
       setRefetching(false);
+    }).catch((err) => {
+      showToast({message: err.message});
     }).finally(() => {
       setRefetching(false);
     });
@@ -175,7 +179,7 @@ export default function () {
                     <Text className="w-2/5 text-sm text-text-extra">
                       Nhân viên
                     </Text>
-                    <UserNavigate type="staff" item={{ name: user.Manager }} />
+                    <UserNavigate type="staff" item={{ name: user.Manager, value: user.Manager }} />
                   </HStack>
                 </VStack>
               </HStack>
@@ -309,9 +313,11 @@ const StickyHeader = (props: {
             <VStack className="w-3/5 gap-3">
               <HStack className="gap-3 items-center">
                 <Text className="w-2/5 text-sm text-text-extra">Vai trò</Text>
-                <Text className=" text-sm px-2 py-1 bg-primary-0 rounded-lg text-white">
-                  Chủ nhà
-                </Text>
+                <HStack className="gap-2 flex-wrap flex-1">
+                  {(item.Roles || []).map((roleId: string, index: number) => <Text key={index} style={{backgroundColor: UserRoles[UserRoleIdMap[roleId]]?.color}} className="w-fit text-sm px-2 py-1 rounded-lg text-white">
+                      {UserRoles[UserRoleIdMap[roleId]]?.name}
+                  </Text>)}
+                </HStack>
               </HStack>
               <HStack className="gap-3 items-center">
                 <Text className="w-2/5 text-sm text-text-extra">

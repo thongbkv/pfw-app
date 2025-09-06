@@ -99,6 +99,7 @@ export const ReactTab = (props: {type: string, item: any, triggerRefetch: boolea
           className="flex-1"
           placeholder="Loại tác động"
           clearable
+          isSimpleText
           value={selectedJobType}
           onChange={(value: any) => {
             setSelectedJobType(value);
@@ -108,6 +109,7 @@ export const ReactTab = (props: {type: string, item: any, triggerRefetch: boolea
           selections={userStaffs}
           className="flex-1"
           clearable
+          isSimpleText
           placeholder={type === 'staff' ? 'Người dùng' : "Nhân viên"}
           value={type === 'staff' ? selectedUser : selectedEmployee}
           onChange={(value: any) => {
@@ -150,7 +152,7 @@ export const ReactTab = (props: {type: string, item: any, triggerRefetch: boolea
           ) : null}
         />
       )}
-      {loading || reloading && <AnimatedLoading />}
+      {(loading || reloading) && <AnimatedLoading />}
       
       {openCarousel && (
         <Carousel

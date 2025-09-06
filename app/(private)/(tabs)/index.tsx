@@ -67,7 +67,7 @@ export default function () {
 
 const HomeHeader = (props: any) => {
   const profileData = props.profileData || {};
-
+  console.log(profileData);
   return (
     <Container
       className="bg-white"
@@ -76,7 +76,7 @@ const HomeHeader = (props: any) => {
       }}
     >
       <HStack className="w-full py-3 gap-2 items-center">
-        <TouchableOpacity className="flex-1" onPress={() => router.navigate({pathname: "/detail-staff", params: {me: 1}})}>
+        <TouchableOpacity className="flex-1" onPress={() => router.navigate({pathname: "/detail-staff", params: {me: 1, username: profileData.UserName}})}>
           <HStack className="flex-1 items-center gap-2">
             <Avatar size="md" className="bg-transparent">
               <AvatarImage

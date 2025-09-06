@@ -9,6 +9,8 @@ import {
   users,
 } from "@/api/sampleData";
 import { BuildingSummary, Item } from "@/components/building/BuildingList";
+import AnimatedLoading from "@/components/commons/AnimatedLoading";
+import LoadMoreButton from "@/components/commons/LoadMoreButton";
 import { XDivider } from "@/components/Divider";
 import FormSelect from "@/components/FormSelect";
 import Carousel from "@/components/gallery/Carousel";
@@ -31,12 +33,18 @@ import { JobTypes } from "@/constants/job";
 import { opportunityLevels } from "@/constants/opportunity";
 import { UserStatuses } from "@/constants/user";
 import useListData from "@/hooks/useListData";
+import { handleLoadStaffSelections, handleLoadUserSelections } from "@/utils";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { SectionList, TouchableOpacity, View } from "react-native";
 
 export const BuildingTab = (props: {type: string, item: any, triggerRefetch: boolean}) => {
   const { type, item, triggerRefetch } = props;
+  const [selectedUser, setSelectedUser] = useState<any>();
+  const [selectedEmployee, setSelectedEmployee] = useState<any>();
+  const [userStaffs, setUserStaffs] = useState<any[]>([]);
+
+
   const {
     data,
     load,
@@ -52,12 +60,24 @@ export const BuildingTab = (props: {type: string, item: any, triggerRefetch: boo
 
   useEffect(() => {
     item?.UserName && load({
-      // params: {
-      //   userName: type === 'staff' ? undefined : item?.UserName,
-      //   employeeName: type === 'staff' ? item?.UserName : undefined,
-      // },
+      params: {
+        userName: type === 'staff' ? selectedUser?.value : item?.UserName,
+        employeeName: type === 'staff' ? item?.UserName : selectedUser?.value,
+      },
     });
-  }, [item?.UserName, type]);
+  }, [item?.UserName, type, triggerRefetch, selectedUser?.value]);
+
+  useEffect(() => {
+    if (type === 'staff') {
+      handleLoadUserSelections().then((data: any) => {
+        setUserStaffs(data)
+      })
+    } else if (type === 'user') {
+      handleLoadStaffSelections().then((data: any) => {
+        setUserStaffs(data)
+      })
+    }
+  }, [type])
   return (
     <VStack className="w-full gap-6">
       <HStack className="gap-2 items-center">
@@ -67,22 +87,34 @@ export const BuildingTab = (props: {type: string, item: any, triggerRefetch: boo
       <HStack className="flex-1 items-center gap-2">
         <SvgIcon name="filter" color={Colors.default.primary} />
         <FormSelect
-          selections={users.map((user) => ({
-            name: `${user.FullName}`,
-            value: user.UserName,
-          }))}
+          selections={userStaffs}
           className="flex-1"
-          placeholder="Người dùng"
+          clearable
+          placeholder={type === 'staff' ? 'Người dùng' : "Nhân viên"}
+          value={type === 'staff' ? selectedUser : selectedEmployee}
+          onChange={(value: any) => {
+            if (type === 'staff') {
+              setSelectedUser(value);
+            } else {
+              setSelectedEmployee(value);
+            }
+          }}
         />
       </HStack>
-      <ListItems
+      {!loading && !reloading && <ListItems
         emptyMessage="Không có kết quả nào phù hợp với bộ lọc của bạn! Hãy thử điều chỉnh các tiêu chí lọc để cải thiện kết quả."
         contentHeader={<BuildingSummary data={metaData} />}
         data={data}
         itemRenderer={Item}
         itemProps={{}}
         containerClassName="p-0"
-      />
+      />}
+       {(loading || reloading) && <AnimatedLoading />}
+       { !reloading && !loading && canLoadMore && (
+          loadingMore ? <AnimatedLoading /> : <LoadMoreButton onPress={loadMore} />
+        )
+       }
+
     </VStack>
   );
 };

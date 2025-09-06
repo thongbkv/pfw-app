@@ -46,6 +46,7 @@ type FormSelectProps = {
   selectedBackgroundColor?: string;
   loading?: boolean;
   loadError?: boolean;
+  isSimpleText?: boolean;
 };
 
 export default function FormSelect(props: FormSelectProps) {
@@ -64,6 +65,7 @@ export default function FormSelect(props: FormSelectProps) {
     selectedBackgroundColor,
     loading,
     loadError,
+    isSimpleText,
   } = props;
 
   const isInvalid = !!errorMessage;
@@ -105,6 +107,7 @@ export default function FormSelect(props: FormSelectProps) {
                 "text-base-color rounded-[12px]",
                 props.inputClassName
               ),
+              isSimpleText: isSimpleText,
               selectedBackgroundColor: selectedBackgroundColor || Colors.default.bg1,
               selectedBorderColor: selectedBorderColor || Colors.default.base,
             }}

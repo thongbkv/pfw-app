@@ -101,7 +101,7 @@ export const BuildingTab = (props: {type: string, item: any, triggerRefetch: boo
           }}
         />
       </HStack>
-      {!loading && !reloading && <ListItems
+      {(!loading && !reloading || loadingMore) && <ListItems
         emptyMessage="Không có kết quả nào phù hợp với bộ lọc của bạn! Hãy thử điều chỉnh các tiêu chí lọc để cải thiện kết quả."
         contentHeader={<BuildingSummary data={metaData} />}
         data={data}

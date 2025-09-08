@@ -206,9 +206,16 @@ export const ImportUserStatus: any = {
   chuaNhan: {
     name: 'Chưa nhận',
     color: '#EF6A85',
+    id: 2
   },
   daNhan: {
     name: 'Đã nhận',
-    color: '#2AC6C5'
+    color: '#2AC6C5',
+    id: 1
   },
+}
+
+export const ImportUserStatusIdMap: any = {
+  2: 'chuaNhan',
+  1: 'daNhan',
 }

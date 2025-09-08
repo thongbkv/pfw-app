@@ -15,12 +15,14 @@ import {
 import { staffs, userImportData, users } from "@/api/sampleData";
 import {
   ImportUserStatus,
+  ImportUserStatusIdMap,
   UserLevels,
+  UserRoleIdMap,
   UserRoles,
   UserSources,
   UserStatuses,
 } from "@/constants/user";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import FormSelect from "../FormSelect";
 import FormSearchableSelect from "../FormSearchableSelect";
 import FormDateRange from "../FormDateRange";
@@ -31,53 +33,99 @@ import { useRouter } from "expo-router";
 import Container from "../commons/Container";
 import { XDivider } from "../Divider";
 import UserNavigate from "../commons/UserNavigate";
+import { getLeadUsers } from "@/api/main/user";
+import useListData from "@/hooks/useListData";
+import { formatDate, handleLoadStaffSelections, handleLoadUserSelections } from "@/utils";
+import { DATE_FORMAT, UPDATE_DATE_FORMAT } from "@/constants/formats";
+import FormSearchableMultiSelect from "../FormSearchableMultiSelect";
+import { loadTargetAreas } from "@/api/main/address";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({});
   const [openMenuUser, setOpenMenuUser] = useState<any>();
   const router = useRouter();
+  const {
+    data,
+    load,
+    currentPage,
+    canLoadMore,
+    loading,
+    metaData,
+    loadMore,
+    reload,
+    reloading,
+    loadingMore,
+  } = useListData(getLeadUsers, "Users");
+  const [targetAreasData, setTargetAreasData] = useState<any>({
+    loading: false,
+  });
+
+  useEffect(() => {
+    load({});
+  }, []);
+
+  const handleSearchChange = (field: string, value: any) => {
+    const newItem = {
+      ...searchParams,
+      [field]: value,
+    };
+    load({ params: serializeSearchParams(newItem) });
+    setSearchParams(newItem);
+  };
+
+  useEffect(() => {
+    loadTargetAreas()
+      .then((data: any) => {
+        setTargetAreasData({
+          options: data.map((item: any) => ({
+            name: item.Name,
+            value: item.Id.toString(),
+          })),
+          loading: false,
+        });
+      })
+      .catch((err) => {
+        setTargetAreasData({ loadError: err.message, loading: false });
+      });
+  }, []);
 
   return (
-    <SafeContainer>
-      <ContentContainer>
+    <SafeContainer loading={loading && !reloading && !loadingMore}>
+      <ContentContainer refreshing={reloading} onRefresh={reload}>
         <VStack className="gap-6">
           <Container>
             <VStack className="gap-6">
               <VStack className="gap-2">
-                <FormSearchableSelect
+              <FormSearchableSelect
                   label="Người dùng"
-                  selections={users.map((user) => ({
-                    name: `${user.FullName} - ${user.PhoneNumber}`,
-                    value: user.UserName,
-                  }))}
-                  value={searchParams.user}
+                  loadSelections={handleLoadUserSelections}
+                  defaultLoadSelection
+                  value={searchParams.UserName ? {
+                    name: searchParams.UserNameLabel || searchParams.UserName,
+                    value: searchParams.UserName,
+                  } : null}
                   placeholder="Tìm theo họ tên, số điện thoại, tên đăng nhập"
                   clearable
                   onChange={(selected) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      user: selected?.value,
-                    };
-                    setSearchParams(newSearchParams);
+                    searchParams.UserNameLabel = selected?.name;
+                    handleSearchChange("UserName", selected?.value)
                   }}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
                 <FormSearchableSelect
                   label="Nhân viên"
-                  selections={staffs.map((user) => ({
-                    name: `${user.UserName} - ${user.FullName}`,
-                    value: user.UserName,
-                  }))}
-                  value={searchParams.staff}
+                  loadSelections={handleLoadStaffSelections}
+                  defaultLoadSelection
+                  value={searchParams.EmployeeName ? {
+                    name: searchParams.EmployeeNameLabel || searchParams.EmployeeName,
+                    value: searchParams.EmployeeName,
+                  } : null}
                   placeholder="Tìm theo họ tên, tên đăng nhập"
                   clearable
                   onChange={(selected) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      staff: selected?.value,
-                    };
-                    setSearchParams(newSearchParams);
+                    searchParams.EmployeeNameLabel = selected?.name;
+                    handleSearchChange("EmployeeName", selected?.value)
                   }}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
@@ -86,78 +134,78 @@ export default function (props: any) {
                   label="Vai trò"
                   selections={Object.keys(UserRoles).map((key) => {
                     return {
-                      value: key,
+                      value: UserRoles[key].id,
                       name: UserRoles[key].name,
                       icon: "dot",
                       iconColor: UserRoles[key].color,
                     };
                   })}
-                  value={searchParams.role}
+                  value={searchParams.RoleId}
                   placeholder="Chọn vai trò"
                   clearable
-                  onChange={(selected) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      role: selected?.value,
-                    };
-                    setSearchParams(newSearchParams);
-                  }}
+                  onChange={(selected) =>
+                    handleSearchChange("RoleId", selected?.value)
+                  }
+                  selectedBackgroundColor="white"
+                  inputBackgroundColor="white"
+                />
+                <FormSearchableMultiSelect
+                  value={(searchParams.DistrictIds || "")
+                    .split(",")
+                    .filter((id: string) => id.length)}
+                  onChange={(selected) =>
+                    handleSearchChange("DistrictIds", selected.map((it: any) => it.value).join(","))
+                  }
+                  selections={targetAreasData.options}
+                  label="Khu vực quan tâm"
+                  placeholder="Tìm theo tên quận"
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
                 <FormDateRange
-                  onChange={(value) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      createdRange: value,
-                    };
-                    setSearchParams(newSearchParams);
-                  }}
-                  value={searchParams.createdRange}
+                  clearable
                   label="Ngày tạo"
+                  value={
+                    searchParams.FromDate && searchParams.ToDate
+                      ? [searchParams.FromDate, searchParams.ToDate].join(" - ")
+                      : null
+                  }
+                  onChange={(value) => {
+                    const [from, to] = value?.split(' - ') || [];
+                    searchParams.FromDate = from
+                    handleSearchChange('ToDate', to)
+                  }}
                   placeholder="Chọn khoảng thời gian"
                 />
                 <FormSelect
                   label="Nguồn"
                   selections={Object.keys(UserSources).map((key) => {
                     return {
-                      value: key,
+                      value: UserSources[key].id,
                       name: UserSources[key].name,
                     };
                   })}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
-                  value={searchParams.source}
+                  value={searchParams.SourceId}
                   placeholder="Chọn nguồn"
                   clearable
-                  onChange={(selected) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      source: selected?.value,
-                    };
-                    setSearchParams(newSearchParams);
-                  }}
+                  onChange={(selected) => handleSearchChange('SourceId', selected?.value)}
                 />
                 <FormSelect
                   label="Trạng thái nhận"
                   selections={Object.keys(ImportUserStatus).map((key) => {
                     return {
-                      value: key,
+                      value: ImportUserStatus[key].id,
                       name: ImportUserStatus[key].name,
                       icon: "dot",
                       iconColor: ImportUserStatus[key].color,
                     };
                   })}
-                  value={searchParams.status}
+                  value={searchParams.ClaimStatusId}
                   placeholder="Chọn trạng thái"
                   clearable
-                  onChange={(selected) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      status: selected?.value,
-                    };
-                    setSearchParams(newSearchParams);
-                  }}
+                  onChange={(selected) => handleSearchChange('ClaimStatusId', selected?.value)}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
@@ -166,7 +214,7 @@ export default function (props: any) {
           </Container>
           <ListItems
             emptyMessage="Không có kết quả nào phù hợp với bộ lọc của bạn! Hãy thử điều chỉnh các tiêu chí lọc để cải thiện kết quả."
-            data={userImportData}
+            data={data}
             itemRenderer={ImportUserItem}
             itemProps={{
             }}
@@ -181,7 +229,7 @@ export default function (props: any) {
                 <Text className="w-fit text-primary text-xl font-semibold items-center">
                   Có{" "}
                   <Text className="text-secondary  text-xl font-semibold">
-                    50
+                    {metaData?.TotalRecords}
                   </Text>{" "}
                   người dùng
                 </Text>
@@ -201,6 +249,11 @@ export default function (props: any) {
 
 export const ImportUserItem = (props: { item: any }) => {
   const { item } = props;
+
+  const handleClaimUser = () => {
+    console.log(item);
+  };
+
   return (
     <Box className="rounded-xl border-[1.5px] p-2">
       <VStack className="gap-3">
@@ -213,44 +266,76 @@ export const ImportUserItem = (props: { item: any }) => {
                 name={"user"}
                 color={Colors.default.primary}
               />
-              <Text className="text-primary font-medium">{item.name}</Text>
+              <Text className="text-primary font-medium">{item.FullName}</Text>
             </HStack>
           </HStack>
           <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Số điện thoại</Text>
-            <Text className="w-fit text-sm">{item.phone}</Text>
+            <Text className="w-fit flex-1 text-sm">{item.PhoneHide}</Text>
           </HStack>
           <HStack className="items-center gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Vai trò</Text>
-            <Text style={{backgroundColor: UserRoles[item.role].color}} className="w-fit text-sm px-2 py-1 rounded-lg text-white">
-              {UserRoles[item.role].name}
-            </Text>
+            <HStack className="gap-2 flex-wrap flex-1">
+              {(item.RoleIds || []).map((roleId: string, index: number) => <Text key={index} style={{backgroundColor: UserRoles[UserRoleIdMap[roleId]]?.color}} className="w-fit text-sm px-2 py-1 rounded-lg text-white">
+                  {UserRoles[UserRoleIdMap[roleId]]?.name}
+              </Text>)}
+            </HStack>
+          </HStack>
+          <HStack className="gap-3">
+            <Text className="w-1/3 text-text-extra text-sm">Khu vực</Text>
+            <Text className="w-fit flex-1 text-sm">{item.TargetArea}</Text>
           </HStack>
           <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Ngày tạo</Text>
-            <Text className="w-fit text-sm">{item.createdAt}</Text>
+            <Text className="w-fit flex-1 text-sm">{item.CreatedDateStr}</Text>
+          </HStack>
+          <HStack className="items-center gap-3">
+            <Text className="w-1/3 text-text-extra text-sm">Affiliate</Text>
+            <View className="flex-1">
+              {!!item.AffiliateName?.length && <UserNavigate type="staff" item={{name: item.AffiliateName, value: item.AffiliateName}}/>}
+            </View>
           </HStack>
           <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Nguồn</Text>
-            <Text className="w-fit text-sm">{UserSources[item.source].name}</Text>
+            <Text className="w-fit flex-1 text-sm">{item.SourceStr}</Text>
           </HStack>
           <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Trạng thái</Text>
-            <Text className="w-fit text-sm font-medium" style={{color: ImportUserStatus[item.status].color}}>{ImportUserStatus[item.status].name}</Text>
+            <Text className="w-fit flex-1 text-sm font-medium" style={{color: ImportUserStatus[ImportUserStatusIdMap[item.ClaimStatusId]]?.color}}>{item.ClaimStatusStr}</Text>
           </HStack>
-          {item.status === 'daNhan' && <HStack className="items-center gap-3">
+          {ImportUserStatusIdMap[item.ClaimStatusId] === 'daNhan' && <HStack className="items-center gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Nhân viên</Text>
-            <UserNavigate type="staff" item={{name: 'trangvm'}}/>
+            <View className="flex-1"><UserNavigate type="staff" item={{name: item.Manager, value: item.Manager}}/></View>
           </HStack>}
-          {item.status === 'chuaNhan' && <Button action="secondary" style={{
+          {ImportUserStatusIdMap[item.ClaimStatusId] === 'chuaNhan' && <Button action="secondary" style={{
             boxShadow: "0px 2px 8px 0px #00597F4D"
-          }}>
+          }}
+          onPress={handleClaimUser}
+          >
             <ButtonText>Nhận quản lý</ButtonText>
           </Button>}
         </VStack>
       </VStack>
     </Box>
   );
+};
+
+const serializeSearchParams = (params: { [key: string]: any }) => {
+  const result: any = {};
+  Object.keys(params).forEach((key) => {
+    if (params[key] === 0 || params[key] || params[key] === false) {
+      let value = params[key];
+      if (['FromDate', 'ToDate'].includes(key)) {
+        value = formatDate(params[key], {
+          valueFormat: DATE_FORMAT,
+          outputFormat: UPDATE_DATE_FORMAT,
+        });
+      }
+      result[key] = value;
+    }
+  });
+
+  return result;
 };
 
 const UserMenu = (props: {

@@ -147,7 +147,7 @@ export const ReactTab = (props: {type: string, item: any, triggerRefetch: boolea
           renderSectionHeader={({ section: { title } }) => (
             <Text className="font-medium mb-3">{title}</Text>
           )}
-          ListFooterComponent={canLoadMore ? (
+          ListFooterComponent={!reloading && !loading && canLoadMore ? (
             loadingMore ? <AnimatedLoading /> : <LoadMoreButton onPress={loadMore} />
           ) : null}
         />

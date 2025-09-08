@@ -13,7 +13,8 @@
       "infoPlist": {
         "NSPhotoLibraryAddUsageDescription": "Để bạn có thể sử dụng tính năng lưu ảnh công việc vào thư viện ảnh điện thoại.",
         "NSCameraUsageDescription": "Để bạn có thể sử dụng tính năng chụp ảnh đại diện, CCCD hoặc tạo công việc.",
-        "NSLocationWhenInUseUsageDescription": "Để bạn có thể chấm công online, tạo công việc cần định vị."
+        "NSLocationWhenInUseUsageDescription": "Để bạn có thể chấm công online, tạo công việc cần định vị.",
+        "ITSAppUsesNonExemptEncryption": false
       },
       "config": {
         "googleMapsApiKey": "AIzaSyAM6U4h9TE2zlExoVpJTDGiZsFC87-Nn0M"
@@ -71,8 +72,8 @@
             "useFrameworks": "static"
           },
           "android": {
-			      "targetSdkVersion": 35
-		      }
+            "targetSdkVersion": 35
+          }
         }
       ],
       [

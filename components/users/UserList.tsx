@@ -35,7 +35,7 @@ import Container from "../commons/Container";
 import { XDivider } from "../Divider";
 import UserNavigate from "../commons/UserNavigate";
 import useListData from "@/hooks/useListData";
-import { blockUser, getUsers, unblockUser } from "@/api/main/user";
+import { blockUser, claimUser, getUsers, unblockUser } from "@/api/main/user";
 import { useDataSync } from "@/hooks/useDataSync";
 import { DATE_FORMAT, UPDATE_DATE_FORMAT } from "@/constants/formats";
 import { formatDate, handleLoadStaffSelections, handleLoadUserSelections } from "@/utils";
@@ -407,6 +407,20 @@ const UserMenu = (props: {
     {
       name: "Nhận quản lý",
       icon: "exporter",
+      action: {
+        handle: () => {
+          setLoading(true);
+          claimUser(user?.UserName).then(res => {
+            showSuccess({message: 'Đã nhận quản lý thành công!', onAutoClose: () => {
+              reload();
+            },})
+          }).catch(err => {
+            showToast({message: err.message})
+          }).finally(() => {
+            setLoading(false);
+          })
+        }
+      }
     },
     {
       name: "Tạo công việc",

@@ -22,14 +22,14 @@ import {
   UserSources,
   UserStatuses,
 } from "@/constants/user";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import FormSelect from "../FormSelect";
 import FormSearchableSelect from "../FormSearchableSelect";
 import FormDateRange from "../FormDateRange";
 import { Colors } from "@/constants/Colors";
 import ListItems from "../ListItems";
 import MenuSheet from "../MenuSheet";
-import { useRouter } from "expo-router";
+import { router, useFocusEffect, useRouter } from "expo-router";
 import Container from "../commons/Container";
 import { XDivider } from "../Divider";
 import UserNavigate from "../commons/UserNavigate";
@@ -39,6 +39,7 @@ import { formatDate, handleLoadStaffSelections, handleLoadUserSelections } from 
 import { DATE_FORMAT, UPDATE_DATE_FORMAT } from "@/constants/formats";
 import FormSearchableMultiSelect from "../FormSearchableMultiSelect";
 import { loadTargetAreas } from "@/api/main/address";
+import { useDataSync } from "@/hooks/useDataSync";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({});
@@ -59,10 +60,20 @@ export default function (props: any) {
   const [targetAreasData, setTargetAreasData] = useState<any>({
     loading: false,
   });
+  const { outdatedData, markUpdated } = useDataSync();
 
   useEffect(() => {
     load({});
   }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (outdatedData[`user-import-list`]) {
+        reload();
+        markUpdated(`user-import-list`);
+      }
+    }, [outdatedData[`user-import-list`]])
+  );
 
   const handleSearchChange = (field: string, value: any) => {
     const newItem = {
@@ -216,6 +227,10 @@ export default function (props: any) {
             emptyMessage="Không có kết quả nào phù hợp với bộ lọc của bạn! Hãy thử điều chỉnh các tiêu chí lọc để cải thiện kết quả."
             data={data}
             itemRenderer={ImportUserItem}
+            loading={loadingMore}
+            currentPage={currentPage}
+            loadMore={canLoadMore}
+            onPressLoadMore={loadMore}
             itemProps={{
             }}
             header={
@@ -251,7 +266,14 @@ export const ImportUserItem = (props: { item: any }) => {
   const { item } = props;
 
   const handleClaimUser = () => {
-    console.log(item);
+    router.navigate({
+      pathname: "/(private)/new-edit-user",
+      params: {
+        is_import: 1,
+        username: item.UserName,
+        data: JSON.stringify(item),
+      },
+    });
   };
 
   return (
@@ -283,7 +305,7 @@ export const ImportUserItem = (props: { item: any }) => {
           </HStack>
           <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Khu vực</Text>
-            <Text className="w-fit flex-1 text-sm">{item.TargetArea}</Text>
+            <Text className="w-fit flex-1 text-sm">{item.TargetAreaStr}</Text>
           </HStack>
           <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Ngày tạo</Text>

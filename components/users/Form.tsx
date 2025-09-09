@@ -155,6 +155,29 @@ export default function UserForm(props: { type: "user" | "staff" }) {
       });
   }, []);
 
+  useEffect(() => {
+    if (type === 'user' && params.is_import) {
+      if (item.Id) {
+        if (profileData?.UserName) {
+          handleChange("Manager", profileData.UserName);
+        }
+      } else {
+        if (profileData?.UserName) {
+          const data = JSON.parse(params.data);
+          item.Id = data.Id;
+          item.FullName = data.FullName;
+          item.PhoneNumber = data.PhoneNumber;
+          item.TargetArea = data.TargetArea;
+          item.Mobile = data.Mobile;
+          item.RoleIds = data.RoleIds;
+          item.SourceId = data.SourceId;
+          handleChange("Manager", profileData.UserName);
+        }
+      }
+    }
+
+  }, [item.UserName, profileData?.UserName])
+
   const handleDeleteAvatar = () => {
     setShowConfirmDeleteAvatar(false);
     setSelectedImage(undefined);
@@ -210,6 +233,9 @@ export default function UserForm(props: { type: "user" | "staff" }) {
           },
         });
         markOutdated(`${type}-list`);
+        if (type === 'user' && params.is_import) {
+          markOutdated(`user-import-list`);
+        }
       },
       onError: (error) => {
         showToast({ message: error.message });

@@ -14,3 +14,4 @@ export const unblockUser = (username: string) => doPost(`User/UnBlockUser?userNa
 export const getUserDetail = (username: string) => doGet(`User/GetProfile?userName=${username}`);
 
 export const getLeadUsers = ({params}: {params?: any}) => doGet(`User/SearchLead`, {PageSize: 10, ...(params || {})});
+export const claimUser = (username: string) => doPost(`User/ClaimUser?userName=${username}`);

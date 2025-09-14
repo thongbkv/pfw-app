@@ -1,3 +1,5 @@
+import { getGroups } from "@/api/main/group";
+import { getGroupResult, getWorkResult } from "@/api/main/home";
 import { userImportData } from "@/api/sampleData";
 import Container from "@/components/commons/Container";
 import LoadingScreen from "@/components/commons/LoadingScreen";
@@ -19,12 +21,17 @@ import {
 import AlertBadge from "@/components/ui/alert-badge";
 import { ImportUserItem } from "@/components/users/ImportUser";
 import { Colors } from "@/constants/Colors";
+import { DATE_FORMAT, UPDATE_DATE_FORMAT } from "@/constants/formats";
 import { groupOptions } from "@/constants/kpi";
 import { StaffRoles, StaffRolesIdMap } from "@/constants/staff";
 import { AllRoleIdMapNames, UserRoleIdMap } from "@/constants/user";
+import useToast from "@/hooks/useToast";
+import { loadAllData } from "@/hooks/utils";
 import { useAppContext } from "@/lib/app/Provider";
+import { currencyFormat, formatDate, numberFormat } from "@/utils";
+import dayjs from "dayjs";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   FlatList,
   Platform,
@@ -67,7 +74,7 @@ export default function () {
 
 const HomeHeader = (props: any) => {
   const profileData = props.profileData || {};
-  console.log(profileData);
+
   return (
     <Container
       className="bg-white"
@@ -140,7 +147,42 @@ const SectionContainer = (
 };
 
 const WorkResult = () => {
-  const [tabActive, setTabActive] = useState("salesman");
+  const [searchParams, setSearchParams] = useState({
+    RoleId: "Salesman",
+    FromDate: dayjs().startOf("month").format(DATE_FORMAT),
+    ToDate: dayjs().endOf("month").format(DATE_FORMAT),
+  });
+  
+  const [data, setData] = useState<any>({});
+  const [isLoading, setIsLoading] = useState(false);
+  const { show: showToast } = useToast();
+
+  const loadData = () => {
+    setIsLoading(true);
+
+    const processedParams = {
+      ...searchParams,
+      FromDate: formatDate(searchParams.FromDate, {
+        valueFormat: DATE_FORMAT,
+        outputFormat: UPDATE_DATE_FORMAT,
+      }),
+      ToDate: formatDate(searchParams.ToDate, {
+        valueFormat: DATE_FORMAT,
+        outputFormat: UPDATE_DATE_FORMAT,
+      }),
+    }
+    getWorkResult(processedParams).then((data: any) => {
+      setData(data.Data);
+    }).finally(() => {
+      setIsLoading(false);
+    }).catch((error: any) => {
+      showToast({message: error.message});
+    });
+  }
+
+  useEffect(() => {
+    loadData();
+  }, [searchParams]);
 
   return (
     <SectionContainer title="Kết quả công việc" icon="work">
@@ -148,10 +190,18 @@ const WorkResult = () => {
         <VStack className="gap-5">
           <HStack className="gap-2">
             <FormDateRange
-              value={"01/12/2024 - 31/12/2024"}
               activeContainerClassName={"border-0"}
               bgColor="#F0F0F1"
               className=" flex-1"
+              value={
+                searchParams.FromDate && searchParams.ToDate
+                  ? [searchParams.FromDate, searchParams.ToDate].join(" - ")
+                  : null
+              }
+              onChange={(value) => {
+                const [from, to] = value?.split(' - ') || [];
+                setSearchParams({...searchParams, FromDate: from, ToDate: to})
+              }}
             />
             <Button onPress={() => {}} className="w-2/5" action="secondary">
               <ButtonText>Xem chi tiết</ButtonText>
@@ -159,20 +209,20 @@ const WorkResult = () => {
           </HStack>
           <HStack>
             <TabButton
-              onPress={() => setTabActive("salesman")}
-              active={tabActive === "salesman"}
+              onPress={() => setSearchParams({...searchParams, RoleId: "Salesman"})}
+              active={searchParams.RoleId === "Salesman"}
               text={"Salesman"}
             />
             <TabButton
-              onPress={() => setTabActive("digman")}
-              active={tabActive === "digman"}
+              onPress={() => setSearchParams({...searchParams, RoleId: "Digman"})}
+              active={searchParams.RoleId === "Digman"}
               text={"Digman"}
             />
           </HStack>
-          {tabActive === "salesman" ? (
-            <WorkResultSalesman />
+          {searchParams.RoleId === "Salesman" ? (
+            <WorkResultSalesman data={data} />
           ) : (
-            <WorkResultDigman />
+            <WorkResultDigman data={data} />
           )}
         </VStack>
       </Container>
@@ -180,21 +230,25 @@ const WorkResult = () => {
   );
 };
 
-const WorkResultSalesman = () => {
+const WorkResultSalesman = (props: {data: any}) => {
+  const data = props.data || {};
+  const missing = (data.KPI || 0) - (data.Actual || 0);
+  const successPercent = data.KPI ? (data.Actual || 0) / (data.KPI || 0) * 100 : 0;
+
   return (
     <VStack className="gap-2">
       <HStack className="w-full gap-2">
         <KpiBadge
           color="#2AC6C5"
           text="KPIs"
-          metric="12.000.000đ"
+          metric={currencyFormat(data.KPI || 0)}
           bgColor="#E8F8F4"
           icon="reportKpi"
         />
         <KpiBadge
           color="#356DF1"
           text="Thực tế"
-          metric="10.000.000đ"
+          metric={currencyFormat(data.Actual || 0)}
           bgColor="#EBF5FF"
           icon="reportReality"
         />
@@ -203,14 +257,14 @@ const WorkResultSalesman = () => {
         <KpiBadge
           color="#EF6A85"
           text="Còn thiếu"
-          metric="2.000.000đ"
+          metric={currencyFormat(missing || 0)}
           bgColor="#FFF3FC"
           icon="reportMissing"
         />
         <KpiBadge
           color="#3CC081"
           text="KPIs đạt"
-          metric="80%"
+          metric={`${Math.round(successPercent)}%`}
           bgColor="#E8F8F4"
           icon="reportSuccess"
         />
@@ -220,28 +274,28 @@ const WorkResultSalesman = () => {
           color="#2AC6C5"
           bgColor="#CCD6DA4D"
           text="Khách thuê"
-          metric="50"
+          metric={data.TenantTotal}
           icon="reportCustomers"
         />
         <KpiBadge
           color="#FF971A"
           bgColor="#FFF7ED"
           text="Cơ hội"
-          metric="60"
+          metric={data.OpportunityTotal}
           icon="reportLead"
         />
       </HStack>
       <HStack className="w-full gap-2">
         <KpiBadge
           text="Cơ hội thành công"
-          metric="50"
+          metric={data.SuccessOpportunityTotal}
           color="#356DF1"
           bgColor="#EBF5FF"
           icon="reportOpportunity"
         />
         <KpiBadge
           text="Công việc"
-          metric="60"
+          metric={data.JobTotal}
           color="#00597F"
           bgColor="#CCD6DA4D"
           icon="reportWork"
@@ -261,7 +315,7 @@ const WorkResultSalesman = () => {
             </View>
             <VStack className="flex-1">
               <Text className="text-primary-0 text-xl font-semibold">
-                20.849.000đ
+                {currencyFormat(data.EstimatedIncome || 0)}
               </Text>
               <Text className="text-xs">Thu nhập tạm tính</Text>
             </VStack>
@@ -275,14 +329,18 @@ const WorkResultSalesman = () => {
   );
 };
 
-const WorkResultDigman = () => {
+const WorkResultDigman = (props: {data: any}) => {
+  const data = props.data || {};
+  const missing = (data.KPI || 0) - (data.Actual || 0);
+  const successPercent = data.KPI ? (data.Actual || 0) / (data.KPI || 0) * 100 : 0;
+
   return (
     <VStack className="gap-2">
       <HStack className="w-full gap-2">
         <KpiBadge
           color="#2AC6C5"
           text="KPIs"
-          metric="400"
+          metric={numberFormat(data.KPI || 0)}
           bgColor="#E8F8F4"
           icon="reportKpi"
           unitText="phòng xuất bản"
@@ -290,7 +348,7 @@ const WorkResultDigman = () => {
         <KpiBadge
           color="#356DF1"
           text="Thực tế"
-          metric="300"
+          metric={numberFormat(data.Actual || 0)}
           bgColor="#EBF5FF"
           icon="reportRoomPublished"
           unitText="phòng xuất bản"
@@ -300,7 +358,7 @@ const WorkResultDigman = () => {
         <KpiBadge
           color="#EF6A85"
           text="Còn thiếu"
-          metric="100"
+          metric={numberFormat(missing || 0)}
           bgColor="#FFF3FC"
           unitText="phòng xuất bản"
           icon="reportMiss"
@@ -308,7 +366,7 @@ const WorkResultDigman = () => {
         <KpiBadge
           color="#3CC081"
           text="KPIs đạt"
-          metric="80%"
+          metric={`${Math.round(successPercent)}%`}
           bgColor="#E8F8F4"
           icon="reportSuccess"
         />
@@ -326,10 +384,10 @@ const WorkResultDigman = () => {
               borderLeftColor: "#2AC6C5",
             }}
           >
-            <Text className="text-xs">20 chủ toà nhà</Text>
-            <Text className="text-xs">10 chủ đầu tư</Text>
+            <Text className="text-xs">{numberFormat(data.OwnerTotal || 0)} chủ toà nhà, chủ đầu tư</Text>
+            <Text className="text-xs">{numberFormat(data.ManagementTotal || 0)} quản lý</Text>
             <Text className="font-medium" style={{ color: "#2AC6C5" }}>
-              30
+              {numberFormat((data.ManagementTotal || 0) + (data.OwnerTotal || 0))}
             </Text>
           </VStack>
           <VStack
@@ -349,21 +407,21 @@ const WorkResultDigman = () => {
           color="#00597F"
           bgColor="#CCD6DA4D"
           text="Toà nhà đã đăng"
-          metric="60"
+          metric={numberFormat(data.BuildingTotal || 0)}
           icon="reportBuildingPosted"
         />
       </HStack>
       <HStack className="w-full gap-2">
         <KpiBadge
           text="Phòng đã đăng"
-          metric="50"
+          metric={numberFormat(data.ApartmentTotal || 0)}
           color="#356DF1"
           bgColor="#EBF5FF"
           icon="reportRoomPosted"
         />
         <KpiBadge
           text="Công việc"
-          metric="60"
+          metric={numberFormat(data.JobTotal || 0)}
           color="#00597F"
           bgColor="#CCD6DA4D"
           icon="reportWork"
@@ -380,7 +438,7 @@ const WorkResultDigman = () => {
           </View>
           <VStack className="flex-1">
             <Text className="text-primary-0 text-xl font-semibold">
-              20.849.000đ
+              {currencyFormat(data.EstimatedIncome || 0)}
             </Text>
             <Text className="text-xs">Thu nhập tạm tính</Text>
           </VStack>
@@ -544,7 +602,7 @@ const RankTable = () => {
 
 const KpiBadge = (props: {
   text: string;
-  metric: string;
+  metric: string | number | undefined;
   color: string;
   bgColor: string;
   icon?: string;
@@ -668,6 +726,59 @@ const ReminderList = () => {
 };
 
 const GroupResult = () => {
+  const [searchParams, setSearchParams] = useState({
+    GroupId: "",
+    FromDate: dayjs().startOf("month").format(DATE_FORMAT),
+    ToDate: dayjs().endOf("month").format(DATE_FORMAT),
+  });
+  
+  const [data, setData] = useState<any>({});
+  const [isLoading, setIsLoading] = useState(false);
+  const { show: showToast } = useToast();
+  const [groupOptionData, setGroupOptionData] = useState<any>({loading: false});
+
+  useEffect(() => {
+      setGroupOptionData({loading: true});
+      loadAllData({params: {}, fetchHandler: getGroups, listKey: 'lstGroup'}).then((data: any[]) => {
+        setGroupOptionData({options: data.map((item) => ({name: item.Name, value: item.Id})), loading: false});
+      }).catch(err => {
+        setGroupOptionData({loadError: err.message, loading: false});
+      })
+
+  }, [searchParams.GroupId])
+
+  const loadData = () => {
+    setIsLoading(true);
+
+    const processedParams = {
+      ...searchParams,
+      FromDate: formatDate(searchParams.FromDate, {
+        valueFormat: DATE_FORMAT,
+        outputFormat: UPDATE_DATE_FORMAT,
+      }),
+      ToDate: formatDate(searchParams.ToDate, {
+        valueFormat: DATE_FORMAT,
+        outputFormat: UPDATE_DATE_FORMAT,
+      }),
+    }
+    getGroupResult(processedParams).then((data: any) => {
+      setData(data.Data);
+    }).catch((error: any) => {
+      showToast({message: error.message});
+    }).finally(() => {
+      setIsLoading(false);
+    });
+  };
+
+  useEffect(() => {
+    loadData();
+  }, [searchParams]);
+
+  const missing = (data.SalesmanKPI || 0) - (data.SalesmanActual || 0);
+  const successPercent = data.SalesmanKPI ? (data.SalesmanActual || 0) / (data.SalesmanKPI || 0) * 100 : 0;
+  const digmanMissing = (data.DigmanKPI || 0) - (data.DigmanActual || 0);
+  const digmanSuccessPercent = data.DigmanKPI ? (data.DigmanActual || 0) / (data.DigmanKPI || 0) * 100 : 0;
+
   return (
     <SectionContainer title="Kết quả nhóm" icon="groupFilled">
       <Container className="w-full">
@@ -676,36 +787,50 @@ const GroupResult = () => {
             <KpiBadge
               color="#00597F"
               text="Văn phòng"
-              metric="3"
+              metric={numberFormat(data.OfficeTotal || 0)}
               bgColor="#CCD6DA4D"
             />
             <KpiBadge
               color="#00597F"
               text="Nhóm"
-              metric="15"
+              metric={numberFormat(data.TeamTotal || 0)}
               bgColor="#CCD6DA4D"
             />
             <KpiBadge
               color="#00597F"
               text="Nhân viên"
-              metric="10"
+              metric={numberFormat(data.EmployeeTotal || 0)}
               bgColor="#CCD6DA4D"
             />
           </HStack>
           <HStack className="gap-2">
             <FormDateRange
-              value={"01/12/2024 - 31/12/2024"}
+              value={
+                searchParams.FromDate && searchParams.ToDate
+                  ? [searchParams.FromDate, searchParams.ToDate].join(" - ")
+                  : null
+              }
+              onChange={(value) => {
+                const [from, to] = value?.split(' - ') || [];
+                setSearchParams({...searchParams, FromDate: from, ToDate: to})
+              }}
               activeContainerClassName={"border-0"}
               bgColor="#F0F0F1"
               className="flex-1"
             />
             <FormSelect
-              selections={groupOptions}
+              selections={groupOptionData.options}
+              loading={groupOptionData.loading}
+              loadError={groupOptionData.loadError}
+              value={searchParams.GroupId}
               isRequired
               className="w-[40%]"
               clearable
               inputBackgroundColor="#F0F0F1"
               placeholder="Chọn nhóm"
+              onChange={(value) => {
+                setSearchParams({...searchParams, GroupId: value?.value})
+              }}
             />
           </HStack>
           <VStack className="gap-2">
@@ -713,14 +838,14 @@ const GroupResult = () => {
               <KpiBadge
                 color="#2AC6C5"
                 text="KPIs"
-                metric="12.000.000đ"
+                metric={currencyFormat(data.SalesmanKPI || 0)}
                 bgColor="#E8F8F4"
                 icon="reportKpi"
               />
               <KpiBadge
                 color="#356DF1"
                 text="Thực tế"
-                metric="10.000.000đ"
+                metric={currencyFormat(data.SalesmanActual || 0)}
                 bgColor="#EBF5FF"
                 icon="reportReality"
               />
@@ -729,48 +854,50 @@ const GroupResult = () => {
               <KpiBadge
                 color="#EF6A85"
                 text="Còn thiếu"
-                metric="2.000.000đ"
+                metric={currencyFormat(missing || 0)}
                 bgColor="#FFF3FC"
                 icon="reportMissing"
               />
               <KpiBadge
                 color="#3CC081"
                 text="KPIs đạt"
-                metric="80%"
+                metric={`${Math.round(successPercent)}%`}
                 bgColor="#E8F8F4"
                 icon="reportSuccess"
               />
             </HStack>
             <HStack className="w-full gap-2">
-              <KpiBadge
+            <KpiBadge
                 color="#2AC6C5"
-                bgColor="#CCD6DA4D"
-                text="Khách thuê"
-                metric="50"
-                icon="reportCustomers"
+                text="KPIs"
+                metric={numberFormat(data.DigmanKPI || 0)}
+                bgColor="#E8F8F4"
+                icon="reportKpi"
+                unitText="phòng xuất bản"
               />
               <KpiBadge
-                color="#FF971A"
-                bgColor="#FFF7ED"
-                text="Cơ hội"
-                metric="60"
-                icon="reportLead"
+                color="#356DF1"
+                text="Thực tế"
+                metric={numberFormat(data.DigmanActual || 0)}
+                bgColor="#EBF5FF"
+                icon="reportRoomPublished"
               />
             </HStack>
             <HStack className="w-full gap-2">
-              <KpiBadge
-                text="Cơ hội thành công"
-                metric="50"
-                color="#356DF1"
-                bgColor="#EBF5FF"
-                icon="reportOpportunity"
+            <KpiBadge
+                color="#EF6A85"
+                text="Còn thiếu"
+                metric={numberFormat(digmanMissing || 0)}
+                bgColor="#FFF3FC"
+                icon="reportMiss"
+                unitText="phòng xuất bản"
               />
               <KpiBadge
-                text="Công việc"
-                metric="60"
-                color="#00597F"
-                bgColor="#CCD6DA4D"
-                icon="reportWork"
+                color="#3CC081"
+                text="KPIs đạt"
+                metric={`${Math.round(digmanSuccessPercent)}%`}
+                bgColor="#E8F8F4"
+                icon="reportSuccess"
               />
             </HStack>
           </VStack>

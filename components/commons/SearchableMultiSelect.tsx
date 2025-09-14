@@ -101,7 +101,7 @@ const MenuTopComponent = (props: {
     <VStack className="px-2">
       {!!selected?.length && <><Text className="font-medium text-primary-0 text-sm">Đã chọn</Text>
       <HStack className="flex-wrap gap-2 py-3 border-b border-text-extra">
-        {selected.map((item, index) => (
+        {selected.filter((item) => item).map((item, index) => (
           <Box
             key={index}
             className="bg-[#CCD6DA] flex-row items-center gap-1 py-1 px-2 rounded-lg"
@@ -220,7 +220,7 @@ const SearchInput = forwardRef(
         {disabled && (
           <HStack className="flex-wrap ml-1 gap-2 flex-1">
             {!selected?.length && <Text className="text-text-extra text-sm">{placeholder}</Text>}
-            {selected?.map((item: any, index: number) => (
+            {selected?.filter((item) => item).map((item: any, index: number) => (
               <Box
                 key={index}
                 className="bg-[#CCD6DA] flex-row items-center gap-1 py-0.5 px-1.5 rounded-lg"

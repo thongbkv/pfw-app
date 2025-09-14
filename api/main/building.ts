@@ -11,6 +11,7 @@ export const getBuilding = (id: number | string, params?: any) => doGet(`Buildin
     name: buildingInfo.Name,
     websiteUrl: buildingInfo.Url,
     address: buildingInfo.Address,
+    floorUrl: buildingInfo.FloorUrl,
     meta: {
       allTotal: data.ApartmentTotal,
       trongTotal: data.VacantTotal,

@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import { HStack, SvgIcon, VStack, Text } from "../ui";
 import RoomFilter from "./RoomFilter";
-import { copyToClipboard, measurePageY, openLink } from "@/utils";
+import { copyToClipboard, measurePageY, openLink, share } from "@/utils";
 import React, {
   createRef,
   forwardRef,
@@ -294,7 +294,7 @@ const HeaderComponent = (props: any) => {
   );
 };
 
-const ShareMenu = (props: {
+export const ShareMenu = (props: {
   isOpen?: boolean;
   onClose?: () => any;
   building?: any;
@@ -320,12 +320,19 @@ const ShareMenu = (props: {
     {
       name: "Gửi ảnh sơ đồ tòa nhà",
       icon: "map",
+      action: () => {
+        share({
+          content: {
+            message: building.floorUrl,
+          },
+        });
+      },
     },
     {
       name: "Xem trên web",
       icon: "browser",
       action: () => {
-        openLink(building.Url);
+        openLink(building.websiteUrl);
       },
     },
   ];

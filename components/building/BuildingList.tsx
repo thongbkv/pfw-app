@@ -14,7 +14,6 @@ import {
   Text,
   VStack,
 } from "../ui";
-import { buildings, revData, users } from "@/api/sampleData";
 import { useEffect, useMemo, useState } from "react";
 import FormSelect from "../FormSelect";
 import FormSearchableSelect from "../FormSearchableSelect";
@@ -24,30 +23,21 @@ import MenuSheet from "../MenuSheet";
 import { router, useRouter } from "expo-router";
 import Container from "../commons/Container";
 import { XDivider } from "../Divider";
-import { BuildingFilterRoomStatus, BuildingFilterStatusOptions } from "@/constants/building";
+import { BuildingFilterStatusOptions } from "@/constants/building";
 import {
   areaOptions,
   chinhSachOptions,
   chinhSachOptionsMap,
-  huongNhinOption,
-  levelOptions,
-  noiThatOptions,
   priceRange,
   priceRangeMap,
-  roomOrderOptions,
   RoomStatus,
   roomTypeOptions,
   roomTypeOptionsMap,
-  soNguoiOToiDaOptions,
-  soPhongTamOptions,
-  tienIchChungOptions,
-  tienNghiOptions,
 } from "@/constants/room";
 import AdvancedFilter from "../commons/AdvancedFilter";
 import FormCheckbox from "../FormCheckbox";
 import FormInput from "../FormInput";
 import FormRadio from "../FormRadio";
-import FormDateRange from "../FormDateRange";
 import { useAddress } from "@/hooks/useAddress";
 import {
   currencyFormat,
@@ -63,6 +53,7 @@ import useListData from "@/hooks/useListData";
 import { getBuildings } from "@/api/main/building";
 import { useProperties } from "@/hooks/useProperties";
 import { DATE_FORMAT, UPDATE_DATE_FORMAT } from "@/constants/formats";
+import { ShareMenu } from "./BuildingDetail";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({});
@@ -936,6 +927,8 @@ export const Item = (props: { item: any }) => {
   const navigateToBuildingDetail = (params?: any) => {
     router.navigate({ pathname: "/(private)/(tabs)/more/building-map", params: { id: item.Id, ...params } });
   };
+  const [openShare, setOpenShare] = useState(false);
+
 
   return (
     <Box className="rounded-xl border-[1.5px] p-2">
@@ -978,6 +971,9 @@ export const Item = (props: { item: any }) => {
               </HStack> */}
             </HStack>
           </VStack>
+          <TouchableOpacity onPress={() => setOpenShare(true)}>
+            <SvgIcon name="threeDot"/>
+          </TouchableOpacity>
         </HStack>
         <XDivider />
         <VStack className="gap-3 flex-1 w-full">
@@ -1067,6 +1063,7 @@ export const Item = (props: { item: any }) => {
           </Button>
         </VStack>
       </VStack>
+      <ShareMenu isOpen={openShare} onClose={() => setOpenShare(false)} building={{websiteUrl: item.Url, name: item.Name, floorUrl: item.FloorUrl}}/>
     </Box>
   );
 };

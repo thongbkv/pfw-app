@@ -311,12 +311,14 @@ export const ImportUserItem = (props: { item: any }) => {
             <Text className="w-1/3 text-text-extra text-sm">Ngày tạo</Text>
             <Text className="w-fit flex-1 text-sm">{item.CreatedDateStr}</Text>
           </HStack>
-          <HStack className="items-center gap-3">
-            <Text className="w-1/3 text-text-extra text-sm">Affiliate</Text>
-            <View className="flex-1">
-              {!!item.AffiliateName?.length && <UserNavigate type="staff" item={{name: item.AffiliateName, value: item.AffiliateName}}/>}
-            </View>
-          </HStack>
+          {!!item.AffiliateName?.length && 
+            <HStack className="items-center gap-3">
+              <Text className="w-1/3 text-text-extra text-sm">Affiliate</Text>
+              <View className="flex-1">
+                <UserNavigate type="staff" item={{name: item.AffiliateName, value: item.AffiliateName}}/>
+              </View>
+            </HStack>
+          }
           <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Nguồn</Text>
             <Text className="w-fit flex-1 text-sm">{item.SourceStr}</Text>

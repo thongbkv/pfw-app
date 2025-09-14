@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import { HStack, SvgIcon, VStack, Text } from "../ui";
 import RoomFilter from "./RoomFilter";
-import { measurePageY, openLink } from "@/utils";
+import { copyToClipboard, measurePageY, openLink } from "@/utils";
 import React, {
   createRef,
   forwardRef,
@@ -26,6 +26,7 @@ import LoadingScreen from "../commons/LoadingScreen";
 import { router, useLocalSearchParams, useRouter } from "expo-router";
 import { twMerge } from "tailwind-merge";
 import MenuSheet from "../MenuSheet";
+import useToast from "@/hooks/useToast";
 
 const ContentWrapper = forwardRef((props: ViewProps, ref: any) => {
   const { children, className, ...restProps } = props;
@@ -51,6 +52,8 @@ export type BuildingDetailProps = {
   buildDetailRef: any;
   onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
   loadingCurrentBuilding?: boolean;
+  onRefresh: any
+  refreshing: boolean
 };
 
 class LevelList extends SectionList<
@@ -259,9 +262,9 @@ const HeaderComponent = (props: any) => {
                   <Text className="text-primary text-lg font-semibold">
                     {props.currentBuilding.name}
                   </Text>
-                  <Text className="text-sm text-text-extra">
+                  {!!props.currentBuilding.address?.length && <Text className="text-sm text-text-extra">
                     {props.currentBuilding.address}
-                  </Text>
+                  </Text>}
                 </VStack>
                 <HStack className="w-1/5 justify-end">
                   <TouchableOpacity
@@ -283,7 +286,7 @@ const HeaderComponent = (props: any) => {
                 onLevelSelect={props.onLevelSelect}
               />
             )}
-            <ShareMenu isOpen={openShare} onClose={() => setOpenShare(false)}/>
+            <ShareMenu isOpen={openShare} onClose={() => setOpenShare(false)} building={props.currentBuilding}/>
           </VStack>
         </ContentContainer>
       </ContentWrapper>
@@ -297,15 +300,22 @@ const ShareMenu = (props: {
   building?: any;
 }) => {
   const { building } = props;
+  const { show: showToast } = useToast();
 
   const handlePress = (item: any) => {
     if (item.to) router.navigate(item.to);
+    if (item.action) item.action();
   };
 
   const items = [
     {
       name: "Copy link tòa nhà",
       icon: "copy",
+      action: () => {
+        copyToClipboard(building.Url).then((res) =>
+          showToast({ message: "Đã copy", action: "success" })
+        );
+      },
     },
     {
       name: "Gửi ảnh sơ đồ tòa nhà",
@@ -314,6 +324,9 @@ const ShareMenu = (props: {
     {
       name: "Xem trên web",
       icon: "browser",
+      action: () => {
+        openLink(building.Url);
+      },
     },
   ];
 
@@ -323,7 +336,7 @@ const ShareMenu = (props: {
       title={
         <HStack className="gap-1">
           <Text className="font-medium text-primary-0">
-          AT Cozy House Bình Thạnh
+          {building.name}
           </Text>
         </HStack>
       }

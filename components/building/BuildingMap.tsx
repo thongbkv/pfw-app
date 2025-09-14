@@ -8,6 +8,8 @@ import React from "react";
 import { Building, BuildingLevel } from "@/types";
 import { useLocalSearchParams, useNavigation } from "expo-router";
 import { buildingData } from "@/api/sampleData";
+import { getBuilding } from "@/api/main/building";
+import useToast from "@/hooks/useToast";
 
 export default function (props: any) {
   const params = useLocalSearchParams();
@@ -16,12 +18,35 @@ export default function (props: any) {
   const roomFilterRef = useRef<any>();
   const stickyRef = createRef<any>();
   const headerHeight = useHeaderHeight();
-  const [currentBuilding, setCurrentBuilding] = useState<Building>(
-    buildingData.data[0]
-  );
+  const [currentBuilding, setCurrentBuilding] = useState<Building>({});
+  const [buildingDetailLoading, setBuildingDetailLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+
+
+  const [data, setData] = useState<any>({});
   const [currentRoomStatus, setCurrentRoomStatus] = useState(
     paramsRoomStatus ?? "all"
   );
+  const { show: showToast } = useToast();
+
+  useEffect(() => {
+      loadBuilding(params.id as string);
+  }, [params.id]);
+
+  const loadBuilding = (id: number | string) => {
+    setBuildingDetailLoading(true);
+    getBuilding(id)
+      .then((response) => {
+        setCurrentBuilding(response);
+        setBuildingDetailLoading(false);
+      })
+      .catch((error) => {
+        setBuildingDetailLoading(false);
+        showToast({ message: error.message });
+      }).finally(() => {
+        setRefreshing(false)
+      });
+  };
 
   const onRoomStatusSelect = (status: string) => {
     setCurrentRoomStatus(status);
@@ -34,6 +59,13 @@ export default function (props: any) {
   const onLevelSelect = (item: BuildingLevel) => {
     buildDetailRef.current?.scrollToLevel(item);
   };
+
+  const reload = () => {
+    if (currentBuilding) {
+      setRefreshing(true)
+      loadBuilding(currentBuilding.id)
+    }
+  }
 
   return (
     <SafeContainer>
@@ -63,6 +95,8 @@ export default function (props: any) {
             onLevelSelect={onLevelSelect}
             roomFilterRef={roomFilterRef}
             setRoomFilterY={setRoomFilterY}
+            onRefresh={reload}
+            refreshing={refreshing}
           />
         )}
     </SafeContainer>

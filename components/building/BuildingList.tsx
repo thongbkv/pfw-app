@@ -15,7 +15,7 @@ import {
   VStack,
 } from "../ui";
 import { buildings, revData, users } from "@/api/sampleData";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import FormSelect from "../FormSelect";
 import FormSearchableSelect from "../FormSearchableSelect";
 import { Colors } from "@/constants/Colors";
@@ -28,13 +28,16 @@ import { BuildingFilterRoomStatus, BuildingFilterStatusOptions } from "@/constan
 import {
   areaOptions,
   chinhSachOptions,
+  chinhSachOptionsMap,
   huongNhinOption,
   levelOptions,
   noiThatOptions,
   priceRange,
+  priceRangeMap,
   roomOrderOptions,
   RoomStatus,
   roomTypeOptions,
+  roomTypeOptionsMap,
   soNguoiOToiDaOptions,
   soPhongTamOptions,
   tienIchChungOptions,
@@ -48,7 +51,7 @@ import FormDateRange from "../FormDateRange";
 import { useAddress } from "@/hooks/useAddress";
 import {
   currencyFormat,
-  handleLoadBuildingIdsSelections,
+  formatDate,
   handleLoadBuildingsSelections,
   handleLoadStaffSelections,
   handleLoadUserSelections,
@@ -59,9 +62,11 @@ import UserNavigate from "../commons/UserNavigate";
 import useListData from "@/hooks/useListData";
 import { getBuildings } from "@/api/main/building";
 import { useProperties } from "@/hooks/useProperties";
+import { DATE_FORMAT, UPDATE_DATE_FORMAT } from "@/constants/formats";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({});
+  const [searchParamTags, setSearchParamTags] = useState<any>({});
   const [openMenuUser, setOpenMenuUser] = useState<any>();
   const [showAdvancedFilter, setShowAdvancedFilter] = useState(false);
   const {
@@ -93,6 +98,36 @@ export default function (props: any) {
   const handleSubmitAdvancedFilter = (params: any) => {
     setSearchParams(params);
     load({ params: params });
+  };
+
+  const searchParamsTagList = useMemo(
+    () => buildListFilterNames(searchParamTags),
+    [searchParamTags]
+  );
+
+  const handleClearTag = (tag: any) => {
+    if (Array.isArray(tag.field)) {
+      tag.field.forEach((f: any) => {
+        delete searchParams[f];
+      });
+      (Array.isArray(tag.listField) ? tag.listField : [tag.listField]).forEach(
+        (f: any) => {
+          delete searchParamTags[f];
+        }
+      );
+    } else {
+      (Array.isArray(tag.listField) ? tag.listField : [tag.listField]).forEach(
+        (f: any) => {
+          delete searchParamTags[f];
+        }
+      );
+      searchParams[tag.field] = searchParams[tag.field].filter(
+        (id: string) => id.toString() !== tag.value.toString()
+      );
+    }
+    setSearchParamTags({ ...searchParamTags });
+    setSearchParams({ ...searchParams });
+    load({ params: serializeSearchParams(searchParams) });
   };
 
   return (
@@ -176,13 +211,39 @@ export default function (props: any) {
                   </Text>
                 </HStack>
               </TouchableOpacity>
+              <HStack className="flex-wrap gap-2">
+                {searchParamsTagList.map((tag, index) => (
+                  <Box
+                    key={index}
+                    className="flex-row items-center gap-1 border rounded-lg border-primary-0 p-2"
+                  >
+                    <Text className="text-primary">{tag.label}</Text>
+                    <TouchableOpacity onPress={() => handleClearTag(tag)}>
+                      <SvgIcon
+                        name="close"
+                        width={20}
+                        height={20}
+                        color={Colors.default.primary}
+                      />
+                    </TouchableOpacity>
+                  </Box>
+                ))}
+              </HStack>
             </VStack>
           </Container>
           <BuildingAdvancedFilter
             isOpen={showAdvancedFilter}
             onClose={() => setShowAdvancedFilter(false)}
             searchParams={searchParams}
-            submitSearchParams={handleSubmitAdvancedFilter}
+            searchParamTags={searchParamTags}
+            submitSearchParams={(
+              newSearchParams: any,
+              newSearchParamTags: any
+            ) => {
+              setSearchParams(newSearchParams);
+              setSearchParamTags(newSearchParamTags);
+              load({ params: serializeSearchParams(newSearchParams) });
+            }}
           />
           <ListItems
             emptyMessage="Không có kết quả nào phù hợp với bộ lọc của bạn! Hãy thử điều chỉnh các tiêu chí lọc để cải thiện kết quả."
@@ -225,12 +286,14 @@ const BuildingAdvancedFilter = (props: {
   onClose: () => void;
   searchParams: any;
   submitSearchParams: any;
+  searchParamTags: any;
 }) => {
   const {
     isOpen,
     onClose,
     searchParams: givenSearchParams,
     submitSearchParams,
+    searchParamTags: givenSearchParamTags,
   } = props;
   const {
     cities,
@@ -241,6 +304,8 @@ const BuildingAdvancedFilter = (props: {
   const [searchParams, setSearchParams] = useState<any>(givenSearchParams);
   const [commonAmenityOptions, setCommonAmenityOptions] = useState<any>([]);
   const { group: groupedProperties, map: idToProperty } = useProperties();
+  const [searchParamTags, setSearchParamTags] =
+  useState<any>(givenSearchParamTags);
 
 
   useEffect(() => {
@@ -248,7 +313,7 @@ const BuildingAdvancedFilter = (props: {
   }, [givenSearchParams]);
 
   const handleSearchParams = () => {
-    submitSearchParams({ ...searchParams });
+    submitSearchParams({ ...searchParams }, searchParamTags);
     onClose();
   };
 
@@ -262,12 +327,33 @@ const BuildingAdvancedFilter = (props: {
         return option;
       })
     );
-  }, []);
+  }, [groupedProperties]);
+
+  const handleSearchChange = (
+    field: string,
+    value: any,
+    name?: string | null
+  ) => {
+    const newItem = {
+      ...searchParams,
+      [field]: value,
+    };
+
+    setSearchParams(newItem);
+  };
+
+  const handleSearchTagChange = (field: string, label: string | null) => {
+    searchParamTags[field] = label;
+    setSearchParamTags({ ...searchParamTags });
+  };
 
   return (
     <AdvancedFilter
       onSubmit={handleSearchParams}
-      onReset={() => setSearchParams({})}
+      onReset={() => {
+        setSearchParams({});
+        setSearchParamTags({});
+      }}
       isOpen={isOpen}
       onClose={onClose}
       title="Bộ lọc toà nhà"
@@ -360,11 +446,14 @@ const BuildingAdvancedFilter = (props: {
             clearable
             placeholder="Chọn tỉnh/TP"
             onChange={(selected) => {
-              searchParams.CityId = selected?.value;
               searchParams.DistrictId = null;
               searchParams.WardId = null;
               searchParams.StreetId = null;
-              setSearchParams({ ...searchParams });
+              searchParamTags.DistrictId = null;
+              searchParamTags.WardId = null;
+              searchParamTags.StreetId = null;
+              handleSearchTagChange("CityId", selected?.name);
+              handleSearchChange("CityId", selected?.value, selected?.name);
             }}
             value={searchParams.CityId}
             selectedBackgroundColor="white"
@@ -382,10 +471,13 @@ const BuildingAdvancedFilter = (props: {
               })
             )}
             onChange={(selected) => {
-              searchParams.DistrictId = selected?.value;
               searchParams.WardId = null;
               searchParams.StreetId = null;
-              setSearchParams({ ...searchParams });
+              searchParamTags.WardId = null;
+              searchParamTags.StreetId = null;
+              handleSearchTagChange("DistrictId", selected?.name);
+
+              handleSearchChange("DistrictId", selected?.value, selected?.name);
             }}
             selectedBackgroundColor="white"
             inputBackgroundColor="white"
@@ -398,7 +490,10 @@ const BuildingAdvancedFilter = (props: {
               (ward: any) => ({ name: ward.Name, value: ward.Id })
             )}
             onChange={(selected) => {
-              setSearchParams({ ...searchParams, WardId: selected?.value });
+              searchParams.StreetId = null;
+              searchParamTags.StreetId = null;
+              handleSearchTagChange("WardId", selected?.name);
+              handleSearchChange("WardId", selected?.value, selected?.name);
             }}
             clearable
             selectedBackgroundColor="white"
@@ -415,7 +510,9 @@ const BuildingAdvancedFilter = (props: {
             selectedBackgroundColor="white"
             inputBackgroundColor="white"
             onChange={(selected) => {
-              setSearchParams({ ...searchParams, StreetId: selected?.value });
+              handleSearchTagChange("StreetId", selected?.name);
+
+              handleSearchChange("StreetId", selected?.value, selected?.name);
             }}
           />
           <FormInput
@@ -425,11 +522,16 @@ const BuildingAdvancedFilter = (props: {
             clearable
             value={searchParams.Keyword}
             onChange={(value) => {
-              const newSearchParams = {
-                ...searchParams,
-                Keyword: value,
-              };
-              setSearchParams(newSearchParams);
+              handleSearchTagChange(
+                "Keyword",
+                isPresent(value) ? `ID: ${value}` : null
+              );
+
+              handleSearchChange(
+                "Keyword",
+                value,
+                isPresent(value) ? `ID: ${value}` : null
+              );
             }}
           />
         </VStack>
@@ -440,21 +542,21 @@ const BuildingAdvancedFilter = (props: {
             searchParams.pricePreset = value?.pricePreset;
             setSearchParams({ ...searchParams });
             if (!value || value.pricePreset === "all") {
-              // handleSearchTagChange("Price", null);
+              handleSearchTagChange("Price", null);
             } else {
-              // if (value.pricePreset === "custom") {
-              //   handleSearchTagChange(
-              //     "Price",
-              //     `${currencyFormat(searchParams.PriceMin)} - ${currencyFormat(
-              //       searchParams.PriceMax
-              //     )}`
-              //   );
-              // } else {
-              //   handleSearchTagChange(
-              //     "Price",
-              //     priceRangeMap[value.pricePreset].name
-              //   );
-              // }
+              if (value.pricePreset === "custom") {
+                handleSearchTagChange(
+                  "Price",
+                  `${currencyFormat(searchParams.PriceMin)} - ${currencyFormat(
+                    searchParams.PriceMax
+                  )}`
+                );
+              } else {
+                handleSearchTagChange(
+                  "Price",
+                  priceRangeMap[value.pricePreset].name
+                );
+              }
             }
           }}
           value={{
@@ -476,13 +578,10 @@ const BuildingAdvancedFilter = (props: {
           placeholder="Chọn khoảng diện tích"
           onChange={(selected) => {
             const [AcreageMin, AcreageMax] = selected?.value?.split("-") || [];
+            handleSearchTagChange("Acreage", selected?.name);
 
-            const newItem = {
-              ...searchParams,
-              AcreageMin: AcreageMin,
-              AcreageMax: AcreageMax,
-            };
-            setSearchParams(newItem);
+            searchParams["AcreageMax"] = AcreageMax;
+            handleSearchChange("AcreageMin", AcreageMin);
           }}
           selectedBackgroundColor="white"
           inputBackgroundColor="white"
@@ -493,11 +592,18 @@ const BuildingAdvancedFilter = (props: {
           label="Loại phòng"
           value={searchParams.TypeIds}
           onChange={(value) => {
-            const newItem = {
-              ...searchParams,
-              TypeIds: value,
-            };
-            setSearchParams(newItem);
+            roomTypeOptions.forEach((item) => {
+              delete searchParamTags[`TypeIds_${item.value}`];
+            });
+            value.forEach((item) => {
+              searchParamTags[`TypeIds_${item}`] = roomTypeOptionsMap[item].name;
+            });
+            handleSearchTagChange(
+              `TypeIds_${value[0]}`,
+              roomTypeOptionsMap[value[0]]?.name
+            );
+
+            handleSearchChange("TypeIds", value);
           }}
           selections={roomTypeOptions}
         />
@@ -508,11 +614,18 @@ const BuildingAdvancedFilter = (props: {
           selections={chinhSachOptions}
           value={searchParams.Policies}
           onChange={(value) => {
-            const newItem = {
-              ...searchParams,
-              Policies: value,
-            };
-            setSearchParams(newItem);
+            chinhSachOptions.forEach((item) => {
+              delete searchParamTags[`Policies_${item.value}`];
+            });
+            value.forEach((item) => {
+              searchParamTags[`Policies_${item}`] =
+                chinhSachOptionsMap[item].name;
+            });
+            handleSearchTagChange(
+              `Policies_${value[0]}`,
+              chinhSachOptionsMap[value[0]]?.name
+            );
+            handleSearchChange("Policies", value);
           }}
         />
         <FormCheckbox
@@ -523,11 +636,18 @@ const BuildingAdvancedFilter = (props: {
           selections={commonAmenityOptions}
           value={searchParams.CommonAmenities}
           onChange={(value) => {
-            const newItem = {
-              ...searchParams,
-              CommonAmenities: value,
-            };
-            setSearchParams(newItem);
+            commonAmenityOptions.forEach((item: any) => {
+              delete searchParamTags[`CommonAmenities_${item.value}`];
+            });
+            value.forEach((item) => {
+              searchParamTags[`CommonAmenities_${item}`] =
+                idToProperty[item.toString()].Name;
+            });
+            handleSearchTagChange(
+              `CommonAmenities_${value[0]}`,
+              idToProperty[value[0]]?.Name
+            );
+            handleSearchChange("CommonAmenities", value);
           }}
         />
       </VStack>
@@ -814,7 +934,7 @@ function BuildingSummarySecondItem(props: {
 export const Item = (props: { item: any }) => {
   const item = props.item;
   const navigateToBuildingDetail = (params?: any) => {
-    router.navigate({ pathname: "/(private)/(tabs)/more/building-map" });
+    router.navigate({ pathname: "/(private)/(tabs)/more/building-map", params: { id: item.Id, ...params } });
   };
 
   return (
@@ -994,4 +1114,173 @@ const RevMenu = (props: {
       onPress={handlePress}
     />
   );
+};
+
+
+const fields = [
+  "BuildingId",
+  "LeaseStatusId",
+  "CityId",
+  "DistrictId",
+  "WardId",
+  "StreetId",
+  "UserName",
+  "EmployeeName",
+  "Keyword",
+  "PriceMin",
+  "PriceMax",
+  "AcreageMin",
+  "AcreageMax",
+  "TypeIds",
+  "Policies",
+  "CommonAmenities",
+  "PageIndex",
+  "PageSize",
+];
+
+const fieldsSet = new Set(fields);
+
+const serializeSearchParams = (params: { [key: string]: any }) => {
+  const result: any = {};
+  Object.keys(params).forEach((key) => {
+    if (fieldsSet.has(key) && (params[key] === 0 || params[key])) {
+      let value = params[key];
+      if (key === "ToDate" || key === "FromDate") {
+        value = formatDate(params[key], {
+          valueFormat: DATE_FORMAT,
+          outputFormat: UPDATE_DATE_FORMAT,
+        });
+      }
+      result[key] = value;
+    }
+  });
+
+  return result;
+};
+
+const filterOrdered = [
+  "CityId",
+  "DistrictId",
+  "WardId",
+  "StreetId",
+  "Keyword",
+  "Price",
+  "Acreage",
+  "TypeIds_1_2_3_4_5",
+  "Policies_1_2_3_4",
+  "CommonAmenities",
+];
+
+const buildListFilterNames = (paramsData: any) => {
+  const result: any[] = [];
+  filterOrdered.forEach((field) => {
+    if (field === "Date") {
+      if (paramsData[field]) {
+        result.push({
+          listField: field,
+          label: paramsData[field],
+          field: ["FromDate", "ToDate"],
+        });
+      }
+    } else if (field === "Price") {
+      if (paramsData[field]) {
+        result.push({
+          listField: field,
+          label: paramsData[field],
+          field: ["PriceMin", "PriceMax"],
+        });
+      }
+    } else if (field === "Acreage") {
+      if (paramsData[field]) {
+        result.push({
+          listField: field,
+          label: paramsData[field],
+          field: ["AcreageMin", "AcreageMax"],
+        });
+      }
+    } else if (field === "TypeIds_1_2_3_4_5") {
+      const [fname, ...ids] = field.split("_");
+      ids.forEach((id) => {
+        if (paramsData[`TypeIds_${id}`]) {
+          result.push({
+            listField: `TypeIds_${id}`,
+
+            label: paramsData[`TypeIds_${id}`],
+            field: "TypeIds",
+            value: id,
+          });
+        }
+      });
+    } else if (field === "Policies_1_2_3_4") {
+      const [fname, ...ids] = field.split("_");
+      ids.forEach((id) => {
+        if (paramsData[`${fname}_${id}`]) {
+          result.push({
+            listField: `${fname}_${id}`,
+
+            label: paramsData[`${fname}_${id}`],
+            field: fname,
+            value: id,
+          });
+        }
+      });
+    } else if (field === "CityId") {
+      if (!paramsData[field]) return;
+
+      if (paramsData[field]) {
+        result.push({
+          listField: ["CityId", "DistrictId", "WardId", "StreetId"],
+          label: paramsData[field],
+          field: ["CityId", "DistrictId", "WardId", "StreetId"],
+        });
+      }
+    } else if (field === "DistrictId") {
+      if (!paramsData[field]) return;
+
+      if (paramsData[field]) {
+        result.push({
+          listField: ["DistrictId", "WardId", "StreetId"],
+          label: paramsData[field],
+          field: ["DistrictId", "WardId", "StreetId"],
+        });
+      }
+    } else if (field === "WardId") {
+      if (!paramsData[field]) return;
+
+      if (paramsData[field]) {
+        result.push({
+          listField: ["WardId", "StreetId"],
+          label: paramsData[field],
+          field: ["WardId", "StreetId"],
+        });
+      }
+    } else if (["CommonAmenities"].includes(field)) {
+      const commonAmenityFields = Object.keys(paramsData).filter((f) => f.match(`${field}_`))
+
+      commonAmenityFields.forEach((sfield) => {
+        const id = sfield.split('_')[1];
+        if (paramsData[`${field}_${id}`]) {
+          result.push({
+            listField: `${field}_${id}`,
+
+            label: paramsData[`${field}_${id}`],
+            field: field,
+            value: id,
+          });
+        }
+      });
+    } else {
+      if (!paramsData[field]) return;
+
+      if (paramsData[field]) {
+        result.push({
+          listField: field,
+          label: paramsData[field],
+          field: [field],
+        });
+      }
+    }
+  });
+
+  return result;
 };

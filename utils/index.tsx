@@ -301,14 +301,6 @@ export const handleLoadBuildingsSelections = async (text?: string) => {
   }))
 }
 
-export const handleLoadBuildingIdsSelections = (text?: string) => {
-  if (!text) return Promise.resolve([]) as any;
-  return Promise.resolve(["2212", "2213", "2214"].map((buildingId: any) => ({
-    name: buildingId,
-    value: buildingId,
-  })))
-}
-
 export const handleLoadOppCodesSelections = (text?: string) => {
   if (!text) return Promise.resolve([]) as any;
   return Promise.resolve(["CH000102", "CH000103", "CH000104"].map((code: any) => ({

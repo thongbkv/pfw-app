@@ -1,33 +1,26 @@
 import {
-  jobData,
-  mediaData,
   oppData,
-  reactData,
   staffs,
-  users,
+  users
 } from "@/api/sampleData";
 import UserNavigate from "@/components/commons/UserNavigate";
 import { XDivider } from "@/components/Divider";
 import FormSelect from "@/components/FormSelect";
-import Carousel from "@/components/gallery/Carousel";
 import MenuSheet from "@/components/MenuSheet";
-import { StatusSelect } from "@/components/reminders/ReminderList";
 import {
-  HStack,
-  SvgIcon,
-  VStack,
-  Text,
   Box,
   Button,
   ButtonText,
+  HStack,
+  SvgIcon,
+  Text,
+  VStack,
 } from "@/components/ui";
 import { Colors } from "@/constants/Colors";
-import { JobTypes } from "@/constants/job";
 import {
   opportunityLevels,
   opportunityPriceStatus,
 } from "@/constants/opportunity";
-import { UserStatuses } from "@/constants/user";
 import { router, useRouter } from "expo-router";
 import { useState } from "react";
 import { SectionList, TouchableOpacity, View } from "react-native";

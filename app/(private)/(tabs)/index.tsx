@@ -1,9 +1,9 @@
 import { getGroups } from "@/api/main/group";
 import { getGroupResult, getWorkResult } from "@/api/main/home";
-import { userImportData } from "@/api/sampleData";
+import { getLeadUsers } from "@/api/main/user";
+import AnimatedLoading from "@/components/commons/AnimatedLoading";
 import Container from "@/components/commons/Container";
 import LoadingScreen from "@/components/commons/LoadingScreen";
-import SafeContainer from "@/components/commons/SafeContainer";
 import FormDateRange from "@/components/FormDateRange";
 import FormSelect from "@/components/FormSelect";
 import ListItems from "@/components/ListItems";
@@ -13,6 +13,7 @@ import {
   AvatarImage,
   Button,
   ButtonText,
+  Center,
   HStack,
   SvgIcon,
   Text,
@@ -22,9 +23,8 @@ import AlertBadge from "@/components/ui/alert-badge";
 import { ImportUserItem } from "@/components/users/ImportUser";
 import { Colors } from "@/constants/Colors";
 import { DATE_FORMAT, UPDATE_DATE_FORMAT } from "@/constants/formats";
-import { groupOptions } from "@/constants/kpi";
-import { StaffRoles, StaffRolesIdMap } from "@/constants/staff";
-import { AllRoleIdMapNames, UserRoleIdMap } from "@/constants/user";
+import { AllRoleIdMapNames, ImportUserStatus } from "@/constants/user";
+import useListData from "@/hooks/useListData";
 import useToast from "@/hooks/useToast";
 import { loadAllData } from "@/hooks/utils";
 import { useAppContext } from "@/lib/app/Provider";
@@ -35,23 +35,57 @@ import { useEffect, useState } from "react";
 import {
   FlatList,
   Platform,
+  RefreshControl,
   ScrollView,
   TouchableOpacity,
   View,
+  StyleSheet,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+const styles = StyleSheet.create({
+  container: { flex: 1 },
+  customIndicator: {
+    position: "absolute",
+    top: 80, // Điều chỉnh vị trí
+    alignSelf: "center",
+  },
+});
 
 export default function () {
   const insets = useSafeAreaInsets();
   const { profileData, isLoading } = useAppContext();
+  const [workRefreshState, setWorkRefreshState] = useState('finished');
+  const [groupRefreshState, setGroupRefreshState] = useState('finished');
+  const [importUserListRefreshState, setImportUserListRefreshState] = useState('finished'); 
 
+  const handleRefresh = () => {
+    setWorkRefreshState('init');
+    setGroupRefreshState('init');
+    setImportUserListRefreshState('init');
+  };
+
+  const refreshing = workRefreshState === 'init' || groupRefreshState === 'init' || importUserListRefreshState === 'init';
+  console.log(workRefreshState, groupRefreshState, importUserListRefreshState);
   return (
     <View>
       <View
         style={{ height: insets.top, width: "100%" }}
         className="bg-white"
       />
-      <ScrollView stickyHeaderIndices={[1]} stickyHeaderHiddenOnScroll>
+      
+      <ScrollView 
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            colors={["transparent"]}
+            tintColor={"transparent"}
+          />
+        }
+        stickyHeaderIndices={[1]} 
+        stickyHeaderHiddenOnScroll
+      >
         <LoadingScreen show={isLoading}/>
         <HomeHeader profileData={profileData}/>
         <VStack
@@ -60,14 +94,19 @@ export default function () {
             paddingBottom: Platform.OS === "ios" ? insets.bottom + 70 : 70,
           }}
         >
-          <WorkResult />
-          <GroupResult />
+          <WorkResult reloadTrigger={workRefreshState === 'init'} onRefreshDone={() => setWorkRefreshState('finished')} />
+          <GroupResult reloadTrigger={groupRefreshState === 'init'} onRefreshDone={() => setGroupRefreshState('finished')} />
           <RankTable />
-          <ImportUserList />
+          <ImportUserList reloadTrigger={importUserListRefreshState === 'init'} onRefreshDone={() => setImportUserListRefreshState('finished')} />
           <ReminderList />
           <EstCom />
         </VStack>
       </ScrollView>
+      {Platform.OS === 'ios' && refreshing && (
+          <View style={styles.customIndicator}>
+            <AnimatedLoading />
+          </View>
+        )}
     </View>
   );
 }
@@ -146,7 +185,8 @@ const SectionContainer = (
   );
 };
 
-const WorkResult = () => {
+const WorkResult = (props: { reloadTrigger: boolean, onRefreshDone: () => void }) => {
+  const { reloadTrigger, onRefreshDone } = props;
   const [searchParams, setSearchParams] = useState({
     RoleId: "Salesman",
     FromDate: dayjs().startOf("month").format(DATE_FORMAT),
@@ -156,6 +196,7 @@ const WorkResult = () => {
   const [data, setData] = useState<any>({});
   const [isLoading, setIsLoading] = useState(false);
   const { show: showToast } = useToast();
+
 
   const loadData = () => {
     setIsLoading(true);
@@ -175,6 +216,7 @@ const WorkResult = () => {
       setData(data.Data);
     }).finally(() => {
       setIsLoading(false);
+      onRefreshDone();
     }).catch((error: any) => {
       showToast({message: error.message});
     });
@@ -183,6 +225,12 @@ const WorkResult = () => {
   useEffect(() => {
     loadData();
   }, [searchParams]);
+
+  useEffect(() => {
+    if (reloadTrigger) {
+      loadData();
+    }
+  }, [reloadTrigger]);
 
   return (
     <SectionContainer title="Kết quả công việc" icon="work">
@@ -203,7 +251,7 @@ const WorkResult = () => {
                 setSearchParams({...searchParams, FromDate: from, ToDate: to})
               }}
             />
-            <Button onPress={() => {}} className="w-2/5" action="secondary">
+            <Button onPress={() => router.navigate("/(private)/(tabs)/jobs")} className="w-2/5" action="secondary">
               <ButtonText>Xem chi tiết</ButtonText>
             </Button>
           </HStack>
@@ -225,6 +273,7 @@ const WorkResult = () => {
             <WorkResultDigman data={data} />
           )}
         </VStack>
+        {isLoading && <Center className="absolute bottom-0 left-0 right-0 top-0"><AnimatedLoading/></Center>}
       </Container>
     </SectionContainer>
   );
@@ -673,29 +722,66 @@ const Dot = () => {
   );
 };
 
-const ImportUserList = () => {
+const ImportUserList = (props: { reloadTrigger: boolean, onRefreshDone: () => void }) => {
+  const { reloadTrigger, onRefreshDone } = props;
+  const {
+    data,
+    load,
+    loading,
+  } = useListData(getLeadUsers, "Users");
+
+  useEffect(() => {
+    load({
+      params: {
+        ClaimStatusId: ImportUserStatus.chuaNhan.id,
+        PageSize: 2,
+      },
+
+    });
+  }, []);
+
+  useEffect(() => {
+    if (reloadTrigger) {
+      load({
+        params: {
+          ClaimStatusId: ImportUserStatus.chuaNhan.id,
+          PageSize: 2,
+        },
+        onDone: () => {
+          onRefreshDone();
+        },
+        onError: () => {
+          onRefreshDone();
+        },
+      });
+    }
+  }, [reloadTrigger]);
+
   return (
-    <ListItems
-      emptyMessage="Không có kết quả nào phù hợp với bộ lọc của bạn! Hãy thử điều chỉnh các tiêu chí lọc để cải thiện kết quả."
-      data={[userImportData[1], userImportData[2]]}
-      itemRenderer={ImportUserItem}
-      loadMore
-      itemProps={{}}
-      onPressLoadMore={() => router.navigate('/more/import-user')}
-      header={
-        <HStack className="items-center gap-2">
-          <SvgIcon
-            name="twoUser"
-            width={24}
-            height={24}
-            color={Colors.default.primary}
-          />
-          <Text className="w-fit text-primary text-xl font-semibold items-center">
-            Người dùng từ Phongtot.com
-          </Text>
-        </HStack>
-      }
-    />
+    <View>
+      <ListItems
+        emptyMessage="Không có kết quả nào phù hợp với bộ lọc của bạn! Hãy thử điều chỉnh các tiêu chí lọc để cải thiện kết quả."
+        data={data}
+        itemRenderer={ImportUserItem}
+        loadMore
+        itemProps={{}}
+        onPressLoadMore={() => router.navigate('/more/import-user')}
+        header={
+          <HStack className="items-center gap-2">
+            <SvgIcon
+              name="twoUser"
+              width={24}
+              height={24}
+              color={Colors.default.primary}
+            />
+            <Text className="w-fit text-primary text-xl font-semibold items-center">
+              Người dùng từ Phongtot.com
+            </Text>
+          </HStack>
+        }
+      />
+      {loading && <Center className="absolute bottom-0 left-0 right-0 top-0"><AnimatedLoading/></Center>}
+    </View>
   );
 };
 
@@ -725,7 +811,8 @@ const ReminderList = () => {
   );
 };
 
-const GroupResult = () => {
+const GroupResult = (props: { reloadTrigger: boolean, onRefreshDone: () => void }) => {
+  const { reloadTrigger, onRefreshDone } = props;
   const [searchParams, setSearchParams] = useState({
     GroupId: "",
     FromDate: dayjs().startOf("month").format(DATE_FORMAT),
@@ -767,12 +854,19 @@ const GroupResult = () => {
       showToast({message: error.message});
     }).finally(() => {
       setIsLoading(false);
+      onRefreshDone();
     });
   };
 
   useEffect(() => {
     loadData();
   }, [searchParams]);
+
+  useEffect(() => {
+    if (reloadTrigger) {
+      loadData();
+    }
+  }, [reloadTrigger]);
 
   const missing = (data.SalesmanKPI || 0) - (data.SalesmanActual || 0);
   const successPercent = data.SalesmanKPI ? (data.SalesmanActual || 0) / (data.SalesmanKPI || 0) * 100 : 0;
@@ -902,6 +996,7 @@ const GroupResult = () => {
             </HStack>
           </VStack>
         </VStack>
+        {isLoading && <Center className="absolute bottom-0 left-0 right-0 top-0"><AnimatedLoading/></Center>}
       </Container>
     </SectionContainer>
   );

@@ -1,45 +1,25 @@
-import { Animated, SectionList, TouchableOpacity, View } from "react-native";
-import SafeContainer from "../commons/SafeContainer";
+import { getUserDetail } from "@/api/main/user";
+import { Colors } from "@/constants/Colors";
+import { UserLevelIdMap, UserLevels, UserRoleIdMap, UserRoles, UserStatuses, UserStatusIdMap } from "@/constants/user";
+import useToast from "@/hooks/useToast";
+import { callNumber, copyToClipboard, measurePageY } from "@/utils";
+import { useHeaderHeight } from "@react-navigation/elements";
+import { Image } from "expo-image";
+import { router, useLocalSearchParams } from "expo-router";
+import { createRef, useEffect, useRef, useState } from "react";
+import { Animated, TouchableOpacity, View } from "react-native";
 import ContentContainer from "../ContentContainer";
+import { YDivider } from "../Divider";
 import Container from "../commons/Container";
+import SafeContainer from "../commons/SafeContainer";
+import UserNavigate from "../commons/UserNavigate";
 import {
-  Badge,
-  BadgeText,
-  Box,
-  Button,
-  ButtonText,
   HStack,
   SvgIcon,
-  SvgIconButton,
   Text,
-  VStack,
+  VStack
 } from "../ui";
-import { Colors } from "@/constants/Colors";
-import { Image } from "expo-image";
-import { UserLevelIdMap, UserLevels, UserRoleIdMap, UserRoles, UserStatuses, UserStatusIdMap } from "@/constants/user";
-import { callNumber, copyToClipboard, measurePageY } from "@/utils";
-import { createRef, useEffect, useRef, useState } from "react";
-import FormSelect from "../FormSelect";
-import CustomSelect from "../commons/CustomSelect";
-import { XDivider, YDivider } from "../Divider";
-import ListItems from "../ListItems";
-import Carousel from "../gallery/Carousel";
-import { opportunityLevels } from "@/constants/opportunity";
-import { JobTypes } from "@/constants/job";
-import { ReminderItem, StatusSelect } from "../reminders/ReminderList";
-import { jobData, reactData, staffs } from "@/api/sampleData";
-import { ReactTab } from "./components/ReactTab";
-import { JobTab } from "./components/JobTab";
-import { ReminderTab } from "./components/ReminderTab";
-import { OpportunityTab } from "./components/OpportunityTab";
-import { InfoTab } from "./components/InfoTab";
 import TabsComponent from "./components/TabsComponent";
-import UserNavigate from "../commons/UserNavigate";
-import useToast from "@/hooks/useToast";
-import { useHeaderHeight } from "@react-navigation/elements";
-import { router, useLocalSearchParams } from "expo-router";
-import { useUserDetail } from "@/hooks/useReactQuery";
-import { getUserDetail } from "@/api/main/user";
 
 export default function () {
   const { username } = useLocalSearchParams();

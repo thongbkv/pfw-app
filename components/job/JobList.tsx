@@ -1,5 +1,23 @@
+import { getJobs } from "@/api/main/job";
+import { Colors } from "@/constants/Colors";
+import { JobTypes } from "@/constants/job";
+import {
+  UserRoles,
+} from "@/constants/user";
+import { useDataSync } from "@/hooks/useDataSync";
+import useListData from "@/hooks/useListData";
+import { handleLoadStaffSelections, handleLoadUserSelections } from "@/utils";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
+import Container from "../commons/Container";
 import SafeContainer from "../commons/SafeContainer";
 import ContentContainer from "../ContentContainer";
+import FormDateRange from "../FormDateRange";
+import FormSearchableSelect from "../FormSearchableSelect";
+import FormSelect from "../FormSelect";
+import { saveImages } from "../gallery";
+import Carousel, { SaveMediaPermissionRequest } from "../gallery/Carousel";
+import ListItems from "../ListItems";
 import {
   Button,
   ButtonText,
@@ -8,25 +26,7 @@ import {
   Text,
   VStack,
 } from "../ui";
-import {
-  UserRoles,
-} from "@/constants/user";
-import { useCallback, useEffect, useState } from "react";
-import FormSelect from "../FormSelect";
-import FormSearchableSelect from "../FormSearchableSelect";
-import FormDateRange from "../FormDateRange";
-import { Colors } from "@/constants/Colors";
-import ListItems from "../ListItems";
-import { useFocusEffect, useRouter } from "expo-router";
-import Container from "../commons/Container";
-import { JobTypes } from "@/constants/job";
-import { Item } from "../users/components/ReactTab";
-import { handleLoadStaffSelections, handleLoadUserSelections } from "@/utils";
-import Carousel, { SaveMediaPermissionRequest } from "../gallery/Carousel";
-import { saveImages } from "../gallery";
-import { useDataSync } from "@/hooks/useDataSync";
-import useListData from "@/hooks/useListData";
-import { getJobs } from "@/api/main/job";
+import { JobItem } from "./JobItem";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({});
@@ -43,7 +43,7 @@ export default function (props: any) {
     reload,
     reloading,
     loadingMore,
-  } = useListData(getJobs, "lstKPI");
+  } = useListData(getJobs, "Jobs");
   const { outdatedData, markUpdated } = useDataSync();
   const [showSaveMediaPermissionRequest, setShowSaveMediaPermissionRequest] = useState(false);
 
@@ -141,11 +141,11 @@ export default function (props: any) {
                       iconColor: UserRoles[key].color,
                     };
                   })}
-                  value={searchParams.RoleUser}
+                  value={searchParams.RoleId}
                   placeholder="Chọn vai trò"
                   clearable
                   onChange={(selected) =>
-                    handleSearchChange("RoleUser", selected?.value)
+                    handleSearchChange("RoleId", selected?.value)
                   }
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
@@ -194,7 +194,7 @@ export default function (props: any) {
           <ListItems
             emptyMessage="Không có kết quả nào phù hợp với bộ lọc của bạn! Hãy thử điều chỉnh các tiêu chí lọc để cải thiện kết quả."
             data={data}
-            itemRenderer={Item}
+            itemRenderer={JobItem}
             loading={loadingMore}
             currentPage={currentPage}
             loadMore={canLoadMore}

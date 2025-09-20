@@ -103,9 +103,9 @@ export default function JobForm() {
     if (mode === "new") {
       if (params.userName) {
         item.UserName = params.userName;
-        item.ProfileUsername = {
+        item.User = {
           FullName: params.fullName || '',
-          Mobile: params.mobile || '',
+          PhoneNumber: params.mobile || '',
         };
         handleLoadLastUserStatus(item.UserName);
       }
@@ -194,7 +194,7 @@ export default function JobForm() {
               onChange={(selected) => {
                 if (selected?.value && IdToJobType[selected?.value]?.code === 'dangTin') {
                   item.UserName = null;
-                  item.ProfileUsername = null;
+                  item.User = null;
                 }
                 handleChange("TypeId", selected?.value);
               }}
@@ -350,15 +350,15 @@ export default function JobForm() {
                   clearable
                   placeholder="Tìm theo họ tên, tên đăng nhập, số điện thoại"
                   onChange={(selected) => {
-                    item.ProfileUsername = selected ? {
+                    item.User = selected ? {
                       FullName: selected.data.FullName,
-                      Mobile: selected.data.PhoneNumber,
+                      PhoneNumber: selected.data.PhoneNumber,
                     } : null;
                     handleChange('UserName', selected?.value)
                     handleLoadLastUserStatus(selected?.value);
                   }}
                   value={item.UserName ? {
-                    name: `${item.ProfileUsername?.FullName || item.UserName} - ${item.ProfileUsername?.Mobile || ''}`,
+                    name: `${item.User?.FullName || item.UserName} - ${item.User?.PhoneNumber || ''}`,
                     value: item.UserName,
                   } : undefined}
                   selectedBackgroundColor="white"

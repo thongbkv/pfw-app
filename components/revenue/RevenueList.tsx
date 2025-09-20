@@ -1,44 +1,29 @@
-import { ScrollView, TouchableOpacity, View } from "react-native";
+import { revData, users } from "@/api/sampleData";
+import { Colors } from "@/constants/Colors";
+import { revMethods, revRange, revStatus } from "@/constants/rev";
+import useToast from "@/hooks/useToast";
+import { copyToClipboard, currencyFormat, handleLoadRevCodesSelections } from "@/utils";
+import { useRouter } from "expo-router";
+import { useState } from "react";
+import { TouchableOpacity, View } from "react-native";
+import Container from "../commons/Container";
 import SafeContainer from "../commons/SafeContainer";
+import UserNavigate from "../commons/UserNavigate";
 import ContentContainer from "../ContentContainer";
+import FormDateRange from "../FormDateRange";
+import FormSearchableSelect from "../FormSearchableSelect";
+import FormSelect from "../FormSelect";
+import ListItems from "../ListItems";
+import MenuSheet from "../MenuSheet";
 import {
   Box,
   Button,
   ButtonText,
-  Divider,
   HStack,
-  Input,
   SvgIcon,
-  SvgIconButton,
   Text,
-  VStack,
+  VStack
 } from "../ui";
-import { oppData, revData, users } from "@/api/sampleData";
-import {
-  UserLevels,
-  UserRoles,
-  UserSources,
-  UserStatuses,
-} from "@/constants/user";
-import { useState } from "react";
-import FormSelect from "../FormSelect";
-import FormSearchableSelect from "../FormSearchableSelect";
-import FormDateRange from "../FormDateRange";
-import { Colors } from "@/constants/Colors";
-import ListItems from "../ListItems";
-import MenuSheet from "../MenuSheet";
-import { router, useRouter } from "expo-router";
-import Container from "../commons/Container";
-import { JobTypes } from "@/constants/job";
-import { ReminderStatuses } from "@/constants/reminder";
-import DropdownSelect from "../commons/DropdownSelect";
-import { XDivider } from "../Divider";
-import { opportunityLevels } from "@/constants/opportunity";
-import { Item } from "../users/components/OpportunityTab";
-import { revMethods, revRange, revStatus } from "@/constants/rev";
-import { copyToClipboard, currencyFormat, handleLoadRevCodesSelections } from "@/utils";
-import UserNavigate from "../commons/UserNavigate";
-import useToast from "@/hooks/useToast";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({});

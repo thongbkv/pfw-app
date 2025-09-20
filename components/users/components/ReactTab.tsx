@@ -9,7 +9,6 @@ import Carousel from "@/components/gallery/Carousel";
 import { StatusSelect } from "@/components/reminders/ReminderList";
 import { HStack, SvgIcon, VStack, Text, Box } from "@/components/ui";
 import { Colors } from "@/constants/Colors";
-import { IdToJobType, JobTypes } from "@/constants/job";
 import { opportunityLevels } from "@/constants/opportunity";
 import { AllRoleIdMapNames, UserRoleIdMap, UserRoles, UserStatuses } from "@/constants/user";
 import useListData from "@/hooks/useListData";
@@ -17,6 +16,7 @@ import { handleLoadStaffSelections, handleLoadUserSelections } from "@/utils";
 import { router } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { SectionList, TouchableOpacity, View } from "react-native";
+import { ReactTypes, IdToReactType, EntityTypeMap } from "@/constants/react";
 
 export const ReactTab = (props: {type: string, item: any, triggerRefetch: boolean}) => {
   const [openCarousel, setOpenCarousel] = useState<any>(null);
@@ -92,9 +92,9 @@ export const ReactTab = (props: {type: string, item: any, triggerRefetch: boolea
       <HStack className="flex-1 items-center gap-2">
         <SvgIcon name="filter" color={Colors.default.primary} />
         <FormSelect
-          selections={Object.keys(JobTypes).map((key) => ({
-            name: JobTypes[key].name,
-            value: JobTypes[key].id,
+          selections={Object.keys(ReactTypes).map((key) => ({
+            name: ReactTypes[key].name,
+            value: ReactTypes[key].id,
           }))}
           className="flex-1"
           placeholder="Loại tác động"
@@ -137,7 +137,6 @@ export const ReactTab = (props: {type: string, item: any, triggerRefetch: boolea
             if (type === 'staff') {
               item.ProfileUsername = item.User
             }
-            item.TypeId = item.ActionId;
             return (
             <Item item={item} openCarousel={(data) => setOpenCarousel(data)} disableUser={type !== 'staff'} disableStaff={type === 'staff'} />
           )}}
@@ -230,15 +229,28 @@ const itemSchema: any = {
 export const Item = (props: { item: any; openCarousel: (data: any) => void, disableUser?: boolean, disableStaff?: boolean }) => {
   const { openCarousel } = props;
   const item = props.item;
-  const schema = itemSchema[IdToJobType[item.TypeId]?.code];
+  const schema = itemSchema[IdToReactType[item.ActionId]?.code];
 
-  const navigateToEdit = () => {
-    router.navigate({pathname: "/(private)/new-edit-job", params: { id: item.Id } });
+  const navigateToJobEdit = () => {
+      router.navigate({pathname: "/(private)/new-edit-job", params: { id: item.EntityId } });
+  }
+
+  const navigateToOpportunityEdit = () => {
+    router.navigate({pathname: "/(private)/new-opportunity", params: { id: item.EntityId } });
+  }
+
+  const navigateToUserEdit = () => {
+    router.navigate({pathname: "/(private)/new-edit-user", params: { username: item.UserName } });
   }
 
   const hanClickAction = () => {
-    if (schema.action === "edit") {
-      router.navigate({pathname: "/(private)/new-edit-job", params: { id: item.Id } });
+    console.log(item, EntityTypeMap[item.TypeId], item.TypeId, EntityTypeMap);
+    if (item.TypeId && EntityTypeMap[item.TypeId] === 'job') {
+      navigateToJobEdit()
+    } else if (item.TypeId && EntityTypeMap[item.TypeId] === 'opportunity') {
+      navigateToOpportunityEdit()
+    } else if (item.TypeId && EntityTypeMap[item.TypeId] === 'user') {
+      navigateToUserEdit()
     }
   }
 
@@ -280,29 +292,29 @@ export const Item = (props: { item: any; openCarousel: (data: any) => void, disa
               </HStack>
             </CustomTouchableOpacity>
 
-            {schema.action === "edit" ? (
+            {item.TypeId && EntityTypeMap[item.TypeId] === 'job' ? (
               <CustomTouchableOpacity>
                 <SvgIcon
                   name="edit"
                   color={Colors.default.primary}
-                  onPress={navigateToEdit}
+                  onPress={hanClickAction}
                 />
               </CustomTouchableOpacity>
-            ) : schema.action === "view" ? (
+            ) : item.TypeId && EntityTypeMap[item.TypeId] === 'user' ? (
               <CustomTouchableOpacity>
                 <SvgIcon
                   name="info"
                   variant="circleOutline"
                   color={Colors.default.primary}
-                  // onPress={() => router.navigate("/(private)/new-edit-reminder")}
+                  onPress={hanClickAction}
                 />
               </CustomTouchableOpacity>
-            ) : schema.action === "showMenu" ? (
+            ) : item.TypeId && EntityTypeMap[item.TypeId] === 'opportunity' ? (
               <CustomTouchableOpacity>
                 <SvgIcon
                   name="threeDot"
                   color={Colors.default.primary}
-                  // onPress={() => router.navigate("/(private)/new-edit-reminder")}
+                  onPress={hanClickAction}
                 />
               </CustomTouchableOpacity>
             ) : null}
@@ -412,17 +424,18 @@ const AttributeRow = (props: {
       </Text>
     );
   } else if (code === "levelOpportunity") {
+    console.log(data);
     LeftComponent = () => (
       <Text
         className="flex-1 text-sm font-medium"
-        style={{ color: opportunityLevels[data[code]].color }}
+        style={{ color: opportunityLevels[data[code]]?.color }}
       >
-        {opportunityLevels[data[code]].name}
+        {opportunityLevels[data[code]]?.name}
       </Text>
     );
   } else if (code === "jobType") {
     LeftComponent = () => (
-      <Text className="flex-1 text-sm">{JobTypes[data[code]].name}</Text>
+      <Text className="flex-1 text-sm">{ReactTypes[data[code]].name}</Text>
     );
   } else if (code === "reminderStatus") {
     return (

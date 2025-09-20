@@ -233,9 +233,7 @@ export default function UserForm(props: { type: "user" | "staff" }) {
           },
         });
         markOutdated(`${type}-list`);
-        if (type === 'user' && params.is_import) {
-          markOutdated(`user-import-list`);
-        }
+        markOutdated(`user-import-list`);
       },
       onError: (error) => {
         showToast({ message: error.message });

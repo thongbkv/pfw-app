@@ -1,18 +1,13 @@
 
-import { jobData, mediaData, reactData, staffs, users } from "@/api/sampleData";
-import { XDivider } from "@/components/Divider";
+import { jobData, staffs, users } from "@/api/sampleData";
 import FormSelect from "@/components/FormSelect";
 import Carousel from "@/components/gallery/Carousel";
-import { StatusSelect } from "@/components/reminders/ReminderList";
-import { HStack, SvgIcon, VStack, Text, Box, ButtonText, Button } from "@/components/ui";
+import { Button, ButtonText, HStack, SvgIcon, Text, VStack } from "@/components/ui";
 import { Colors } from "@/constants/Colors";
-import { JobTypes } from "@/constants/job";
-import { opportunityLevels } from "@/constants/opportunity";
-import { UserStatuses } from "@/constants/user";
-import { useState } from "react";
-import { SectionList, TouchableOpacity, View } from "react-native";
-import { Item } from "./ReactTab";
 import { router } from "expo-router";
+import { useState } from "react";
+import { SectionList, View } from "react-native";
+import { Item } from "./ReactTab";
 
 export const JobTab = (props: {type?: string}) => {
   const [openCarousel, setOpenCarousel] = useState<any>(null);

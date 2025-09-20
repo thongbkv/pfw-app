@@ -1,42 +1,19 @@
 import { getBuildings } from "@/api/main/building";
-import { getReacts } from "@/api/main/react";
-import {
-  jobData,
-  mediaData,
-  reactData,
-  revData,
-  staffs,
-  users,
-} from "@/api/sampleData";
 import { BuildingSummary, Item } from "@/components/building/BuildingList";
 import AnimatedLoading from "@/components/commons/AnimatedLoading";
 import LoadMoreButton from "@/components/commons/LoadMoreButton";
-import { XDivider } from "@/components/Divider";
 import FormSelect from "@/components/FormSelect";
-import Carousel from "@/components/gallery/Carousel";
 import ListItems from "@/components/ListItems";
-import {
-  ReminderItem,
-  StatusSelect,
-} from "@/components/reminders/ReminderList";
 import {
   HStack,
   SvgIcon,
-  VStack,
   Text,
-  Box,
-  Button,
-  ButtonText,
+  VStack
 } from "@/components/ui";
 import { Colors } from "@/constants/Colors";
-import { JobTypes } from "@/constants/job";
-import { opportunityLevels } from "@/constants/opportunity";
-import { UserStatuses } from "@/constants/user";
 import useListData from "@/hooks/useListData";
 import { handleLoadStaffSelections, handleLoadUserSelections } from "@/utils";
-import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { SectionList, TouchableOpacity, View } from "react-native";
 
 export const BuildingTab = (props: {type: string, item: any, triggerRefetch: boolean}) => {
   const { type, item, triggerRefetch } = props;

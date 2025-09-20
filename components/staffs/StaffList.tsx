@@ -360,6 +360,9 @@ const UserMenu = (props: {
       name: "Thông tin",
       icon: "infoCircleOutline",
       to: "/(private)/detail-staff",
+      params: {
+        username: user?.UserName
+      }
     },
     {
       name: "Xem KPI",

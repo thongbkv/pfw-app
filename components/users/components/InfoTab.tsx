@@ -1,50 +1,34 @@
-import { jobData, mediaData, reactData, staffs } from "@/api/sampleData";
 import DropdownSelect from "@/components/commons/DropdownSelect";
-import { XDivider } from "@/components/Divider";
-import FormSelect from "@/components/FormSelect";
-import Carousel from "@/components/gallery/Carousel";
 import {
-  ReminderItem,
-  StatusSelect,
-} from "@/components/reminders/ReminderList";
-import {
-  HStack,
-  SvgIcon,
-  VStack,
-  Text,
-  Box,
-  Button,
-  ButtonText,
   Accordion,
-  AccordionItem,
-  AccordionHeader,
-  AccordionTrigger,
-  AccordionTitleText,
-  AccordionIcon,
-  ChevronUpIcon,
-  ChevronDownIcon,
   AccordionContent,
-  AccordionContentText,
+  AccordionHeader,
+  AccordionIcon,
+  AccordionItem,
+  AccordionTitleText,
+  AccordionTrigger,
+  ChevronDownIcon,
+  ChevronUpIcon,
+  HStack,
   Input,
+  SvgIcon,
+  Text,
+  VStack
 } from "@/components/ui";
 import { Colors } from "@/constants/Colors";
-import { JobTypes } from "@/constants/job";
-import { opportunityLevels } from "@/constants/opportunity";
-import { StaffRoles, StaffRolesIdMap, StaffStatuses } from "@/constants/staff";
-import { UserLevelIdMap, UserLevels, UserRoleIdMap, UserRoles, UserSources, UserSourcesIdMap, UserStatuses, UserStatusIdMap } from "@/constants/user";
+import { StaffStatuses } from "@/constants/staff";
+import { UserLevelIdMap, UserLevels, UserRoleIdMap, UserRoles, UserStatuses, UserStatusIdMap } from "@/constants/user";
 import { useSession } from "@/lib/session/Provider";
 import { openLink, share } from "@/utils";
-import { useState } from "react";
-import { SectionList, TouchableOpacity, View } from "react-native";
 import Constants from "expo-constants";
 import { useLocalSearchParams } from "expo-router";
+import { TouchableOpacity } from "react-native";
 
 const appVersion = Constants.expoConfig?.version;
 export const InfoTab = (props: {type: 'user' | 'staff', item: any}) => {
   const { signOut } = useSession();
   const params: any = useLocalSearchParams();
   const { item } = props;
-  console.log(props.type);
 
   return (
     <VStack className="w-full gap-6">

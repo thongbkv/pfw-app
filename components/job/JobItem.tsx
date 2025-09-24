@@ -1,13 +1,13 @@
 import UserNavigate from "@/components/commons/UserNavigate";
 import CustomTouchableOpacity from "@/components/CustomTouchableOpacity";
 import { XDivider } from "@/components/Divider";
-import { StatusSelect } from "@/components/reminders/ReminderList";
-import { Box, HStack, SvgIcon, Text, VStack } from "@/components/ui";
+import { Box, HStack, Input, SvgIcon, Text, VStack } from "@/components/ui";
 import { Colors } from "@/constants/Colors";
-import { IdToJobType, JobTypes } from "@/constants/job";
+import { IdToJobStatus, IdToJobType, JobStatuses, JobTypes } from "@/constants/job";
 import { AllRoleIdMapNames, UserRoleIdMap, UserRoles, UserStatuses } from "@/constants/user";
 import { router } from "expo-router";
 import { TouchableOpacity, View } from "react-native";
+import DropdownSelect from "../commons/DropdownSelect";
 
 const itemSchema: any = {
   danKhachXemPhong: {
@@ -58,14 +58,15 @@ export const JobItem = (props: { item: any; openCarousel: (data: any) => void, d
   const { openCarousel } = props;
   const item = props.item;
   const schema = itemSchema[IdToJobType[item.TypeId]?.code];
+  const isReminder = item.DueDate?.length > 0;
 
   const navigateToEdit = () => {
-    router.navigate({pathname: "/(private)/new-edit-job", params: { id: item.Id } });
+    router.navigate({pathname: isReminder ? "/(private)/new-edit-reminder" : "/(private)/new-edit-job", params: { id: item.Id } });
   }
 
   const hanClickAction = () => {
     if (schema.action === "edit") {
-      router.navigate({pathname: "/(private)/new-edit-job", params: { id: item.Id } });
+      router.navigate({pathname: isReminder ? "/(private)/new-edit-reminder" : "/(private)/new-edit-job", params: { id: item.Id } });
     }
   }
 
@@ -84,6 +85,11 @@ export const JobItem = (props: { item: any; openCarousel: (data: any) => void, d
     }
   });
 
+
+  const onChangeStatus = (item: any, status: string) => {
+    router.navigate({pathname: isReminder ? "/(private)/new-edit-reminder" : "/(private)/new-edit-job", params: { id: item.Id, statusId: status } });
+  }
+
   if (!schema) {
     return null;
   }
@@ -96,7 +102,7 @@ export const JobItem = (props: { item: any; openCarousel: (data: any) => void, d
             <CustomTouchableOpacity className="flex-1" onPress={hanClickAction}>
               <HStack className="gap-1 items-center">
                 <SvgIcon
-                  name={schema.icon}
+                  name={isReminder ? "reminderSmall" : schema.icon}
                   width={20}
                   height={20}
                   color={Colors.default.primary}
@@ -142,6 +148,25 @@ export const JobItem = (props: { item: any; openCarousel: (data: any) => void, d
               onOpenCarousel={openCarousel}
             />
           ))}
+          <HStack className="gap-3 items-center">
+            <Text className="w-1/3 text-text-extra text-sm">Trạng thái xử lý</Text>
+            {item.StatusId === JobStatuses.pending.id ? <View className="flex-1">
+              <JobStatusSelect
+                status={{
+                  value: JobStatuses.pending.id,
+                  name: JobStatuses.pending.name,
+                  color: JobStatuses.pending.color,
+                }}
+                onSelect={(selected) => onChangeStatus(item, selected?.value)}
+              />
+            </View> :
+            <Text className="flex-1 text-sm font-medium" style={{ color: IdToJobStatus[item.StatusId]?.color }}>{item.StatusName || "--"}</Text>
+          }
+          </HStack>
+          {item.DueDateStr?.length > 0 && <HStack className="gap-3 items-center">
+            <Text className="w-1/3 text-text-extra text-sm">Hạn hoàn thành</Text>
+            <Text className="flex-1 text-sm font-medium">{item.DueDateStr}</Text>
+          </HStack>}
           {!props.disableUser && <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Người dùng</Text>
             {!!item.User && <VStack className="gap-1 flex-1">
@@ -177,6 +202,43 @@ export const JobItem = (props: { item: any; openCarousel: (data: any) => void, d
     </Box>
   );
 };
+
+
+function JobStatusSelect(props: {
+  status: any;
+  onSelect: (selected: any) => any;
+}) {
+  const { status, onSelect } = props;
+  const items = Object.keys(JobStatuses).map((k: string) => ({
+    name: JobStatuses[k].name,
+    value: JobStatuses[k].id,
+    iconColor: JobStatuses[k].color,
+    icon: "dot",
+  }));
+
+  return (
+    <DropdownSelect
+      items={items}
+      clearable={false}
+      onSelect={onSelect}
+      showBackdrop={true}
+      showActiveTrigger={true}
+      trigger={({ containerProps }) => (
+        <Input {...containerProps} className="border-0">
+          <HStack
+            className="justify-between rounded-xl gap-3 items-center px-2 py-1"
+            style={{
+              backgroundColor: status.color,
+            }}
+          >
+            <Text className="text-sm text-white font-medium">{status.name}</Text>
+            <SvgIcon name="dropdown" color={"white"} />
+          </HStack>
+        </Input>
+      )}
+    />
+  );
+}
 
 const AttributeRow = (props: {
   code: string;
@@ -241,24 +303,6 @@ const AttributeRow = (props: {
   }  else if (code === "jobType") {
     LeftComponent = () => (
       <Text className="flex-1 text-sm">{JobTypes[data[code]].name}</Text>
-    );
-  } else if (code === "reminderStatus") {
-    return (
-      <HStack className="gap-3 items-center">
-        <Text className="w-1/3 text-text-extra text-sm">
-          {attributeNameMap[code]?.name}
-        </Text>
-        <View className="flex-1">
-          <StatusSelect
-            status={{
-              value: "chuaXuLy",
-              name: "Chưa xử lý",
-              color: "#EF6A85",
-            }}
-            onSelect={() => {}}
-          />
-        </View>
-      </HStack>
     );
   } else if (code === "BuildingName") {
     LeftComponent = () => (

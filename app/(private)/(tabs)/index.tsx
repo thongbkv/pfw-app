@@ -1,11 +1,12 @@
 import { getGroups } from "@/api/main/group";
-import { getGroupResult, getWorkResult } from "@/api/main/home";
+import { getGroupResult, getImportUsers, getReminders, getWorkResult } from "@/api/main/home";
 import { getLeadUsers } from "@/api/main/user";
 import AnimatedLoading from "@/components/commons/AnimatedLoading";
 import Container from "@/components/commons/Container";
 import LoadingScreen from "@/components/commons/LoadingScreen";
 import FormDateRange from "@/components/FormDateRange";
 import FormSelect from "@/components/FormSelect";
+import { JobItem } from "@/components/job/JobItem";
 import ListItems from "@/components/ListItems";
 import { ReminderItem } from "@/components/reminders/ReminderList";
 import {
@@ -58,15 +59,15 @@ export default function () {
   const [workRefreshState, setWorkRefreshState] = useState('finished');
   const [groupRefreshState, setGroupRefreshState] = useState('finished');
   const [importUserListRefreshState, setImportUserListRefreshState] = useState('finished'); 
-
+  const [reminderRefreshState, setReminderRefreshState] = useState('finished');
   const handleRefresh = () => {
     setWorkRefreshState('init');
     setGroupRefreshState('init');
     setImportUserListRefreshState('init');
+    setReminderRefreshState('init');
   };
 
-  const refreshing = workRefreshState === 'init' || groupRefreshState === 'init' || importUserListRefreshState === 'init';
-  console.log(workRefreshState, groupRefreshState, importUserListRefreshState);
+  const refreshing = workRefreshState === 'init' || groupRefreshState === 'init' || importUserListRefreshState === 'init' || reminderRefreshState === 'init';
   return (
     <View>
       <View
@@ -98,7 +99,7 @@ export default function () {
           <GroupResult reloadTrigger={groupRefreshState === 'init'} onRefreshDone={() => setGroupRefreshState('finished')} />
           <RankTable />
           <ImportUserList reloadTrigger={importUserListRefreshState === 'init'} onRefreshDone={() => setImportUserListRefreshState('finished')} />
-          <ReminderList />
+          <ReminderList reloadTrigger={reminderRefreshState === 'init'} onRefreshDone={() => setReminderRefreshState('finished')} />
           <EstCom />
         </VStack>
       </ScrollView>
@@ -724,36 +725,29 @@ const Dot = () => {
 
 const ImportUserList = (props: { reloadTrigger: boolean, onRefreshDone: () => void }) => {
   const { reloadTrigger, onRefreshDone } = props;
-  const {
-    data,
-    load,
-    loading,
-  } = useListData(getLeadUsers, "Users");
+
+  const [data, setData] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  const load  = () => {
+    setLoading(true);
+    getImportUsers().then((data: any) => {
+      setData(data.Data);
+    }).catch((error: any) => {
+      setData([]);
+    }).finally(() => {
+      setLoading(false);
+      onRefreshDone();
+    });
+  }
 
   useEffect(() => {
-    load({
-      params: {
-        ClaimStatusId: ImportUserStatus.chuaNhan.id,
-        PageSize: 2,
-      },
-
-    });
+    load();
   }, []);
 
   useEffect(() => {
     if (reloadTrigger) {
-      load({
-        params: {
-          ClaimStatusId: ImportUserStatus.chuaNhan.id,
-          PageSize: 2,
-        },
-        onDone: () => {
-          onRefreshDone();
-        },
-        onError: () => {
-          onRefreshDone();
-        },
-      });
+      load();
     }
   }, [reloadTrigger]);
 
@@ -785,12 +779,39 @@ const ImportUserList = (props: { reloadTrigger: boolean, onRefreshDone: () => vo
   );
 };
 
-const ReminderList = () => {
+const ReminderList = (props: { reloadTrigger: boolean, onRefreshDone: () => void }) => {
+  const { reloadTrigger, onRefreshDone } = props;
+
+  const [data, setData] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  const load  = () => {
+    setLoading(true);
+    getReminders().then((data: any) => {
+      setData(data.Data);
+    }).catch((error: any) => {
+      setData([]);
+    }).finally(() => {
+      setLoading(false);
+      onRefreshDone();
+    });
+  }
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  useEffect(() => {
+    if (reloadTrigger) {
+      load();
+    }
+  }, [reloadTrigger]);
+
   return (
     <ListItems
       emptyMessage="Không có kết quả nào phù hợp với bộ lọc của bạn! Hãy thử điều chỉnh các tiêu chí lọc để cải thiện kết quả."
-      data={[{}, {}]}
-      itemRenderer={ReminderItem}
+      data={data}
+      itemRenderer={JobItem}
       itemProps={{}}
       loadMore
       onPressLoadMore={() => router.navigate("/more/reminder-list")}

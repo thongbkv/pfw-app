@@ -45,3 +45,27 @@ export const IdToJobType: any = {
   6: JobTypes.ghiChu,
   7: JobTypes.nhanNguoiDung,
 }
+
+export const JobStatuses: any = {
+  pending: {
+    name: "Chờ xử lý",
+    color: "#EF6A85",
+    id: 1,
+  },
+  completed: {
+    name: "Đã hoàn thành",
+    color: "#2AC6C5",
+    id: 2,
+  },
+  cancelled: {
+    name: "Đã hủy",
+    color: "#96969E",
+    id: 3,
+  }
+}
+
+export const IdToJobStatus: any = {
+  1: JobStatuses.pending,
+  2: JobStatuses.completed,
+  3: JobStatuses.cancelled,
+}

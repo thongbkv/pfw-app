@@ -201,6 +201,9 @@ const icons: {
   reminder: {
     default: require('./icons/reminder.svg').default,
   },
+  reminderSmall: {
+    default: require('./icons/reminder-small.svg').default,
+  },
   myAccount: {
     default: require('./icons/my-account.svg').default,
   },

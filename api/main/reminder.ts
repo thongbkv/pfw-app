@@ -6,4 +6,4 @@ export const updateReminder = (data: any) => doPut(`api/Reminder/UpdateReminder`
 export const updateReminderStatus = (id: number, isDone: boolean) => doPut(`api/Reminder/UpdateStatus`, {Id: id, IsDone: isDone});
 export const createReminder = (data: any) => doPost(`api/Reminder/AddReminder`, data);
 export const deleteReminder = (id: number | string) => doDelete(`api/Reminder/Remove?Id=${id}`);
-export const getApartmentsByBuildingId = (id: number | string) => doGet(`api/Reminder/LstRoomName?BuildId=${id}`);
+export const getApartmentsByBuildingId = (id: number | string) => doGet(`Apartment/GetApartmentByBuildingId?BuildingId=${id}`);

@@ -1,6 +1,6 @@
 import { getJobs } from "@/api/main/job";
 import { Colors } from "@/constants/Colors";
-import { JobTypes } from "@/constants/job";
+import { JobStatuses, JobTypes } from "@/constants/job";
 import {
   UserRoles,
 } from "@/constants/user";
@@ -29,7 +29,10 @@ import {
 import { JobItem } from "./JobItem";
 
 export default function (props: any) {
-  const [searchParams, setSearchParams] = useState<any>({});
+  const { type } = props;
+  const [searchParams, setSearchParams] = useState<any>({
+    IsReminder: type === "reminder",
+  });
   const router = useRouter();
   const [openCarousel, setOpenCarousel] = useState<any>(null);
   const {
@@ -48,8 +51,11 @@ export default function (props: any) {
   const [showSaveMediaPermissionRequest, setShowSaveMediaPermissionRequest] = useState(false);
 
   useEffect(() => {
-    load({});
-  }, []);
+    load({
+      params: {IsReminder: type === "reminder"},
+    });
+    setSearchParams({IsReminder: type === "reminder"});
+  }, [type]);
 
   useFocusEffect(
     useCallback(() => {
@@ -69,10 +75,20 @@ export default function (props: any) {
     setSearchParams(newItem);
   };
 
+  const formatDueDate = () => {
+    if (searchParams.FromDueDate && searchParams.ToDueDate) {
+      const froms = searchParams.FromDueDate.split('-');
+      const tos = searchParams.ToDueDate.split('-');
+      return `${froms[2]}/${froms[1]}/${froms[0]} - ${tos[2]}/${tos[1]}/${tos[0]}`;
+    } else {
+      return null;
+    }
+  }
+
   const formatCreatedDate = () => {
-    if (searchParams.CreatedDateFrom && searchParams.CreatedDateTo) {
-      const froms = searchParams.CreatedDateFrom.split('-');
-      const tos = searchParams.CreatedDateTo.split('-');
+    if (searchParams.FromDate && searchParams.ToDate) {
+      const froms = searchParams.FromDate.split('-');
+      const tos = searchParams.ToDate.split('-');
       return `${froms[2]}/${froms[1]}/${froms[0]} - ${tos[2]}/${tos[1]}/${tos[0]}`;
     } else {
       return null;
@@ -89,12 +105,12 @@ export default function (props: any) {
                 action="secondary"
                 onPress={() =>
                   router.navigate({
-                    pathname: "/(private)/new-edit-job",
+                    pathname: type === "job" ? "/(private)/new-edit-job" : "/(private)/new-edit-reminder",
                   })
                 }
               >
-                <ButtonText>Tạo công việc</ButtonText>
-                <SvgIcon name="jobAdd" width={20} height={20} color={"white"} />
+                <ButtonText>{type === "job" ? "Tạo công việc" : "Tạo nhắc lịch"}</ButtonText>
+                <SvgIcon name={type === "job" ? "jobAdd" : "reminderAdd"} width={20} height={20} color={"white"} />
               </Button>
               <VStack className="gap-2">
                 <FormSearchableSelect
@@ -167,6 +183,46 @@ export default function (props: any) {
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
+                <FormSelect
+                  label="Trạng thái xử lý"
+                  selections={Object.keys(JobStatuses).map((key) => {
+                    return {
+                      icon: "dot",
+                      iconColor: JobStatuses[key].color,
+                      value: JobStatuses[key].id,
+                      name: JobStatuses[key].name,
+                    };
+                  })}
+                  value={searchParams.StatusId}
+                  placeholder="Chọn trạng thái xử lý"
+                  clearable
+                  onChange={(selected) => {
+                    handleSearchChange('StatusId', selected?.value)
+                  }}
+                  selectedBackgroundColor="white"
+                  inputBackgroundColor="white"
+                />
+                <FormDateRange
+                  clearable
+                  value={
+                    formatDueDate() || null
+                  }
+                  onChange={(value) => {
+                    const [from, to] = value?.split(' - ') || [];
+                    if (from && to) {
+                      const froms = from.split('/');
+                      const tos = to.split('/');
+                      searchParams.FromDueDate = `${froms[2]}-${froms[1]}-${froms[0]}`;
+                      handleSearchChange('ToDueDate',  `${tos[2]}-${tos[1]}-${tos[0]}`);
+                    } else  {
+                      searchParams.FromDueDate = null;
+                      handleSearchChange('ToDueDate',  null);
+                    }
+                  }}
+                  
+                  label="Hạn hoàn thành"
+                  placeholder="Chọn khoảng thời gian"
+                />
                 <FormDateRange
                   clearable
                   value={
@@ -177,11 +233,11 @@ export default function (props: any) {
                     if (from && to) {
                       const froms = from.split('/');
                       const tos = to.split('/');
-                      searchParams.CreatedDateFrom = `${froms[2]}-${froms[1]}-${froms[0]}`;
-                      handleSearchChange('CreatedDateTo',  `${tos[2]}-${tos[1]}-${tos[0]}`);
+                      searchParams.FromDate = `${froms[2]}-${froms[1]}-${froms[0]}`;
+                      handleSearchChange('ToDate',  `${tos[2]}-${tos[1]}-${tos[0]}`);
                     } else  {
-                      searchParams.CreatedDateFrom = null;
-                      handleSearchChange('CreatedDateTo',  null);
+                      searchParams.FromDate = null;
+                      handleSearchChange('ToDate',  null);
                     }
                   }}
                   
@@ -206,7 +262,7 @@ export default function (props: any) {
             header={
               <HStack className="items-center gap-2">
                 <SvgIcon
-                  name="jobFilled"
+                  name={type === "job" ? "jobFilled" : "reminderFilled"}
                   width={24}
                   height={24}
                   color={Colors.default.primary}
@@ -214,9 +270,9 @@ export default function (props: any) {
                 <Text className="w-fit text-primary text-xl font-semibold items-center">
                   Có{" "}
                   <Text className="text-secondary  text-xl font-semibold">
-                    {metaData?.TotalJob || 0}
+                    {metaData?.TotalRecords || 0}
                   </Text>{" "}
-                  công việc{" "}
+                  {type === "job" ? "công việc" : "nhắc lịch"}{" "}
                   <Text className="text-secondary  text-xl font-semibold">
                     {metaData?.TotalUser || 0}
                   </Text>{" "}

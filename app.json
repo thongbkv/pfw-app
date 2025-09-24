@@ -24,7 +24,7 @@
       "buildNumber": "1"
     },
     "android": {
-      "versionCode": 9,
+      "versionCode": 10,
       "googleServicesFile": "./google-services.json",
       "config": {
         "googleMaps": {

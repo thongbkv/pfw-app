@@ -1,5 +1,5 @@
-import ReminderForm from "@/components/reminders/Form";
+import JobForm from "@/components/job/Form";
 
 export default function NewReminder() {
-  return <ReminderForm/>
+  return <JobForm type="reminder"/>
 }

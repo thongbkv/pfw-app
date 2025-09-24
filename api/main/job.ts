@@ -5,4 +5,4 @@ export const getJob = (id: number | string) => doGet(`Job/PrepareCreateUpdate/${
 export const updateJob = (data: any) => doPost(`Job/CreateUpdate`, data);
 export const createJob = (data: any) => doPost(`Job/CreateUpdate`, data);
 export const deleteJob = (id: number | string) => doDelete(`Job/RemoveJob/${id}`);
-export const getLastUserStatus = (username: string) => doGet(`api/Job/GetStatusIdFinal?username=${username}`);
+export const getLastUserStatus = (username: string) => doGet(`Job/GetLastJobStatus?userName=${username}`);

@@ -26,21 +26,24 @@ import {
 } from "@/components/ui";
 import { UploadSourceActionSheet } from "@/components/upload";
 import { Colors } from "@/constants/Colors";
-import { IdToJobType, JobTypes } from "@/constants/job";
+import { IdToJobType, JobStatuses, JobTypes } from "@/constants/job";
 import { UserStatuses, UserStatusIdMap } from "@/constants/user";
 import { useDataSync } from "@/hooks/useDataSync";
 import useFormJob from "@/hooks/useFormJob";
 import useAutoHideComponent from "@/hooks/useSuccess";
 import useToast from "@/hooks/useToast";
 import { useAppContext } from "@/lib/app/Provider";
-import { ConfirmDeleteButton, handleLoadApartmentsSelectionsByBuilding, handleLoadBuildingsSelections, handleLoadUserSelections } from "@/utils";
+import { ConfirmDeleteButton, formatDate, handleLoadApartmentsSelectionsByBuilding, handleLoadBuildingsSelections, handleLoadUserSelections } from "@/utils";
 import * as ImagePicker from "expo-image-picker";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
 import React, { useEffect, useState } from "react";
 import { TouchableOpacity, View } from "react-native";
+import FormDate from "../FormDate";
+import { DATETIME_FORMAT, UPDATE_DATETIME_FORMAT } from "@/constants/formats";
 
-export default function JobForm() {
+export default function JobForm(props: { type: "job" | "reminder" }) {
+  const { type } = props;
   const [showActionSheet, setShowActionSheet] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [openCarousel, setOpenCarousel] = useState<string | null> ();
@@ -124,7 +127,13 @@ export default function JobForm() {
         }
       }
 
+      item.StatusId = type === "job" ? JobStatuses.completed.id : JobStatuses.pending.id;
+
       handleChange("Employee", profileData?.UserName || '');
+    } else {
+      if (params.statusId) {
+        handleChange("StatusId", params.statusId);
+      }
     }
   }, [item.Id, profileData?.UserName]);
 
@@ -201,6 +210,38 @@ export default function JobForm() {
               selectedBackgroundColor="white"
               inputBackgroundColor="white"
             />
+            <FormSelect
+              label="Trạng thái xử lý"
+              selections={Object.keys(JobStatuses).map((key) => {
+                return {
+                  value: JobStatuses[key].id,
+                  name: JobStatuses[key].name,
+                };
+              })}
+              value={item.StatusId}
+              placeholder="Chọn trạng thái xử lý"
+              isRequired
+              onChange={(selected) => {
+                handleChange("StatusId", selected?.value);
+              }}
+              selectedBackgroundColor="white"
+              inputBackgroundColor="white"
+            />
+            {JobStatuses.pending.id === item.StatusId && <FormDate
+              isRequired
+              bgColor="white"
+              label="Hạn hoàn thành"
+              value={item.DueDate ? formatDate(item.DueDate, {valueFormat: UPDATE_DATETIME_FORMAT, outputFormat: DATETIME_FORMAT}) : null}
+              onChange={(value) =>
+                handleChange(
+                  "DueDate",
+                  formatDate(value, {
+                    valueFormat: DATETIME_FORMAT,
+                    outputFormat: UPDATE_DATETIME_FORMAT,
+                  })
+                )
+              }
+              />}
             {['danKhachXemPhong', 'khaoSatPhong'].includes(IdToJobType[item.TypeId]?.code) &&  (<>
               <FormSearchableSelect
                 isRequired
@@ -391,8 +432,7 @@ export default function JobForm() {
                         value={item.AfterStatusId}
                         placeholder="Chọn trạng thái"
                         onChange={(selected) => {
-                          item.AfterStatusId = selected?.value;
-                          handleChange("StatusId", selected?.value)
+                          handleChange("AfterStatusId", selected?.value)
                         }}
                         selectedBackgroundColor="#FFF7ED"
                         selectedBorderColor="transparent"

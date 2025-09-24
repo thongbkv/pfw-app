@@ -463,6 +463,14 @@ export default function () {
                         </Text>
                         <Text className="flex-1 text-sm">{apartment.UpdatedDateStr}</Text>
                       </HStack>
+                      <HStack className="gap-3 justify-between">
+                        <Text className="text-sm w-1/3 text-text-extra">
+                          Link bảng hàng
+                        </Text>
+                        <TouchableOpacity className="flex-1" onPress={() => openLink(building.SalesInventoryUrl)}>
+                          <Text className="text-sm text-primary-0 underline">{building.SalesInventoryUrl}</Text>
+                        </TouchableOpacity>
+                      </HStack>
                     </>
                   )}
 

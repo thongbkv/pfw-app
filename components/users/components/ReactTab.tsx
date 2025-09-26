@@ -169,25 +169,25 @@ const itemSchema: any = {
     name: "Dẫn khách xem phòng",
     icon: "jobBold",
     action: "edit",
-    fields: ["BuildingName", "Note", "Urls", "checkin"],
+    fields: ["detail"],
   },
   khaoSatPhong: {
     name: "Khảo sát phòng",
     icon: "jobBold",
     action: "edit",
-    fields: ["BuildingName", "Note", "Urls", "checkin"],
+    fields: ["detail"],
   },
   goiDien: {
     name: "Gọi điện",
     icon: "jobBold",
     action: "edit",
-    fields: ["Note", "Urls"],
+    fields: ["detail"],
   },
   nhanTin: {
     name: "Nhắn tin",
     icon: "jobBold",
     action: "edit",
-    fields: ["Note", "Urls"],
+    fields: ["detail"],
   },
   thayDoiThongTin: {
     name: "Thay đổi thông tin",
@@ -199,30 +199,27 @@ const itemSchema: any = {
     name: "Nhắc lịch",
     icon: "reminderBold",
     action: "edit",
-    fields: ["jobType", "Note", "deadline", "reminderStatus"],
+    fields: ["detail"],
   },
   ghiChu: {
     name: "Ghi chú",
     icon: "jobBold",
     action: "edit",
-    fields: ["Note", "Urls"],
+    fields: ["detail"],
   },
   coHoi: {
     name: "Cơ hội",
     icon: "starBold",
     action: "showMenu",
     fields: [
-      "code",
-      "levelOpportunity",
-      "valueOpportunity",
-      "estimatedTimeStar",
+      "detail",
     ],
   },
   dangTin: {
     name: "Đăng tin",
     action: "edit",
     icon: "jobBold",
-    fields: ["Note", "Urls"],
+    fields: ["detail"],
   },
 };
 
@@ -354,7 +351,7 @@ export const Item = (props: { item: any; openCarousel: (data: any) => void, disa
         <XDivider />
         <VStack className="gap-2">
           <HStack className="gap-3">
-            <Text className="w-1/3 text-text-extra text-sm">Ngày tạo</Text>
+            <Text className="w-1/3 text-text-extra text-sm">Ngày tác động</Text>
             <Text className=" flex-1 text-sm">{item.CreatedDateStr}</Text>
           </HStack>
         </VStack>

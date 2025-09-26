@@ -60,6 +60,7 @@ export default function JobForm(props: { type: "job" | "reminder" }) {
     handleSubmit,
     reload,
     isValid,
+    originalItem,
   } = useFormJob(params.id as string);
   const { show: showToast } = useToast();
   const { markOutdated } = useDataSync();
@@ -113,6 +114,12 @@ export default function JobForm(props: { type: "job" | "reminder" }) {
         handleLoadLastUserStatus(item.UserName);
       }
 
+      if (params.employeeName) {
+        item.Employee = params.employeeName;
+      } else {
+        item.Employee = profileData?.UserName || '';
+      }
+
       if (params.typeId) {
         item.TypeId = params.typeId;
 
@@ -129,7 +136,7 @@ export default function JobForm(props: { type: "job" | "reminder" }) {
 
       item.StatusId = type === "job" ? JobStatuses.completed.id : JobStatuses.pending.id;
 
-      handleChange("Employee", profileData?.UserName || '');
+      handleChange("Employee",item.Employee);
     } else {
       if (params.statusId) {
         handleChange("StatusId", params.statusId);
@@ -221,13 +228,18 @@ export default function JobForm(props: { type: "job" | "reminder" }) {
               value={item.StatusId}
               placeholder="Chọn trạng thái xử lý"
               isRequired
+              isDisabled={mode === "edit" && (originalItem.StatusId === JobStatuses.completed.id || originalItem.StatusId === JobStatuses.cancelled.id)}
               onChange={(selected) => {
+                if (mode === "new") {
+                  handleChange("DueDate", undefined);
+                }
                 handleChange("StatusId", selected?.value);
               }}
               selectedBackgroundColor="white"
               inputBackgroundColor="white"
+              selectedBorderColor={mode === "edit" && (originalItem.StatusId === JobStatuses.completed.id || originalItem.StatusId === JobStatuses.cancelled.id) ? "transparent" : undefined}
             />
-            {JobStatuses.pending.id === item.StatusId && <FormDate
+            {((mode === "edit" && item.DueDate?.length > 0) || (JobStatuses.pending.id === item.StatusId)) && <FormDate
               isRequired
               bgColor="white"
               label="Hạn hoàn thành"

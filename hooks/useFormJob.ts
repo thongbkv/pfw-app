@@ -1,7 +1,7 @@
 import { createJob, getJob, updateJob, deleteJob } from "@/api/main/job";
 import useData from "./useFormData";
 import { requiredValidate } from "./utils";
-import { IdToJobType } from "@/constants/job";
+import { IdToJobType, JobStatuses } from "@/constants/job";
 
 const useFormJob = (id: string, options?: {params?: any}) => {
   return useData(id, {fetchItem: fetchItem, deleteItem, updateItem, createItem, validateHandler: validate})
@@ -42,6 +42,13 @@ const validate = (item: any = {}) => {
     result = requiredValidate(item, baseValidateFields);
   } else {
     result = requiredValidate(item, [...baseValidateFields, 'AfterStatusId', 'UserName']);
+  }
+
+  if (result.valid) {
+    if (item.StatusId === JobStatuses.pending.id) {
+      result = requiredValidate(item, ['DueDate']);
+    }
+
   }
   return result;
 }

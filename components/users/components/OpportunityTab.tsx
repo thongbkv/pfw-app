@@ -18,9 +18,14 @@ import {
 } from "@/components/ui";
 import { Colors } from "@/constants/Colors";
 import {
+  lostReasonMap,
   opportunityLevels,
+  opportunityLevelsMap,
   opportunityPriceStatus,
+  opportunityPriceStatusMap,
 } from "@/constants/opportunity";
+import { AllRoleIdMapNames, UserRoleIdMap, UserRoles } from "@/constants/user";
+import { currencyFormat } from "@/utils";
 import { router, useRouter } from "expo-router";
 import { useState } from "react";
 import { SectionList, TouchableOpacity, View } from "react-native";
@@ -78,6 +83,21 @@ export const Item = (props: { item: any; disabledUser?: boolean, disabledStaff?:
   const item = props.item;
   const [openMenu, setOpenMenu] = useState(false);
 
+  const userRoles = item.User?.Roles?.map((r: any) => {
+    const roleCode = UserRoleIdMap[r]
+    if (roleCode) {
+      return {
+        name: UserRoles[roleCode].name,
+        color: UserRoles[roleCode].color,
+      };
+    } else {
+      return {
+        name: AllRoleIdMapNames[r] || r,
+        color: "#96969E",
+      };
+    }
+  });
+
   return (
     <Box className="rounded-xl border-[1.5px] p-2">
       <VStack className="gap-3">
@@ -91,7 +111,7 @@ export const Item = (props: { item: any; disabledUser?: boolean, disabledStaff?:
                 color={Colors.default.primary}
               />
               <Text className="text-primary-0 font-medium flex-1">
-                {item.code}
+                {item.Id}
               </Text>
 
               <SvgIcon name="threeDot" color={Colors.default.primary} />
@@ -104,16 +124,16 @@ export const Item = (props: { item: any; disabledUser?: boolean, disabledStaff?:
             </Text>
             <Text
               className="flex-1 text-sm font-medium"
-              style={{ color: opportunityLevels[item.levelOpportunity].color }}
+              style={{ color: opportunityLevelsMap[item.StageId]?.color }}
             >
-              {opportunityLevels[item.levelOpportunity].name}
+              {opportunityLevelsMap[item.StageId]?.name}
             </Text>
           </HStack>
-          {item.levelOpportunity === "thanhCong" ? (
+          {opportunityLevelsMap[item.StageId]?.code === "thanhCong" ? (
             <>
               <HStack className="items-center gap-3">
                 <Text className="w-1/3 text-text-extra text-sm">Phòng</Text>
-                <Text className="flex-1 text-sm">{item.apartmentName}</Text>
+                <Text className="flex-1 text-sm">{item.ApartmentName}</Text>
               </HStack>
               <HStack className="items-center gap-3">
                 <Text className="w-1/3 text-text-extra text-sm">
@@ -122,29 +142,29 @@ export const Item = (props: { item: any; disabledUser?: boolean, disabledStaff?:
                 <Text
                   className="flex-1 text-sm font-medium"
                   style={{
-                    color: opportunityPriceStatus[item.priceStatus].color,
+                    color: opportunityPriceStatusMap[item.StatusId]?.color,
                   }}
                 >
-                  {opportunityPriceStatus[item.priceStatus].name}
+                  {opportunityPriceStatusMap[item.StatusId]?.name}
                 </Text>
               </HStack>
               <HStack className="items-center gap-3">
                 <Text className="w-1/3 text-text-extra text-sm">
                   Mã tiền thu
                 </Text>
-                <Text className="flex-1 text-sm">{item.priceCode}</Text>
+                <Text className="flex-1 text-sm">{item.BankNoteId}</Text>
               </HStack>
               <HStack className="items-center gap-3">
                 <Text className="w-1/3 text-text-extra text-sm">
                   Giá trị tiền thu
                 </Text>
-                <Text className="flex-1 text-sm">{item.valuePrice}</Text>
+                <Text className="flex-1 text-sm">{currencyFormat(item.Amount)}</Text>
               </HStack>
               <HStack className="items-center gap-3">
                 <Text className="w-1/3 text-text-extra text-sm">
                   Ngày thu tiền thực tế
                 </Text>
-                <Text className="flex-1 text-sm">{item.dateGetPrice}</Text>
+                <Text className="flex-1 text-sm">{item.PaymentDateStr}</Text>
               </HStack>
             </>
           ) : (
@@ -154,20 +174,20 @@ export const Item = (props: { item: any; disabledUser?: boolean, disabledStaff?:
                   <Text className="w-1/3 text-text-extra text-sm">
                     Lý do thất bại
                   </Text>
-                  <Text className="flex-1 text-sm">{item.reason}</Text>
+                  <Text className="flex-1 text-sm">{item.ReasonName}</Text>
                 </HStack>
               )}
               <HStack className="items-center gap-3">
                 <Text className="w-1/3 text-text-extra text-sm">
-                  Giá trị cơ hội
+                  Giá trị phòng
                 </Text>
-                <Text className="flex-1 text-sm">{item.valueOpportunity}</Text>
+                <Text className="flex-1 text-sm">{currencyFormat(item.ApartmentPrice)}</Text>
               </HStack>
               <HStack className="items-center gap-3">
                 <Text className="w-1/3 text-text-extra text-sm">
                   Ngày thu tiền dự kiến
                 </Text>
-                <Text className="flex-1 text-sm">{item.estimatedTimeStar}</Text>
+                <Text className="flex-1 text-sm">{item.EstimatedPaymentDateStr}</Text>
               </HStack>
             </>
           )}
@@ -176,11 +196,11 @@ export const Item = (props: { item: any; disabledUser?: boolean, disabledStaff?:
               <Text className="w-1/3 text-text-extra text-sm">Người dùng</Text>
               <VStack className="flex-1 gap-1">
                 <UserNavigate
-                  item={{ name: `${item.user.fullname} - ${item.user.phone}` }}
+                  item={{ name: `${item.User.FullName} - ${item.User.PhoneNumber}`, value: item.User.UserName }}
                 />
                 <HStack>
                   <Text className="py-1 px-2 rounded-lg bg-secondary-0 text-sm text-white">
-                    {item.user.role}
+                    {userRoles.map((role: any) => role.name).join(', ')}
                   </Text>
                 </HStack>
               </VStack>
@@ -189,14 +209,14 @@ export const Item = (props: { item: any; disabledUser?: boolean, disabledStaff?:
 
           {!disabledStaff && <HStack className="items-center gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Nhân viên</Text>
-            <UserNavigate className="flex-1" item={{ name: `trangvm` }} />
+            <UserNavigate className="flex-1" item={{ name: item.SaleUserName, value: item.SaleUserName }} />
           </HStack>}
         </VStack>
         <XDivider />
         <VStack className="gap-2">
           <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Ngày tạo</Text>
-            <Text className=" flex-1 text-sm">22/11/2024 08:00</Text>
+            <Text className=" flex-1 text-sm">{item.CreatedDateStr}</Text>
           </HStack>
         </VStack>
       </VStack>

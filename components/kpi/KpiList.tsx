@@ -278,7 +278,7 @@ const Item = (props: { item: any }) => {
         </HStack>
         <HStack className="gap-3 justify-between">
           <Text className=" text-text-extra text-sm">Nhân viên</Text>
-          <UserNavigate type="staff" item={{name: item.Staff}}/>
+          <UserNavigate type="staff" item={{name: item.Staff, value: item.Staff}}/>
         </HStack>
         <HStack className="gap-3 justify-between">
           <Text className=" text-text-extra text-sm">Nhóm</Text>

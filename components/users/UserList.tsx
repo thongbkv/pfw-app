@@ -445,7 +445,7 @@ const UserMenu = (props: {
     {
       name: "Tạo cơ hội",
       icon: "starAdd",
-      to: "/(private)/new-opportunity",
+      to: "/(private)/new-edit-opportunity",
     },
     {
       name: "Chỉnh sửa",

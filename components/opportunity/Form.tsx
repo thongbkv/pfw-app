@@ -19,27 +19,54 @@ import { Colors } from "@/constants/Colors";
 import { useEffect, useRef, useState } from "react";
 import { Dimensions, Keyboard, KeyboardAvoidingView, Platform, View } from "react-native";
 import ConfirmAvatar from "@/components/users/ConfirmAvatar";
-import { useNavigation } from "expo-router";
+import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import useToast from "@/hooks/useToast";
 import { uploadMedia } from "@/api/main/uploader";
 import { buildings, users } from "@/api/sampleData";
-import { opportunityLevels } from "@/constants/opportunity";
+import { opportunityLevels, opportunityLevelsMap } from "@/constants/opportunity";
 import { headerOptions } from "@/app/(private)/_layout";
 import FormSearchableMultiSelect from "../FormSearchableMultiSelect";
 import FormTextarea from "../FormTextarea";
 import { useKeyboardScroll } from "@/hooks/useKeyboardScroll";
+import useFormOpportunity from "@/hooks/useFormOpportunity";
+import { useDataSync } from "@/hooks/useDataSync";
+import useAutoHideComponent from "@/hooks/useSuccess";
+import { useAppContext } from "@/lib/app/Provider";
+import { ConfirmDeleteButton, formatDate, handleLoadUserSelections } from "@/utils";
+import { DATE_FORMAT, UPDATE_DATE_FORMAT } from "@/constants/formats";
+import { loadTargetAreas } from "@/api/main/address";
 
 export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
-  const [item, setItem] = useState<any>({});
   const navigation = useNavigation();
   const [showConfirmAvatar, setShowConfirmAvatar] = useState<any>();
   const [selectedImage, setSelectedImage] = useState<string | undefined>(
     undefined
   );
-  const [uploading, setUploading] = useState(false);
+  const params: any = useLocalSearchParams();
+  const {
+    item,
+    loading,
+    handleChange,
+    changed,
+    handleDelete,
+    handleSubmit,
+    reload,
+    isValid,
+    originalItem,
+  } = useFormOpportunity(params.id as string);
   const { show: showToast } = useToast();
   const isViewing = props.mode === "detail";
   const { scrollViewRef, registerInputRef, handleKeyPress, handleScroll } = useKeyboardScroll();
+  const router = useRouter();
+  const { markOutdated } = useDataSync();
+  const { show: showSucess } = useAutoHideComponent();
+  const mode = !!params.id ? "edit" : "new";
+  const { profileData, isLoading } = useAppContext();
+  const [targetAreasData, setTargetAreasData] = useState<any>({
+    loading: false,
+  });
+
+
 
   const handleCloseConfirmAvatar = () => {
     navigation.setOptions({
@@ -49,39 +76,98 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
     setShowConfirmAvatar(null);
   };
 
-  const handleSubmitConfirmAvatar = (image: any) => {
-    setSelectedImage(image);
-    handleCloseConfirmAvatar();
-    setUploading(true);
-    uploadMedia(image)
-      .then((response: any) => {
-        setUploading(false);
-        if (response.Urls[0]) {
-          setItem({ ...item, avatar: response.Urls[0].Url });
-          // handleChange('Avatar', response.Urls[0].Url);
-          // handleUpdate({done: () => {
-          //   // reload();
-          // }})
-        }
-      })
-      .catch((e) => {
-        setUploading(false);
-        showToast({ message: e.message });
-      });
+  const handleCancel = () => {
+    router.back();
   };
 
-  if (showConfirmAvatar) {
-    return (
-      <ConfirmAvatar
-        imageAsset={showConfirmAvatar}
-        onClose={handleCloseConfirmAvatar}
-        onSubmit={(image: any) => handleSubmitConfirmAvatar(image)}
-      />
-    );
-  }
+  const onDelete = () => {
+    handleDelete({
+      done: () => {
+        router.back();
+        markOutdated("jobs-list");
+      },
+      errorCallback: (error) => {
+        showToast({ message: error.message });
+      },
+    });
+  };
+
+  const onSubmit = () => {
+    handleSubmit({
+      mode,
+      onDone: () => {
+        showSucess({onAutoClose: () => {
+          router.back();
+        }})
+        markOutdated("jobs-list");
+      },
+      onError: (error) => {
+        showToast({ message: error.message });
+      },
+      disableReload: mode === "new",
+    });
+  };
+
+  useEffect(() => {
+    if (mode === "new") {
+      if (params.userName) {
+        item.UserName = params.userName;
+        item.User = {
+          FullName: params.fullName || '',
+          PhoneNumber: params.mobile || '',
+        };
+      }
+
+      if (params.saleUserName) {
+        item.SaleUserName = params.saleUserName;
+      } else {
+        item.SaleUserName = profileData?.UserName || '';
+      }
+
+      if (params.typeId) {
+        item.TypeId = params.typeId;
+
+        if (params.buildingId) {
+          item.BuildingId = params.buildingId;
+          item.BuildName = params.buildingName || '';
+
+          if (params.roomId) {
+            item.RoomId = params.roomId;
+            item.RoomName = params.roomName || '';
+          }
+        }
+      }
+
+      handleChange("SaleUserName",item.SaleUserName);
+    } else {
+
+    }
+  }, [item.Id, profileData?.UserName]);
+  
+  useEffect(() => {
+    loadTargetAreas()
+      .then((data: any) => {
+        setTargetAreasData({
+          options: data.map((item: any) => ({
+            name: item.Name,
+            value: item.Id.toString(),
+          })),
+          loading: false,
+        });
+      })
+      .catch((err) => {
+        setTargetAreasData({ loadError: err.message, loading: false });
+      });
+  }, []);
+  const isEditing = !!params.id;
+  const isNew = !isEditing;
+  const canSubmit = ((isEditing && changed) || isNew) && isValid;
+  console.log(item)
 
   return (
-    <FormContainer>
+    <FormContainer
+    loading={loading}
+    >
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS == "ios" ? "padding" : "height"}
@@ -102,51 +188,45 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
                     label="Giai đoạn cơ hội"
                     selections={Object.keys(opportunityLevels).map((key) => {
                       return {
-                        value: key,
+                        value: opportunityLevels[key].value,
                         name: opportunityLevels[key].name,
                       };
                     })}
-                    value={item.levelOpp}
+                    value={item.StageId}
                     placeholder="Chọn giai đoạn"
-                    clearable
                     isDisabled={isViewing}
                     isRequired
                     onChange={(selected) => {
-                      const newItem = {
-                        ...item,
-                        levelOpp: selected?.value,
-                      };
-                      setItem(newItem);
+                      if (selected?.value && opportunityLevelsMap[selected?.value]?.code !== 'thatBai') {
+                        item.ReasonId = null;
+                      }
+                      handleChange("StageId", selected?.value);
                     }}
                   />
-                  {item.levelOpp === "thatBai" && (
+                  {opportunityLevelsMap[item.StageId]?.code === "thatBai" && (
                     <FormSelect
                       label="Lý do thất bại"
-                      selections={[
-                        { name: "Khách tìm được phòng qua bên khác", value: "1" },
-                      ]}
-                      value={item.reason}
+                      selections={item.LostReasons.map((item: any) => ({
+                        name: item.Name,
+                        value: item.Id,
+                      }))}
+                      value={item.ReasonId}
                       placeholder="Chọn lý do"
-                      clearable
                       isDisabled={isViewing}
                       isRequired
                       onChange={(selected) => {
-                        const newItem = {
-                          ...item,
-                          reason: selected?.value,
-                        };
-                        setItem(newItem);
+                        handleChange("ReasonId", selected?.value);
                       }}
                     />
                   )}
                   <FormInput
                     isRequired
-                    label="Giá trị cơ hội"
-                    value={item.oppValue}
+                    label="Giá trị phòng"
+                    value={item.ApartmentPrice}
                     className="flex-1"
                     isDisabled={isViewing}
                     type="number"
-                    onChange={(value) => setItem({ ...item, oppValue: value })}
+                    onChange={(value) => handleChange("ApartmentPrice", value)}
                     rightSlot={
                       <SvgIcon name="vnd" color={isViewing ? Colors.default.disableText : Colors.default.primary} />
                     }
@@ -155,12 +235,22 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
                     label="Ngày thu tiền dự kiến"
                     isDisabled={isViewing}
                     isRequired
+                    value={item.EstimatedPaymentDate ? formatDate(item.EstimatedPaymentDate) : null}
+                    onChange={(value) =>
+                      handleChange(
+                        "EstimatedPaymentDate",
+                        formatDate(value, {
+                          valueFormat: DATE_FORMAT,
+                          outputFormat: UPDATE_DATE_FORMAT,
+                        })
+                      )
+                    }
                   />
-                  <FormInput label="Mã tiền thu" isRequired isDisabled value={"TT000016"} />
+                  {/* <FormInput label="Mã tiền thu" isRequired isDisabled value={item.BankNoteId} /> */}
                   {isViewing && <FormInput
                     isRequired
                     label="Giá trị tiền thu"
-                    value={100000}
+                    value={item.Amount}
                     className="flex-1"
                     isDisabled={isViewing}
                     type="number"
@@ -172,47 +262,51 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
                     label="Ngày thu tiền thực tế"
                     isDisabled={isViewing}
                     isRequired
+                    value={item.PaymentDate ? formatDate(item.PaymentDate) : null}
                   />}
                   { isViewing &&
                     <FormSearchableSelect
                       isRequired
                       label={"Toà nhà"}
-                      selections={buildings.map((item: any) => ({
-                        name: item.Name,
-                        value: item.Id,
-                      }))}
                       isDisabled
-                      clearable
-                      onChange={(selected) => {
-                        setItem({ ...item, buildingId: selected?.value });
-                      }}
-                      value={1}
+                      value={item.BuildingId ? {
+                        name: item.BuildingName,
+                        value: item.BuildingId,
+                      } : undefined}
                     />
                   }
                   { isViewing &&
                     <FormSearchableSelect
                       isRequired
                       label={"Tên phòng"}
+                      value={item.ApartmentId ? {
+                        name: item.ApartmentName,
+                        value: item.ApartmentId,
+                      } : undefined}
                       isDisabled
-                      clearable
                     />
                   }
                   <FormSearchableSelect
                     label="Người dùng"
-                    selections={users.map((user: any) => ({
-                      name: `${user.FullName} - ${user.PhoneNumber}`,
-                      value: user.UserName,
-                    }))}
+                    loadSelections={handleLoadUserSelections}
+                    defaultLoadSelection
                     clearable
                     isRequired
                     isDisabled={isViewing}
                     placeholder="Tìm theo họ tên, tên đăng nhập, số điện thoại"
                     onChange={(selected) => {
-                      setItem({ ...item, userName: selected?.value });
+                      item.User = selected ? {
+                        FullName: selected.data.FullName,
+                        PhoneNumber: selected.data.PhoneNumber,
+                      } : null;
+                      handleChange('UserName', selected?.value)
                     }}
-                    value={item.userName}
+                    value={item.UserName ? {
+                      name: `${item.User?.FullName || item.UserName} - ${item.User?.PhoneNumber || ''}`,
+                      value: item.UserName,
+                    } : undefined}
                   />
-                  <FormInput label="Nhân viên" ref={registerInputRef('input2')} isRequired  value={"trangvm"} />
+                  <FormInput isDisabled label="Nhân viên" ref={registerInputRef('input2')} isRequired  value={item.SaleUserName} />
                 </VStack>
               </Container>
             </CommonAccordion>
@@ -228,13 +322,32 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
                         name: key.toString(),
                       };
                     })}
+                    value={item.ResidentCount}
+                    onChange={(selected) =>
+                      handleChange("ResidentCount", selected?.value)
+                    }
                   />
-                  <FormSearchableMultiSelect value={['quan_1']} selections={districts} label="Khu vực" isRequired isDisabled={isViewing} />
-
+                  <FormSearchableMultiSelect
+                    value={(item.TargetArea || "")
+                      .split(",")
+                      .filter((id: string) => id.length)}
+                    onChange={(selected) =>
+                      handleChange(
+                        "TargetArea",
+                        selected.map((it: any) => it.value).join(",")
+                      )
+                    }
+                    selections={targetAreasData.options}
+                    label="Khu vực"
+                    isRequired
+                  />
                   <FormTextarea
                     onKeyPress={handleKeyPress}
                     ref={registerInputRef('input3')}
-                    label="Thông tin khác" isDisabled={isViewing} />
+                    label="Thông tin khác" isDisabled={isViewing}
+                    value={item.Note}
+                    onChange={(value) => handleChange("Note", value)}
+                  />
                 </VStack>
               </Container>
             </CommonAccordion>
@@ -250,21 +363,29 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
       >
         {isViewing ? <ContentContainer scrollable={false} className="pt-6 p-0"></ContentContainer> : <ContentContainer scrollable={false}>
           <Container>
-            <HStack className="gap-2 w-full">
-              <Button className="flex-1 py-3">
-                <ButtonText className="font-medium">Lưu</ButtonText>
-              </Button>
-              <Button variant="outline" className="flex-1 py-3">
-                <ButtonText className="font-medium">Huỷ</ButtonText>
-              </Button>
-            </HStack>
-            <HStack>
-              <Button variant="link" action="negative" className="flex-1 mt-4">
-                <ButtonText className="font-medium text-base underline">
-                  Xoá
-                </ButtonText>
-              </Button>
-            </HStack>
+          <VStack className="gap-2">
+              <HStack className="w-full gap-2">
+                <Button className="flex-1 py-3"
+                  disabled={!canSubmit}
+                  onPress={onSubmit}
+                  action={canSubmit ? "primary" : "disabled"}
+                >
+                  <ButtonText className="font-medium">Lưu</ButtonText>
+                </Button>
+                <Button variant="outline" className="flex-1 py-3"
+                  onPress={handleCancel}
+                >
+                  <ButtonText className="font-medium">Huỷ</ButtonText>
+                </Button>
+              </HStack>
+              <HStack className="justify-center">
+                <ConfirmDeleteButton
+                  onConfirm={onDelete}
+                  disabled={isNew}
+                  message="Bạn có chắc chắn muốn xóa cơ hội này?"
+                />
+              </HStack>
+            </VStack>
           </Container>
         </ContentContainer>}
       </View>

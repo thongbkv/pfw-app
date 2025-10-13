@@ -123,7 +123,7 @@ export default function (props: any) {
                 action="secondary"
                 onPress={() =>
                   router.navigate({
-                    pathname: "/(private)/new-opportunity",
+                    pathname: "/(private)/new-edit-opportunity",
                   })
                 }
               >

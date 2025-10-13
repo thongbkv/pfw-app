@@ -41,7 +41,7 @@ export const OpportunityTab = (props: {type?: string}) => {
       </HStack>
       <Button
         action="secondary"
-        onPress={() => router.navigate("/(private)/new-opportunity")}
+        onPress={() => router.navigate("/(private)/new-edit-opportunity")}
       >
         <ButtonText>Tạo cơ hội</ButtonText>
         <SvgIcon name="starAdd" color={"white"} />
@@ -250,7 +250,7 @@ const OpportunityMenu = (props: {
     {
       name: "Sửa cơ hội",
       icon: "edit",
-      to: "/(private)/new-opportunity",
+      to: "/(private)/new-edit-opportunity",
     },
     {
       name: "Sửa mã tiền thu",

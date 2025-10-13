@@ -80,7 +80,7 @@ export default function RootLayout() {
           }}
         />
         <Stack.Screen
-          name="new-opportunity"
+          name="new-edit-opportunity"
           options={{
             title: "Tạo/sửa cơ hội",
             ...headerOptions,

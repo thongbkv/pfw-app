@@ -233,7 +233,7 @@ export const Item = (props: { item: any; openCarousel: (data: any) => void, disa
   }
 
   const navigateToOpportunityEdit = () => {
-    router.navigate({pathname: "/(private)/new-opportunity", params: { id: item.EntityId } });
+    router.navigate({pathname: "/(private)/new-edit-opportunity", params: { id: item.EntityId } });
   }
 
   const navigateToUserEdit = () => {

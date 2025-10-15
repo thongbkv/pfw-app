@@ -38,6 +38,7 @@ type FormInputProps = {
   bgColor?: string;
   multiline?: boolean;
   clearable?: boolean;
+  onBlur?: (value: any) => any;
 };
 
 const FormInput = forwardRef((props: FormInputProps, ref: any) => {
@@ -63,6 +64,7 @@ const FormInput = forwardRef((props: FormInputProps, ref: any) => {
     bgColor,
     multiline,
     clearable,
+    onBlur,
   } = props;
   const [value, setValue] = useState<any>(givenValue);
   const [showPassword, setShowPassword] = useState(false);
@@ -87,6 +89,15 @@ const FormInput = forwardRef((props: FormInputProps, ref: any) => {
       setValue(value);
     }
   };
+
+  const handleBlur = () => {
+    onBlur?.({value});
+  }
+
+  const handleClear = () => {
+    handleChange('');
+    onBlur?.({value: ''});
+  }
 
   const toggleShowPassword = () => {
     setShowPassword((showState) => {
@@ -161,8 +172,9 @@ const FormInput = forwardRef((props: FormInputProps, ref: any) => {
                 props.placeHolderClassName
               )}
               onChangeText={handleChange}
+              onBlur={handleBlur}
             />
-            {!!value?.toString()?.length && clearable && <InputSlot className="mr-3"><ClearButton onPress={() => handleChange('')} /></InputSlot>}
+            {!!value?.toString()?.length && clearable && <InputSlot className="mr-3"><ClearButton onPress={handleClear} /></InputSlot>}
             {!!rightSlot && <InputSlot className="mr-3">{rightSlot}</InputSlot>}
             {allowShowTextPassword && <InputSlot className="mr-3" onPress={toggleShowPassword}>
               {showPassword ? (

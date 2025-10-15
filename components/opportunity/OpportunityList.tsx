@@ -114,8 +114,8 @@ export default function (props: any) {
   };
 
   return (
-    <SafeContainer>
-      <ContentContainer>
+    <SafeContainer loading={loading && !reloading && !loadingMore}>
+      <ContentContainer refreshing={reloading} onRefresh={reload}>
         <VStack className="gap-6">
           <Container className="pt-0">
             <VStack className="gap-6">
@@ -138,11 +138,8 @@ export default function (props: any) {
                   clearable
                   leftSlot={<SvgIcon name="search" color={Colors.default.primary} />}
                   value={searchParams.Keyword}
-                  onChange={(value) => {
-                    handleSearchChange(
-                      "Keyword",
-                      value
-                    );
+                  onBlur={({value}) => {
+                    handleSearchChange("Keyword", value)
                   }}
                 />
                 <FormSearchableSelect

@@ -1089,7 +1089,7 @@ const RevMenu = (props: {
     {
       name: "Sửa",
       icon: "edit",
-      to: "/(private)/new-revenue",
+      to: "/(private)/new-edit-revenue",
     },
 
     {

@@ -1,10 +1,10 @@
 import { revData, users } from "@/api/sampleData";
 import { Colors } from "@/constants/Colors";
-import { revMethods, revRange, revStatus } from "@/constants/rev";
+import { revMethods, revMethodsIdMap, revRange, revStatus, revStatusIdMap } from "@/constants/rev";
 import useToast from "@/hooks/useToast";
-import { copyToClipboard, currencyFormat, handleLoadRevCodesSelections } from "@/utils";
-import { useRouter } from "expo-router";
-import { useState } from "react";
+import { copyToClipboard, currencyFormat, handleLoadRevCodesSelections, handleLoadStaffSelections, handleLoadUserSelections } from "@/utils";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
 import { TouchableOpacity, View } from "react-native";
 import Container from "../commons/Container";
 import SafeContainer from "../commons/SafeContainer";
@@ -24,15 +24,72 @@ import {
   Text,
   VStack
 } from "../ui";
+import { deleteRevenue, getRevenues } from "@/api/main/revenue";
+import useListData from "@/hooks/useListData";
+import { useDataSync } from "@/hooks/useDataSync";
+import FormInput from "../FormInput";
+import { UserRoleIdMap, UserRoles } from "@/constants/user";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({});
   const [openMenuUser, setOpenMenuUser] = useState<any>();
   const router = useRouter();
+  const {
+    data,
+    load,
+    currentPage,
+    canLoadMore,
+    loading,
+    metaData,
+    loadMore,
+    reload,
+    reloading,
+    loadingMore,
+  } = useListData(getRevenues, "BankNotes");
+  const {show: showToast} = useToast();
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    load({
+      params: {},
+    });
+    setSearchParams({});
+  }, []);
+  const { outdatedData, markUpdated } = useDataSync();
+
+
+  useFocusEffect(
+    useCallback(() => {
+      if (outdatedData[`revenues-list`]) {
+        reload();
+        markUpdated(`revenues-list`);
+      }
+    }, [outdatedData[`revenues-list`]])
+  );
+
+  const handleSearchChange = (field: string, value: any) => {
+    const newItem = {
+      ...searchParams,
+      [field]: value,
+    };
+    load({ params: newItem });
+    setSearchParams(newItem);
+  };
+
+  const handleDelete = (id: string) => {
+    setDeleting(true);
+    deleteRevenue(id).then((respone: any) => {
+      reload();
+    }).catch((error: any) => {
+      showToast({message: error.message});
+    }).finally(() => {
+      setDeleting(false);
+    });
+  };
 
   return (
-    <SafeContainer>
-      <ContentContainer>
+    <SafeContainer loading={loading && !reloading && !loadingMore || deleting}>
+      <ContentContainer refreshing={reloading} onRefresh={reload}>
         <VStack className="gap-6">
           <Container className="pt-0">
             <VStack className="gap-6">
@@ -40,7 +97,7 @@ export default function (props: any) {
                 action="secondary"
                 onPress={() =>
                   router.navigate({
-                    pathname: "/(private)/new-revenue",
+                    pathname: "/(private)/new-edit-revenue",
                   })
                 }
               >
@@ -53,56 +110,47 @@ export default function (props: any) {
                 />
               </Button>
               <VStack className="gap-2">
-                <FormSearchableSelect
+                <FormInput
                   label="Mã tiền thu"
-                  loadSelections={handleLoadRevCodesSelections}
-                  value={searchParams.tt}
                   placeholder="Tìm theo mã tiền thu"
+                  bgColor="white"
                   clearable
-                  onChange={(selected) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      tt: selected?.value,
-                    };
-                    setSearchParams(newSearchParams);
+                  leftSlot={<SvgIcon name="search" color={Colors.default.primary} />}
+                  value={searchParams.Keyword}
+                  onBlur={({value}) => {
+                    handleSearchChange("Keyword", value)
                   }}
-                  selectedBackgroundColor="white"
-                  inputBackgroundColor="white"
                 />
                 <FormSearchableSelect
                   label="Người dùng"
-                  selections={users.map((user) => ({
-                    name: `${user.FullName} - ${user.PhoneNumber}`,
-                    value: user.UserName,
-                  }))}
-                  value={searchParams.user}
+                  loadSelections={handleLoadUserSelections}
+                  defaultLoadSelection
+                  value={searchParams.UserName ? {
+                    name: searchParams.UserNameLabel || searchParams.UserName,
+                    value: searchParams.UserName,
+                  } : null}
                   placeholder="Tìm theo họ tên, số điện thoại, tên đăng nhập"
                   clearable
                   onChange={(selected) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      user: selected?.value,
-                    };
-                    setSearchParams(newSearchParams);
+                    searchParams.UserNameLabel = selected?.name;
+                    handleSearchChange("UserName", selected?.value)
                   }}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
                 <FormSearchableSelect
                   label="Nhân viên"
-                  selections={users.map((user) => ({
-                    name: `${user.FullName} - ${user.PhoneNumber}`,
-                    value: user.UserName,
-                  }))}
-                  value={searchParams.staff}
-                  placeholder="Tìm theo họ tên, số điện thoại, tên đăng nhập"
+                  loadSelections={handleLoadStaffSelections}
+                  defaultLoadSelection
+                  value={searchParams.EmployeeName ? {
+                    name: searchParams.EmployeeLabel || searchParams.EmployeeName,
+                    value: searchParams.EmployeeName,
+                  } : null}
+                  placeholder="Tìm theo họ tên, tên đăng nhập"
                   clearable
                   onChange={(selected) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      staff: selected?.value,
-                    };
-                    setSearchParams(newSearchParams);
+                    searchParams.EmployeeLabel = selected?.name;
+                    handleSearchChange("EmployeeName", selected?.value)
                   }}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
@@ -112,20 +160,16 @@ export default function (props: any) {
                   clearable
                   selections={Object.keys(revStatus).map((key) => {
                     return {
-                      value: key,
+                      value: revStatus[key].value,
                       name: revStatus[key].name,
                       icon: "dot",
                       iconColor: revStatus[key].color,
                     };
                   })}
-                  value={searchParams.revStatus}
+                  value={searchParams.StatusId}
                   placeholder="Chọn trạng thái"
                   onChange={(selected) => {
-                    const newItem = {
-                      ...searchParams,
-                      revStatus: selected?.value,
-                    };
-                    setSearchParams(newItem);
+                    handleSearchChange("StatusId", selected?.value)
                   }}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
@@ -134,42 +178,44 @@ export default function (props: any) {
                   label="Giá trị tiền thu"
                   clearable
                   selections={revRange}
-                  value={searchParams.revRange}
+                  value={searchParams.PriceId}
                   placeholder="Chọn khoảng giá"
                   onChange={(selected) => {
-                    const newItem = {
-                      ...searchParams,
-                      revRange: selected?.value,
-                    };
-                    setSearchParams(newItem);
+                    handleSearchChange("PriceId", selected?.value)
                   }}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
                 <FormDateRange
                   onChange={(value) => {
-                    const newSearchParams = {
-                      ...searchParams,
-                      dateRev: value,
-                    };
-                    setSearchParams(newSearchParams);
+                    if (value) {
+                      const [from, to] = value.split(" - ");
+                      searchParams.FromDepositTime = from;
+
+                      // searchParams.FromDepositTime = formatDate(from, {valueFormat: DATE_FORMAT, outputFormat: UPDATE_DATE_FORMAT})
+                      handleSearchChange("ToDepositTime", to);
+                    } else {
+                      searchParams.FromDepositTime = null;
+                      handleSearchChange("ToDepositTime", null);
+                    }
                   }}
-                  value={searchParams.dateRev}
+                  value={
+                    searchParams.FromDepositTime && searchParams.ToDepositTime
+                      ? [searchParams.FromDepositTime, searchParams.ToDepositTime].join(" - ")
+                      : null
+                  }
+                  clearable
                   label="Ngày thu tiền thực tế"
                   placeholder="Chọn khoảng thời gian"
                 />
                 <FormSelect
                   label="Hình thức thanh toán"
                   selections={revMethods}
-                  value={searchParams.revMethod}
+                  value={searchParams.TypeId}
                   clearable
                   placeholder="Chọn hình thức thanh toán"
                   onChange={(selected) => {
-                    const newItem = {
-                      ...searchParams,
-                      revMethod: selected?.value,
-                    };
-                    setSearchParams(newItem);
+                    handleSearchChange("TypeId", selected?.value)
                   }}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
@@ -179,11 +225,16 @@ export default function (props: any) {
           </Container>
           <ListItems
             emptyMessage="Không có kết quả nào phù hợp với bộ lọc của bạn! Hãy thử điều chỉnh các tiêu chí lọc để cải thiện kết quả."
-            contentHeader={<Summary />}
-            data={revData}
+            contentHeader={<Summary data={metaData} />}
+            data={data}
+            loading={loadingMore}
+            currentPage={currentPage}
+            loadMore={canLoadMore}
+            onPressLoadMore={loadMore}
             itemRenderer={RevItem}
             itemProps={{
               onOpenMenu: (user: any) => setOpenMenuUser(user),
+              handleDelete: (id: string) => handleDelete(id),
             }}
             header={
               <HStack className="items-center gap-2">
@@ -196,7 +247,7 @@ export default function (props: any) {
                 <Text className="w-fit text-primary text-xl font-semibold items-center">
                   Có{" "}
                   <Text className="text-secondary  text-xl font-semibold">
-                    80
+                    {metaData?.TotalRecords}
                   </Text>{" "}
                   tiền thu
                 </Text>
@@ -209,13 +260,15 @@ export default function (props: any) {
   );
 }
 
-const Summary = () => {
+const Summary = (props: { data: any }) => {
+  const { data } = props;
+
   return (
     <VStack className="gap-2 mb-6">
       <HStack className="gap-2">
         <SummaryItem
           name="Tiền thu thực tế"
-          value="80.000.000đ"
+          value={currencyFormat(data.AmountTotal || 0) || '--'}
           icon="revenueBig"
           color="#356DF1"
           bgColor="#EBF5FF"
@@ -258,11 +311,11 @@ const SummaryItem = (props: {
   );
 };
 
-const RevItem = (props: { item: any }) => {
+const RevItem = (props: { item: any, handleDelete: (id: string) => void }) => {
   const item = props.item;
   const [openMenu, setOpenMenu] = useState(false);
   const {show: showToast} = useToast()
-
+  const {handleDelete} = props;
   return (
     <Box className="rounded-xl border-[1.5px] p-2">
       <VStack className="gap-3">
@@ -275,10 +328,10 @@ const RevItem = (props: { item: any }) => {
               color={Colors.default.primary}
             />
             <Text className="text-primary-0 font-medium flex-1">
-              {item.code}
+              {item.Id}
             </Text>
             <HStack className="gap-6">
-              <TouchableOpacity onPress={() => copyToClipboard(item.code).then(res => showToast({message: 'Đã copy', action: 'success'}))}>
+              <TouchableOpacity onPress={() => copyToClipboard(item.Id).then(res => showToast({message: 'Đã copy', action: 'success'}))}>
                 <SvgIcon
                   name="copy"
                   width={20}
@@ -286,7 +339,7 @@ const RevItem = (props: { item: any }) => {
                   color={Colors.default.primary}
                 />
               </TouchableOpacity>
-              {item.status === "chuaKhop" && (
+              {revStatusIdMap[item.StatusId]?.code === "chuaKhop" && (
                 <>
                   <TouchableOpacity>
                     <SvgIcon
@@ -301,6 +354,7 @@ const RevItem = (props: { item: any }) => {
                     item={item}
                     isOpen={openMenu}
                     onClose={() => setOpenMenu(false)}
+                    handleDelete={handleDelete}
                   />
                 </>
               )}
@@ -310,23 +364,23 @@ const RevItem = (props: { item: any }) => {
             <Text className="w-1/3 text-text-extra text-sm">
               Hình thức thanh toán
             </Text>
-            <Text className="flex-1 text-sm">{item.paymentMethodName}</Text>
+            <Text className="flex-1 text-sm">{item.TypeName}</Text>
           </HStack>
           <HStack className=" gap-3">
             <Text className="w-1/3 text-text-extra text-sm">
               Ghi chú tiền thu
             </Text>
-            <Text className="flex-1 text-sm">{item.note}</Text>
+            <Text className="flex-1 text-sm">{item.Content}</Text>
           </HStack>
           <HStack className="items-center gap-3">
             <Text className="w-1/3 text-text-extra text-sm">
               Giá trị tiền thu
             </Text>
-            <Text className="flex-1 text-sm">{currencyFormat(item.value)}</Text>
+            <Text className="flex-1 text-sm">{currencyFormat(item.Amount)}</Text>
           </HStack>
           <HStack className="items-center gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Ngày thu tiền</Text>
-            <Text className="flex-1 text-sm">{item.revDate}</Text>
+            <Text className="flex-1 text-sm">{item.PaymentDateStr}</Text>
           </HStack>
 
           <HStack className="items-center gap-3">
@@ -336,34 +390,42 @@ const RevItem = (props: { item: any }) => {
             <Text
               className="flex-1 text-sm font-medium"
               style={{
-                color: revStatus[item.status].color,
+                color: revStatusIdMap[item.StatusId]?.color,
               }}
             >
-              {revStatus[item.status].name}
+              {item.StatusName}
             </Text>
           </HStack>
-          {item.status === "daKhop" && (
+          {revStatusIdMap[item.StatusId]?.code === "daKhop" && (
             <>
               <HStack className="items-center gap-3">
                 <Text className="w-1/3 text-text-extra text-sm">Mã cơ hội</Text>
-                <Text className="flex-1 text-sm">{item.oppCode}</Text>
+                <Text className="flex-1 text-sm">{item.OpportunityId}</Text>
               </HStack>
               <HStack className="gap-3">
                 <Text className="w-1/3 text-text-extra text-sm">
                   Người dùng
                 </Text>
-                <VStack className="flex-1 gap-1">
-                  <UserNavigate item={{name: `${item.user.fullname} - ${item.user.phone}`}}/>
-                  <HStack>
-                    <Text className="py-1 px-2 rounded-lg bg-secondary-0 text-sm text-white">
-                      {item.user.role}
-                    </Text>
+                {item.User && <VStack className="flex-1 gap-1">
+                  <UserNavigate
+                    item={{ name: `${item.User.FullName} - ${item.User.PhoneNumber}`, value: item.User.UserName }}
+                  />
+                  <HStack className="gap-1">
+                    {item.User.Roles.map((role: any, index: number) => (
+                      <Text
+                        key={index}
+                        style={{ backgroundColor: UserRoles[UserRoleIdMap[role]]?.color || '#96969E' }}
+                        className="w-fit text-sm text-white  py-1 px-2 rounded-lg"
+                      >
+                        {UserRoles[UserRoleIdMap[role]]?.name || role}
+                      </Text>
+                    ))}
                   </HStack>
-                </VStack>
+                </VStack>}
               </HStack>
               <HStack className="items-center gap-3">
                 <Text className="w-1/3 text-text-extra text-sm">Nhân viên</Text>
-                <UserNavigate className="flex-1" item={{value: item.staff}}/>
+                <UserNavigate className="flex-1" item={{value: item.SaleUserName}}/>
               </HStack>
             </>
           )}
@@ -377,12 +439,16 @@ const RevMenu = (props: {
   isOpen?: boolean;
   onClose?: () => any;
   item?: any;
+  handleDelete: (id: string) => void;
 }) => {
-  const { item } = props;
+  const { item, handleDelete } = props;
   const router = useRouter();
 
   const handlePress = (item: any) => {
-    if (item.to) router.navigate(item.to);
+    if (item.to) router.navigate({pathname: item.to, params: item.params});
+    if (item.action) {
+      item.action.handle();
+    }
   };
 
   const items = [
@@ -394,12 +460,20 @@ const RevMenu = (props: {
     {
       name: "Sửa",
       icon: "edit",
-      to: "/(private)/new-revenue",
+      to: "/(private)/new-edit-revenue",
+      params: {
+        id: item.Id,
+      },
     },
 
     {
       name: "Xoá",
       icon: "trashOutline",
+      action: {
+        handle: () => {
+          handleDelete(item.Id);
+        },
+      },
     },
   ];
 

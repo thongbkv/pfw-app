@@ -33,8 +33,9 @@ import { useDataSync } from "@/hooks/useDataSync";
 import useAutoHideComponent from "@/hooks/useSuccess";
 import { useAppContext } from "@/lib/app/Provider";
 import { ConfirmDeleteButton, formatDate, handleLoadUserSelections } from "@/utils";
-import { DATE_FORMAT, UPDATE_DATE_FORMAT } from "@/constants/formats";
+import { DATE_FORMAT, UPDATE_DATE_FORMAT, UPDATE_DATETIME_FORMAT } from "@/constants/formats";
 import { loadTargetAreas } from "@/api/main/address";
+import { DATETIME_FORMAT } from "@/constants/formats";
 
 export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
   const navigation = useNavigation();
@@ -84,7 +85,7 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
     handleDelete({
       done: () => {
         router.back();
-        markOutdated("jobs-list");
+        markOutdated("opportunities-list");
       },
       errorCallback: (error) => {
         showToast({ message: error.message });
@@ -99,7 +100,7 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
         showSucess({onAutoClose: () => {
           router.back();
         }})
-        markOutdated("jobs-list");
+        markOutdated("opportunities-list");
       },
       onError: (error) => {
         showToast({ message: error.message });
@@ -235,13 +236,13 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
                     label="Ngày thu tiền dự kiến"
                     isDisabled={isViewing}
                     isRequired
-                    value={item.EstimatedPaymentDate ? formatDate(item.EstimatedPaymentDate) : null}
+                    value={item.EstimatedPaymentDate ? formatDate(item.EstimatedPaymentDate, {valueFormat: UPDATE_DATETIME_FORMAT, outputFormat: DATETIME_FORMAT}) : null}
                     onChange={(value) =>
                       handleChange(
                         "EstimatedPaymentDate",
                         formatDate(value, {
-                          valueFormat: DATE_FORMAT,
-                          outputFormat: UPDATE_DATE_FORMAT,
+                          valueFormat: DATETIME_FORMAT,
+                          outputFormat: UPDATE_DATETIME_FORMAT,
                         })
                       )
                     }
@@ -299,6 +300,7 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
                         FullName: selected.data.FullName,
                         PhoneNumber: selected.data.PhoneNumber,
                       } : null;
+                      item.AffUserName = selected?.data.AffiliateName || '';
                       handleChange('UserName', selected?.value)
                     }}
                     value={item.UserName ? {
@@ -306,6 +308,7 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
                       value: item.UserName,
                     } : undefined}
                   />
+                  <FormInput isDisabled label="Affiliate" ref={registerInputRef('input2')}  value={item.AffUserName} />
                   <FormInput isDisabled label="Nhân viên" ref={registerInputRef('input2')} isRequired  value={item.SaleUserName} />
                 </VStack>
               </Container>
@@ -363,7 +366,7 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
       >
         {isViewing ? <ContentContainer scrollable={false} className="pt-6 p-0"></ContentContainer> : <ContentContainer scrollable={false}>
           <Container>
-          <VStack className="gap-2">
+            <VStack className="gap-2">
               <HStack className="w-full gap-2">
                 <Button className="flex-1 py-3"
                   disabled={!canSubmit}

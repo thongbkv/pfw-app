@@ -101,7 +101,7 @@ export default function RootLayout() {
           }}
         />
         <Stack.Screen
-          name="new-revenue"
+          name="new-edit-revenue"
           options={{
             title: "Tạo/sửa mã tiền thu",
             ...headerOptions,

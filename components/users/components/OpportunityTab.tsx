@@ -191,7 +191,7 @@ export const Item = (props: { item: any; disabledUser?: boolean, disabledStaff?:
               </HStack>
             </>
           )}
-          {!disabledUser && (
+          {!disabledUser && item.User && (
             <HStack className="gap-3">
               <Text className="w-1/3 text-text-extra text-sm">Người dùng</Text>
               <VStack className="flex-1 gap-1">

@@ -29,6 +29,7 @@ import useListData from "@/hooks/useListData";
 import { useDataSync } from "@/hooks/useDataSync";
 import FormInput from "../FormInput";
 import { UserRoleIdMap, UserRoles } from "@/constants/user";
+import { useAppContext } from "@/lib/app/Provider";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({});
@@ -48,6 +49,7 @@ export default function (props: any) {
   } = useListData(getRevenues, "BankNotes");
   const {show: showToast} = useToast();
   const [deleting, setDeleting] = useState(false);
+  const { profileData, isLoading } = useAppContext();
 
   useEffect(() => {
     load({
@@ -235,6 +237,7 @@ export default function (props: any) {
             itemProps={{
               onOpenMenu: (user: any) => setOpenMenuUser(user),
               handleDelete: (id: string) => handleDelete(id),
+              profileData: profileData,
             }}
             header={
               <HStack className="items-center gap-2">
@@ -311,11 +314,13 @@ const SummaryItem = (props: {
   );
 };
 
-const RevItem = (props: { item: any, handleDelete: (id: string) => void }) => {
-  const item = props.item;
+const RevItem = (props: { item: any, handleDelete: (id: string) => void, profileData: any }) => {
+  const { item, handleDelete, profileData } = props;
   const [openMenu, setOpenMenu] = useState(false);
   const {show: showToast} = useToast()
-  const {handleDelete} = props;
+
+  const isAdmin = profileData.RoleIds?.includes('Admin');
+
   return (
     <Box className="rounded-xl border-[1.5px] p-2">
       <VStack className="gap-3">
@@ -353,6 +358,7 @@ const RevItem = (props: { item: any, handleDelete: (id: string) => void }) => {
                   <RevMenu
                     item={item}
                     isOpen={openMenu}
+                    isAdmin={isAdmin}
                     onClose={() => setOpenMenu(false)}
                     handleDelete={handleDelete}
                   />
@@ -410,7 +416,7 @@ const RevItem = (props: { item: any, handleDelete: (id: string) => void }) => {
                   <UserNavigate
                     item={{ name: `${item.User.FullName} - ${item.User.PhoneNumber}`, value: item.User.UserName }}
                   />
-                  <HStack className="gap-1">
+                  <HStack className="gap-1 flex-wrap">
                     {item.User.Roles.map((role: any, index: number) => (
                       <Text
                         key={index}
@@ -440,8 +446,9 @@ const RevMenu = (props: {
   onClose?: () => any;
   item?: any;
   handleDelete: (id: string) => void;
+  isAdmin: boolean;
 }) => {
-  const { item, handleDelete } = props;
+  const { item, handleDelete, isAdmin } = props;
   const router = useRouter();
 
   const handlePress = (item: any) => {
@@ -452,12 +459,12 @@ const RevMenu = (props: {
   };
 
   const items = [
-    {
+    !isAdmin && {
       name: "Tạo cơ hội",
       icon: "starAdd",
       to: "/(private)/new-edit-opportunity",
     },
-    {
+    isAdmin && {
       name: "Sửa",
       icon: "edit",
       to: "/(private)/new-edit-revenue",
@@ -466,7 +473,7 @@ const RevMenu = (props: {
       },
     },
 
-    {
+    isAdmin && {
       name: "Xoá",
       icon: "trashOutline",
       action: {
@@ -475,15 +482,15 @@ const RevMenu = (props: {
         },
       },
     },
-  ];
+  ].filter(Boolean);
 
   return (
     <MenuSheet
       {...props}
       title={
         <HStack className="gap-1 items-center">
-          <SvgIcon name="star" color={Colors.default.primary} />
-          <Text className="font-medium text-primary-0">{item?.code}</Text>
+          <SvgIcon name="revenueBold" color={Colors.default.primary} />
+          <Text className="font-medium text-primary-0">{item?.Id}</Text>
         </HStack>
       }
       items={items}

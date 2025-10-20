@@ -125,7 +125,7 @@ export default function JobForm(props: { type: "job" | "reminder" }) {
 
         if (params.buildingId) {
           item.BuildingId = params.buildingId;
-          item.BuildName = params.buildingName || '';
+          item.BuildingName = params.buildingName || '';
 
           if (params.roomId) {
             item.RoomId = params.roomId;
@@ -264,11 +264,11 @@ export default function JobForm(props: { type: "job" | "reminder" }) {
                   item.RoomId = null;
                   item.RoomName = null;
 
-                  item.BuildName = selected?.name;
+                  item.BuildingName = selected?.name;
 
                   handleChange("BuildingId", selected?.value);
                 }}
-                value={item.BuildingId ? { value: item.BuildingId, name: item.BuildName } : undefined}
+                value={item.BuildingId ? { value: item.BuildingId, name: item.BuildingName } : undefined}
                 selectedBackgroundColor="white"
                 inputBackgroundColor="white"
               />
@@ -286,7 +286,7 @@ export default function JobForm(props: { type: "job" | "reminder" }) {
               /></>
             )}
             <FormInput multiline label="Nội dung" bgColor="white" value={item.Note} onChange={(text) => handleChange("Note", text)} />
-            <FormCustom label="Hình ảnh" isRequired>
+            <FormCustom label="Hình ảnh" isRequired={item.StatusId !== JobStatuses.pending.id}>
               {uploading ? <HStack className="gap-1 items-center">
                   <ButtonSpinner size="small" color={Colors.default.disableText}/>
                   <Text

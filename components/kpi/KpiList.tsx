@@ -16,7 +16,7 @@ import FormSelect from "../FormSelect";
 import FormSearchableSelect from "../FormSearchableSelect";
 import { Colors } from "@/constants/Colors";
 import ListItems from "../ListItems";
-import { router, useFocusEffect, useRouter } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import Container from "../commons/Container";
 import { StaffRoles } from "@/constants/staff";
 import {
@@ -35,6 +35,7 @@ import dayjs from "dayjs";
 
 export default function (props: any) {
   const currentTime = useMemo(() => dayjs(), []);
+  const localSearchParams = useLocalSearchParams();
   const [searchParams, setSearchParams] = useState<any>({
     year: currentTime.year(),
     month: currentTime.month() + 1
@@ -77,10 +78,21 @@ export default function (props: any) {
     }
 
   }, [searchParams.BranchId])
+  
+  useEffect(() => {
+
+  }, [searchParams.staffUserName])
 
   useEffect(() => {
+    if (localSearchParams.staffUserName) {
+      searchParams.Staff = localSearchParams.staffUserName;
+      searchParams.StaffFullName = localSearchParams.staffFullName;
+    } else {
+      searchParams.Staff = null;
+      searchParams.StaffFullName = null;
+    }
     load({params: searchParams});
-  }, []);
+  }, [localSearchParams.staffUserName]);
 
   useFocusEffect(
     useCallback(() => {
@@ -174,10 +186,13 @@ export default function (props: any) {
                 />
                 <FormSearchableSelect
                   label="Nhân viên"
-                  value={searchParams.Staff}
+                  value={searchParams.Staff ? {name: `${searchParams.Staff} - ${searchParams.StaffFullName}`, value: searchParams.Staff} : null}
                   placeholder="Tìm theo họ tên, tên đăng nhập, số điện thoại"
                   clearable
-                  onChange={(selected) => handleSearchChange('Staff', selected?.value)}
+                  onChange={(selected) => {
+                    searchParams.StaffFullName = selected?.name?.split(' - ')[1];
+                    handleSearchChange('Staff', selected?.value);
+                  }}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                   loadSelections={handleLoadStaffOptions}

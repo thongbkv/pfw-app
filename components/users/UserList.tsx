@@ -446,6 +446,12 @@ const UserMenu = (props: {
       name: "Tạo cơ hội",
       icon: "starAdd",
       to: "/(private)/new-edit-opportunity",
+      params: {
+        userName: user?.UserName,
+        fullName: user?.FullName,
+        phoneNumber: user?.PhoneNumber,
+        affiliateName: user?.AffiliateName,
+      }
     },
     {
       name: "Chỉnh sửa",

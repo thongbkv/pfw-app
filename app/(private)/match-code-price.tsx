@@ -18,39 +18,133 @@ import {
 } from "@/components/ui";
 import { Colors } from "@/constants/Colors";
 import { useAddress } from "@/hooks/useAddress";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { View } from "react-native";
-import { router, useLocalSearchParams, useNavigation } from "expo-router";
+import { router, useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import useToast from "@/hooks/useToast";
 import { apartments, buildings, users } from "@/api/sampleData";
-import { ConfirmDeleteButton } from "@/utils";
+import { ConfirmDeleteButton, handleLoadApartmentsSelectionsByBuilding, handleLoadBuildingsSelections, isPresent } from "@/utils";
+import useFormOpportunity from "@/hooks/useFormOpportunity";
+import { useDataSync } from "@/hooks/useDataSync";
+import { useAppContext } from "@/lib/app/Provider";
+import useAutoHideComponent from "@/hooks/useSuccess";
+import { getRevenueById } from "@/api/main/revenue";
 
 export default function MatchCodePrice() {
-  const [item, setItem] = useState<any>({});
-  const {
-    cities,
-    idToDistrict,
-    idToCity,
-    loading: addressLoading,
-  } = useAddress();
-  const navigation = useNavigation();
   const params: any = useLocalSearchParams();
-
+  const {
+    item,
+    loading,
+    handleChange,
+    changed,
+    handleDelete,
+    handleSubmit,
+    reload,
+    isValid,
+    originalItem,
+  } = useFormOpportunity(params.id as string, { isMatchCodePrice: true });
   const { show: showToast } = useToast();
+  const router = useRouter();
+  const { markOutdated } = useDataSync();
+  const { show: showSucess } = useAutoHideComponent();
+  const mode = "edit";
+  const [revLoading, setRevLoading] = useState(false);
+  const [revData, setRevData] = useState<any>(null);
+  const [apartmentOptions, setApartmentOptions] = useState<any[]>([]);
+
+
+  const handleCancel = () => {
+    router.back();
+  };
+
+  const onDelete = () => {
+    handleDelete({
+      done: () => {
+        router.back();
+        markOutdated("opportunities-list");
+      },
+      errorCallback: (error) => {
+        showToast({ message: error.message });
+      },
+    });
+  };
+
+  const onBlurBankNoteId = ({value}: {value: string}) => {
+    if (parseInt(value) === revData?.Id || !isPresent(value)) return;
+    setRevLoading(true);
+    getRevenueById(value).then((respone: any) => {
+      const data = respone.Data;  
+
+      item.Amount = data.Amount;
+      item.PaymentDateStr = data.PaymentDateStr;
+      setRevData(data);
+      handleChange('PaymentDateStr', data.PaymentDateStr);
+    }).catch((error: any) => {
+      item.Amount = null;
+      item.PaymentDateStr = null;
+      handleChange('PaymentDateStr', null);
+      setRevData(null);
+      showToast({ message: error.message });
+    }).finally(() => {
+      setRevLoading(false);
+    });
+  }
+
+  useEffect(() => {
+    if (item.BuildingId) {
+      handleLoadApartmentsSelectionsByBuilding(item.BuildingId).then(options => {
+        setApartmentOptions(options)
+    }).catch((error: any) => {
+      showToast({ message: error.message });
+    }).finally(() => {
+      setApartmentOptions([]);
+    });
+  }
+  }, [item.BuildingId]);
+
+  const onSubmit = () => {
+    handleSubmit({
+      mode,
+      onDone: () => {
+        showSucess({
+          onAutoClose: () => {
+            router.back();
+          },
+        });
+        markOutdated("opportunities-list");
+      },
+      onError: (error) => {
+        showToast({ message: error.message });
+      },
+      disableReload: false,
+    });
+  };
+
+  const canSubmit = changed && isValid;
 
   return (
-    <FormContainer>
+    <FormContainer loading={loading || revLoading}>
       <ContentContainer>
         <VStack className="gap-6">
           <CommonAccordion title={"Thông tin cơ hội & mã tiền thu"}>
             <Container className="pt-3 pb-6">
               <VStack className="gap-6">
-                <FormInput label="Mã cơ hội" isDisabled value={"CH000102"} />
-                <FormInput label="Mã tiền thu" value={"TT000016"} />
+                <FormInput
+                  label="Mã cơ hội"
+                  isDisabled
+                  value={item.Id?.toString()}
+                />
+                <FormInput label="Mã tiền thu" value={item.BankNoteId?.toString()}
+                  isRequired
+                  onChange={(value) => {
+                    handleChange("BankNoteId", value)
+                  }}
+                  onBlur={onBlurBankNoteId}
+                />
                 <FormInput
                   isRequired
                   label="Giá trị tiền thu"
-                  value={3800000}
+                  value={item.Amount}
                   className="flex-1"
                   isDisabled
                   type="number"
@@ -62,40 +156,62 @@ export default function MatchCodePrice() {
                   label="Ngày thu tiền thực tế"
                   isRequired
                   isDisabled
-                  value={"18/11/2024 10:10"}
+                  value={item.PaymentDateStr}
                 />
                 <FormSearchableSelect
                   isRequired
                   label={"Toà nhà"}
-                  selections={buildings.map((item: any) => ({
-                    name: item.Name,
-                    value: item.Id,
-                  }))}
                   clearable
                   onChange={(selected) => {
-                    setItem({ ...item, buildingId: selected?.value });
+                    item.ApartmentId = null;
+                    item.ApartmentName = null;
+
+                    item.BuildingName = selected?.name;
+                    handleChange('BuildingId', selected?.value);
                   }}
-                  value={item.buildingId}
+                  value={item.BuildingId ? { value: item.BuildingId, name: item.BuildingName } : undefined}
+                  loadSelections={handleLoadBuildingsSelections}
                 />
                 <FormSearchableSelect
-                  isRequired
                   label={"Tên phòng"}
-                  selections={apartments.map((item: any) => ({
-                    name: item.Name,
-                    value: item.Id,
-                  }))}
                   clearable
+                  isRequired
+                  selections={apartmentOptions}
                   onChange={(selected) => {
-                    setItem({ ...item, buildingId: selected?.value });
+                    item.RoomName = selected?.name;
+                    handleChange('ApartmentId', selected?.value);
                   }}
-                  value={item.buildingId}
+                  value={item.ApartmentId ? { value: item.ApartmentId, name: item.ApartmentName } : undefined}
+                />
+                <FormInput
+                  isRequired
+                  label="Giá trị phòng"
+                  value={item.ApartmentPrice}
+                  className="flex-1"
+                  type="number"
+                  onChange={(value) => handleChange("ApartmentPrice", value)}
+                  rightSlot={
+                    <SvgIcon
+                      name="vnd"
+                      color={
+                        Colors.default.primary
+                      }
+                    />
+                  }
                 />
                 <FormInput
                   label="Người dùng"
                   isDisabled
-                  value={"Thùy Linh - 0981234555"}
+                  value={item.UserName
+                    ? {
+                        name: `${item.User?.FullName || item.UserName} - ${
+                          item.User?.PhoneNumber || ""
+                        }`,
+                        value: item.UserName,
+                      }
+                    : undefined}
                 />
-                <FormInput label="Nhân viên" value={"trangvm"} isDisabled />
+                <FormInput label="Nhân viên" value={item.SaleUserName} isDisabled />
               </VStack>
             </Container>
           </CommonAccordion>
@@ -111,17 +227,24 @@ export default function MatchCodePrice() {
           <Container>
             <VStack className="gap-2">
               <HStack className="w-full gap-2">
-                <Button className="flex-1 py-3">
+                <Button
+                  className="flex-1 py-3"
+                  disabled={!canSubmit}
+                  onPress={onSubmit}
+                  action={canSubmit ? "primary" : "disabled"}
+                >
                   <ButtonText className="font-medium">Khớp mã</ButtonText>
                 </Button>
-                <Button variant="outline" className="flex-1 py-3" onPress={() => router.back()}>
+                <Button variant="outline" className="flex-1 py-3"
+                  onPress={handleCancel}
+                >
                   <ButtonText className="font-medium">Huỷ</ButtonText>
                 </Button>
               </HStack>
               <HStack className="justify-center">
                 <ConfirmDeleteButton
-                  // onConfirm={onDelete}
-                  message="Bạn có chắc chắn muốn xóa công việc này?"
+                  onConfirm={onDelete}
+                  message="Bạn có chắc chắn muốn xóa cơ hội này?"
                 />
               </HStack>
             </VStack>

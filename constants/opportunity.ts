@@ -48,8 +48,8 @@ export const opportunityPriceStatus: any = {
 
 export const opportunityPriceStatusMap: any = {
   1: opportunityPriceStatus.chuaKhop,
-  2: opportunityPriceStatus.daKhop,
-  3: opportunityPriceStatus.choDuyet,
+  3: opportunityPriceStatus.daKhop,
+  2: opportunityPriceStatus.choDuyet,
 };
 
 

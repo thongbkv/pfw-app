@@ -42,7 +42,9 @@ import { loadTargetAreas } from "@/api/main/address";
 import { useDataSync } from "@/hooks/useDataSync";
 
 export default function (props: any) {
-  const [searchParams, setSearchParams] = useState<any>({});
+  const [searchParams, setSearchParams] = useState<any>({
+    ClaimStatusId: ImportUserStatus.chuaNhan.id,
+  });
   const [openMenuUser, setOpenMenuUser] = useState<any>();
   const router = useRouter();
   const {

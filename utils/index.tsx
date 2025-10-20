@@ -368,3 +368,8 @@ export const handleLoadStaffSelections = (text?: string, officeId?: number, team
     }))
   })
 }
+
+export function intersectionUnique(a: any[], b: any[]) {
+  const setA = new Set(a);
+  return [...new Set(b.filter(x => setA.has(x)))];
+}

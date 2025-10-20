@@ -136,7 +136,7 @@ const FormInput = forwardRef((props: FormInputProps, ref: any) => {
             size="lg"
             isInvalid={isInvalid || !!props.errorMessage}
             className={twMerge(
-              value?.length ? "border" : "border-0",
+              value?.toString()?.length && !isDisabled ? "border" : "border-0",
               `rounded-[12px] h-fit w-full`,
               inputContainerClassName
             )}

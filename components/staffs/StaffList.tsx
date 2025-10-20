@@ -178,6 +178,7 @@ export default function (props: any) {
                   inputBackgroundColor="white"
                 />
                 <FormDateRange
+                  clearable
                   value={
                     searchParams.FromDate && searchParams.ToDate
                       ? [searchParams.FromDate, searchParams.ToDate].join(" - ")
@@ -367,6 +368,11 @@ const UserMenu = (props: {
     {
       name: "Xem KPI",
       icon: "kpiBold",
+      to: "/(private)/(tabs)/more/kpi-list",
+      params: {
+        staffUserName: user?.UserName,
+        staffFullName: user?.FullName,
+      }
     },
     {
       name: "Xem chấm công",

@@ -33,7 +33,7 @@ const createItem = (data: any, done: any, onError: any) => {
 
 const validate = (item: any = {}) => {
   let result: any = {};
-  const baseValidateFields = ['TypeId', 'Employee', 'Urls', ];
+  const baseValidateFields = ['TypeId', 'Employee' ];
   if (['danKhachXemPhong'].includes(IdToJobType[item.TypeId]?.code)) {
     result = requiredValidate(item, [...baseValidateFields, 'BuildingId']);
   } else if(['khaoSatPhong'].includes(IdToJobType[item.TypeId]?.code)) {
@@ -47,6 +47,8 @@ const validate = (item: any = {}) => {
   if (result.valid) {
     if (item.StatusId === JobStatuses.pending.id) {
       result = requiredValidate(item, ['DueDate']);
+    } else {
+      result = requiredValidate(item, ['Urls']);
     }
 
   }

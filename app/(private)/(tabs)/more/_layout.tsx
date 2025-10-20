@@ -41,7 +41,7 @@ export default function BuildingLayout() {
         name="import-user"
         options={{
           ...headerOptions,
-          headerTitle: 'Danh sách người dùng từ Phongtot.com',
+          headerTitle: 'Người dùng từ Phongtot.com',
         }}
       />
       <Stack.Screen

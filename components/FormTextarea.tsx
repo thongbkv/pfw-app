@@ -110,7 +110,7 @@ const FormTextarea = forwardRef((props: FormTextareaProps, ref: any) => {
             <TextareaInput
               ref={ref}
               // className="rounded-[12px] text-base border-0 h-fit w-full input-unfill"
-              style={inputStyle}
+              style={{...inputStyle, color: isDisabled ? Colors.default.textExtra : Colors.default.text}}
               className={twMerge(
                 "text-sm",
                 isDisabled ? "text-text-extra" : "text-base-color",

@@ -1,8 +1,10 @@
+import { approveMatchCodePriceOpportunity, deleteOpportunity, getOpportunities } from "@/api/main/opportunity";
 import {
   oppData,
   staffs,
   users
 } from "@/api/sampleData";
+import AnimatedLoading from "@/components/commons/AnimatedLoading";
 import UserNavigate from "@/components/commons/UserNavigate";
 import { XDivider } from "@/components/Divider";
 import FormSelect from "@/components/FormSelect";
@@ -25,13 +27,56 @@ import {
   opportunityPriceStatusMap,
 } from "@/constants/opportunity";
 import { AllRoleIdMapNames, UserRoleIdMap, UserRoles } from "@/constants/user";
-import { currencyFormat } from "@/utils";
+import useListData from "@/hooks/useListData";
+import useToast from "@/hooks/useToast";
+import { useAppContext } from "@/lib/app/Provider";
+import { currencyFormat, intersectionUnique } from "@/utils";
 import { router, useRouter } from "expo-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { SectionList, TouchableOpacity, View } from "react-native";
 
-export const OpportunityTab = (props: {type?: string}) => {
-  const { type } = props;
+export const OpportunityTab = (props: {type?: string, item: any}) => {
+  const { type, item } = props;
+  const [deleting, setDeleting] = useState(false);
+  const [approving, setApproving] = useState(false);
+  const { show: showToast } = useToast();
+  const { profileData } = useAppContext();
+
+  const {
+    data: opportunitiesData,
+    load,
+    currentPage,
+    canLoadMore,
+    loading,
+    metaData,
+    loadMore,
+    reload,
+    reloading,
+    loadingMore,
+  } = useListData(getOpportunities, "Opportunities");
+
+  const handleDelete = (id: string) => {
+    setDeleting(true);
+    deleteOpportunity(id).then((respone: any) => {
+      reload();
+    }).catch((error: any) => {
+      showToast({message: error.message});
+    }).finally(() => {
+      setDeleting(false);
+    });
+  };
+
+  const handleApprove = (id: string) => {
+    setApproving(true);
+    approveMatchCodePriceOpportunity(id).then((respone: any) => {
+      reload();
+    }).catch((error: any) => {
+      showToast({message: error.message});
+    }).finally(() => {
+      setApproving(false);
+    });
+  };
+  console.log(item)
 
   return (
     <VStack className="w-full gap-6">
@@ -41,7 +86,21 @@ export const OpportunityTab = (props: {type?: string}) => {
       </HStack>
       <Button
         action="secondary"
-        onPress={() => router.navigate("/(private)/new-edit-opportunity")}
+        onPress={() => {
+          const params: any = {};
+          if (type === 'staff') {
+            params.saleUserName = item?.UserName;
+          } else {
+            params.saleUserName = profileData?.UserName;
+            params.fullName = item?.FullName;
+            params.phoneNumber = item?.PhoneNumber;
+            params.userName = item?.UserName;
+            params.affiliateName = item?.AffiliateName;
+          }
+          router.navigate({
+            pathname: "/(private)/new-edit-opportunity",
+            params,
+        })}}
       >
         <ButtonText>Tạo cơ hội</ButtonText>
         <SvgIcon name="starAdd" color={"white"} />
@@ -57,15 +116,15 @@ export const OpportunityTab = (props: {type?: string}) => {
           placeholder={type === 'staff' ? 'Người dùng' : "Nhân viên"}
         />
       </HStack>
-      <SectionList
+      {opportunitiesData.length > 0 && (<SectionList
         ItemSeparatorComponent={({ highlighted }) => (
           <View className="w-full h-3 bg-white" />
         )}
-        keyExtractor={(item, index) => `job-${item.id}-${index}`}
+        keyExtractor={(item, index) => `opp-${item.id}-${index}`}
         scrollEnabled={false}
         sections={oppData}
         renderItem={({ section, item, index, separators }) => (
-          <Item key={`opp-${index}`} disabledUser={type === 'user'} disabledStaff={type==='staff'} item={item} />
+          <Item key={`opp-${index}`} disabledUser={type === 'user'} disabledStaff={type==='staff'} item={item} handleDelete={handleDelete} handleApprove={handleApprove} />
         )}
         SectionSeparatorComponent={({ leadingItem }) =>
           leadingItem && <View className="w-full h-6 bg-white" />
@@ -73,13 +132,14 @@ export const OpportunityTab = (props: {type?: string}) => {
         renderSectionHeader={({ section: { title } }) => (
           <Text className="font-medium mb-3">{title}</Text>
         )}
-      />
+      />)}
+      {(loading || reloading || deleting || approving) && <AnimatedLoading />}
     </VStack>
   );
 };
 
-export const Item = (props: { item: any; disabledUser?: boolean, disabledStaff?: boolean }) => {
-  const { disabledStaff, disabledUser } = props;
+export const Item = (props: { item: any; disabledUser?: boolean, disabledStaff?: boolean, handleDelete: (id: string) => void, handleApprove: (id: string) => void, profileData: any }) => {
+  const { disabledStaff, disabledUser, handleDelete, handleApprove, profileData } = props;
   const item = props.item;
   const [openMenu, setOpenMenu] = useState(false);
 
@@ -129,7 +189,7 @@ export const Item = (props: { item: any; disabledUser?: boolean, disabledStaff?:
               {opportunityLevelsMap[item.StageId]?.name}
             </Text>
           </HStack>
-          {opportunityLevelsMap[item.StageId]?.code === "thanhCong" ? (
+          {opportunityPriceStatusMap[item.StatusId]?.code === "daKhop" ? (
             <>
               <HStack className="items-center gap-3">
                 <Text className="w-1/3 text-text-extra text-sm">Phòng</Text>
@@ -198,10 +258,16 @@ export const Item = (props: { item: any; disabledUser?: boolean, disabledStaff?:
                 <UserNavigate
                   item={{ name: `${item.User.FullName} - ${item.User.PhoneNumber}`, value: item.User.UserName }}
                 />
-                <HStack>
-                  <Text className="py-1 px-2 rounded-lg bg-secondary-0 text-sm text-white">
-                    {userRoles.map((role: any) => role.name).join(', ')}
-                  </Text>
+                <HStack className="gap-1 flex-wrap">
+                  {userRoles.map((role: any, index: number) => (
+                    <Text
+                      key={index}
+                      style={{ backgroundColor: role.color || '#96969E' }}
+                      className="w-fit text-sm text-white  py-1 px-2 rounded-lg"
+                    >
+                      {role.name}
+                    </Text>
+                  ))}
                 </HStack>
               </VStack>
             </HStack>
@@ -222,8 +288,10 @@ export const Item = (props: { item: any; disabledUser?: boolean, disabledStaff?:
       </VStack>
       <OpportunityMenu
         item={item}
+        handleDelete={handleDelete}
         isOpen={openMenu}
         onClose={() => setOpenMenu(false)}
+        handleApprove={handleApprove}
       />
     </Box>
   );
@@ -233,44 +301,100 @@ const OpportunityMenu = (props: {
   isOpen?: boolean;
   onClose?: () => any;
   item?: any;
+  handleDelete: (id: string) => void;
+  handleApprove: (id: string) => void;
+  profileData: any;
 }) => {
-  const { item } = props;
+  const { item, handleDelete, handleApprove, profileData } = props;
   const router = useRouter();
 
   const handlePress = (item: any) => {
-    if (item.to) router.navigate(item.to);
+    if (item.to) router.navigate({pathname: item.to, params: item.params});
+    if (item.action) {
+      item.action.handle();
+    }
   };
 
-  const items = [
-    {
+  const roleCodes = profileData?.RoleIds
+
+  const itemsMap = {
+    "match-code-price": {
       name: "Khớp mã tiền thu",
       icon: "plug",
       to: "/(private)/match-code-price",
+      params: {
+        id: item.Id,
+      },
     },
-    {
+    "edit-opportunity": {
       name: "Sửa cơ hội",
       icon: "edit",
       to: "/(private)/new-edit-opportunity",
+      params: {
+        id: item.Id,
+      },
     },
-    {
+    "edit-code-price": {
       name: "Sửa mã tiền thu",
       icon: "edit",
       to: "/(private)/match-code-price",
+      params: {
+        id: item.Id,
+      },
     },
-    {
+    "detail-opportunity": {
       name: "Xem cơ hội",
       icon: "eye",
       to: "/(private)/detail-opportunity",
+      params: {
+        id: item.Id,
+      },
     },
-    {
+    "approve": {
       name: "Duyệt",
       icon: "sign",
+      action: {
+        handle: () => {
+          handleApprove && handleApprove(item.Id);
+        },
+      },
     },
-    {
+    "delete": {
       name: "Xoá cơ hội",
       icon: "trash",
+      action: {
+        handle: () => {
+          handleDelete && handleDelete(item.Id);
+        },
+      },
     },
-  ];
+  };
+
+  const items = useMemo(() => {
+    const statusCode = opportunityPriceStatusMap[item.StatusId]?.code;
+    const levelCode = opportunityLevelsMap[item.StageId]?.code;
+    if (statusCode === "chuaKhop" && levelCode === "tiemNang") {
+      return [itemsMap["match-code-price"], itemsMap["edit-opportunity"], itemsMap["delete"]];
+    }
+
+    if (statusCode === "chuaKhop" && levelCode === "thatBai") {
+      return [itemsMap["edit-opportunity"], itemsMap["delete"]];
+    }
+
+    if (statusCode === "choDuyet" && levelCode === "tiemNang" && intersectionUnique(roleCodes, ['Admin']).length > 0) {
+      return [itemsMap["edit-code-price"], itemsMap["detail-opportunity"], itemsMap["approve"]];
+    }
+
+    if (statusCode === "daKhop" && levelCode === "thanhCong") {
+      return [itemsMap["detail-opportunity"]];
+    }
+
+    if (statusCode === "daKhop" && levelCode === "tiemNang") {
+      return [itemsMap["edit-opportunity"], itemsMap["delete"]];
+    }
+
+    return [];
+  }, [item, roleCodes]);
 
   return (
     <MenuSheet
@@ -278,7 +402,7 @@ const OpportunityMenu = (props: {
       title={
         <HStack className="gap-1 items-center">
           <SvgIcon name="star" color={Colors.default.primary} />
-          <Text className="font-medium text-primary-0">{item?.code}</Text>
+          <Text className="font-medium text-primary-0">{item?.Id}</Text>
         </HStack>
       }
       items={items}

@@ -11,7 +11,6 @@ import {
   SvgIcon,
   SvgIconButton,
   Text,
-  useToast,
   VStack,
 } from "../ui";
 import { users } from "@/api/sampleData";
@@ -30,10 +29,12 @@ import AdvancedFilter from "../commons/AdvancedFilter";
 import { revStatus } from "@/constants/rev";
 import { currencyFormat, formatDate, handleLoadOppCodesSelections, handleLoadStaffSelections, handleLoadUserSelections, isPresent } from "@/utils";
 import useListData from "@/hooks/useListData";
-import { getOpportunities } from "@/api/main/opportunity";
+import { approveMatchCodePriceOpportunity, deleteOpportunity, getOpportunities } from "@/api/main/opportunity";
 import { useDataSync } from "@/hooks/useDataSync";
 import FormInput from "../FormInput";
 import { DATE_FORMAT, UPDATE_DATE_FORMAT } from "@/constants/formats";
+import useToast from "@/hooks/useToast";
+import { useAppContext } from "@/lib/app/Provider";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({});
@@ -62,6 +63,10 @@ export default function (props: any) {
     setSearchParams({});
   }, []);
   const { outdatedData, markUpdated } = useDataSync();
+  const { show: showToast } = useToast();
+  const [deleting, setDeleting] = useState(false);
+  const [approving, setApproving] = useState(false);
+  const { profileData } = useAppContext();
 
 
   useFocusEffect(
@@ -113,8 +118,31 @@ export default function (props: any) {
     load({ params: serializeSearchParams(searchParams) });
   };
 
+
+  const handleDelete = (id: string) => {
+    setDeleting(true);
+    deleteOpportunity(id).then((respone: any) => {
+      reload();
+    }).catch((error: any) => {
+      showToast({message: error.message});
+    }).finally(() => {
+      setDeleting(false);
+    });
+  };
+
+  const handleApprove = (id: string) => {
+    setApproving(true);
+    approveMatchCodePriceOpportunity(id).then((respone: any) => {
+      reload();
+    }).catch((error: any) => {
+      showToast({message: error.message});
+    }).finally(() => {
+      setApproving(false);
+    });
+  };
+
   return (
-    <SafeContainer loading={loading && !reloading && !loadingMore}>
+    <SafeContainer loading={loading && !reloading && !loadingMore || deleting || approving}>
       <ContentContainer refreshing={reloading} onRefresh={reload}>
         <VStack className="gap-6">
           <Container className="pt-0">
@@ -250,6 +278,9 @@ export default function (props: any) {
             itemProps={{
               showUser: true,
               onOpenMenu: (user: any) => setOpenMenuUser(user),
+              handleDelete: (id: string) => handleDelete(id),
+              handleApprove: (id: string) => handleApprove(id),
+              profileData: profileData,
             }}
             header={
               <HStack className="items-center gap-2">

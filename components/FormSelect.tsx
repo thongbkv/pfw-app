@@ -105,6 +105,7 @@ export default function FormSelect(props: FormSelectProps) {
               }`,
               className: twMerge(
                 "text-base-color rounded-[12px]",
+                isDisabled ? "border-0" : "",
                 props.inputClassName
               ),
               isSimpleText: isSimpleText,

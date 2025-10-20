@@ -69,6 +69,7 @@ export default function UserForm(props: { type: "user" | "staff" }) {
     handleSubmit,
     reload,
     isValid,
+    originalItem,
   } = useFormUser(params.username as string, { type });
   const { markOutdated } = useDataSync();
   const mode = !!params.id ? "edit" : "new";
@@ -590,7 +591,7 @@ export default function UserForm(props: { type: "user" | "staff" }) {
                     selections={sourceOptions}
                     value={item.SourceId}
                     placeholder="Chọn nguồn"
-                    isDisabled={isEditing && [1,2,3,4].includes(item.SourceId)}
+                    isDisabled={isEditing && [1,2,3,4, 7, 8, 9, 10].includes(originalItem?.SourceId || 0) && !isAdmin}
                     clearable
                     onChange={(selected) =>
                       handleChange("SourceId", selected?.value)

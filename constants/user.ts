@@ -191,6 +191,22 @@ export const UserSources: any = {
     name: "Giới thiệu",
     id: 6
   },
+  pfhost: {
+    name: "Đăng ký qua PFHost",
+    id: 7
+  },
+  pfwork: {
+    name: "Đăng ký qua PFWork",
+    id: 8
+  },
+  pfrenter: {
+    name: "Đăng ký qua PFRenter",
+    id: 9
+  },
+  f0f1: {
+    name: "F0/F1 tạo",
+    id: 10
+  },
 }
 
 export const UserSourcesIdMap: any = {

@@ -18,12 +18,12 @@ import { useEffect, useMemo, useState } from "react";
 import { SectionList, TouchableOpacity, View } from "react-native";
 import { ReactTypes, IdToReactType, EntityTypeMap } from "@/constants/react";
 
-export const ReactTab = (props: {type: string, item: any, triggerRefetch: boolean}) => {
+export const ReactTab = (props: {type: string, item: any, triggerRefetch: boolean, onLoadDone: (data: any, type: string) => void}) => {
   const [openCarousel, setOpenCarousel] = useState<any>(null);
   const [selectedUser, setSelectedUser] = useState<any>();
   const [selectedEmployee, setSelectedEmployee] = useState<any>();
   const [selectedJobType, setSelectedJobType] = useState<any>();
-  const { type, item, triggerRefetch } = props;
+  const { type, item, triggerRefetch, onLoadDone } = props;
   const [userStaffs, setUserStaffs] = useState<any[]>([]);
 
   const {
@@ -48,6 +48,9 @@ export const ReactTab = (props: {type: string, item: any, triggerRefetch: boolea
         typeId: type === 'staff' ? 2 : 1,
         actionId: selectedJobType?.value,
         PageIndex: 1,
+      },
+      onDone: (data: any) => {
+        onLoadDone && onLoadDone(data, "tacDong");
       }
     });
   }, [selectedUser, selectedEmployee?.value, selectedJobType?.value, triggerRefetch, type, item?.UserName]);

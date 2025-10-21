@@ -59,7 +59,7 @@ export function RoomItem(props: any) {
 
         <HStack className="gap-2">
           <Text className="text-sm font-medium text-primary">
-            {currencyFormat(8000000)}
+            {currencyFormat(data.price)}
           </Text>
           <Text className="align-text-bottom  pt-1 text-xs text-end text-text-extra line-through">
             {currencyFormat(7000000)}

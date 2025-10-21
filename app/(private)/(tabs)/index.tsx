@@ -8,7 +8,6 @@ import FormDateRange from "@/components/FormDateRange";
 import FormSelect from "@/components/FormSelect";
 import { JobItem } from "@/components/job/JobItem";
 import ListItems from "@/components/ListItems";
-import { ReminderItem } from "@/components/reminders/ReminderList";
 import {
   Avatar,
   AvatarImage,
@@ -29,7 +28,7 @@ import useListData from "@/hooks/useListData";
 import useToast from "@/hooks/useToast";
 import { loadAllData } from "@/hooks/utils";
 import { useAppContext } from "@/lib/app/Provider";
-import { currencyFormat, formatDate, numberFormat } from "@/utils";
+import { currencyFormat, formatDate, intersectionUnique, numberFormat } from "@/utils";
 import dayjs from "dayjs";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
@@ -55,12 +54,13 @@ const styles = StyleSheet.create({
 
 export default function () {
   const insets = useSafeAreaInsets();
-  const { profileData, isLoading } = useAppContext();
+  const { profileData, isLoading, loadProfile } = useAppContext();
   const [workRefreshState, setWorkRefreshState] = useState('finished');
   const [groupRefreshState, setGroupRefreshState] = useState('finished');
   const [importUserListRefreshState, setImportUserListRefreshState] = useState('finished'); 
   const [reminderRefreshState, setReminderRefreshState] = useState('finished');
   const handleRefresh = () => {
+    loadProfile();
     setWorkRefreshState('init');
     setGroupRefreshState('init');
     setImportUserListRefreshState('init');
@@ -96,7 +96,7 @@ export default function () {
           }}
         >
           <WorkResult reloadTrigger={workRefreshState === 'init'} onRefreshDone={() => setWorkRefreshState('finished')} />
-          <GroupResult reloadTrigger={groupRefreshState === 'init'} onRefreshDone={() => setGroupRefreshState('finished')} />
+          {intersectionUnique(profileData?.RoleIds || [], ['Leader', 'Manager', 'Admin']).length > 0 && <GroupResult reloadTrigger={groupRefreshState === 'init'} onRefreshDone={() => setGroupRefreshState('finished')} />}
           <RankTable />
           <ImportUserList reloadTrigger={importUserListRefreshState === 'init'} onRefreshDone={() => setImportUserListRefreshState('finished')} />
           <ReminderList reloadTrigger={reminderRefreshState === 'init'} onRefreshDone={() => setReminderRefreshState('finished')} />

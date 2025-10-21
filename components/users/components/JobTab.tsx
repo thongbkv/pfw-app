@@ -13,13 +13,14 @@ import { getUserJobs } from "@/api/main/job";
 import { handleLoadStaffSelections, handleLoadUserSelections } from "@/utils";
 import { JobTypes } from "@/constants/job";
 import AnimatedLoading from "@/components/commons/AnimatedLoading";
+import LoadMoreButton from "@/components/commons/LoadMoreButton";
 
-export const JobTab = (props: {type?: string, item: any, triggerRefetch: any, isReminder?: boolean}) => {
+export const JobTab = (props: {type?: string, item: any, triggerRefetch: any, isReminder?: boolean, onLoadDone?: (data: any, type: string) => void}) => {
   const [openCarousel, setOpenCarousel] = useState<any>(null);
   const [selectedUser, setSelectedUser] = useState<any>();
   const [selectedEmployee, setSelectedEmployee] = useState<any>();
   const [selectedJobType, setSelectedJobType] = useState<any>();
-  const { type, item, triggerRefetch, isReminder } = props;
+  const { type, item, triggerRefetch, isReminder, onLoadDone } = props;
   const [userStaffs, setUserStaffs] = useState<any[]>([]);
 
   const {
@@ -45,6 +46,9 @@ export const JobTab = (props: {type?: string, item: any, triggerRefetch: any, is
         TypeId: selectedJobType?.value,
         IsReminder: isReminder,
         PageIndex: 1,
+      },
+      onDone: (data: any) => {
+        onLoadDone && onLoadDone(data, isReminder ? "nhacLich" : "congViec");
       }
     });
   }, [selectedUser, selectedEmployee?.value, selectedJobType?.value, triggerRefetch, type, item?.UserName]);
@@ -155,6 +159,9 @@ export const JobTab = (props: {type?: string, item: any, triggerRefetch: any, is
         renderSectionHeader={({ section: { title } }) => (
           <Text className="font-medium mb-3">{title}</Text>
         )}
+        ListFooterComponent={!reloading && !loading && canLoadMore ? (
+          loadingMore ? <AnimatedLoading /> : <LoadMoreButton onPress={loadMore} />
+        ) : null}
       />)}
       {(loading || reloading) && <AnimatedLoading />}
       {openCarousel && (

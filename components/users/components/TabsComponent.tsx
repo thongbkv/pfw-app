@@ -13,15 +13,25 @@ export default function (props: {type: 'user'  | 'staff', item: any, triggerRefe
   const { type, item } = props;
   const [activeTab, setActiveTab] = useState("tacDong");
   const TabComponent = TabComponents[activeTab];
+  const [summaryCounts, setSummaryCounts] = useState({});
+
+  console.log(summaryCounts);
   
   if (type === "user") {
     item.Manager = item.CreatedBy
   }
 
+  const handleLoadDone = (data: any, type: string) => {
+    setSummaryCounts((prev: any) => ({
+      ...prev,
+      [type]: data.Data.TotalRecords,
+    }));
+  };
+
   return (
     <VStack className="w-full max-w-[840px] mx-auto px-4 gap-6 py-6 bg-white">
-      <Tabs activeTab={activeTab} onChangeTab={(tab) => setActiveTab(tab)} />
-      {TabComponent && <TabComponent {...props} key={activeTab} />}
+      <Tabs activeTab={activeTab} onChangeTab={(tab) => setActiveTab(tab)}  summaryCounts={summaryCounts}/>
+      {TabComponent && <TabComponent {...props} key={activeTab} onLoadDone={handleLoadDone} />}
     </VStack>
   );
 }
@@ -38,26 +48,27 @@ const TabComponents: any = {
 const Tabs = (props: {
   activeTab: string;
   onChangeTab: (name: string) => void;
+  summaryCounts: any;
 }) => {
-  const { onChangeTab, activeTab } = props;
+  const { onChangeTab, activeTab, summaryCounts } = props;
   return (
     <VStack className="flex-1 gap-2">
       <HStack className="justify-between gap-2">
         <TabItem
           name="Tác động"
-          count={90}
+          count={summaryCounts.tacDong}
           active={activeTab === "tacDong"}
           onPress={() => onChangeTab("tacDong")}
         />
         <TabItem
           name="Công việc"
-          count={60}
+          count={summaryCounts.congViec}
           active={activeTab === "congViec"}
           onPress={() => onChangeTab("congViec")}
         />
         <TabItem
           name="Nhắc lịch"
-          count={2}
+          count={summaryCounts.nhacLich}
           active={activeTab === "nhacLich"}
           onPress={() => onChangeTab("nhacLich")}
         />
@@ -65,13 +76,13 @@ const Tabs = (props: {
       <HStack className="justify-between gap-2">
         <TabItem
           name="Cơ hội"
-          count={5}
+          count={summaryCounts.coHoi}
           active={activeTab === "coHoi"}
           onPress={() => onChangeTab("coHoi")}
         />
         <TabItem
           name="Toà nhà"
-          count={3}
+          count={summaryCounts.toaNha}
           active={activeTab === "toaNha"}
           onPress={() => onChangeTab("toaNha")}
         />
@@ -112,7 +123,7 @@ const TabItem = (props: {
         >
           {props.name}
         </Text>
-        {props.count && (
+        {active && !!props.count && (
           <Badge
             className="self-end bg-red-600 rounded-full"
             variant="solid"

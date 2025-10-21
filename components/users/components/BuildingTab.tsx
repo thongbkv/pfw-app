@@ -15,8 +15,8 @@ import useListData from "@/hooks/useListData";
 import { handleLoadStaffSelections, handleLoadUserSelections } from "@/utils";
 import { useEffect, useState } from "react";
 
-export const BuildingTab = (props: {type: string, item: any, triggerRefetch: boolean}) => {
-  const { type, item, triggerRefetch } = props;
+export const BuildingTab = (props: {type: string, item: any, triggerRefetch: boolean, onLoadDone: (data: any, type: string) => void}) => {
+  const { type, item, triggerRefetch, onLoadDone } = props;
   const [selectedUser, setSelectedUser] = useState<any>();
   const [selectedEmployee, setSelectedEmployee] = useState<any>();
   const [userStaffs, setUserStaffs] = useState<any[]>([]);
@@ -41,6 +41,9 @@ export const BuildingTab = (props: {type: string, item: any, triggerRefetch: boo
         userName: type === 'staff' ? selectedUser?.value : item?.UserName,
         employeeName: type === 'staff' ? item?.UserName : selectedUser?.value,
       },
+      onDone: (data: any) => {
+        onLoadDone && onLoadDone(data, "toaNha");
+      }
     });
   }, [item?.UserName, type, triggerRefetch, selectedUser?.value]);
 

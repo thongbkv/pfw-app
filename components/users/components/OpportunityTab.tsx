@@ -1,10 +1,11 @@
-import { approveMatchCodePriceOpportunity, deleteOpportunity, getOpportunities } from "@/api/main/opportunity";
+import { approveMatchCodePriceOpportunity, deleteOpportunity, getOpportunities, getTabOpportunities } from "@/api/main/opportunity";
 import {
   oppData,
   staffs,
   users
 } from "@/api/sampleData";
 import AnimatedLoading from "@/components/commons/AnimatedLoading";
+import LoadMoreButton from "@/components/commons/LoadMoreButton";
 import UserNavigate from "@/components/commons/UserNavigate";
 import { XDivider } from "@/components/Divider";
 import FormSelect from "@/components/FormSelect";
@@ -32,15 +33,17 @@ import useToast from "@/hooks/useToast";
 import { useAppContext } from "@/lib/app/Provider";
 import { currencyFormat, intersectionUnique } from "@/utils";
 import { router, useRouter } from "expo-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { SectionList, TouchableOpacity, View } from "react-native";
 
-export const OpportunityTab = (props: {type?: string, item: any}) => {
-  const { type, item } = props;
+export const OpportunityTab = (props: {type?: string, item: any, triggerRefetch: any, onLoadDone: (data: any, type: string) => void}) => {
+  const { type, item, triggerRefetch, onLoadDone } = props;
   const [deleting, setDeleting] = useState(false);
   const [approving, setApproving] = useState(false);
   const { show: showToast } = useToast();
   const { profileData } = useAppContext();
+  const [selectedUser, setSelectedUser] = useState<any>();
+  const [selectedEmployee, setSelectedEmployee] = useState<any>();
 
   const {
     data: opportunitiesData,
@@ -53,7 +56,40 @@ export const OpportunityTab = (props: {type?: string, item: any}) => {
     reload,
     reloading,
     loadingMore,
-  } = useListData(getOpportunities, "Opportunities");
+  } = useListData(getTabOpportunities, "Opportunities");
+
+  useEffect(() => {
+    item?.UserName && load({
+      params: {
+        UserName: type === 'staff' ? selectedUser?.value : item?.UserName,
+        EmployeeName: type === 'staff' ? item?.UserName : selectedEmployee?.value,
+        TypeId: type === 'staff' ? 2 : 1,
+        PageIndex: 1,
+      },
+      onDone: (data: any) => {
+        onLoadDone && onLoadDone(data, "coHoi");
+      }
+    });
+  }, [selectedUser, selectedEmployee?.value, triggerRefetch, type, item?.UserName]);
+
+  const data: any[] = useMemo(() => {
+    const opps = opportunitiesData || [];
+    const merged = new Map<string, { key: string; title: string; data: any[] }>();
+    opps.forEach((section: any) => {
+      const key = section.MonthYear;
+      const existing = merged.get(key);
+      if (existing) {
+        existing.data = existing.data.concat(section.Items || []);
+      } else {
+        merged.set(key, {
+          key,
+          title: key,
+          data: section.Items || [],
+        });
+      }
+    });
+    return Array.from(merged.values());
+  }, [opportunitiesData]);
 
   const handleDelete = (id: string) => {
     setDeleting(true);
@@ -76,7 +112,6 @@ export const OpportunityTab = (props: {type?: string, item: any}) => {
       setApproving(false);
     });
   };
-  console.log(item)
 
   return (
     <VStack className="w-full gap-6">
@@ -116,15 +151,15 @@ export const OpportunityTab = (props: {type?: string, item: any}) => {
           placeholder={type === 'staff' ? 'Người dùng' : "Nhân viên"}
         />
       </HStack>
-      {opportunitiesData.length > 0 && (<SectionList
+      {data.length > 0 && (<SectionList
         ItemSeparatorComponent={({ highlighted }) => (
           <View className="w-full h-3 bg-white" />
         )}
         keyExtractor={(item, index) => `opp-${item.id}-${index}`}
         scrollEnabled={false}
-        sections={oppData}
+        sections={data}
         renderItem={({ section, item, index, separators }) => (
-          <Item key={`opp-${index}`} disabledUser={type === 'user'} disabledStaff={type==='staff'} item={item} handleDelete={handleDelete} handleApprove={handleApprove} />
+          <Item key={`opp-${index}`} disabledUser={type === 'user'} disabledStaff={type==='staff'} item={item} handleDelete={handleDelete} handleApprove={handleApprove} profileData={profileData} />
         )}
         SectionSeparatorComponent={({ leadingItem }) =>
           leadingItem && <View className="w-full h-6 bg-white" />
@@ -132,6 +167,9 @@ export const OpportunityTab = (props: {type?: string, item: any}) => {
         renderSectionHeader={({ section: { title } }) => (
           <Text className="font-medium mb-3">{title}</Text>
         )}
+        ListFooterComponent={!reloading && !loading && canLoadMore ? (
+          loadingMore ? <AnimatedLoading /> : <LoadMoreButton onPress={loadMore} />
+        ) : null}
       />)}
       {(loading || reloading || deleting || approving) && <AnimatedLoading />}
     </VStack>
@@ -292,6 +330,7 @@ export const Item = (props: { item: any; disabledUser?: boolean, disabledStaff?:
         isOpen={openMenu}
         onClose={() => setOpenMenu(false)}
         handleApprove={handleApprove}
+        profileData={profileData}
       />
     </Box>
   );

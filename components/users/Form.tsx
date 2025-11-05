@@ -1,8 +1,6 @@
 import CommonAccordion from "@/components/commons/CommonAccordion";
 import Container from "@/components/commons/Container";
-import {
-  FormContainer,
-} from "@/components/commons/SafeContainer";
+import { FormContainer } from "@/components/commons/SafeContainer";
 import ContentContainer from "@/components/ContentContainer";
 import FormCheckbox from "@/components/FormCheckbox";
 import FormDate from "@/components/FormDate";
@@ -41,11 +39,12 @@ import { uploadMedia } from "@/api/main/uploader";
 import { UploadSourceActionSheet } from "@/components/upload";
 import CommonActionSheet from "@/components/CommonActionSheet";
 import { headerOptions } from "@/app/(private)/_layout";
-import { formatDate, handleLoadBuildingsSelections } from "@/utils";
 import {
-  DATE_FORMAT,
-  UPDATE_DATE_FORMAT,
-} from "@/constants/formats";
+  formatDate,
+  handleLoadBuildingsSelections,
+  handleLoadStaffSelections,
+} from "@/utils";
+import { DATE_FORMAT, UPDATE_DATE_FORMAT } from "@/constants/formats";
 import FormSearchableMultiSelect from "../FormSearchableMultiSelect";
 import useFormUser from "@/hooks/useFormUser";
 import { useDataSync } from "@/hooks/useDataSync";
@@ -157,7 +156,7 @@ export default function UserForm(props: { type: "user" | "staff" }) {
   }, []);
 
   useEffect(() => {
-    if (type === 'user' && params.is_import) {
+    if (type === "user" && params.is_import) {
       if (item.Id) {
         if (profileData?.UserName) {
           handleChange("Manager", profileData.UserName);
@@ -176,8 +175,7 @@ export default function UserForm(props: { type: "user" | "staff" }) {
         }
       }
     }
-
-  }, [item.UserName, profileData?.UserName])
+  }, [item.UserName, profileData?.UserName]);
 
   const handleDeleteAvatar = () => {
     setShowConfirmDeleteAvatar(false);
@@ -224,7 +222,7 @@ export default function UserForm(props: { type: "user" | "staff" }) {
 
   const onSubmit = () => {
     handleSubmit({
-      extraData: {TypeId: type === 'user' ? 1 : type === 'staff' ? 2 : 0},
+      extraData: { TypeId: type === "user" ? 1 : type === "staff" ? 2 : 0 },
       mode,
       onDone: (res) => {
         console.log("Submit response:", res);
@@ -565,12 +563,57 @@ export default function UserForm(props: { type: "user" | "staff" }) {
                     blankIcon="identity"
                     buttonLabel="Tải ảnh lên"
                   />
-                  <FormInput
-                    label="Người giới thiệu (Affiliate)"
-                    value={item.AffiliateName}
-                    isDisabled
-                  />
-                  <FormInput label="Nhân viên quản lý" value={item.Manager} isDisabled />
+                  {profileData?.RoleIds?.includes("Admin") ? (
+                    <>
+                      <FormSearchableSelect
+                        label="Người giới thiệu (Affiliate)"
+                        loadSelections={handleLoadStaffSelections}
+                        defaultLoadSelection
+                        value={
+                          item.AffiliateName
+                            ? {
+                                name: item.AffiliateName,
+                                value: item.AffiliateName,
+                              }
+                            : null
+                        }
+                        placeholder="Tìm theo họ tên, tên đăng nhập"
+                        clearable
+                        onChange={(selected) =>
+                          handleChange("AffiliateName", selected?.value)
+                        }
+                      />
+
+                      <FormSearchableSelect
+                        label="Nhân viên quản lý"
+                        loadSelections={handleLoadStaffSelections}
+                        defaultLoadSelection
+                        value={
+                          item.Manager
+                            ? { name: item.Manager, value: item.Manager }
+                            : null
+                        }
+                        placeholder="Tìm theo họ tên, tên đăng nhập"
+                        clearable
+                        onChange={(selected) =>
+                          handleChange("Manager", selected?.value)
+                        }
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <FormInput
+                        label="Người giới thiệu (Affiliate)"
+                        value={item.AffiliateName}
+                        isDisabled
+                      />
+                      <FormInput
+                        label="Nhân viên quản lý"
+                        value={item.Manager}
+                        isDisabled
+                      />
+                    </>
+                  )}
                   <FormSearchableMultiSelect
                     value={(item.TargetArea || "")
                       .split(",")
@@ -591,7 +634,13 @@ export default function UserForm(props: { type: "user" | "staff" }) {
                     selections={sourceOptions}
                     value={item.SourceId}
                     placeholder="Chọn nguồn"
-                    isDisabled={isEditing && [1,2,3,4, 7, 8, 9, 10].includes(originalItem?.SourceId || 0) && !isAdmin}
+                    isDisabled={
+                      isEditing &&
+                      [1, 2, 3, 4, 7, 8, 9, 10].includes(
+                        originalItem?.SourceId || 0
+                      ) &&
+                      !isAdmin
+                    }
                     clearable
                     onChange={(selected) =>
                       handleChange("SourceId", selected?.value)

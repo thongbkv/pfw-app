@@ -59,15 +59,15 @@ export function RoomItem(props: any) {
 
         <HStack className="gap-2">
           <Text className="text-sm font-medium text-primary">
+            {currencyFormat(data.promotionPrice || data.price)}
+          </Text>
+          {!!data.promotionPrice && !!data.price && <Text className="align-text-bottom  pt-1 text-xs text-end text-text-extra line-through">
             {currencyFormat(data.price)}
-          </Text>
-          <Text className="align-text-bottom  pt-1 text-xs text-end text-text-extra line-through">
-            {currencyFormat(7000000)}
-          </Text>
+          </Text>}
         </HStack>
 
         <Text className="text-sm">
-        2 phòng ngủ - 65m2
+          {data.typeName} - {data.acreage}m2
         </Text>
       </VStack>
     </View>

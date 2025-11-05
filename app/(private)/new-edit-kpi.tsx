@@ -22,7 +22,7 @@ import { loadAllData } from "@/hooks/utils";
 import { handleLoadStaffSelections } from "@/utils";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
 
 export default function NewKpi() {
@@ -88,6 +88,13 @@ export default function NewKpi() {
     });
   };
 
+  const handleLoadStaffOptions = useCallback((text?: string) => {
+    if (!item.BranchId && !item.GroupId) {
+      return Promise.resolve([]);
+    }
+    return handleLoadStaffSelections(text, item.BranchId, item.GroupId)
+  }, [item.BranchId, item.GroupId])
+
   const isEditing = !!params.id;
   const isNew = !isEditing;
   const canSubmit = ((isEditing && changed) || isNew) && isValid;
@@ -149,9 +156,9 @@ export default function NewKpi() {
             <FormSearchableSelect
               label="Nhân viên"
               isRequired
-              loadSelections={handleLoadStaffSelections}
+              loadSelections={handleLoadStaffOptions}
               defaultLoadSelection
-              value={item.staff}
+              value={item.Staff ? {name: `${item.Staff}`, value: item.Staff} : null}
               placeholder="Tìm theo họ tên, tên đăng nhập, số điện thoại"
               clearable
               onChange={(selected) => handleChange("Staff", selected?.value)}

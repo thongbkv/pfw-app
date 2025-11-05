@@ -65,7 +65,7 @@ export default function (props: any) {
   const { outdatedData, markUpdated } = useDataSync();
 
   useEffect(() => {
-    load({});
+    load({params: searchParams});
   }, []);
 
   useFocusEffect(

@@ -17,7 +17,6 @@ import {
 
 } from "@/components/ui";
 import { Colors } from "@/constants/Colors";
-import { useAddress } from "@/hooks/useAddress";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { router, useLocalSearchParams, useNavigation, useRouter } from "expo-router";

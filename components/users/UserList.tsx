@@ -363,7 +363,7 @@ const UserItem = (props: { onOpenMenu: (item: any) => void, item: any }) => {
             <Text className="w-1/3 text-text-extra text-sm">
               Ngày tác động gần nhất
             </Text>
-            <Text className="w-fit text-sm">{item.UpdatedDateStr}</Text>
+            <Text className="w-fit text-sm">{item.ModifiedDateStr}</Text>
           </HStack>
           <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Ngày tạo</Text>

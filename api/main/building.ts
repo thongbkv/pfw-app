@@ -32,6 +32,8 @@ export const getBuilding = (id: number | string, params?: any) => doGet(`Buildin
         price: room.Price,
         promotionPrice: room.PromotionPrice,
         tenantCount: room.TenantCount,
+        typeName: room.TypeName,
+        acreage: room.Acreage,
       }))
     }))
   }

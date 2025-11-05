@@ -1068,52 +1068,6 @@ export const Item = (props: { item: any }) => {
   );
 };
 
-const RevMenu = (props: {
-  isOpen?: boolean;
-  onClose?: () => any;
-  item?: any;
-}) => {
-  const { item } = props;
-  const router = useRouter();
-
-  const handlePress = (item: any) => {
-    if (item.to) router.navigate(item.to);
-  };
-
-  const items = [
-    {
-      name: "Tạo cơ hội",
-      icon: "starAdd",
-      to: "/(private)/new-edit-opportunity",
-    },
-    {
-      name: "Sửa",
-      icon: "edit",
-      to: "/(private)/new-edit-revenue",
-    },
-
-    {
-      name: "Xoá",
-      icon: "trashOutline",
-    },
-  ];
-
-  return (
-    <MenuSheet
-      {...props}
-      title={
-        <HStack className="gap-1 items-center">
-          <SvgIcon name="star" color={Colors.default.primary} />
-          <Text className="font-medium text-primary-0">{item?.code}</Text>
-        </HStack>
-      }
-      items={items}
-      onPress={handlePress}
-    />
-  );
-};
-
-
 const fields = [
   "BuildingId",
   "LeaseStatusId",

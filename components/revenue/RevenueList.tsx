@@ -463,6 +463,7 @@ const RevMenu = (props: {
       name: "Tạo cơ hội",
       icon: "starAdd",
       to: "/(private)/new-edit-opportunity",
+      params: {}
     },
     isAdmin && {
       name: "Sửa",

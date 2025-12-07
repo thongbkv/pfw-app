@@ -18,15 +18,15 @@ import { useState } from "react";
 import { View } from "react-native";
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import useToast from "@/hooks/useToast";
-import { revMethods } from "@/constants/rev";
+import { revMethods, revTypes, revTypesIdMap } from "@/constants/rev";
 import useFormRev from "@/hooks/useFormRev";
 import { useDataSync } from "@/hooks/useDataSync";
 import useAutoHideComponent from "@/hooks/useSuccess";
 import { DATE_FORMAT, DATETIME_FORMAT, UPDATE_DATE_FORMAT, UPDATE_DATETIME_FORMAT } from "@/constants/formats";
 import { ConfirmDeleteButton, formatDate } from "@/utils";
+import FormRadio from "../FormRadio";
 
 export default function RevenueForm() {
-  const navigation = useNavigation();
   const params: any = useLocalSearchParams();
 
   const { show: showToast } = useToast();
@@ -82,6 +82,9 @@ export default function RevenueForm() {
   const isNew = !isEditing;
   const canSubmit = ((isEditing && changed) || isNew) && isValid;
 
+  console.log(item);
+  console.log(revTypesIdMap[item.TypeId]);
+
   return (
     <FormContainer>
       <ContentContainer>
@@ -90,7 +93,7 @@ export default function RevenueForm() {
             <FormInput
               label="Mã tiền thu"
               isDisabled
-              value={item.Id}
+              value={item.Id?.toString()}
             />
             <FormSelect
               label="Hình thức thanh toán"
@@ -129,6 +132,12 @@ export default function RevenueForm() {
               bgColor="white"
               onChange={(value) => handleChange("Amount", value)}
               rightSlot={<SvgIcon name="vnd" color={Colors.default.primary} />}
+            />
+            <FormRadio
+              label="Loại tiền thu"
+              selections={Object.values(revTypes)}
+              value={revTypesIdMap[item.ReceiptTypeId]?.value}
+              onChange={(value) => handleChange("ReceiptTypeId", value)}
             />
             <FormInput
               isRequired

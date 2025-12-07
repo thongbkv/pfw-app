@@ -1,5 +1,5 @@
 import { getGroups } from "@/api/main/group";
-import { getGroupResult, getImportUsers, getReminders, getWorkResult } from "@/api/main/home";
+import { getGroupResult, getImportUsers, getRankings, getReminders, getWorkResult } from "@/api/main/home";
 import { getLeadUsers } from "@/api/main/user";
 import AnimatedLoading from "@/components/commons/AnimatedLoading";
 import Container from "@/components/commons/Container";
@@ -31,7 +31,7 @@ import { useAppContext } from "@/lib/app/Provider";
 import { currencyFormat, formatDate, intersectionUnique, numberFormat } from "@/utils";
 import dayjs from "dayjs";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   FlatList,
   Platform,
@@ -393,7 +393,7 @@ const WorkResultDigman = (props: {data: any}) => {
           metric={numberFormat(data.KPI || 0)}
           bgColor="#E8F8F4"
           icon="reportKpi"
-          unitText="phòng xuất bản"
+          unitText="toà nhà xuất bản"
         />
         <KpiBadge
           color="#356DF1"
@@ -401,7 +401,7 @@ const WorkResultDigman = (props: {data: any}) => {
           metric={numberFormat(data.Actual || 0)}
           bgColor="#EBF5FF"
           icon="reportRoomPublished"
-          unitText="phòng xuất bản"
+          unitText="toà nhà xuất bản"
         />
       </HStack>
       <HStack className="w-full gap-2">
@@ -410,7 +410,7 @@ const WorkResultDigman = (props: {data: any}) => {
           text="Còn thiếu"
           metric={numberFormat(missing || 0)}
           bgColor="#FFF3FC"
-          unitText="phòng xuất bản"
+          unitText="toà nhà xuất bản"
           icon="reportMiss"
         />
         <KpiBadge
@@ -504,59 +504,130 @@ const WorkResultDigman = (props: {data: any}) => {
   );
 };
 
-const RankTable = () => {
-  const data = [
-    {
-      rank: 1,
-      name: "Nguyễn Đức Anh",
-      address: "Ngân Hà / Bình Thạnh / Q7",
-      value: "15.000.000đ",
-    },
-    {
-      rank: 2,
-      name: "Nguyễn Đức Anh",
-      address: "Ngân Hà / Bình Thạnh / Q7",
-      value: "15.000.000đ",
-    },
-    {
-      rank: 3,
-      name: "Nguyễn Đức Anh",
-      address: "Ngân Hà / Bình Thạnh / Q7",
-      value: "15.000.000đ",
-    },
-    {
-      rank: 4,
-      name: "Nguyễn Đức Anh",
-      address: "Ngân Hà / Bình Thạnh / Q7",
-      value: "15.000.000đ",
-    },
-    {
-      rank: 5,
-      name: "Nguyễn Đức Anh",
-      address: "Ngân Hà / Bình Thạnh / Q7",
-      value: "15.000.000đ",
-    },
-    {
-      rank: 6,
-      name: "Nguyễn Đức Anh",
-      address: "Ngân Hà / Bình Thạnh / Q7",
-      value: "15.000.000đ",
-    },
-    {
-      rank: 0,
-      name: "...",
-      address: "...",
-      value: "...",
-    },
-    {
-      myrank: true,
-      rank: 15,
-      name: "Nguyễn Đức Anh",
-      address: "Ngân Hà / Bình Thạnh / Q7",
-      value: "15.000.000đ",
-    },
-  ];
+const RankTable = (props: { reloadTrigger: boolean, onRefreshDone: () => void }) => {
+  const { reloadTrigger, onRefreshDone } = props;
   const [tabActive, setTabActive] = useState("salesman");
+  const { show: showToast } = useToast();
+
+  const [searchParams, setSearchParams] = useState({
+    RoleId: tabActive === "salesman" ? "Salesman" : "Digman",
+    FromDate: dayjs().startOf("month").format(DATE_FORMAT),
+    ToDate: dayjs().endOf("month").format(DATE_FORMAT),
+  });
+
+  const [data, setData] = useState<any>({});
+  const [loading, setLoading] = useState(false);
+
+  const load  = () => {
+    setLoading(true);
+    const processedParams = {
+      RoleId: tabActive === "salesman" ? "Salesman" : "Digman",
+      FromDate: formatDate(searchParams.FromDate, {
+        valueFormat: DATE_FORMAT,
+        outputFormat: UPDATE_DATE_FORMAT,
+      }),
+      ToDate: formatDate(searchParams.ToDate, {
+        valueFormat: DATE_FORMAT,
+        outputFormat: UPDATE_DATE_FORMAT,
+      }),
+    }
+    getRankings(processedParams).then((data: any) => {
+      setData(data.Data);
+    }).catch((error: any) => {
+      showToast({message: error.message});
+      setData([]);
+    }).finally(() => {
+      setLoading(false);
+      onRefreshDone();
+    });
+  }
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [searchParams, tabActive]);
+
+  useEffect(() => {
+    if (reloadTrigger) {
+      load();
+    }
+  }, [reloadTrigger]);
+
+  // Transform rankings data
+  const rankingsData = useMemo(() => {
+    if (!data.Rankings || !data.UserRanking) {
+      return [];
+    }
+
+    const { Rankings, UserRanking, UserIndex } = data;
+    const result: any[] = [];
+    const currentUserName = UserRanking.UserName;
+
+    // Format address helper
+    const formatAddress = (item: any) => {
+      const parts = [];
+      if (item.OfficeName) parts.push(item.OfficeName);
+      if (item.TeamName) parts.push(item.TeamName);
+      return parts.join(" / ");
+    };
+
+    const valueText = (item: any) => {
+      return tabActive === "salesman" ? currencyFormat(item.AmountTotal) : `${numberFormat(item.BuildingTotal)} toà nhà`;
+    };
+
+    let userAdded = false;
+
+    // Transform rankings (top 6)
+    Rankings.forEach((item: any, index: number) => {
+      const isCurrentUser = item.UserName === currentUserName;
+      result.push({
+        rank: index + 1,
+        name: item.FullName,
+        address: formatAddress(item),
+        value: valueText(item),
+        ...(isCurrentUser && { myrank: true }),
+      });
+      if (isCurrentUser) {
+        userAdded = true;
+      }
+    });
+
+    // If user is not in Rankings, add UserRanking
+    if (!userAdded) {
+      // If user is in top 7 or less, show top 7 (6 from Rankings + 1 UserRanking)
+      if (UserIndex <= 7) {
+        result.push({
+          myrank: true,
+          rank: UserIndex,
+          name: UserRanking.FullName,
+          address: formatAddress(UserRanking),
+          value: valueText(UserRanking),
+        });
+      } else {
+        // User is beyond top 7, add "..." separator
+        result.push({
+          rank: 0,
+          name: "...",
+          address: "...",
+          value: "...",
+        });
+        // Add user ranking
+        result.push({
+          myrank: true,
+          rank: UserIndex,
+          name: UserRanking.FullName,
+          address: formatAddress(UserRanking),
+          value: valueText(UserRanking),
+        });
+      }
+    }
+
+    return result;
+  }, [data, tabActive]);
+
 
   return (
     <SectionContainer title="Bảng xếp hạng" icon="award">
@@ -564,10 +635,18 @@ const RankTable = () => {
         <VStack className="gap-5">
           <HStack>
             <FormDateRange
-              value={"01/12/2024 - 31/12/2024"}
               activeContainerClassName={"border-0"}
               bgColor="#F0F0F1"
-              className="flex-1"
+              className=" flex-1"
+              value={
+                searchParams.FromDate && searchParams.ToDate
+                  ? [searchParams.FromDate, searchParams.ToDate].join(" - ")
+                  : null
+              }
+              onChange={(value) => {
+                const [from, to] = value?.split(' - ') || [];
+                setSearchParams({...searchParams, FromDate: from, ToDate: to})
+              }}
             />
             <View className="w-[30%]" />
           </HStack>
@@ -590,7 +669,9 @@ const RankTable = () => {
               <Text className="text-primary-0">
                 Bạn đang đứng ở vị trí thứ&nbsp;
               </Text>
-              <Text className="text-primary-0 font-medium">15/50&nbsp;</Text>
+              <Text className="text-primary-0 font-medium">
+                {data.UserIndex || 0}/{data.Total || 0}&nbsp;
+              </Text>
               <Text className="text-primary-0">
                 {tabActive === "salesman" ? "Salesman" : "Digman"}
               </Text>
@@ -598,7 +679,7 @@ const RankTable = () => {
           </HStack>
 
           <FlatList
-            data={data}
+            data={rankingsData}
             scrollEnabled={false}
             renderItem={({ item, index }) => {
               const textClass = item.myrank ? "text-white" : "text-primary-0";
@@ -609,7 +690,7 @@ const RankTable = () => {
                 : "transparent";
               return (
                 <HStack
-                  className="items-center"
+                  className="items-center flex-1"
                   style={{
                     backgroundColor: bgColor,
                   }}
@@ -627,17 +708,17 @@ const RankTable = () => {
                       </Text>
                     )}
                   </View>
-                  <Text className={`text-xs ${textClass} px-2 py-3 flex-1`}>
+                  <Text className={`text-xs ${textClass} px-2 py-3 w-[35%]`}>
                     {item.name}
                   </Text>
                   <Text
-                    className={`text-xs ${textClass} px-2 py-3 flex-1`}
+                    className={`text-xs ${textClass} px-2 py-3 w-[35%]`}
                     numberOfLines={1}
                     ellipsizeMode={"tail"}
                   >
                     {item.address}
                   </Text>
-                  <Text className={`text-xs ${textClass} px-2 py-3`}>
+                  <Text className={`text-xs ${textClass} text-right px-2  py-3 flex-1`}>
                     {item.value}
                   </Text>
                 </HStack>
@@ -645,6 +726,7 @@ const RankTable = () => {
             }}
           />
         </VStack>
+        {loading && <Center className="absolute bottom-0 left-0 right-0 top-0"><AnimatedLoading/></Center>}
       </Container>
     </SectionContainer>
   );
@@ -988,7 +1070,7 @@ const GroupResult = (props: { reloadTrigger: boolean, onRefreshDone: () => void 
                 metric={numberFormat(data.DigmanKPI || 0)}
                 bgColor="#E8F8F4"
                 icon="reportKpi"
-                unitText="phòng xuất bản"
+                unitText="toà nhà xuất bản"
               />
               <KpiBadge
                 color="#356DF1"
@@ -996,6 +1078,7 @@ const GroupResult = (props: { reloadTrigger: boolean, onRefreshDone: () => void 
                 metric={numberFormat(data.DigmanActual || 0)}
                 bgColor="#EBF5FF"
                 icon="reportRoomPublished"
+                unitText="toà nhà xuất bản"
               />
             </HStack>
             <HStack className="w-full gap-2">
@@ -1005,7 +1088,7 @@ const GroupResult = (props: { reloadTrigger: boolean, onRefreshDone: () => void 
                 metric={numberFormat(digmanMissing || 0)}
                 bgColor="#FFF3FC"
                 icon="reportMiss"
-                unitText="phòng xuất bản"
+                unitText="toà nhà xuất bản"
               />
               <KpiBadge
                 color="#3CC081"

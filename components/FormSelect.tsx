@@ -37,7 +37,7 @@ type FormSelectProps = {
   inputClassName?: string;
   value?: any;
   className?: string;
-  selections?: { name: string; value: string }[];
+  selections?: { name: string; value: string, disabled?: boolean }[];
   isDisabled?: boolean;
   errorMessage?: string;
   clearable?: boolean;

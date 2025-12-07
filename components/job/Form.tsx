@@ -277,10 +277,10 @@ export default function JobForm(props: { type: "job" | "reminder" }) {
                 clearable
                 selections={apartmentOptions}
                 onChange={(selected) => {
-                  item.RoomName = selected?.name;
-                  handleChange('RoomId', selected?.value);
+                  item.ApartmentName = selected?.name;
+                  handleChange('ApartmentId', selected?.value);
                 }}
-                value={item.RoomId ? { value: item.RoomId, name: item.RoomName } : undefined}
+                value={item.ApartmentId ? { value: item.ApartmentId, name: item.ApartmentName } : undefined}
                 selectedBackgroundColor="white"
                 inputBackgroundColor="white"
               /></>
@@ -466,6 +466,7 @@ export default function JobForm(props: { type: "job" | "reminder" }) {
         close={() => setShowActionSheet(false)}
         onSelectImage={onSelectImage}
         title="Tải ảnh lên"
+        allowsEditing={false}
       />
       <Carousel
         open={!!openCarousel}

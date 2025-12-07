@@ -196,7 +196,7 @@ export default function Carousel(props: CarouselProps) {
         </ModalBody>
         <TouchableOpacity
           onPress={onClose}
-          className={`absolute`}
+          className={`absolute bg-primary-0 rounded-sm backdrop-blur-sm`}
           style={{
             left: rightActionIcon
               ? headerPosition.leftButton.x

@@ -50,6 +50,8 @@ const getFloorName = (code: number) => {
   return `Tầng ${name}`;
 }
 
+export const getCommissionRate = (buildingId: number, months: number) => doGet(`Building/GetCommissionPolicy?buildingId=${buildingId}&months=${months}`)
+
 const RoomStatusMap: any = {
   1: 'trong',
   2: 'dangCoc',

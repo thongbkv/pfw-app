@@ -1052,7 +1052,7 @@ export const Item = (props: { item: any }) => {
           </HStack>
           <HStack className="gap-3 items-center justify-between">
             <Text className="text-sm w-1/4 text-text-extra">Nhân viên</Text>
-            <UserNavigate type="staff" className="flex-1" item={{name: item.Employee.UserName, value: item.Employee.UserName}}/>
+            {item.Employee && <UserNavigate type="staff" className="flex-1" item={{name: item.Employee.UserName, value: item.Employee.UserName}}/>}
           </HStack>
 
           <Button action="disabled" onPress={() => navigateToBuildingDetail()}>

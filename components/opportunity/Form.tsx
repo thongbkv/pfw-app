@@ -10,7 +10,7 @@ import FormSearchableSelect from "@/components/FormSearchableSelect";
 import FormSelect from "@/components/FormSelect";
 import { HStack, VStack, Button, ButtonText, SvgIcon } from "@/components/ui";
 import { Colors } from "@/constants/Colors";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Dimensions,
   Keyboard,
@@ -38,6 +38,8 @@ import { useAppContext } from "@/lib/app/Provider";
 import {
   ConfirmDeleteButton,
   formatDate,
+  handleLoadApartmentsSelectionsByBuilding,
+  handleLoadBuildingsSelections,
   handleLoadUserSelections,
 } from "@/utils";
 import {
@@ -47,6 +49,8 @@ import {
 } from "@/constants/formats";
 import { loadTargetAreas } from "@/api/main/address";
 import { DATETIME_FORMAT } from "@/constants/formats";
+import FormDateRange from "../FormDateRange";
+import { getCommissionRate } from "@/api/main/building";
 
 export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
   const params: any = useLocalSearchParams();
@@ -70,9 +74,13 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
   const { show: showSucess } = useAutoHideComponent();
   const mode = !!params.id ? "edit" : "new";
   const { profileData, isLoading } = useAppContext();
+  const [apartmentOptions, setApartmentOptions] = useState<any[]>([]);
   const [targetAreasData, setTargetAreasData] = useState<any>({
     loading: false,
   });
+  const [commissionRate, setCommissionRate] = useState<number | null>(null);
+  const [commissionRateLoading, setCommissionRateLoading] =
+    useState<boolean>(false);
 
   const handleCancel = () => {
     router.back();
@@ -160,12 +168,79 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
         setTargetAreasData({ loadError: err.message, loading: false });
       });
   }, []);
+
+  useEffect(() => {
+    if (item.BuildingId) {
+      handleLoadApartmentsSelectionsByBuilding(item.BuildingId)
+        .then((options) => {
+          setApartmentOptions(options);
+        })
+        .catch((error: any) => {
+          setApartmentOptions([]);
+
+          showToast({ message: error.message });
+        });
+    } else {
+      setApartmentOptions([]);
+    }
+  }, [item.BuildingId]);
+
+  // Fetch commission rate when BuildingId and ContractMonths are both available
+  useEffect(() => {
+    if (item.BuildingId && item.ContractMonths) {
+      setCommissionRateLoading(true);
+      getCommissionRate(item.BuildingId, item.ContractMonths)
+        .then((response: any) => {
+          const rate = response.Data;
+          setCommissionRate(rate);
+        })
+        .catch((error: any) => {
+          setCommissionRate(null);
+          showToast({ message: error.message });
+        })
+        .finally(() => {
+          setCommissionRateLoading(false);
+        });
+    } else {
+      setCommissionRate(null);
+    }
+  }, [item.BuildingId, item.ContractMonths]);
+
+  // Calculate ExpectedCommission when commissionRate and ApartmentPrice are available
+  useEffect(() => {
+    if (commissionRate !== null && item.ApartmentPrice && changed) {
+      const expectedCommission = (commissionRate * item.ApartmentPrice) / 100;
+      handleChange("ExpectedCommission", expectedCommission);
+    }
+  }, [commissionRate, item.ApartmentPrice, changed]);
+
+  useEffect(() => {
+    if (changed) {
+      if (item.StageId !== opportunityLevels.daCoc.value) {
+        item.DepositMonths = null;
+        item.DepositMethod = null;
+        item.DepositEndDate = null;
+        item.DepositStartDate = null;
+        item.PlannedDate = null;
+        handleChange("DepositMonths", null);
+      }
+    }
+  }, [item.StageId, changed])
   const isEditing = !!params.id;
   const isNew = !isEditing;
   const canSubmit = ((isEditing && changed) || isNew) && isValid;
+  const opportunityLevelsSelections = useMemo(() => {
+    return Object.keys(opportunityLevels).map((key) => {
+      return {
+        value: opportunityLevels[key].value,
+        name: opportunityLevels[key].name,
+        disabled: ["thanhCong", "boCoc"].includes(key),
+      };
+    });
+  }, [isNew]);
 
   return (
-    <FormContainer loading={loading}>
+    <FormContainer loading={loading || commissionRateLoading}>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS == "ios" ? "padding" : "height"}
@@ -188,12 +263,7 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
                   />
                   <FormSelect
                     label="Giai đoạn cơ hội"
-                    selections={Object.keys(opportunityLevels).map((key) => {
-                      return {
-                        value: opportunityLevels[key].value,
-                        name: opportunityLevels[key].name,
-                      };
-                    })}
+                    selections={opportunityLevelsSelections}
                     value={item.StageId}
                     placeholder="Chọn giai đoạn"
                     isDisabled={isViewing}
@@ -209,64 +279,7 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
                       handleChange("StageId", selected?.value);
                     }}
                   />
-                  {opportunityLevelsMap[item.StageId]?.code === "thatBai" && (
-                    <FormSelect
-                      label="Lý do thất bại"
-                      selections={item.LostReasons.map((item: any) => ({
-                        name: item.Name,
-                        value: item.Id,
-                      }))}
-                      value={item.ReasonId}
-                      placeholder="Chọn lý do"
-                      isDisabled={isViewing}
-                      isRequired
-                      onChange={(selected) => {
-                        handleChange("ReasonId", selected?.value);
-                      }}
-                    />
-                  )}
-                  <FormInput
-                    isRequired
-                    label="Giá trị phòng"
-                    value={item.ApartmentPrice}
-                    className="flex-1"
-                    isDisabled={isViewing}
-                    type="number"
-                    onChange={(value) => handleChange("ApartmentPrice", value)}
-                    rightSlot={
-                      <SvgIcon
-                        name="vnd"
-                        color={
-                          isViewing
-                            ? Colors.default.disableText
-                            : Colors.default.primary
-                        }
-                      />
-                    }
-                  />
-                  <FormDate
-                    label="Ngày thu tiền dự kiến"
-                    isDisabled={isViewing}
-                    isRequired
-                    value={
-                      item.EstimatedPaymentDate
-                        ? formatDate(item.EstimatedPaymentDate, {
-                            valueFormat: UPDATE_DATETIME_FORMAT,
-                            outputFormat: DATETIME_FORMAT,
-                          })
-                        : null
-                    }
-                    onChange={(value) =>
-                      handleChange(
-                        "EstimatedPaymentDate",
-                        formatDate(value, {
-                          valueFormat: DATETIME_FORMAT,
-                          outputFormat: UPDATE_DATETIME_FORMAT,
-                        })
-                      )
-                    }
-                  />
-                  {/* <FormInput label="Mã tiền thu" isRequired isDisabled value={item.BankNoteId} /> */}
+                  {isViewing && <FormInput label="Mã tiền thu" isRequired isDisabled value={item.BankNoteId} />}
                   {isViewing && (
                     <FormInput
                       isRequired
@@ -297,36 +310,298 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
                       }
                     />
                   )}
-                  {isViewing && (
-                    <FormSearchableSelect
+                  {opportunityLevelsMap[item.StageId]?.code === "thatBai" && (
+                    <FormSelect
+                      label="Lý do thất bại"
+                      selections={item.LostReasons.map((item: any) => ({
+                        name: item.Name,
+                        value: item.Id,
+                      }))}
+                      value={item.ReasonId}
+                      placeholder="Chọn lý do"
+                      isDisabled={isViewing}
                       isRequired
-                      label={"Toà nhà"}
-                      isDisabled
-                      value={
-                        item.BuildingId
-                          ? {
-                              name: item.BuildingName,
-                              value: item.BuildingId,
-                            }
-                          : undefined
-                      }
+                      onChange={(selected) => {
+                        handleChange("ReasonId", selected?.value);
+                      }}
                     />
                   )}
-                  {isViewing && (
-                    <FormSearchableSelect
-                      isRequired
-                      label={"Tên phòng"}
-                      value={
-                        item.ApartmentId
-                          ? {
-                              name: item.ApartmentName,
-                              value: item.ApartmentId,
+                  <FormSearchableSelect
+                    isRequired
+                    label={"Toà nhà"}
+                    clearable
+                    isDisabled={isViewing}
+                    onChange={(selected) => {
+                      item.ApartmentId = null;
+                      item.ApartmentName = null;
+
+                      item.BuildingName = selected?.name;
+                      handleChange("BuildingId", selected?.value);
+                    }}
+                    value={
+                      item.BuildingId
+                        ? { value: item.BuildingId, name: item.BuildingName }
+                        : undefined
+                    }
+                    loadSelections={handleLoadBuildingsSelections}
+                  />
+                  <FormSearchableSelect
+                    label={"Tên phòng"}
+                    clearable
+                    isRequired
+                    isDisabled={isViewing}
+                    selections={apartmentOptions}
+                    onChange={(selected) => {
+                      item.ApartmentName = selected?.name;
+                      handleChange("ApartmentId", selected?.value);
+                    }}
+                    value={
+                      item.ApartmentId
+                        ? { value: item.ApartmentId, name: item.ApartmentName }
+                        : undefined
+                    }
+                  />
+                  <FormInput
+                    isRequired
+                    label="Giá trị phòng"
+                    value={item.ApartmentPrice}
+                    className="flex-1"
+                    isDisabled={isViewing}
+                    type="number"
+                    onChange={(value) => handleChange("ApartmentPrice", value)}
+                    rightSlot={
+                      <SvgIcon
+                        name="vnd"
+                        color={
+                          isViewing
+                            ? Colors.default.disableText
+                            : Colors.default.primary
+                        }
+                      />
+                    }
+                  />
+                  {(["daCoc", "tiemNang", "thatBai"].includes(
+                    opportunityLevelsMap[item.StageId]?.code
+                  ) ||
+                    isViewing) && (
+                    <>
+                      <FormInput
+                        isRequired
+                        label={
+                          ["daCoc", "thanhCong", "boCoc"].includes(
+                            opportunityLevelsMap[item.StageId]?.code
+                          )
+                            ? "Số tháng ký HĐ"
+                            : "Số tháng ký HĐ dự kiến"
+                        }
+                        value={item.ContractMonths?.toString()}
+                        className="flex-1"
+                        isDisabled={isViewing}
+                        type="text"
+                        inputMode="decimal"
+                        keyboardType="numeric"
+                        onBlur={({ value }) => {
+                          const stringValue = String(value || "").trim();
+                          if (!stringValue) {
+                            handleChange("ContractMonths", null);
+                            return;
+                          }
+                          // Replace comma with dot for decimal separator
+                          const normalizedValue = stringValue.replace(
+                            /,/g,
+                            "."
+                          );
+                          const floatValue = parseFloat(normalizedValue);
+                          handleChange(
+                            "ContractMonths",
+                            isNaN(floatValue) ? null : floatValue
+                          );
+                        }}
+                      />
+                      <FormDate
+                        label={
+                          ["daCoc", "thanhCong", "boCoc"].includes(
+                            opportunityLevelsMap[item.StageId]?.code
+                          )
+                            ? "Ngày cọc"
+                            : "Ngày cọc dự kiến"
+                        }
+                        isDisabled={isViewing}
+                        isRequired
+                        value={
+                          item.DepositDate
+                            ? formatDate(item.DepositDate, {
+                                valueFormat: UPDATE_DATETIME_FORMAT,
+                                outputFormat: DATETIME_FORMAT,
+                              })
+                            : null
+                        }
+                        onChange={(value) =>
+                          handleChange(
+                            "DepositDate",
+                            formatDate(value, {
+                              valueFormat: DATETIME_FORMAT,
+                              outputFormat: UPDATE_DATETIME_FORMAT,
+                            })
+                          )
+                        }
+                      />
+                      {(isViewing ||
+                        opportunityLevelsMap[item.StageId]?.code ===
+                          "daCoc") && (
+                        <>
+                          <FormInput
+                            isRequired
+                            label="Số tháng cọc"
+                            value={item.DepositMonths?.toString()}
+                            className="flex-1"
+                            isDisabled={isViewing}
+                            type="text"
+                            inputMode="decimal"
+                            keyboardType="numeric"
+                            onBlur={({ value }) => {
+                              const stringValue = String(value || "").trim();
+                              if (!stringValue) {
+                                handleChange("DepositMonths", null);
+                                return;
+                              }
+                              // Replace comma with dot for decimal separator
+                              const normalizedValue = stringValue.replace(
+                                /,/g,
+                                "."
+                              );
+                              const floatValue = parseFloat(normalizedValue);
+                              handleChange(
+                                "DepositMonths",
+                                isNaN(floatValue) ? null : floatValue
+                              );
+                            }}
+                          />
+                          <FormTextarea
+                            onKeyPress={handleKeyPress}
+                            isRequired
+                            ref={registerInputRef("input4")}
+                            label="Hình thức thanh toán cọc"
+                            isDisabled={isViewing}
+                            value={item.DepositMethod}
+                            onChange={(value) =>
+                              handleChange("DepositMethod", value)
                             }
-                          : undefined
-                      }
-                      isDisabled
-                    />
+                          />
+                          <FormDateRange
+                            onChange={(value) => {
+                              if (value) {
+                                const [from, to] = value.split(" - ");
+                                item.DepositStartDate = from;
+
+                                item.DepositStartDate = formatDate(from, {
+                                  valueFormat: DATE_FORMAT,
+                                  outputFormat: UPDATE_DATE_FORMAT,
+                                });
+                                item.DepositEndDate = formatDate(to, {
+                                  valueFormat: DATE_FORMAT,
+                                  outputFormat: UPDATE_DATE_FORMAT,
+                                });
+                                handleChange(
+                                  "DepositEndDate",
+                                  item.DepositEndDate
+                                );
+                              } else {
+                                item.DepositStartDate = null;
+                                handleChange("DepositEndDate", null);
+                              }
+                            }}
+                            value={
+                              item.DepositStartDate && item.DepositEndDate
+                                ? [
+                                    formatDate(item.DepositStartDate, {
+                                      valueFormat: UPDATE_DATE_FORMAT,
+                                      outputFormat: DATE_FORMAT,
+                                    }),
+                                    formatDate(item.DepositEndDate, {
+                                      valueFormat: UPDATE_DATE_FORMAT,
+                                      outputFormat: DATE_FORMAT,
+                                    }),
+                                  ].join(" - ")
+                                : null
+                            }
+                            label="Hiệu lực cọc"
+                            isRequired
+                            isDisabled={isViewing}
+                            bgColor={Colors.default.bg1}
+                            placeholder="Chọn khoảng thời gian"
+                          />
+                          <FormDate
+                            label="Ngày vào ở dự kiến"
+                            isDisabled={isViewing}
+                            isRequired
+                            value={
+                              item.PlannedDate
+                                ? formatDate(item.PlannedDate, {
+                                    valueFormat: UPDATE_DATETIME_FORMAT,
+                                    outputFormat: DATETIME_FORMAT,
+                                  })
+                                : null
+                            }
+                            onChange={(value) =>
+                              handleChange(
+                                "PlannedDate",
+                                formatDate(value, {
+                                  valueFormat: DATETIME_FORMAT,
+                                  outputFormat: UPDATE_DATETIME_FORMAT,
+                                })
+                              )
+                            }
+                          />
+                        </>
+                      )}
+                      <FormInput
+                        isRequired
+                        label="Hoa hồng dự kiến"
+                        value={item.ExpectedCommission}
+                        className="flex-1"
+                        isDisabled={isViewing}
+                        type="number"
+                        onChange={(value) =>
+                          handleChange("ExpectedCommission", value)
+                        }
+                        rightSlot={
+                          <SvgIcon
+                            name="vnd"
+                            color={
+                              isViewing
+                                ? Colors.default.disableText
+                                : Colors.default.primary
+                            }
+                          />
+                        }
+                      />
+                    </>
                   )}
+                  <FormDate
+                    label="Ngày thu tiền dự kiến"
+                    isDisabled={isViewing}
+                    isRequired
+                    value={
+                      item.EstimatedPaymentDate
+                        ? formatDate(item.EstimatedPaymentDate, {
+                            valueFormat: UPDATE_DATETIME_FORMAT,
+                            outputFormat: DATETIME_FORMAT,
+                          })
+                        : null
+                    }
+                    onChange={(value) =>
+                      handleChange(
+                        "EstimatedPaymentDate",
+                        formatDate(value, {
+                          valueFormat: DATETIME_FORMAT,
+                          outputFormat: UPDATE_DATETIME_FORMAT,
+                        })
+                      )
+                    }
+                  />
+                  
+
                   <FormSearchableSelect
                     label="Người dùng"
                     loadSelections={handleLoadUserSelections}
@@ -358,16 +633,16 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
                   />
                   <FormInput
                     isDisabled
-                    label="Affiliate"
-                    ref={registerInputRef("input2")}
-                    value={item.AffUserName}
-                  />
-                  <FormInput
-                    isDisabled
                     label="Nhân viên"
                     ref={registerInputRef("input2")}
                     isRequired
                     value={item.SaleUserName}
+                  />
+                  <FormInput
+                    isDisabled
+                    label="Affiliate"
+                    ref={registerInputRef("input2")}
+                    value={item.AffUserName}
                   />
                 </VStack>
               </Container>

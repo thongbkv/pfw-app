@@ -303,7 +303,7 @@ const UserItem = (props: {item: any, onOpenMenu: (item: any) => void }) => {
         </HStack>
         <HStack className="gap-3">
           <Text className="w-1/3 text-text-extra text-sm">Vai trò</Text>
-          <Text className="w-fit text-sm font-medium text-secondary-0">
+          <Text className="w-fit text-sm font-medium text-secondary-0 flex-1">
             {(item.RoleIds || []).map((roleId: string, index: number) => AllRoleIdMapNames[roleId]).join(', ')}
           </Text>
         </HStack>
@@ -377,6 +377,11 @@ const UserMenu = (props: {
     {
       name: "Xem chấm công",
       icon: "menuCheckin",
+      to: "/(private)/(tabs)/checkin",
+      params: {
+        tab: "history",
+        staff: user?.UserName,
+      }
     },
     {
       name: "Chỉnh sửa",

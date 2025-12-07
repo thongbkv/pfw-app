@@ -1,8 +1,6 @@
 import CommonAccordion from "@/components/commons/CommonAccordion";
 import Container from "@/components/commons/Container";
-import {
-  FormContainer,
-} from "@/components/commons/SafeContainer";
+import { FormContainer } from "@/components/commons/SafeContainer";
 import ContentContainer from "@/components/ContentContainer";
 import FormDate from "@/components/FormDate";
 import FormInput from "@/components/FormInput";
@@ -14,20 +12,36 @@ import {
   Button,
   ButtonText,
   SvgIcon,
-
 } from "@/components/ui";
 import { Colors } from "@/constants/Colors";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
-import { router, useLocalSearchParams, useNavigation, useRouter } from "expo-router";
+import {
+  router,
+  useLocalSearchParams,
+  useNavigation,
+  useRouter,
+} from "expo-router";
 import useToast from "@/hooks/useToast";
 import { apartments, buildings, users } from "@/api/sampleData";
-import { ConfirmDeleteButton, handleLoadApartmentsSelectionsByBuilding, handleLoadBuildingsSelections, isPresent } from "@/utils";
+import {
+  ConfirmDeleteButton,
+  formatDate,
+  handleLoadApartmentsSelectionsByBuilding,
+  handleLoadBuildingsSelections,
+  isPresent,
+} from "@/utils";
 import useFormOpportunity from "@/hooks/useFormOpportunity";
 import { useDataSync } from "@/hooks/useDataSync";
 import { useAppContext } from "@/lib/app/Provider";
 import useAutoHideComponent from "@/hooks/useSuccess";
 import { getRevenueById } from "@/api/main/revenue";
+import { opportunityLevelsMap } from "@/constants/opportunity";
+import { DATE_FORMAT, UPDATE_DATE_FORMAT, UPDATE_DATETIME_FORMAT } from "@/constants/formats";
+import { DATETIME_FORMAT } from "@/constants/formats";
+import FormTextarea from "@/components/FormTextarea";
+import { useKeyboardScroll } from "@/hooks/useKeyboardScroll";
+import FormDateRange from "@/components/FormDateRange";
 
 export default function MatchCodePrice() {
   const params: any = useLocalSearchParams();
@@ -50,7 +64,8 @@ export default function MatchCodePrice() {
   const [revLoading, setRevLoading] = useState(false);
   const [revData, setRevData] = useState<any>(null);
   const [apartmentOptions, setApartmentOptions] = useState<any[]>([]);
-
+  const { scrollViewRef, registerInputRef, handleKeyPress, handleScroll } =
+    useKeyboardScroll();
 
   const handleCancel = () => {
     router.back();
@@ -68,37 +83,43 @@ export default function MatchCodePrice() {
     });
   };
 
-  const onBlurBankNoteId = ({value}: {value: string}) => {
+  const onBlurBankNoteId = ({ value }: { value: string }) => {
     if (parseInt(value) === revData?.Id || !isPresent(value)) return;
     setRevLoading(true);
-    getRevenueById(value).then((respone: any) => {
-      const data = respone.Data;  
+    getRevenueById(value)
+      .then((respone: any) => {
+        const data = respone.Data;
 
-      item.Amount = data.Amount;
-      item.PaymentDateStr = data.PaymentDateStr;
-      setRevData(data);
-      handleChange('PaymentDateStr', data.PaymentDateStr);
-    }).catch((error: any) => {
-      item.Amount = null;
-      item.PaymentDateStr = null;
-      handleChange('PaymentDateStr', null);
-      setRevData(null);
-      showToast({ message: error.message });
-    }).finally(() => {
-      setRevLoading(false);
-    });
-  }
+        item.Amount = data.Amount;
+        item.PaymentDateStr = data.PaymentDateStr;
+        setRevData(data);
+        handleChange("PaymentDateStr", data.PaymentDateStr);
+      })
+      .catch((error: any) => {
+        item.Amount = null;
+        item.PaymentDateStr = null;
+        handleChange("PaymentDateStr", null);
+        setRevData(null);
+        showToast({ message: error.message });
+      })
+      .finally(() => {
+        setRevLoading(false);
+      });
+  };
 
   useEffect(() => {
     if (item.BuildingId) {
-      handleLoadApartmentsSelectionsByBuilding(item.BuildingId).then(options => {
-        setApartmentOptions(options)
-    }).catch((error: any) => {
-      showToast({ message: error.message });
-    }).finally(() => {
+      handleLoadApartmentsSelectionsByBuilding(item.BuildingId)
+        .then((options) => {
+          setApartmentOptions(options);
+        })
+        .catch((error: any) => {
+          setApartmentOptions([]);
+          showToast({ message: error.message });
+        });
+    } else {
       setApartmentOptions([]);
-    });
-  }
+    }
   }, [item.BuildingId]);
 
   const onSubmit = () => {
@@ -133,10 +154,18 @@ export default function MatchCodePrice() {
                   isDisabled
                   value={item.Id?.toString()}
                 />
-                <FormInput label="Mã tiền thu" value={item.BankNoteId?.toString()}
+                <FormInput
+                  label="Giai đoạn cơ hội"
+                  isDisabled
+                  isRequired
+                  value={opportunityLevelsMap[item.StageId]?.name}
+                />
+                <FormInput
+                  label="Mã tiền thu"
+                  value={item.BankNoteId?.toString()}
                   isRequired
                   onChange={(value) => {
-                    handleChange("BankNoteId", value)
+                    handleChange("BankNoteId", value);
                   }}
                   onBlur={onBlurBankNoteId}
                 />
@@ -166,9 +195,13 @@ export default function MatchCodePrice() {
                     item.ApartmentName = null;
 
                     item.BuildingName = selected?.name;
-                    handleChange('BuildingId', selected?.value);
+                    handleChange("BuildingId", selected?.value);
                   }}
-                  value={item.BuildingId ? { value: item.BuildingId, name: item.BuildingName } : undefined}
+                  value={
+                    item.BuildingId
+                      ? { value: item.BuildingId, name: item.BuildingName }
+                      : undefined
+                  }
                   loadSelections={handleLoadBuildingsSelections}
                 />
                 <FormSearchableSelect
@@ -178,9 +211,13 @@ export default function MatchCodePrice() {
                   selections={apartmentOptions}
                   onChange={(selected) => {
                     item.RoomName = selected?.name;
-                    handleChange('ApartmentId', selected?.value);
+                    handleChange("ApartmentId", selected?.value);
                   }}
-                  value={item.ApartmentId ? { value: item.ApartmentId, name: item.ApartmentName } : undefined}
+                  value={
+                    item.ApartmentId
+                      ? { value: item.ApartmentId, name: item.ApartmentName }
+                      : undefined
+                  }
                 />
                 <FormInput
                   isRequired
@@ -190,6 +227,168 @@ export default function MatchCodePrice() {
                   type="number"
                   onChange={(value) => handleChange("ApartmentPrice", value)}
                   rightSlot={
+                    <SvgIcon name="vnd" color={Colors.default.primary} />
+                  }
+                />
+
+                <FormInput
+                  isRequired
+                  label={
+                    ["daCoc", "thanhCong", "boCoc"].includes(
+                      opportunityLevelsMap[item.StageId]?.code
+                    )
+                      ? "Số tháng ký HĐ"
+                      : "Số tháng ký HĐ dự kiến"
+                  }
+                  value={item.ContractMonths?.toString()}
+                  className="flex-1"
+                  type="text"
+                  inputMode="decimal"
+                  keyboardType="numeric"
+                  onBlur={({ value }) => {
+                    const stringValue = String(value || "").trim();
+                    if (!stringValue) {
+                      handleChange("ContractMonths", null);
+                      return;
+                    }
+                    // Replace comma with dot for decimal separator
+                    const normalizedValue = stringValue.replace(/,/g, ".");
+                    const floatValue = parseFloat(normalizedValue);
+                    handleChange(
+                      "ContractMonths",
+                      isNaN(floatValue) ? null : floatValue
+                    );
+                  }}
+                />
+                <FormDate
+                  label={
+                    ["daCoc", "thanhCong", "boCoc"].includes(
+                      opportunityLevelsMap[item.StageId]?.code
+                    )
+                      ? "Ngày cọc"
+                      : "Ngày cọc dự kiến"
+                  }
+                  isRequired
+                  value={
+                    item.DepositDate
+                      ? formatDate(item.DepositDate, {
+                          valueFormat: UPDATE_DATETIME_FORMAT,
+                          outputFormat: DATETIME_FORMAT,
+                        })
+                      : null
+                  }
+                  onChange={(value) =>
+                    handleChange(
+                      "DepositDate",
+                      formatDate(value, {
+                        valueFormat: DATETIME_FORMAT,
+                        outputFormat: UPDATE_DATETIME_FORMAT,
+                      })
+                    )
+                  }
+                />
+
+                <FormInput
+                  isRequired
+                  label="Số tháng cọc"
+                  value={item.DepositMonths?.toString()}
+                  className="flex-1"
+                  type="text"
+                  inputMode="decimal"
+                  keyboardType="numeric"
+                  onBlur={({ value }) => {
+                    const stringValue = String(value || "").trim();
+                    if (!stringValue) {
+                      handleChange("DepositMonths", null);
+                      return;
+                    }
+                    // Replace comma with dot for decimal separator
+                    const normalizedValue = stringValue.replace(/,/g, ".");
+                    const floatValue = parseFloat(normalizedValue);
+                    handleChange(
+                      "DepositMonths",
+                      isNaN(floatValue) ? null : floatValue
+                    );
+                  }}
+                />
+                <FormTextarea
+                  onKeyPress={handleKeyPress}
+                  isRequired
+                  ref={registerInputRef("input4")}
+                  label="Hình thức thanh toán cọc"
+                  value={item.DepositMethod}
+                  onChange={(value) => handleChange("DepositMethod", value)}
+                />
+                <FormDateRange
+                  onChange={(value) => {
+                    if (value) {
+                      const [from, to] = value.split(" - ");
+                      item.DepositStartDate = from;
+
+                      item.DepositStartDate = formatDate(from, {
+                        valueFormat: DATE_FORMAT,
+                        outputFormat: UPDATE_DATE_FORMAT,
+                      });
+                      item.DepositEndDate = formatDate(to, {
+                        valueFormat: DATE_FORMAT,
+                        outputFormat: UPDATE_DATE_FORMAT,
+                      });
+                      handleChange("DepositEndDate", item.DepositEndDate);
+                    } else {
+                      item.DepositStartDate = null;
+                      handleChange("DepositEndDate", null);
+                    }
+                  }}
+                  value={
+                    item.DepositStartDate && item.DepositEndDate
+                      ? [
+                          formatDate(item.DepositStartDate, {
+                            valueFormat: UPDATE_DATE_FORMAT,
+                            outputFormat: DATE_FORMAT,
+                          }),
+                          formatDate(item.DepositEndDate, {
+                            valueFormat: UPDATE_DATE_FORMAT,
+                            outputFormat: DATE_FORMAT,
+                          }),
+                        ].join(" - ")
+                      : null
+                  }
+                  label="Hiệu lực cọc"
+                  isRequired
+                  bgColor={Colors.default.bg1}
+                  placeholder="Chọn khoảng thời gian"
+                />
+                <FormDate
+                  label="Ngày vào ở dự kiến"
+                  isRequired
+                  value={
+                    item.PlannedDate
+                      ? formatDate(item.PlannedDate, {
+                          valueFormat: UPDATE_DATETIME_FORMAT,
+                          outputFormat: DATETIME_FORMAT,
+                        })
+                      : null
+                  }
+                  onChange={(value) =>
+                    handleChange(
+                      "PlannedDate",
+                      formatDate(value, {
+                        valueFormat: DATETIME_FORMAT,
+                        outputFormat: UPDATE_DATETIME_FORMAT,
+                      })
+                    )
+                  }
+                />
+                <FormInput
+                  isRequired
+                  label="Hoa hồng dự kiến"
+                  value={item.ExpectedCommission}
+                  className="flex-1"
+                  type="number"
+                  onChange={(value) =>
+                    handleChange("ExpectedCommission", value)
+                  }
+                  rightSlot={
                     <SvgIcon
                       name="vnd"
                       color={
@@ -198,19 +397,46 @@ export default function MatchCodePrice() {
                     />
                   }
                 />
+                <FormDate
+                  label="Ngày thu tiền dự kiến"
+                  isRequired
+                  value={
+                    item.EstimatedPaymentDate
+                      ? formatDate(item.EstimatedPaymentDate, {
+                          valueFormat: UPDATE_DATETIME_FORMAT,
+                          outputFormat: DATETIME_FORMAT,
+                        })
+                      : null
+                  }
+                  onChange={(value) =>
+                    handleChange(
+                      "EstimatedPaymentDate",
+                      formatDate(value, {
+                        valueFormat: DATETIME_FORMAT,
+                        outputFormat: UPDATE_DATETIME_FORMAT,
+                      })
+                    )
+                  }
+                />
                 <FormInput
                   label="Người dùng"
                   isDisabled
-                  value={item.UserName
-                    ? {
-                        name: `${item.User?.FullName || item.UserName} - ${
-                          item.User?.PhoneNumber || ""
-                        }`,
-                        value: item.UserName,
-                      }
-                    : undefined}
+                  value={
+                    item.UserName
+                      ? {
+                          name: `${item.User?.FullName || item.UserName} - ${
+                            item.User?.PhoneNumber || ""
+                          }`,
+                          value: item.UserName,
+                        }
+                      : undefined
+                  }
                 />
-                <FormInput label="Nhân viên" value={item.SaleUserName} isDisabled />
+                <FormInput
+                  label="Nhân viên"
+                  value={item.SaleUserName}
+                  isDisabled
+                />
               </VStack>
             </Container>
           </CommonAccordion>
@@ -234,7 +460,9 @@ export default function MatchCodePrice() {
                 >
                   <ButtonText className="font-medium">Khớp mã</ButtonText>
                 </Button>
-                <Button variant="outline" className="flex-1 py-3"
+                <Button
+                  variant="outline"
+                  className="flex-1 py-3"
                   onPress={handleCancel}
                 >
                   <ButtonText className="font-medium">Huỷ</ButtonText>

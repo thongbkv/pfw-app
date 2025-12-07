@@ -222,7 +222,7 @@ export default function () {
                 <HStack className="flex-1 justify-center gap-2">
                   <TouchableOpacity
                     className="w-1/4"
-                    onPress={() => router.navigate("/more/building-map")}
+                    onPress={() => router.navigate({pathname: "/more/building-map", params: {id: apartment.BuildingId}})}
                   >
                     <VStack className="gap-2 rounded justify-center w-full h-full items-center bg-[#F8F5F1]">
                       <SvgIcon name="building" />
@@ -231,7 +231,7 @@ export default function () {
                   </TouchableOpacity>
                   <VStack className="flex-1 gap-2">
                     <TouchableOpacity
-                      onPress={() => router.navigate("/more/building-map")}
+                      onPress={() => router.navigate({pathname: "/more/building-map", params: {id: apartment.BuildingId}})}
                     >
                       <Text className="text-sm font-medium text-primary-0">
                         {building.Name}

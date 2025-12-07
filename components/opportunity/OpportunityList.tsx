@@ -573,6 +573,29 @@ const OppAdvancedFilter = (props: {
           label="Ngày thu tiền thực tế"
           placeholder="Chọn khoảng thời gian"
         />
+        <FormDateRange
+          onChange={(value) => {
+            if (value) {
+              const [from, to] = value.split(" - ");
+              searchParams.FromDepositDate = from;
+
+              // searchParams.FromDepositDate = formatDate(from, {valueFormat: DATE_FORMAT, outputFormat: UPDATE_DATE_FORMAT})
+              handleSearchChange("ToDepositDate", to);
+            } else {
+              searchParams.FromDepositDate = null;
+              handleSearchChange("ToDepositDate", null);
+            }
+            handleSearchTagChange("DepositDate", value);
+          }}
+          value={
+            searchParams.FromDepositDate && searchParams.ToDepositDate
+              ? [searchParams.FromDepositDate, searchParams.ToDepositDate].join(" - ")
+              : null
+          }
+          clearable
+          label="Ngày cọc"
+          placeholder="Chọn khoảng thời gian"
+        />
 
         <FormDateRange
           onChange={(value) => {
@@ -678,7 +701,7 @@ const Summary = (props: { data: any }) => {
       </HStack>
       <HStack className="gap-2">
         <SummaryItem
-          name="Tiền thu dự kiến"
+          name="Hoa hồng dự kiến"
           value={currencyFormat(data.AmountTotal) || ""}
           icon="estRevenueBig"
           color="#00597F"

@@ -46,7 +46,7 @@ export const UploadSourceActionSheet = (props: {
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing,
       quality: 1,
-      aspect,
+      // aspect,
     });
     close();
 

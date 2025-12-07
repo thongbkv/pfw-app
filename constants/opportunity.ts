@@ -5,24 +5,38 @@ export const opportunityLevels: any = {
     color: "#FF971A",
     value: 1,
   },
+  daCoc: {
+    code: "daCoc",
+    name: "Đã cọc",
+    color: "#356DF1",
+    value: 2,
+  },
   thanhCong: {
     code: "thanhCong",
     name: "Thành công",
     color: "#2AC6C5",
-    value: 2,
+    value: 3,
+  },
+  boCoc: {
+    code: "boCoc",
+    name: "Bỏ cọc",
+    color: "#CDCDCF",
+    value: 4,
   },
   thatBai: {
     code: "thatBai",
     name: "Thất bại",
     color: "#F02D00",
-    value: 3,
+    value: 5,
   },
 };
 
 export const opportunityLevelsMap: any = {
   1: opportunityLevels.tiemNang,
-  2: opportunityLevels.thanhCong,
-  3: opportunityLevels.thatBai,
+  2: opportunityLevels.daCoc,
+  3: opportunityLevels.thanhCong,
+  4: opportunityLevels.boCoc,
+  5: opportunityLevels.thatBai,
 };
 
 export const opportunityPriceStatus: any = {

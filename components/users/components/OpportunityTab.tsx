@@ -289,6 +289,12 @@ export const Item = (props: { item: any; disabledUser?: boolean, disabledStaff?:
               </HStack>
             </>
           )}
+          <HStack className="items-center gap-3">
+            <Text className="w-1/3 text-text-extra text-sm">
+              Ngày cọc
+            </Text>
+            <Text className="flex-1 text-sm">{item.DepositDateStr}</Text>
+          </HStack>
           {!disabledUser && item.User && (
             <HStack className="gap-3">
               <Text className="w-1/3 text-text-extra text-sm">Người dùng</Text>
@@ -412,19 +418,23 @@ const OpportunityMenu = (props: {
   const items = useMemo(() => {
     const statusCode = opportunityPriceStatusMap[item.StatusId]?.code;
     const levelCode = opportunityLevelsMap[item.StageId]?.code;
-    if (statusCode === "chuaKhop" && levelCode === "tiemNang") {
-      return [itemsMap["match-code-price"], itemsMap["edit-opportunity"], itemsMap["delete"]];
+    if (statusCode === "chuaKhop" && (levelCode === "tiemNang" || levelCode === "daCoc")) {
+      return [itemsMap["detail-opportunity"], itemsMap["match-code-price"], itemsMap["edit-opportunity"], itemsMap["delete"]];
     }
 
     if (statusCode === "chuaKhop" && levelCode === "thatBai") {
       return [itemsMap["edit-opportunity"], itemsMap["delete"]];
     }
 
-    if (statusCode === "choDuyet" && levelCode === "tiemNang" && intersectionUnique(roleCodes, ['Admin']).length > 0) {
+    if (statusCode === "choDuyet" && ["tiemNang", "daCoc"].includes(levelCode) && intersectionUnique(roleCodes, ['Salesman', 'Digman', 'Leader', 'Manager']).length > 0) {
+      return [itemsMap["edit-code-price"], itemsMap["detail-opportunity"]];
+    }
+
+    if (statusCode === "choDuyet" && ["tiemNang", "daCoc"].includes(levelCode) && intersectionUnique(roleCodes, ['Admin']).length > 0) {
       return [itemsMap["edit-code-price"], itemsMap["detail-opportunity"], itemsMap["approve"]];
     }
 
-    if (statusCode === "daKhop" && levelCode === "thanhCong") {
+    if (statusCode === "daKhop" && ["thanhCong", "boCoc"].includes(levelCode)) {
       return [itemsMap["detail-opportunity"]];
     }
 

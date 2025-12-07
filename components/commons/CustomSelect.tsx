@@ -30,6 +30,7 @@ export type CustomSelectProps = Omit<
     icon?: string;
     iconColor?: string;
     value?: string;
+    disabled?: boolean;
     extras?: { text: string; color: string }[];
   }[];
   errorMessage?: string;
@@ -164,6 +165,7 @@ const Item = (props: {
     name: string;
     value: string;
     color?: string;
+    disabled?: boolean;
     extras: { text: string; color: string }[];
   };
 }) => {

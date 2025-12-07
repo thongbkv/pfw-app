@@ -17,7 +17,7 @@ import {
 import { useCallback, useEffect, useMemo, useState } from "react";
 import FormSearchableSelect from "../FormSearchableSelect";
 import { Colors } from "@/constants/Colors";
-import { router, useFocusEffect, useRouter } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import Container from "../commons/Container";
 import FormDate from "../FormDate";
 import { Image } from "expo-image";
@@ -33,15 +33,16 @@ import useToast from "@/hooks/useToast";
 import { handleLoadStaffSelections } from "@/utils";
 import { useDataSync } from "@/hooks/useDataSync";
 import CommonActionSheet from "../CommonActionSheet";
+import { useAppContext } from "@/lib/app/Provider";
 
 export default function (props: any) {
+  const { profileData } = useAppContext();
+  const params = useLocalSearchParams();
   const [searchParams, setSearchParams] = useState<any>({
     month: dayjs().format("MM/YYYY"),
+    staff: profileData?.UserName,
   });
-  const [currentTab, setCurrentTab] = useState<"checkin" | "history">(
-    "checkin"
-  );
-  const router = useRouter();
+  const [currentTab, setCurrentTab] = useState<"checkin" | "history">();
   const [checkinData, setCheckinData] = useState<any>();
 
   const [historyData, setHistoryData] = useState<any>();
@@ -49,6 +50,18 @@ export default function (props: any) {
   const { show: showToast } = useToast();
   const [refreshing, setRefreshing] = useState(false);
   const { outdatedData, markUpdated } = useDataSync();
+
+  useEffect(() => {
+    if (params.tab) {
+      setCurrentTab(params.tab as any);
+
+      if (params.staff) {
+        setSearchParams({...searchParams, staff: params.staff});
+      }
+    } else {
+      setCurrentTab("checkin");
+    }
+  }, [params.tab, params.staff]);
 
   useFocusEffect(
     useCallback(() => {
@@ -154,6 +167,7 @@ export default function (props: any) {
   };
 
   const TabContent = currentTab === "checkin" ? CheckInTab : HistoryTab;
+  console.log(currentTab, checkinData, historyData);
 
   return (
     <SafeContainer loading={loading && !refreshing}>
@@ -232,6 +246,7 @@ export default function (props: any) {
                   data={currentTab === "checkin" ? checkinData : historyData}
                   updateSearchParams={handleSearchChange}
                   handleDeleteItem={handleDeleteItem}
+                  searchParams={searchParams}
                 />
               </VStack>
             </Container>
@@ -423,7 +438,7 @@ const CheckInTab = (props: { data: any; month: string }) => {
         </HStack>
         <HStack className="gap-2">
           <CountBadge
-            text={"Tổng ngày công chuẩn"}
+            text={"Số ngày công chuẩn"}
             metric={data.WorkingDayOfMonth}
             color={"#00597F"}
             bgColor={"#CCD6DA4D"}
@@ -507,7 +522,7 @@ const HistoryTab = (props: { data: any; month: string, searchParams?: any, updat
         placeholder="Tìm theo họ tên, tên đăng nhập, số điện thoại"
         clearable
         onChange={selected => props.updateSearchParams('staff', selected?.value)}
-        value={searchParams.staff}
+        value={searchParams.staff ? {name: searchParams.staff, value: searchParams.staff} : null}
       />
       <VStack className="gap-2">
         <HStack className="gap-2">

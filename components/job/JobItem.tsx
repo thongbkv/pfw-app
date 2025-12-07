@@ -306,7 +306,7 @@ const AttributeRow = (props: {
     );
   } else if (code === "BuildingName") {
     LeftComponent = () => (
-      <Text className="flex-1 text-sm">{data.BuildName || "--"}</Text>
+      <Text className="flex-1 text-sm">{data.BuildingName || "--"}</Text>
     );
   }
 

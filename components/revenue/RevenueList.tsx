@@ -1,6 +1,6 @@
 import { revData, users } from "@/api/sampleData";
 import { Colors } from "@/constants/Colors";
-import { revMethods, revMethodsIdMap, revRange, revStatus, revStatusIdMap } from "@/constants/rev";
+import { revMethods, revMethodsIdMap, revRange, revStatus, revStatusIdMap, revTypesIdMap } from "@/constants/rev";
 import useToast from "@/hooks/useToast";
 import { copyToClipboard, currencyFormat, handleLoadRevCodesSelections, handleLoadStaffSelections, handleLoadUserSelections } from "@/utils";
 import { useFocusEffect, useRouter } from "expo-router";
@@ -368,18 +368,6 @@ const RevItem = (props: { item: any, handleDelete: (id: string) => void, profile
           </HStack>
           <HStack className="items-center gap-3">
             <Text className="w-1/3 text-text-extra text-sm">
-              Hình thức thanh toán
-            </Text>
-            <Text className="flex-1 text-sm">{item.TypeName}</Text>
-          </HStack>
-          <HStack className=" gap-3">
-            <Text className="w-1/3 text-text-extra text-sm">
-              Ghi chú tiền thu
-            </Text>
-            <Text className="flex-1 text-sm">{item.Content}</Text>
-          </HStack>
-          <HStack className="items-center gap-3">
-            <Text className="w-1/3 text-text-extra text-sm">
               Giá trị tiền thu
             </Text>
             <Text className="flex-1 text-sm">{currencyFormat(item.Amount)}</Text>
@@ -401,6 +389,28 @@ const RevItem = (props: { item: any, handleDelete: (id: string) => void, profile
             >
               {item.StatusName}
             </Text>
+          </HStack>
+          <HStack className="items-center gap-3">
+            <Text className="w-1/3 text-text-extra text-sm">
+              Hình thức thanh toán
+            </Text>
+            <Text className="flex-1 text-sm">{item.TypeName}</Text>
+          </HStack>
+          <HStack className="items-center gap-3">
+            <Text className="w-1/3 text-text-extra text-sm">
+              Loại tiền thu
+            </Text>
+            <Text className="flex-1 text-sm">{revTypesIdMap[item.ReceiptTypeId]?.name}</Text>
+          </HStack>
+          <HStack className=" gap-3">
+            <Text className="w-1/3 text-text-extra text-sm">
+              Ghi chú tiền thu
+            </Text>
+            <Text className="flex-1 text-sm">{item.Content}</Text>
+          </HStack>
+          <HStack className="items-center gap-3">
+            <Text className="w-1/3 text-text-extra text-sm">Người tạo</Text>
+            <UserNavigate className="flex-1" type="staff" item={{value: item.CreatedBy}}/>
           </HStack>
           {revStatusIdMap[item.StatusId]?.code === "daKhop" && (
             <>
@@ -431,7 +441,7 @@ const RevItem = (props: { item: any, handleDelete: (id: string) => void, profile
               </HStack>
               <HStack className="items-center gap-3">
                 <Text className="w-1/3 text-text-extra text-sm">Nhân viên</Text>
-                <UserNavigate className="flex-1" item={{value: item.SaleUserName}}/>
+                <UserNavigate className="flex-1" type="staff" item={{value: item.SaleUserName}}/>
               </HStack>
             </>
           )}

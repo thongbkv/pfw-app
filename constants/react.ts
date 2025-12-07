@@ -38,7 +38,12 @@ export const ReactTypes: any = {
     code: 'coHoi',
     name: "Cơ hội",
     id: 8,
-  }
+  },
+  tienThu: {
+    code: 'tienThu',
+    name: "Tiền thu",
+    id: 9,
+  },
 }
 
 export const IdToReactType: any = {
@@ -50,10 +55,12 @@ export const IdToReactType: any = {
   6: ReactTypes.ghiChu,
   7: ReactTypes.thayDoiThongTin,
   8: ReactTypes.coHoi,
+  9: ReactTypes.tienThu,
 }
 
 export const EntityTypeMap: any = {
   1: 'user',
   2: 'job',
   3: 'opportunity',
+  4: 'bankNote',
 }

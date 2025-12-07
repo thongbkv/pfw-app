@@ -57,7 +57,7 @@ const DateRangeInput = (props: DateRangeInputProps) => {
           isDisabled
           style={{
             backgroundColor: bgColor ?? "white",
-            borderColor: value ? Colors.default.base : "white",
+            borderColor: value && !isDisabled ? Colors.default.base : "white",
             paddingBottom: 14,
             paddingTop: 14,
           }}

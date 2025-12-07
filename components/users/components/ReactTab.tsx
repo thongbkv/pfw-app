@@ -218,6 +218,14 @@ const itemSchema: any = {
       "detail",
     ],
   },
+  tienThu: {
+    name: "Tiền thu",
+    icon: "revenueBold",
+    action: "showMenu",
+    fields: [
+      "detail",
+    ],
+  },
   dangTin: {
     name: "Đăng tin",
     action: "edit",
@@ -242,6 +250,9 @@ export const Item = (props: { item: any; openCarousel: (data: any) => void, disa
   const navigateToUserEdit = () => {
     router.navigate({pathname: "/(private)/new-edit-user", params: { username: item.UserName } });
   }
+  const navigateToBankNoteEdit = () => {
+    router.navigate({pathname: "/(private)/new-edit-revenue", params: { id: item.EntityId } });
+  }
 
   const hanClickAction = () => {
     console.log(item, EntityTypeMap[item.TypeId], item.TypeId, EntityTypeMap);
@@ -251,6 +262,8 @@ export const Item = (props: { item: any; openCarousel: (data: any) => void, disa
       navigateToOpportunityEdit()
     } else if (item.TypeId && EntityTypeMap[item.TypeId] === 'user') {
       navigateToUserEdit()
+    } else if (item.TypeId && EntityTypeMap[item.TypeId] === 'bankNote') {
+      navigateToBankNoteEdit()
     }
   }
 
@@ -310,6 +323,14 @@ export const Item = (props: { item: any; openCarousel: (data: any) => void, disa
                 />
               </CustomTouchableOpacity>
             ) : item.TypeId && EntityTypeMap[item.TypeId] === 'opportunity' ? (
+              <CustomTouchableOpacity>
+                <SvgIcon
+                  name="threeDot"
+                  color={Colors.default.primary}
+                  onPress={hanClickAction}
+                />
+              </CustomTouchableOpacity>
+            ) : item.TypeId && EntityTypeMap[item.TypeId] === 'bankNote' ? (
               <CustomTouchableOpacity>
                 <SvgIcon
                   name="threeDot"

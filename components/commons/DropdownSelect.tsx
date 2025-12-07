@@ -489,6 +489,7 @@ export default function DropdownSelect(props: DropdownSelectProps) {
                     renderItem={props.renderItem}
                     renderIcon={props.renderIcon}
                     iconColor={item.iconColor}
+                    disabled={item.disabled}
                     onPress={() => onSelect(item)}
                   />
                 ))}
@@ -557,9 +558,14 @@ function MenuItem(props: {
   return (
     <Pressable
       disabled={disabled}
-      onPressIn={() => setIsFocus(true)}
-      onPressOut={() => setIsFocus(false)}
+      onPressIn={() => {
+        if (!disabled) setIsFocus(true);
+      }}
+      onPressOut={() => {
+        if (!disabled) setIsFocus(false);
+      }}
       onPress={() => {
+        if (disabled) return;
         const newIsSelected = !isSelected;
         if (multiple) setIsSelected(newIsSelected);
 
@@ -574,6 +580,7 @@ function MenuItem(props: {
         className="gap-2 rounded-xl py-3 px-2 items-center"
         style={{
           backgroundColor: isFocus ? Colors.default.hover : "transparent",
+          opacity: disabled ? 0.5 : 1,
         }}
       >
         {icon && <SvgIcon name={icon} color={iconColor} />}

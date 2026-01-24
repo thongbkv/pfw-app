@@ -14,7 +14,7 @@ import TimePickerModal from "./TimePicker";
 import { twMerge } from 'tailwind-merge';
 
 type DateInputProps = {
-  type: "time"| "date" | "month" | "year";
+  type: "time" | "date" | "month" | "year";
   value?: string;
   onChange?: (value: string) => void;
   placeholder?: string;
@@ -25,6 +25,7 @@ type DateInputProps = {
   activeContainerClassName?: string;
   isInvalid?: boolean;
   bgColor?: string;
+  withCurrentTime?: boolean;
 };
 
 export const getFormat = (type: string) => {
@@ -35,7 +36,7 @@ export const getFormat = (type: string) => {
 }
 
 export const DateInput = (props: DateInputProps) => {
-  const { type, onChange, value: givenValue, placeholder, isDisabled, isInvalid, bgColor } = props;
+  const { type, onChange, value: givenValue, placeholder, isDisabled, isInvalid, bgColor, withCurrentTime } = props;
   const valueFormat = getFormat(type);
   const [showModal, setShowModal] = React.useState(false);
   const [value, setValue] = useState<string | undefined>(givenValue);
@@ -43,7 +44,7 @@ export const DateInput = (props: DateInputProps) => {
 
   useEffect(() => {
     setValue(givenValue);
-    
+
     setRawValue(givenValue ? dayjs(givenValue, valueFormat) : undefined)
   }, [givenValue]);
 
@@ -69,8 +70,8 @@ export const DateInput = (props: DateInputProps) => {
               isInvalid
                 ? Colors.default.error
                 : value?.length
-                ? Colors.default.base
-                : bgColor || Colors.default.bg1,
+                  ? Colors.default.base
+                  : bgColor || Colors.default.bg1,
             paddingBottom: 14,
             paddingTop: 14,
           }}
@@ -83,7 +84,7 @@ export const DateInput = (props: DateInputProps) => {
             placeholderClassName="text-base"
             onFocus={() => setShowModal(true)}
             placeholder={placeholder || '--'}
-            value={props.displayFormat ? (rawValue ? typeof(props.displayFormat) === 'function' ? props.displayFormat(rawValue) : rawValue.format(props.displayFormat) : '') : value}
+            value={props.displayFormat ? (rawValue ? typeof (props.displayFormat) === 'function' ? props.displayFormat(rawValue) : rawValue.format(props.displayFormat) : '') : value}
           />
           <InputSlot onPress={() => setShowModal(true)}>
             <SvgIcon name={props.iconName || "calendar"} color={isDisabled ? Colors.default.disableText : Colors.default.primary} />
@@ -101,6 +102,7 @@ export const DateInput = (props: DateInputProps) => {
         open={showModal}
         onClose={() => setShowModal(false)}
         onPick={handleChange}
+        withCurrentTime={withCurrentTime}
       />}
       {type === 'month' && showModal && <MonthPickerModal
         value={value}

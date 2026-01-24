@@ -23,8 +23,8 @@ import {
   AvatarImage,
 } from "@/components/ui";
 import { Colors } from "@/constants/Colors";
-import { useAddress } from "@/hooks/useAddress";
-import { useEffect, useMemo, useState } from "react";
+import { useAddressV2 } from "@/hooks/useAddressV2";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -43,6 +43,8 @@ import {
   formatDate,
   handleLoadBuildingsSelections,
   handleLoadStaffSelections,
+  handleLoadStreetsSelections,
+  handleLoadWardsSelections,
 } from "@/utils";
 import { DATE_FORMAT, UPDATE_DATE_FORMAT } from "@/constants/formats";
 import FormSearchableMultiSelect from "../FormSearchableMultiSelect";
@@ -75,11 +77,9 @@ export default function UserForm(props: { type: "user" | "staff" }) {
   // const [item, setItem] = useState<any>({});
   const {
     cities,
-    idToDistrict,
-    idToCity,
-    idToWard,
-    loading: addressLoading,
-  } = useAddress();
+    districts,
+    fetchDistricts,
+  } = useAddressV2();
   const navigation = useNavigation();
   const [showConfirmAvatar, setShowConfirmAvatar] = useState<any>();
   const [selectedImage, setSelectedImage] = useState<string | undefined>(
@@ -99,6 +99,26 @@ export default function UserForm(props: { type: "user" | "staff" }) {
     loading: false,
   });
   const { show: showSucess } = useAutoHideComponent();
+
+  useEffect(() => {
+    if (item.CityId) {
+      fetchDistricts(item.CityId);
+    }
+  }, [item.CityId]);
+
+  const loadWardsSelections = useCallback((keyword?: string) => {
+    if (!item.CityId) {
+      return Promise.resolve([]);
+    }
+    return handleLoadWardsSelections(keyword, item.CityId, item.DistrictId);
+  }, [item.CityId, item.DistrictId])
+
+  const loadStreetsSelections = useCallback((keyword?: string) => {
+    if (!item.CityId) {
+      return Promise.resolve([]);
+    }
+    return handleLoadStreetsSelections(keyword, item.CityId, item.DistrictId);
+  }, [item.CityId, item.DistrictId])
 
   useEffect(() => {
     loadAllData({
@@ -482,7 +502,7 @@ export default function UserForm(props: { type: "user" | "staff" }) {
                     label="Quận/Huyện"
                     value={item.DistrictId}
                     clearable
-                    selections={idToCity[item.CityId]?.districts?.map(
+                    selections={districts.map(
                       (district: any) => ({
                         name: district.Name,
                         value: district.Id,
@@ -497,12 +517,12 @@ export default function UserForm(props: { type: "user" | "staff" }) {
                   />
                   <FormSearchableSelect
                     label="Phường/Xã"
-                    value={item.WardId}
-                    selections={idToDistrict[item.DistrictId]?.wards?.map(
-                      (ward: any) => ({ name: ward.Name, value: ward.Id })
-                    )}
+                    value={item.WardId ? { name: item.WardName, value: item.WardId } : undefined}
+                    loadSelections={loadWardsSelections}
                     onChange={(selected) => {
+                      console.log("selected", selected);
                       item.WardId = selected?.value;
+                      item.WardName = selected?.name;
                       item.StreetId = null;
                       handleChange("WardId", item.WardId);
                     }}
@@ -510,13 +530,12 @@ export default function UserForm(props: { type: "user" | "staff" }) {
                   />
                   <FormSearchableSelect
                     label="Đường/Phố"
-                    value={item.StreetId}
-                    selections={idToDistrict[item.DistrictId]?.streets?.map(
-                      (street: any) => ({ name: street.Name, value: street.Id })
-                    )}
+                    value={item.StreetId ? { name: item.StreetName, value: item.StreetId } : undefined}
+                    loadSelections={loadStreetsSelections}
                     clearable
                     onChange={(selected) => {
                       item.StreetId = selected?.value;
+                      item.StreetName = selected?.name;
                       handleChange("StreetId", item.StreetId);
                     }}
                   />
@@ -572,9 +591,9 @@ export default function UserForm(props: { type: "user" | "staff" }) {
                         value={
                           item.AffiliateName
                             ? {
-                                name: item.AffiliateName,
-                                value: item.AffiliateName,
-                              }
+                              name: item.AffiliateName,
+                              value: item.AffiliateName,
+                            }
                             : null
                         }
                         placeholder="Tìm theo họ tên, tên đăng nhập"

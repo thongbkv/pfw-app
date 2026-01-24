@@ -27,6 +27,9 @@ import { router, useLocalSearchParams, useRouter } from "expo-router";
 import { twMerge } from "tailwind-merge";
 import MenuSheet from "../MenuSheet";
 import useToast from "@/hooks/useToast";
+import { getRoom } from "@/api/main/room";
+import { ShareMenu as RoomShareMenu } from "../room/RoomDetail";
+
 
 const ContentWrapper = forwardRef((props: ViewProps, ref: any) => {
   const { children, className, ...restProps } = props;
@@ -63,7 +66,7 @@ class LevelList extends SectionList<
     data: BuildingRoom[][];
     level: BuildingLevel;
   }
-> {}
+> { }
 
 export default function BuildingDetail(props: BuildingDetailProps) {
   const { currentBuilding, currentRoomStatus, loadingCurrentBuilding } = props;
@@ -71,6 +74,18 @@ export default function BuildingDetail(props: BuildingDetailProps) {
   const [showLevelMenu, setShowLevelMenu] = useState(false);
   const params: any = useLocalSearchParams();
   const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const [roomData, setRoomData] = useState<any>({});
+  const { show: showToast } = useToast();
+  const apartment = roomData.Apartment || {};
+  const promotion = roomData.Promotion || {};
+  const building = roomData.Building || {};
+  const [isOpenRoomShare, setIsOpenRoomShare] = useState(false);
+  const medias = useMemo(
+    () => JSON.parse(apartment.MediaJson || "[]").concat(apartment.VideoUrls || []),
+    [apartment.MediaJson, apartment.VideoUrls]
+  );
+
 
   props.buildDetailRef.current = {
     scrollToLevel: (level: BuildingLevel) => {
@@ -98,6 +113,19 @@ export default function BuildingDetail(props: BuildingDetailProps) {
       new Set(currentBuilding?.levels?.map((level) => level.id))
     );
   }, [currentBuilding?.meta]);
+
+  const onOpenRoomMenu = (item: BuildingRoom) => {
+    setLoading(true);
+    getRoom(item.id)
+      .then((res: any) => {
+        setRoomData(res.Data);
+        setIsOpenRoomShare(true);
+      })
+      .catch((err) => {
+        showToast({ message: err.message });
+      })
+      .finally(() => setLoading(false));
+  };
 
   const levelToggle = (level: BuildingLevel) => {
     setExpandedSections((expandedSections) => {
@@ -159,7 +187,7 @@ export default function BuildingDetail(props: BuildingDetailProps) {
               >
                 <HStack key={index} className="gap-3">
                   {item.map((room: any, index: any) => (
-                    <RoomItem key={index} data={room} />
+                    <RoomItem key={index} data={room} onOpenMenu={onOpenRoomMenu} />
                   ))}
 
                   {item.length === 1 && <View style={{ flex: 1 }} />}
@@ -201,6 +229,15 @@ export default function BuildingDetail(props: BuildingDetailProps) {
         onPress={(item) => {
           props.onLevelSelect?.(item);
         }}
+      />
+      <LoadingScreen show={loading} mode="dark" />
+      <RoomShareMenu
+        medias={medias}
+        building={building}
+        promotion={promotion}
+        room={apartment}
+        isOpen={isOpenRoomShare}
+        onClose={() => setIsOpenRoomShare(false)}
       />
     </>
   );
@@ -286,7 +323,7 @@ const HeaderComponent = (props: any) => {
                 onLevelSelect={props.onLevelSelect}
               />
             )}
-            <ShareMenu isOpen={openShare} onClose={() => setOpenShare(false)} building={props.currentBuilding}/>
+            <ShareMenu isOpen={openShare} onClose={() => setOpenShare(false)} building={props.currentBuilding} />
           </VStack>
         </ContentContainer>
       </ContentWrapper>
@@ -343,7 +380,7 @@ export const ShareMenu = (props: {
       title={
         <HStack className="gap-1">
           <Text className="font-medium text-primary-0">
-          {building.name}
+            {building.name}
           </Text>
         </HStack>
       }

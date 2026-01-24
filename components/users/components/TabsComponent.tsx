@@ -9,14 +9,12 @@ import { InfoTab } from "./InfoTab";
 import { useEffect, useState } from "react";
 import { BuildingTab } from "./BuildingTab";
 
-export default function (props: {type: 'user'  | 'staff', item: any, triggerRefetch?: boolean}) {
+export default function (props: { type: 'user' | 'staff', item: any, triggerRefetch?: boolean }) {
   const { type, item } = props;
   const [activeTab, setActiveTab] = useState("tacDong");
   const TabComponent = TabComponents[activeTab];
   const [summaryCounts, setSummaryCounts] = useState({});
 
-  console.log(summaryCounts);
-  
   if (type === "user") {
     item.Manager = item.CreatedBy
   }
@@ -30,7 +28,7 @@ export default function (props: {type: 'user'  | 'staff', item: any, triggerRefe
 
   return (
     <VStack className="w-full max-w-[840px] mx-auto px-4 gap-6 py-6 bg-white">
-      <Tabs activeTab={activeTab} onChangeTab={(tab) => setActiveTab(tab)}  summaryCounts={summaryCounts}/>
+      <Tabs activeTab={activeTab} onChangeTab={(tab) => setActiveTab(tab)} summaryCounts={summaryCounts} />
       {TabComponent && <TabComponent {...props} key={activeTab} onLoadDone={handleLoadDone} />}
     </VStack>
   );

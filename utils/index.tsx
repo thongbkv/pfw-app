@@ -15,6 +15,7 @@ const _ = require('lodash');
 import { v4 as uuidv4 } from 'uuid';
 import { getStaffsByKeywords, getUsersByKeywords } from "@/api/main/user";
 import { getApartmentsByBuildingId } from "@/api/main/reminder";
+import { loadStreets, loadWards } from "@/api/main/address";
 
 /**
  * Get height from onLayout callback
@@ -88,7 +89,7 @@ export const measureSize = (callback: (size: { width: number, height: number }) 
  * @param callback
  * @param event
  */
-export const measurePagePosition = (callback: (layout: { x: number, y: number, width: number, height: number}) => any, event: any) => {
+export const measurePagePosition = (callback: (layout: { x: number, y: number, width: number, height: number }) => any, event: any) => {
   (event.target ?? event.nativeEvent.target).measure(
     (
       x: number,
@@ -176,7 +177,7 @@ export const calculateDiscountPercent = (price: number, discountPrice?: number |
   return Math.round((price - (discountPrice || price)) * 100 / price);
 }
 
-export const isEqual = (value1: any, value2: any) => _.isEqual( value1, value2);
+export const isEqual = (value1: any, value2: any) => _.isEqual(value1, value2);
 
 export const openLink = (url: string) => WebBrowser.openBrowserAsync(url);
 
@@ -185,7 +186,7 @@ type ShareOptions = {
   options?: any
 }
 
-export const share = async ({content}: ShareOptions) => {
+export const share = async ({ content }: ShareOptions) => {
   try {
     const result = await Share.share({
       message: content.message,
@@ -209,15 +210,15 @@ export const formatPhoneNumber = (phone: string) => {
   }
 }
 
-export const formatDate = (value: string | Dayjs, options?: {valueFormat?: string, outputFormat?: string}) => {
-  const date = typeof(value) === 'string' ? dayjs(value, options?.valueFormat) : value;
+export const formatDate = (value: string | Dayjs, options?: { valueFormat?: string, outputFormat?: string }) => {
+  const date = typeof (value) === 'string' ? dayjs(value, options?.valueFormat) : value;
 
   return value ? date.format(options?.outputFormat || DATE_FORMAT) : value;
 }
 
 // DD/MM/YYYY
-export const formatDateVi = (value: string | Dayjs, options?: {showYear?: boolean}) => {
-  const date = typeof(value) === 'string' ? dayjs(value, DATE_FORMAT) : value;
+export const formatDateVi = (value: string | Dayjs, options?: { showYear?: boolean }) => {
+  const date = typeof (value) === 'string' ? dayjs(value, DATE_FORMAT) : value;
   const dayOfWeek = date.day() + 1;
   const dateString = options?.showYear ? date.format('DD/MM/YYYY') : date.format('DD/MM');
   let dayOfWeekString = 'Thứ ';
@@ -226,7 +227,7 @@ export const formatDateVi = (value: string | Dayjs, options?: {showYear?: boolea
     case 1:
       dayOfWeekString = 'Chủ nhật'
       break;
-  
+
     default:
       dayOfWeekString += dayOfWeek;
       break;
@@ -240,18 +241,18 @@ export const callNumber = (phone: string) => {
   if (Platform.OS !== 'android') {
     phoneNumber = `telprompt:${phone}`;
   }
-  else  {
+  else {
     phoneNumber = `tel:${phone}`;
   }
   Linking.canOpenURL(phoneNumber)
-  .then(supported => {
-    if (!supported) {
-      Alert.alert('Không thể gọi thoại');
-    } else {
-      return Linking.openURL(phoneNumber);
-    }
-  })
-  .catch(err => console.log(err));
+    .then(supported => {
+      if (!supported) {
+        Alert.alert('Không thể gọi thoại');
+      } else {
+        return Linking.openURL(phoneNumber);
+      }
+    })
+    .catch(err => console.log(err));
 };
 
 export const validateEmail = (email: string) => {
@@ -273,7 +274,7 @@ export const ConfirmDeleteButton = (props: { disabled?: boolean, onConfirm?: () 
   return (
     <>
       <Button className="py-3" disabled={disabled} variant="link" onPress={() => setShow(true)}>
-        <ButtonText style={{color: disabled ? '#CDCDCF' : '#F02D00'}} className="underline font-medium">{triggerLabel || 'Xoá'}</ButtonText>
+        <ButtonText style={{ color: disabled ? '#CDCDCF' : '#F02D00' }} className="underline font-medium">{triggerLabel || 'Xoá'}</ButtonText>
       </Button>
       <CommonActionSheet
         actionType="negative"
@@ -292,7 +293,7 @@ export const ConfirmDeleteButton = (props: { disabled?: boolean, onConfirm?: () 
 export const handleLoadBuildingsSelections = async (text?: string) => {
   if (!text) return Promise.resolve([]) as any;
 
-  const data: any = await getBuildingSelections({params: {Keyword: text}});
+  const data: any = await getBuildingSelections({ params: { Keyword: text } });
 
   return data.Data.map((building: any) => ({
     name: building.Name,
@@ -360,7 +361,7 @@ export const handleLoadUserSelections = (text?: string) => {
 }
 
 export const handleLoadStaffSelections = (text?: string, officeId?: number, teamId?: number) => {
-  return getStaffsByKeywords(text, {OfficeId: officeId, TeamId: teamId}).then((response: any) => {
+  return getStaffsByKeywords(text, { OfficeId: officeId, TeamId: teamId }).then((response: any) => {
     return response.map((user: any) => ({
       name: `${user.UserName} - ${user.FullName}`,
       value: user.UserName,
@@ -372,4 +373,24 @@ export const handleLoadStaffSelections = (text?: string, officeId?: number, team
 export function intersectionUnique(a: any[], b: any[]) {
   const setA = new Set(a);
   return [...new Set(b.filter(x => setA.has(x)))];
+}
+
+export const handleLoadWardsSelections = (text?: string, cityId?: number, districtId?: number) => {
+  return loadWards(text, cityId, districtId).then((response: any) => {
+    return response.map((ward: any) => ({
+      name: `${ward.Name}`,
+      value: ward.Id,
+      data: ward
+    }))
+  })
+}
+
+export const handleLoadStreetsSelections = (text?: string, cityId?: number, districtId?: number) => {
+  return loadStreets(text, cityId, districtId).then((response: any) => {
+    return response.map((street: any) => ({
+      name: `${street.Name}`,
+      value: street.Id,
+      data: street
+    }))
+  })
 }

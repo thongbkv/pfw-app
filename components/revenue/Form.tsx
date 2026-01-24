@@ -66,9 +66,11 @@ export default function RevenueForm() {
     handleSubmit({
       mode,
       onDone: () => {
-        showSucess({onAutoClose: () => {
-          router.back();
-        }})
+        showSucess({
+          onAutoClose: () => {
+            router.back();
+          }
+        })
         markOutdated("revenues-list");
       },
       onError: (error) => {
@@ -81,9 +83,6 @@ export default function RevenueForm() {
   const isEditing = !!params.id;
   const isNew = !isEditing;
   const canSubmit = ((isEditing && changed) || isNew) && isValid;
-
-  console.log(item);
-  console.log(revTypesIdMap[item.TypeId]);
 
   return (
     <FormContainer>
@@ -112,7 +111,8 @@ export default function RevenueForm() {
               label="Ngày thu tiền"
               isRequired
               bgColor="white"
-              value={item.PaymentDate ? formatDate(item.PaymentDate, {valueFormat: UPDATE_DATETIME_FORMAT, outputFormat: DATETIME_FORMAT}) : null}
+              withCurrentTime
+              value={item.PaymentDate ? formatDate(item.PaymentDate, { valueFormat: UPDATE_DATETIME_FORMAT, outputFormat: DATETIME_FORMAT }) : null}
               onChange={(value) =>
                 handleChange(
                   "PaymentDate",

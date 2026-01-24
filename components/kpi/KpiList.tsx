@@ -306,7 +306,7 @@ const Item = (props: { item: any }) => {
           </Text>
         </HStack>
         <HStack className="gap-3 justify-between">
-          <Text className=" text-text-extra text-sm">KPI Digman (phòng)</Text>
+          <Text className=" text-text-extra text-sm">KPI Digman (toà nhà)</Text>
           <Text style={{ color: (item.DigmanKPI) ? Colors.default.base : kpiStatus.chuaDat.color}} className="text-sm">{(item.DigmanKPI) ? numberFormat(item.DigmanKPI) : kpiStatus.chuaDat.name}</Text>
         </HStack>
         <HStack className="gap-3 justify-between">

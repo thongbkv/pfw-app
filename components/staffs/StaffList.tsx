@@ -336,7 +336,7 @@ const UserItem = (props: {item: any, onOpenMenu: (item: any) => void }) => {
   );
 };
 
-const UserMenu = (props: {
+export const UserMenu = (props: {
   isOpen?: boolean;
   onClose?: () => any;
   user?: any;

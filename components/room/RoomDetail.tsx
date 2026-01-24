@@ -61,17 +61,17 @@ const Gallery = (props: {
 
   return (
     <VStack className="gap-1">
-      {processedMediaData[0] &&<TouchableOpacity className="relative" onPress={() => setOpenCarousel(0)}>
-      {processedMediaData[0].type === 'video' && <View className="h-[260px]"><VideoThumbnail iconHeight={60} iconWidth={60} source={processedMediaData[0]} /></View>}
-      {processedMediaData[0].type === 'image' && <Image
-        alt="image"
-        className="w-full h-[260px]"
-        resizeMode="cover"
-        style={{
-          width: "100%",
-        }}
-        source={processedMediaData[0]}
-      />}
+      {processedMediaData[0] && <TouchableOpacity className="relative" onPress={() => setOpenCarousel(0)}>
+        {processedMediaData[0].type === 'video' && <View className="h-[260px]"><VideoThumbnail iconHeight={60} iconWidth={60} source={processedMediaData[0]} /></View>}
+        {processedMediaData[0].type === 'image' && <Image
+          alt="image"
+          className="w-full h-[260px]"
+          resizeMode="cover"
+          style={{
+            width: "100%",
+          }}
+          source={processedMediaData[0]}
+        />}
       </TouchableOpacity>}
       <HStack className="gap-1">
         {processedMediaData
@@ -117,7 +117,7 @@ const Gallery = (props: {
   );
 };
 
-const processMediaData = (data: any[]): {type: 'video' | 'image', uri: string}[] => {
+const processMediaData = (data: any[]): { type: 'video' | 'image', uri: string }[] => {
   return data
     // .sort((a, b) => a.DisplayOrder - b.DisplayOrder)
     .map((item) => ({
@@ -205,10 +205,10 @@ export default function () {
         >
           <HStack className="justify-between items-center flex-1">
             <Text className="text-primary-0 flex-1 text-lg">
-            <Text className="font-semibold text-primary-0 text-lg">
-              {apartment.Id} - {apartment.FullName}
-            </Text>{" "}
-            ({apartment.Name})
+              <Text className="font-semibold text-primary-0 text-lg">
+                {apartment.Id} - {apartment.FullName}
+              </Text>{" "}
+              ({apartment.Name})
             </Text>
             <TouchableOpacity onPress={() => setOpenShare(true)}>
               <SvgIcon name="share" color={Colors.default.primary} />
@@ -222,7 +222,7 @@ export default function () {
                 <HStack className="flex-1 justify-center gap-2">
                   <TouchableOpacity
                     className="w-1/4"
-                    onPress={() => router.navigate({pathname: "/more/building-map", params: {id: apartment.BuildingId}})}
+                    onPress={() => router.navigate({ pathname: "/(private)/building-map", params: { id: apartment.BuildingId } })}
                   >
                     <VStack className="gap-2 rounded justify-center w-full h-full items-center bg-[#F8F5F1]">
                       <SvgIcon name="building" />
@@ -231,7 +231,7 @@ export default function () {
                   </TouchableOpacity>
                   <VStack className="flex-1 gap-2">
                     <TouchableOpacity
-                      onPress={() => router.navigate({pathname: "/more/building-map", params: {id: apartment.BuildingId}})}
+                      onPress={() => router.navigate({ pathname: "/(private)/building-map", params: { id: apartment.BuildingId } })}
                     >
                       <Text className="text-sm font-medium text-primary-0">
                         {building.Name}
@@ -253,7 +253,7 @@ export default function () {
                       <TouchableOpacity
                         onPress={() =>
                           router.navigate({
-                            pathname: "/more/building-map",
+                            pathname: "/(private)/building-map",
                             params: { id: apartment.BuildingId },
                           })
                         }
@@ -274,14 +274,14 @@ export default function () {
                     <Text className="text-sm w-1/3 text-text-extra">
                       Trạng thái
                     </Text>
-                      <Text
-                        style={{
-                          color: RoomStatus[RoomStatusMap[apartment.LeaseStatusId]]?.color,
-                        }}
-                        className="flex-1 font-medium text-sm"
-                      >
-                        {apartment.LeaseStatusName}
-                      </Text>
+                    <Text
+                      style={{
+                        color: RoomStatus[RoomStatusMap[apartment.LeaseStatusId]]?.color,
+                      }}
+                      className="flex-1 font-medium text-sm"
+                    >
+                      {apartment.LeaseStatusName}
+                    </Text>
                   </HStack>
                   <HStack className="gap-3 items-center justify-between">
                     <Text className="text-sm w-1/3 text-text-extra">
@@ -471,6 +471,16 @@ export default function () {
                           <Text className="text-sm text-primary-0 underline">{building.SalesInventoryUrl}</Text>
                         </TouchableOpacity>
                       </HStack>
+                      <HStack className="gap-3 items-center justify-between">
+                        <Text className="text-sm w-1/3 text-text-extra">
+                          Người dùng
+                        </Text>
+                        <UserNavigate
+                          className="flex-1"
+                          type="user"
+                          item={{ name: building.User ? `${building.User.FullName} - ${building.User.PhoneNumber}` : building.UserName, value: building.UserName }}
+                        />
+                      </HStack>
                     </>
                   )}
 
@@ -558,17 +568,17 @@ export default function () {
                   <HStack key={index} className="gap-2">
                     {!!convenienceMap[parseInt(convenienceId)].IconUrl
                       ?.length && (
-                      <ExpoImage
-                        style={{
-                          width: 20,
-                          height: 20,
-                        }}
-                        alt="icon"
-                        source={{
-                          uri: convenienceMap[parseInt(convenienceId)].IconUrl,
-                        }}
-                      />
-                    )}
+                        <ExpoImage
+                          style={{
+                            width: 20,
+                            height: 20,
+                          }}
+                          alt="icon"
+                          source={{
+                            uri: convenienceMap[parseInt(convenienceId)].IconUrl,
+                          }}
+                        />
+                      )}
                     <Text>{convenienceMap[parseInt(convenienceId)].Name}</Text>
                   </HStack>
                 ))}
@@ -709,9 +719,8 @@ export default function () {
                 <Text className="text-secondary-0">
                   {!building.ElectricityBill?.Value
                     ? "Miễn phí"
-                    : `${numberFormat(building.ElectricityBill?.Value)} ${
-                        building.ElectricityBill?.UnitTypeStr
-                      }`}
+                    : `${numberFormat(building.ElectricityBill?.Value)} ${building.ElectricityBill?.UnitTypeStr
+                    }`}
                 </Text>
               </HStack>
               <HStack className="gap-2">
@@ -720,9 +729,8 @@ export default function () {
                 <Text className="text-secondary-0">
                   {!building.WaterBill?.Value
                     ? "Miễn phí"
-                    : `${numberFormat(building.WaterBill?.Value)} ${
-                        building.WaterBill?.UnitTypeStr
-                      }`}
+                    : `${numberFormat(building.WaterBill?.Value)} ${building.WaterBill?.UnitTypeStr
+                    }`}
                 </Text>
               </HStack>
               <HStack className="gap-2">
@@ -731,9 +739,8 @@ export default function () {
                 <Text className="text-secondary-0">
                   {!building.ParkingFee?.Value
                     ? "Miễn phí"
-                    : `${numberFormat(building.ParkingFee?.Value)} ${
-                        building.ParkingFee?.UnitTypeStr
-                      }`}{" "}
+                    : `${numberFormat(building.ParkingFee?.Value)} ${building.ParkingFee?.UnitTypeStr
+                    }`}{" "}
                 </Text>
               </HStack>
 
@@ -743,9 +750,8 @@ export default function () {
                 <Text className="text-secondary-0">
                   {!building.InternetFee?.Value
                     ? "Miễn phí"
-                    : `${numberFormat(building.InternetFee?.Value)} ${
-                        building.InternetFee?.UnitTypeStr
-                      }`}
+                    : `${numberFormat(building.InternetFee?.Value)} ${building.InternetFee?.UnitTypeStr
+                    }`}
                 </Text>
               </HStack>
               <HStack className="gap-2">
@@ -754,9 +760,8 @@ export default function () {
                 <Text className="text-secondary-0">
                   {!building.CleaningFee?.Value
                     ? "Miễn phí"
-                    : `${numberFormat(building.CleaningFee?.Value)} ${
-                        building.CleaningFee?.UnitTypeStr
-                      }`}
+                    : `${numberFormat(building.CleaningFee?.Value)} ${building.CleaningFee?.UnitTypeStr
+                    }`}
                 </Text>
               </HStack>
               <HStack className="gap-2">
@@ -765,9 +770,8 @@ export default function () {
                 <Text className="text-secondary-0">
                   {!building.CommunalLaundryFee?.Value
                     ? "Miễn phí"
-                    : `${numberFormat(building.CommunalLaundryFee?.Value)} ${
-                        building.CommunalLaundryFee?.UnitTypeStr
-                      }`}
+                    : `${numberFormat(building.CommunalLaundryFee?.Value)} ${building.CommunalLaundryFee?.UnitTypeStr
+                    }`}
                 </Text>
               </HStack>
               <HStack className="gap-2">
@@ -776,9 +780,8 @@ export default function () {
                 <Text className="text-secondary-0">
                   {!building.OtherServiceFee?.Value
                     ? "Miễn phí"
-                    : `${numberFormat(building.OtherServiceFee?.Value)} ${
-                        building.OtherServiceFee?.UnitTypeStr
-                      }`}
+                    : `${numberFormat(building.OtherServiceFee?.Value)} ${building.OtherServiceFee?.UnitTypeStr
+                    }`}
                 </Text>
               </HStack>
             </VStack>
@@ -1124,7 +1127,7 @@ export const ShareInfoSheet = (props: {
                 <CheckboxLabel className=" text-base flex-1">
                   <VStack className="">
                     <CheckboxLabel className=" text-base">
-                      💰 Giá gốc: 
+                      💰 Giá gốc:
                       <CheckboxLabel
                         style={{
                           textDecorationLine:
@@ -1176,7 +1179,7 @@ export const ShareInfoSheet = (props: {
                             )}
                         </CheckboxLabel>
                         <CheckboxLabel className=" text-base">
-                           👉 Chỉ còn: {currencyFormat(promotion.FinalPrice)}
+                          👉 Chỉ còn: {currencyFormat(promotion.FinalPrice)}
                         </CheckboxLabel>
                       </>
                     )}
@@ -1290,57 +1293,51 @@ export const ShareInfoSheet = (props: {
                       + Điện:{" "}
                       {!building.ElectricityBill?.Value
                         ? "Miễn phí"
-                        : `${numberFormat(building.ElectricityBill?.Value)} ${
-                            building.ElectricityBill?.UnitTypeStr
-                          }`}
+                        : `${numberFormat(building.ElectricityBill?.Value)} ${building.ElectricityBill?.UnitTypeStr
+                        }`}
                     </CheckboxLabel>
                     <CheckboxLabel className="text-base">
                       + Nước:{" "}
                       {!building.WaterBill?.Value
                         ? "Miễn phí"
-                        : `${numberFormat(building.WaterBill?.Value)} ${
-                            building.WaterBill?.UnitTypeStr
-                          }`}
+                        : `${numberFormat(building.WaterBill?.Value)} ${building.WaterBill?.UnitTypeStr
+                        }`}
                     </CheckboxLabel>
                     <CheckboxLabel className="text-base">
                       + Gửi xe máy:{" "}
                       {!building.ParkingFee?.Value
                         ? "Miễn phí"
-                        : `${numberFormat(building.ParkingFee?.Value)} ${
-                            building.ParkingFee?.UnitTypeStr
-                          }`}
+                        : `${numberFormat(building.ParkingFee?.Value)} ${building.ParkingFee?.UnitTypeStr
+                        }`}
                     </CheckboxLabel>
                     <CheckboxLabel className="text-base">
                       + Internet:{" "}
                       {!building.InternetFee?.Value
                         ? "Miễn phí"
-                        : `${numberFormat(building.InternetFee?.Value)} ${
-                            building.InternetFee?.UnitTypeStr
-                          }`}
+                        : `${numberFormat(building.InternetFee?.Value)} ${building.InternetFee?.UnitTypeStr
+                        }`}
                     </CheckboxLabel>
                     <CheckboxLabel className="text-base">
                       + Vệ sinh:{" "}
                       {!building.CleaningFee?.Value
                         ? "Miễn phí"
-                        : `${numberFormat(building.CleaningFee?.Value)} ${
-                            building.CleaningFee?.UnitTypeStr
-                          }`}
+                        : `${numberFormat(building.CleaningFee?.Value)} ${building.CleaningFee?.UnitTypeStr
+                        }`}
                     </CheckboxLabel>
                     <CheckboxLabel className="text-base">
                       + Giặt sấy:{" "}
                       {!building.CommunalLaundryFee?.Value
                         ? "Miễn phí"
                         : `${numberFormat(
-                            building.CommunalLaundryFee?.Value
-                          )} ${building.CommunalLaundryFee?.UnitTypeStr}`}
+                          building.CommunalLaundryFee?.Value
+                        )} ${building.CommunalLaundryFee?.UnitTypeStr}`}
                     </CheckboxLabel>
                     <CheckboxLabel className="text-base">
                       + Dịch vụ khác:{" "}
                       {!building.OtherServiceFee?.Value
                         ? "Miễn phí"
-                        : `${numberFormat(building.OtherServiceFee?.Value)} ${
-                            building.OtherServiceFee?.UnitTypeStr
-                          }`}
+                        : `${numberFormat(building.OtherServiceFee?.Value)} ${building.OtherServiceFee?.UnitTypeStr
+                        }`}
                     </CheckboxLabel>
                   </VStack>
                 </CheckboxLabel>
@@ -1350,10 +1347,10 @@ export const ShareInfoSheet = (props: {
                   <CheckboxIcon as={CheckIcon} />
                 </CheckboxIndicator>
                 <CheckboxLabel className="text-base flex-1">
-                    <CheckboxLabel className="text-base font-bold">
+                  <CheckboxLabel className="text-base font-bold">
                     📞 Liên hệ:{" "}
-                    </CheckboxLabel>
-                    {profileData.FullName} - {profileData.PhoneNumber || ''}
+                  </CheckboxLabel>
+                  {profileData.FullName} - {profileData.PhoneNumber || ''}
                 </CheckboxLabel>
               </Checkbox>
             </VStack>
@@ -1490,58 +1487,43 @@ const generateData = (
       + Nuôi thú cưng: ${building.IsKeepPets ? "Có" : "Không"}
       + Để xe điện: ${building.IsEVParking ? "Có" : "Không"}
       + Giờ giấc: ${building.HomeTime ? "Thời gian về trước" : "Tự do"}
-      + Chủ nhà không ở cùng: ${
-        building.IsResidentLandlord ? "Đúng" : "Không đúng"
+      + Chủ nhà không ở cùng: ${building.IsResidentLandlord ? "Đúng" : "Không đúng"
       }`,
     servicePrices: ` 💵 Phí dịch vụ:
-      + Điện: ${
-        !building.ElectricityBill?.Value
-          ? "Miễn phí"
-          : `${numberFormat(building.ElectricityBill?.Value)} ${
-              building.ElectricityBill?.UnitTypeStr
-            }`
+      + Điện: ${!building.ElectricityBill?.Value
+        ? "Miễn phí"
+        : `${numberFormat(building.ElectricityBill?.Value)} ${building.ElectricityBill?.UnitTypeStr
+        }`
       }
-      + Nước: ${
-        !building.WaterBill?.Value
-          ? "Miễn phí"
-          : `${numberFormat(building.WaterBill?.Value)} ${
-              building.WaterBill?.UnitTypeStr
-            }`
+      + Nước: ${!building.WaterBill?.Value
+        ? "Miễn phí"
+        : `${numberFormat(building.WaterBill?.Value)} ${building.WaterBill?.UnitTypeStr
+        }`
       }
-      + Gửi xe máy: ${
-        !building.ParkingFee?.Value
-          ? "Miễn phí"
-          : `${numberFormat(building.ParkingFee?.Value)} ${
-              building.ParkingFee?.UnitTypeStr
-            }`
+      + Gửi xe máy: ${!building.ParkingFee?.Value
+        ? "Miễn phí"
+        : `${numberFormat(building.ParkingFee?.Value)} ${building.ParkingFee?.UnitTypeStr
+        }`
       }
-      + Internet: ${
-        !building.InternetFee?.Value
-          ? "Miễn phí"
-          : `${numberFormat(building.InternetFee?.Value)} ${
-              building.InternetFee?.UnitTypeStr
-            }`
+      + Internet: ${!building.InternetFee?.Value
+        ? "Miễn phí"
+        : `${numberFormat(building.InternetFee?.Value)} ${building.InternetFee?.UnitTypeStr
+        }`
       }
-      + Vệ sinh: ${
-        !building.CleaningFee?.Value
-          ? "Miễn phí"
-          : `${numberFormat(building.CleaningFee?.Value)} ${
-              building.CleaningFee?.UnitTypeStr
-            }`
+      + Vệ sinh: ${!building.CleaningFee?.Value
+        ? "Miễn phí"
+        : `${numberFormat(building.CleaningFee?.Value)} ${building.CleaningFee?.UnitTypeStr
+        }`
       }
-      + Giặt sấy: ${
-        !building.CommunalLaundryFee?.Value
-          ? "Miễn phí"
-          : `${numberFormat(building.CommunalLaundryFee?.Value)} ${
-              building.CommunalLaundryFee?.UnitTypeStr
-            }`
+      + Giặt sấy: ${!building.CommunalLaundryFee?.Value
+        ? "Miễn phí"
+        : `${numberFormat(building.CommunalLaundryFee?.Value)} ${building.CommunalLaundryFee?.UnitTypeStr
+        }`
       }
-      + Dịch vụ khác: ${
-        !building.OtherServiceFee?.Value
-          ? "Miễn phí"
-          : `${numberFormat(building.OtherServiceFee?.Value)} ${
-              building.OtherServiceFee?.UnitTypeStr
-            }`
+      + Dịch vụ khác: ${!building.OtherServiceFee?.Value
+        ? "Miễn phí"
+        : `${numberFormat(building.OtherServiceFee?.Value)} ${building.OtherServiceFee?.UnitTypeStr
+        }`
       }`,
     contact: `📞 Liên hệ: ${currentUser.FullName} - ${currentUser.PhoneNumber || ''}`,
   };

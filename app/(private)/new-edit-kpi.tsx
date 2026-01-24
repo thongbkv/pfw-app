@@ -176,7 +176,7 @@ export default function NewKpi() {
               inputClassName="relative"
               bgColor="white"
               onChange={(value) => handleChange("DigmanKPI", value)}
-              rightSlot={<Text style={{right: -10, backgroundColor: '#F0F0F1'}} className="text-primary-0 px-3 py-4 absolute">phòng</Text>}
+              rightSlot={<Text style={{right: -10, backgroundColor: '#F0F0F1'}} className="text-primary-0 px-3 py-4 absolute">toà nhà</Text>}
             />
             <FormInput
               isRequired

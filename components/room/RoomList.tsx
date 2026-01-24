@@ -39,6 +39,7 @@ import useToast from "@/hooks/useToast";
 import LoadingScreen from "../commons/LoadingScreen";
 import { ShareMenu } from "./RoomDetail";
 import FormCheckbox from "../FormCheckbox";
+import { useAddressV2 } from "@/hooks/useAddressV2";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({
@@ -50,10 +51,16 @@ export default function (props: any) {
   const [showAdvancedFilter, setShowAdvancedFilter] = useState(false);
   const {
     cities,
-    idToDistrict,
-    idToCity,
-    loading: addressLoading,
-  } = useAddress();
+    districts,
+    fetchDistricts,
+  } = useAddressV2();
+
+  useEffect(() => {
+    if (searchParams.CityId) {
+      fetchDistricts(searchParams.CityId);
+    }
+  }, [searchParams.CityId]);
+
   const router = useRouter();
   const {
     data,
@@ -160,9 +167,9 @@ export default function (props: any) {
               value={
                 searchParams.BuildingId
                   ? {
-                      value: searchParams.BuildingId,
-                      name: searchParams.BuildingName,
-                    }
+                    value: searchParams.BuildingId,
+                    name: searchParams.BuildingName,
+                  }
                   : null
               }
               selectedBackgroundColor="white"
@@ -195,7 +202,7 @@ export default function (props: any) {
               placeholder="Chọn quận/huyện"
               value={searchParams.DistrictId}
               clearable
-              selections={idToCity[searchParams.CityId]?.districts?.map(
+              selections={districts.map(
                 (district: any) => ({
                   name: district.Name,
                   value: district.Id,

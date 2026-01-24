@@ -27,6 +27,7 @@ type FormInputProps = {
   uninline?: boolean;
   isInvalid?: boolean;
   bgColor?: string;
+  withCurrentTime?: boolean;
 };
 
 export default function FormDate(props: FormInputProps) {
@@ -36,6 +37,7 @@ export default function FormDate(props: FormInputProps) {
     placeholder,
     isRequired,
     type = "time",
+    withCurrentTime = false,
     isReadOnly,
     isDisabled,
     value,
@@ -87,6 +89,7 @@ export default function FormDate(props: FormInputProps) {
             isDisabled={isDisabled}
             type={type}
             bgColor={bgColor}
+            withCurrentTime={withCurrentTime}
           />
           {!!props.errorMessage && (
             <Text className="text-error-0" size="sm">

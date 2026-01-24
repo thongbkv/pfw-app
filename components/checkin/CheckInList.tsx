@@ -34,6 +34,7 @@ import { handleLoadStaffSelections } from "@/utils";
 import { useDataSync } from "@/hooks/useDataSync";
 import CommonActionSheet from "../CommonActionSheet";
 import { useAppContext } from "@/lib/app/Provider";
+import { UserMenu } from "../staffs/StaffList";
 
 export default function (props: any) {
   const { profileData } = useAppContext();
@@ -56,7 +57,8 @@ export default function (props: any) {
       setCurrentTab(params.tab as any);
 
       if (params.staff) {
-        setSearchParams({...searchParams, staff: params.staff});
+        setSearchParams({ ...searchParams, staff: params.staff });
+        loadHistoryData({ ...searchParams, staff: params.staff });
       }
     } else {
       setCurrentTab("checkin");
@@ -147,7 +149,7 @@ export default function (props: any) {
       handleRefresh();
     }).catch(err => {
       setLoading(false);
-      showToast({message: err.message})
+      showToast({ message: err.message })
     })
   }
 
@@ -167,7 +169,6 @@ export default function (props: any) {
   };
 
   const TabContent = currentTab === "checkin" ? CheckInTab : HistoryTab;
-  console.log(currentTab, checkinData, historyData);
 
   return (
     <SafeContainer loading={loading && !refreshing}>
@@ -379,8 +380,7 @@ const Day = (props: {
           <Text style={{ color: workdayValue?.color }}>
             {day.month === month &&
               workday &&
-              `${workday?.type !== "offline" ? workday?.count : ''}${
-                workdayValue?.label
+              `${workday?.type !== "offline" ? workday?.count : ''}${workdayValue?.label
               }`}
           </Text>
         }
@@ -509,9 +509,10 @@ const processData = (data: any[]) => {
 
 const HistoryTab = (props: { data: any; month: string, searchParams?: any, updateSearchParams?: any, handleDeleteItem?: any }) => {
   const data = props.data || {};
-  const searchParams = props.searchParams  || {};
+  const searchParams = props.searchParams || {};
   const processedData = processData(data.LstKPI || [])
   const currentDay = dayjs().startOf('day');
+  const [openMenuUser, setOpenMenuUser] = useState<any>();
 
   return (
     <VStack className="gap-6">
@@ -522,7 +523,7 @@ const HistoryTab = (props: { data: any; month: string, searchParams?: any, updat
         placeholder="Tìm theo họ tên, tên đăng nhập, số điện thoại"
         clearable
         onChange={selected => props.updateSearchParams('staff', selected?.value)}
-        value={searchParams.staff ? {name: searchParams.staff, value: searchParams.staff} : null}
+        value={searchParams.staff ? { name: searchParams.staff, value: searchParams.staff } : null}
       />
       <VStack className="gap-2">
         <HStack className="gap-2">
@@ -578,7 +579,12 @@ const HistoryTab = (props: { data: any; month: string, searchParams?: any, updat
           sections={processedData}
           initialNumToRender={10000}
           renderItem={({ section, item, index, separators }) => (
-            <Item key={`checkin-${index}`} item={item} currentDay={currentDay} handleDeleteItem={props.handleDeleteItem} />
+            <Item
+              key={`checkin-${index}`}
+              item={item}
+              currentDay={currentDay}
+              handleDeleteItem={props.handleDeleteItem}
+              onClickUser={(user: any) => setOpenMenuUser(user)} />
           )}
           SectionSeparatorComponent={({ leadingItem }) =>
             leadingItem && <View className="w-full h-6 bg-white" />
@@ -587,13 +593,18 @@ const HistoryTab = (props: { data: any; month: string, searchParams?: any, updat
             <Text className="font-medium mb-3">{title}</Text>
           )}
         />
+        <UserMenu
+          user={openMenuUser}
+          isOpen={!!openMenuUser}
+          onClose={() => setOpenMenuUser(null)}
+        />
       </VStack>
     </VStack>
   );
 };
 
-const Item = (props: { item: any, handleDeleteItem: any, currentDay: Dayjs }) => {
-  const { item, handleDeleteItem } = props;
+const Item = (props: { item: any, handleDeleteItem: any, currentDay: Dayjs, onClickUser: (user: any) => void }) => {
+  const { item, handleDeleteItem, onClickUser } = props;
   const workdayValue = item.workday?.type ? workDayTypeMap[item.workday.type] : null;
   const [showConfirmDelete, setShowConfirmDelete] = useState(false);
   const showDelete = useMemo(() => {
@@ -614,24 +625,26 @@ const Item = (props: { item: any, handleDeleteItem: any, currentDay: Dayjs }) =>
               }}
             />
 
-            <VStack>
-              <Text className="text-primary-0 font-medium">
-                {item.ProfileUsername?.FullName} - {item.Staff}
-              </Text>
-              <HStack className="items-center gap-1">
-                {(item.ProfileUsername?.Roles || []).map((role: string, index: number) => <HStack key={index} className=" gap-1 items-center">
-                  <Text className="text-secondary-0 text-xs font-medium">
-                  {role}
+            <TouchableOpacity onPress={() => onClickUser(item.ProfileUsername)}>
+              <VStack>
+                <Text className="text-primary-0 font-medium">
+                  {item.ProfileUsername?.FullName} - {item.Staff}
                 </Text>
-                {index < (item.ProfileUsername?.Roles || []).length -1 && <SvgIcon
-                  name="dot"
-                  width={4}
-                  height={4}
-                  color={Colors.default.secondary}
-                />}
-                </HStack>)}
-              </HStack>
-            </VStack>
+                <HStack className="items-center gap-1">
+                  {(item.ProfileUsername?.Roles || []).map((role: string, index: number) => <HStack key={index} className=" gap-1 items-center">
+                    <Text className="text-secondary-0 text-xs font-medium">
+                      {role}
+                    </Text>
+                    {index < (item.ProfileUsername?.Roles || []).length - 1 && <SvgIcon
+                      name="dot"
+                      width={4}
+                      height={4}
+                      color={Colors.default.secondary}
+                    />}
+                  </HStack>)}
+                </HStack>
+              </VStack>
+            </TouchableOpacity>
           </HStack>
           <Text
             style={{ backgroundColor: workdayValue.color }}
@@ -673,16 +686,16 @@ const Item = (props: { item: any, handleDeleteItem: any, currentDay: Dayjs }) =>
                   Xoá
                 </ButtonText>
               </Button>
-              <CommonActionSheet
-                actionType="negative"
-                icon={"redTrash"}
-                isOpen={showConfirmDelete}
-                onClose={() => setShowConfirmDelete(false)}
-                actionContent={'Xoá'}
-                onActionPress={() => handleDeleteItem(item)}
-              >
-                <Text>Bạn có chắc chắn muốn xóa ngày nghỉ phép này?</Text>
-              </CommonActionSheet>
+                <CommonActionSheet
+                  actionType="negative"
+                  icon={"redTrash"}
+                  isOpen={showConfirmDelete}
+                  onClose={() => setShowConfirmDelete(false)}
+                  actionContent={'Xoá'}
+                  onActionPress={() => handleDeleteItem(item)}
+                >
+                  <Text>Bạn có chắc chắn muốn xóa ngày nghỉ phép này?</Text>
+                </CommonActionSheet>
               </>}
             </HStack>
           </VStack>

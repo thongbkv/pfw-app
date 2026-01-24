@@ -18,7 +18,7 @@ import { useEffect, useMemo, useState } from "react";
 import { SectionList, TouchableOpacity, View } from "react-native";
 import { ReactTypes, IdToReactType, EntityTypeMap } from "@/constants/react";
 
-export const ReactTab = (props: {type: string, item: any, triggerRefetch: boolean, onLoadDone: (data: any, type: string) => void}) => {
+export const ReactTab = (props: { type: string, item: any, triggerRefetch: boolean, onLoadDone: (data: any, type: string) => void }) => {
   const [openCarousel, setOpenCarousel] = useState<any>(null);
   const [selectedUser, setSelectedUser] = useState<any>();
   const [selectedEmployee, setSelectedEmployee] = useState<any>();
@@ -141,8 +141,9 @@ export const ReactTab = (props: {type: string, item: any, triggerRefetch: boolea
               item.ProfileUsername = item.User
             }
             return (
-            <Item item={item} openCarousel={(data) => setOpenCarousel(data)} disableUser={type !== 'staff'} disableStaff={type === 'staff'} />
-          )}}
+              <Item item={item} openCarousel={(data) => setOpenCarousel(data)} disableUser={type !== 'staff'} disableStaff={type === 'staff'} />
+            )
+          }}
           SectionSeparatorComponent={({ leadingItem }) =>
             leadingItem && <View className="w-full h-6 bg-white" />
           }
@@ -155,7 +156,7 @@ export const ReactTab = (props: {type: string, item: any, triggerRefetch: boolea
         />
       )}
       {(loading || reloading) && <AnimatedLoading />}
-      
+
       {openCarousel && (
         <Carousel
           open={!!openCarousel}
@@ -240,22 +241,21 @@ export const Item = (props: { item: any; openCarousel: (data: any) => void, disa
   const schema = itemSchema[IdToReactType[item.ActionId]?.code];
 
   const navigateToJobEdit = () => {
-      router.navigate({pathname: "/(private)/new-edit-job", params: { id: item.EntityId } });
+    router.navigate({ pathname: "/(private)/new-edit-job", params: { id: item.EntityId } });
   }
 
   const navigateToOpportunityEdit = () => {
-    router.navigate({pathname: "/(private)/new-edit-opportunity", params: { id: item.EntityId } });
+    router.navigate({ pathname: "/(private)/new-edit-opportunity", params: { id: item.EntityId } });
   }
 
   const navigateToUserEdit = () => {
-    router.navigate({pathname: "/(private)/new-edit-user", params: { username: item.UserName } });
+    router.navigate({ pathname: "/(private)/new-edit-user", params: { username: item.UserName } });
   }
   const navigateToBankNoteEdit = () => {
-    router.navigate({pathname: "/(private)/new-edit-revenue", params: { id: item.EntityId } });
+    router.navigate({ pathname: "/(private)/new-edit-revenue", params: { id: item.EntityId } });
   }
 
   const hanClickAction = () => {
-    console.log(item, EntityTypeMap[item.TypeId], item.TypeId, EntityTypeMap);
     if (item.TypeId && EntityTypeMap[item.TypeId] === 'job') {
       navigateToJobEdit()
     } else if (item.TypeId && EntityTypeMap[item.TypeId] === 'opportunity') {
@@ -351,7 +351,7 @@ export const Item = (props: { item: any; openCarousel: (data: any) => void, disa
           {!props.disableUser && <HStack className="gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Người dùng</Text>
             {!!item.ProfileUsername && <VStack className="gap-1 flex-1">
-              <UserNavigate item={{name: `${item.ProfileUsername.FullName} - ${item.ProfileUsername.PhoneNumber}`, value: item.ProfileUsername.UserName}}/>
+              <UserNavigate item={{ name: `${item.ProfileUsername.FullName} - ${item.ProfileUsername.PhoneNumber}`, value: item.ProfileUsername.UserName }} />
 
               <HStack>
                 {userRoles?.map((role: any, index: number) => (
@@ -367,9 +367,9 @@ export const Item = (props: { item: any; openCarousel: (data: any) => void, disa
             </VStack>}
           </HStack>}
 
-          {!props.disableStaff &&<HStack className="items-center gap-3">
+          {!props.disableStaff && <HStack className="items-center gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Nhân viên</Text>
-            <UserNavigate className="flex-1" type="staff" item={{value: item.Employee}}/>
+            <UserNavigate className="flex-1" type="staff" item={{ value: item.Employee }} />
           </HStack>}
         </VStack>
         <XDivider />
@@ -404,7 +404,7 @@ const AttributeRow = (props: {
     LeftComponent = () => (
       !!data[code]?.length ? <TouchableOpacity
         className="flex-1"
-        onPress={() => onOpenCarousel(data[code]?.map((item: any) => ({type: "image", uri: item})))}
+        onPress={() => onOpenCarousel(data[code]?.map((item: any) => ({ type: "image", uri: item })))}
       >
         <HStack className="gap-1 items-center">
           <SvgIcon name="eyeImage" color="#356DF1" />
@@ -437,15 +437,14 @@ const AttributeRow = (props: {
             </Text>
           </HStack>
         ) :
-        data.Content ? (
-          <Text className="flex-1 text-sm">{data.Content}</Text>
-        ) : (
-          "--"
-        )}
+          data.Content ? (
+            <Text className="flex-1 text-sm">{data.Content}</Text>
+          ) : (
+            "--"
+          )}
       </Text>
     );
   } else if (code === "levelOpportunity") {
-    console.log(data);
     LeftComponent = () => (
       <Text
         className="flex-1 text-sm font-medium"
@@ -471,7 +470,7 @@ const AttributeRow = (props: {
               name: "Chưa xử lý",
               color: "#EF6A85",
             }}
-            onSelect={() => {}}
+            onSelect={() => { }}
           />
         </View>
       </HStack>

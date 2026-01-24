@@ -65,9 +65,11 @@ export default function ReminderForm() {
     handleSubmit({
       mode,
       onDone: () => {
-        showSucess({onAutoClose: () => {
-          router.back();
-        }})
+        showSucess({
+          onAutoClose: () => {
+            router.back();
+          }
+        })
         markOutdated("reminders-list");
       },
       onError: (error) => {
@@ -76,7 +78,7 @@ export default function ReminderForm() {
       disableReload: mode === "new",
     });
   };
-  
+
   useEffect(() => {
     if (mode === "new") {
       item.IsDone = false;
@@ -111,7 +113,8 @@ export default function ReminderForm() {
     if (item.BuildingId) {
       handleLoadApartmentsSelectionsByBuilding(item.BuildingId).then(options => {
         setApartmentOptions(options)
-    })} else {
+      })
+    } else {
       setApartmentOptions([]);
     }
   }, [item.BuildingId]);
@@ -178,12 +181,12 @@ export default function ReminderForm() {
                 />
               </>
             }
-            <FormInput label="Nội dung" multiline bgColor="white" value={item.Contents} onChange={(value) => handleChange('Contents', value)}/>
+            <FormInput label="Nội dung" multiline bgColor="white" value={item.Contents} onChange={(value) => handleChange('Contents', value)} />
             <FormDate
               isRequired
               bgColor="white"
               label="Hạn hoàn thành"
-              value={item.Dateline ? formatDate(item.Dateline, {valueFormat: UPDATE_DATETIME_FORMAT, outputFormat: DATETIME_FORMAT}) : null}
+              value={item.Dateline ? formatDate(item.Dateline, { valueFormat: UPDATE_DATETIME_FORMAT, outputFormat: DATETIME_FORMAT }) : null}
               onChange={(value) =>
                 handleChange(
                   "Dateline",
@@ -193,7 +196,7 @@ export default function ReminderForm() {
                   })
                 )
               }
-              />
+            />
             <FormSelect
               isRequired
               label="Trạng thái xử lý"
@@ -205,7 +208,7 @@ export default function ReminderForm() {
                   iconColor: ReminderStatuses[key].color,
                 };
               })}
-              value={item.IsDone == null ? null : item.IsDone  ? 'daXuLy' : 'chuaXuLy'}
+              value={item.IsDone == null ? null : item.IsDone ? 'daXuLy' : 'chuaXuLy'}
               placeholder="Chọn trạng thái"
               onChange={(selected) => {
                 if (!selected) return;
@@ -235,7 +238,7 @@ export default function ReminderForm() {
               selectedBackgroundColor="white"
               inputBackgroundColor="white"
             />
-            <FormInput label="Nhân viên" isRequired isDisabled value={item.Employee} bgColor="white"/>
+            <FormInput label="Nhân viên" isRequired isDisabled value={item.Employee} bgColor="white" />
 
           </VStack>
         </Container>

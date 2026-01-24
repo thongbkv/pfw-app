@@ -46,7 +46,7 @@ export default function JobForm(props: { type: "job" | "reminder" }) {
   const { type } = props;
   const [showActionSheet, setShowActionSheet] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [openCarousel, setOpenCarousel] = useState<string | null> ();
+  const [openCarousel, setOpenCarousel] = useState<string | null>();
   const [openLocation, setOpenLocation] = useState(false);
   const [showDeleteImageConfirm, setShowDeleteImageConfirm] = useState<number | null>(null);
   const params: any = useLocalSearchParams();
@@ -91,9 +91,11 @@ export default function JobForm(props: { type: "job" | "reminder" }) {
     handleSubmit({
       mode,
       onDone: () => {
-        showSucess({onAutoClose: () => {
-          router.back();
-        }})
+        showSucess({
+          onAutoClose: () => {
+            router.back();
+          }
+        })
         markOutdated("jobs-list");
       },
       onError: (error) => {
@@ -102,7 +104,7 @@ export default function JobForm(props: { type: "job" | "reminder" }) {
       disableReload: mode === "new",
     });
   };
-  
+
   useEffect(() => {
     if (mode === "new") {
       if (params.userName) {
@@ -128,15 +130,15 @@ export default function JobForm(props: { type: "job" | "reminder" }) {
           item.BuildingName = params.buildingName || '';
 
           if (params.roomId) {
-            item.RoomId = params.roomId;
-            item.RoomName = params.roomName || '';
+            item.ApartmentId = params.roomId;
+            item.ApartmentName = params.roomName || '';
           }
         }
       }
 
       item.StatusId = type === "job" ? JobStatuses.completed.id : JobStatuses.pending.id;
 
-      handleChange("Employee",item.Employee);
+      handleChange("Employee", item.Employee);
     } else {
       if (params.statusId) {
         handleChange("StatusId", params.statusId);
@@ -144,12 +146,12 @@ export default function JobForm(props: { type: "job" | "reminder" }) {
     }
   }, [item.Id, profileData?.UserName]);
 
-
   useEffect(() => {
     if (item.BuildingId) {
       handleLoadApartmentsSelectionsByBuilding(item.BuildingId).then(options => {
         setApartmentOptions(options)
-    })} else {
+      })
+    } else {
       setApartmentOptions([]);
     }
   }, [item.BuildingId]);
@@ -243,7 +245,7 @@ export default function JobForm(props: { type: "job" | "reminder" }) {
               isRequired
               bgColor="white"
               label="Hạn hoàn thành"
-              value={item.DueDate ? formatDate(item.DueDate, {valueFormat: UPDATE_DATETIME_FORMAT, outputFormat: DATETIME_FORMAT}) : null}
+              value={item.DueDate ? formatDate(item.DueDate, { valueFormat: UPDATE_DATETIME_FORMAT, outputFormat: DATETIME_FORMAT }) : null}
               onChange={(value) =>
                 handleChange(
                   "DueDate",
@@ -253,8 +255,8 @@ export default function JobForm(props: { type: "job" | "reminder" }) {
                   })
                 )
               }
-              />}
-            {['danKhachXemPhong', 'khaoSatPhong'].includes(IdToJobType[item.TypeId]?.code) &&  (<>
+            />}
+            {['danKhachXemPhong', 'khaoSatPhong'].includes(IdToJobType[item.TypeId]?.code) && (<>
               <FormSearchableSelect
                 isRequired
                 label={"Toà nhà"}
@@ -288,16 +290,16 @@ export default function JobForm(props: { type: "job" | "reminder" }) {
             <FormInput multiline label="Nội dung" bgColor="white" value={item.Note} onChange={(text) => handleChange("Note", text)} />
             <FormCustom label="Hình ảnh" isRequired={item.StatusId !== JobStatuses.pending.id}>
               {uploading ? <HStack className="gap-1 items-center">
-                  <ButtonSpinner size="small" color={Colors.default.disableText}/>
-                  <Text
-                    style={{
-                      color: Colors.default.disableText,
-                    }}
-                    className="text-secondary-0 underline font-medium text-base"
-                  >
-                    Đang tải ảnh lên...
-                  </Text>
-                </HStack> : <TouchableOpacity onPress={() => setShowActionSheet(true)}>
+                <ButtonSpinner size="small" color={Colors.default.disableText} />
+                <Text
+                  style={{
+                    color: Colors.default.disableText,
+                  }}
+                  className="text-secondary-0 underline font-medium text-base"
+                >
+                  Đang tải ảnh lên...
+                </Text>
+              </HStack> : <TouchableOpacity onPress={() => setShowActionSheet(true)}>
                 <HStack className="gap-1 items-center">
                   <SvgIcon
                     name="upload"
@@ -382,7 +384,7 @@ export default function JobForm(props: { type: "job" | "reminder" }) {
                 <CurrentLocationActionSheet
                   title="Check-in"
                   actionLabel="Check-in"
-                  onChange={({location, address}) => {
+                  onChange={({ location, address }) => {
                     item.Long = location.long;
                     item.checkinAddress = address;
                     handleChange("Lat", location.lat);
@@ -392,8 +394,8 @@ export default function JobForm(props: { type: "job" | "reminder" }) {
                 />
               </FormCustom>
             )}
-            
-            {IdToJobType[item.TypeId]?.code !== 'dangTin' &&  (
+
+            {IdToJobType[item.TypeId]?.code !== 'dangTin' && (
               <>
                 <FormSearchableSelect
                   isRequired
@@ -421,7 +423,7 @@ export default function JobForm(props: { type: "job" | "reminder" }) {
                   <HStack className="gap-2 items-center">
                     <Image
                       size="none"
-                      className="h-[90px] w-5" 
+                      className="h-[90px] w-5"
                       alt="user avatar"
                       resizeMode="cover"
                       source={require("@/assets/images/change-status.png")}
@@ -448,14 +450,14 @@ export default function JobForm(props: { type: "job" | "reminder" }) {
                         }}
                         selectedBackgroundColor="#FFF7ED"
                         selectedBorderColor="transparent"
-                        
+
                       />
                     </VStack>
                   </HStack>
                 </FormCustom>
               </>
             )}
-            <FormInput label="Nhân viên" isRequired isDisabled value={item.Employee} bgColor="white"/>
+            <FormInput label="Nhân viên" isRequired isDisabled value={item.Employee} bgColor="white" />
 
           </VStack>
         </Container>
@@ -493,7 +495,7 @@ export default function JobForm(props: { type: "job" | "reminder" }) {
               className="aspect-square w-full"
               size="none"
               alt="job image"
-              source={showDeleteImageConfirm !== null && item.Urls && {uri: item.Urls[showDeleteImageConfirm]}}
+              source={showDeleteImageConfirm !== null && item.Urls && { uri: item.Urls[showDeleteImageConfirm] }}
             />
           </VStack>
         </Container>

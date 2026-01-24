@@ -47,23 +47,23 @@ export const opportunityPriceStatus: any = {
     color: "#EF6A85",
   },
   choDuyet: {
-    name: "Chờ duyệt",
+    name: "Đã khớp - Chờ duyệt",
     color: "#FF971A",
     code: "choDuyet",
-    value: 3,
+    value: 2,
   },
   daKhop: {
-    name: "Đã khớp",
+    name: "Đã khớp - Đã duyệt",
     code: "daKhop",
-    value: 2,
+    value: 3,
     color: "#356DF1",
   },
 };
 
 export const opportunityPriceStatusMap: any = {
   1: opportunityPriceStatus.chuaKhop,
-  3: opportunityPriceStatus.daKhop,
   2: opportunityPriceStatus.choDuyet,
+  3: opportunityPriceStatus.daKhop,
 };
 
 
@@ -95,25 +95,67 @@ export const oppRange: any = [
 ]
 
 export const lostReason: any = {
-  giaQuaCao: {
-    name: "Giá quá cao",
-    code: "giaQuaCao",
+  roomAlreadyFound: {
+    name: "Đã tìm được phòng",
+    code: "roomAlreadyFound",
     value: 1,
   },
-  doiThuThang: {
-    name: "Đối thủ thắng",
-    code: "doiThuThang",
+  planChanged: {
+    name: "Thay đổi kế hoạch thuê",
+    code: "planChanged",
     value: 2,
   },
-  khachHangHuy: {
-    name: "Khách hàng hủy",
-    code: "khachHangHuy",
+  priceNotSuitable: {
+    name: "Giá chưa phù hợp",
+    code: "priceNotSuitable",
     value: 3,
-  }
-}
+  },
+  locationNotConvenient: {
+    name: "Vị trí không thuận tiện",
+    code: "locationNotConvenient",
+    value: 4,
+  },
+  timeNotSuitable: {
+    name: "Thời gian thuê/nhận phòng không phù hợp",
+    code: "timeNotSuitable",
+    value: 5,
+  },
+  noRoommateYet: {
+    name: "Chưa có người ở cùng",
+    code: "noRoommateYet",
+    value: 6,
+  },
+  termsNotAgreed: {
+    name: "Không thống nhất điều khoản",
+    code: "termsNotAgreed",
+    value: 7,
+  },
+  alternativeHousing: {
+    name: "Có phương án ở khác",
+    code: "alternativeHousing",
+    value: 8,
+  },
+  workOrStudyChanged: {
+    name: "Thay đổi nơi làm việc/học tập",
+    code: "workOrStudyChanged",
+    value: 9,
+  },
+  other: {
+    name: "Khác",
+    code: "other",
+    value: 10,
+  },
+};
 
 export const lostReasonMap: any = {
-  1: lostReason.giaQuaCao,
-  2: lostReason.doiThuThang,
-  3: lostReason.khachHangHuy,
-}
+  1: lostReason.roomAlreadyFound,
+  2: lostReason.planChanged,
+  3: lostReason.priceNotSuitable,
+  4: lostReason.locationNotConvenient,
+  5: lostReason.timeNotSuitable,
+  6: lostReason.noRoommateYet,
+  7: lostReason.termsNotAgreed,
+  8: lostReason.alternativeHousing,
+  9: lostReason.workOrStudyChanged,
+  10: lostReason.other,
+};

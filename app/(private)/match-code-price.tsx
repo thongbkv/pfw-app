@@ -42,6 +42,7 @@ import { DATETIME_FORMAT } from "@/constants/formats";
 import FormTextarea from "@/components/FormTextarea";
 import { useKeyboardScroll } from "@/hooks/useKeyboardScroll";
 import FormDateRange from "@/components/FormDateRange";
+import { getCommissionRate } from "@/api/main/building";
 
 export default function MatchCodePrice() {
   const params: any = useLocalSearchParams();
@@ -66,6 +67,9 @@ export default function MatchCodePrice() {
   const [apartmentOptions, setApartmentOptions] = useState<any[]>([]);
   const { scrollViewRef, registerInputRef, handleKeyPress, handleScroll } =
     useKeyboardScroll();
+  const [commissionRate, setCommissionRate] = useState<number | null>(null);
+  const [commissionRateLoading, setCommissionRateLoading] =
+    useState<boolean>(false);
 
   const handleCancel = () => {
     router.back();
@@ -122,6 +126,36 @@ export default function MatchCodePrice() {
     }
   }, [item.BuildingId]);
 
+    // Fetch commission rate when BuildingId and ContractMonths are both available
+    useEffect(() => {
+      if (item.BuildingId && item.ContractMonths) {
+        setCommissionRateLoading(true);
+        getCommissionRate(item.BuildingId, item.ContractMonths)
+          .then((response: any) => {
+            const rate = response.Data;
+            setCommissionRate(rate);
+          })
+          .catch((error: any) => {
+            setCommissionRate(null);
+            showToast({ message: error.message });
+          })
+          .finally(() => {
+            setCommissionRateLoading(false);
+          });
+      } else {
+        setCommissionRate(null);
+      }
+    }, [item.BuildingId, item.ContractMonths]);
+  
+    // Calculate ExpectedCommission when commissionRate and ApartmentPrice are available
+    useEffect(() => {
+      if (commissionRate !== null && item.ApartmentPrice && changed) {
+        const expectedCommission = (commissionRate * item.ApartmentPrice) / 100;
+        handleChange("ExpectedCommission", expectedCommission);
+      }
+    }, [commissionRate, item.ApartmentPrice, changed]);
+  
+
   const onSubmit = () => {
     handleSubmit({
       mode,
@@ -143,7 +177,7 @@ export default function MatchCodePrice() {
   const canSubmit = changed && isValid;
 
   return (
-    <FormContainer loading={loading || revLoading}>
+    <FormContainer loading={loading || revLoading || commissionRateLoading}>
       <ContentContainer>
         <VStack className="gap-6">
           <CommonAccordion title={"Thông tin cơ hội & mã tiền thu"}>
@@ -180,12 +214,18 @@ export default function MatchCodePrice() {
                     <SvgIcon name="vnd" color={Colors.default.disableText} />
                   }
                 />
-                <FormDate
-                  label="Ngày thu tiền thực tế"
+                <FormInput
                   isRequired
-                  isDisabled
+                  label="Ngày thu tiền thực tế"
                   value={item.PaymentDateStr}
+                  className="flex-1"
+                  isDisabled
+                  type="text"
+                  rightSlot={
+                    <SvgIcon name="calendar" color={Colors.default.disableText} />
+                  }
                 />
+                
                 <FormSearchableSelect
                   isRequired
                   label={"Toà nhà"}
@@ -210,7 +250,7 @@ export default function MatchCodePrice() {
                   isRequired
                   selections={apartmentOptions}
                   onChange={(selected) => {
-                    item.RoomName = selected?.name;
+                    item.ApartmentName = selected?.name;
                     handleChange("ApartmentId", selected?.value);
                   }}
                   value={

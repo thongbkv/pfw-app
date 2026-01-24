@@ -57,14 +57,16 @@ export default function () {
   const { profileData, isLoading, loadProfile } = useAppContext();
   const [workRefreshState, setWorkRefreshState] = useState('finished');
   const [groupRefreshState, setGroupRefreshState] = useState('finished');
-  const [importUserListRefreshState, setImportUserListRefreshState] = useState('finished'); 
+  const [importUserListRefreshState, setImportUserListRefreshState] = useState('finished');
   const [reminderRefreshState, setReminderRefreshState] = useState('finished');
+  const [rankRefreshState, setRankRefreshState] = useState('finished');
   const handleRefresh = () => {
     loadProfile();
     setWorkRefreshState('init');
     setGroupRefreshState('init');
     setImportUserListRefreshState('init');
     setReminderRefreshState('init');
+    setRankRefreshState('init');
   };
 
   const refreshing = workRefreshState === 'init' || groupRefreshState === 'init' || importUserListRefreshState === 'init' || reminderRefreshState === 'init';
@@ -74,8 +76,8 @@ export default function () {
         style={{ height: insets.top, width: "100%" }}
         className="bg-white"
       />
-      
-      <ScrollView 
+
+      <ScrollView
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -84,11 +86,11 @@ export default function () {
             tintColor={"transparent"}
           />
         }
-        stickyHeaderIndices={[1]} 
+        stickyHeaderIndices={[1]}
         stickyHeaderHiddenOnScroll
       >
-        <LoadingScreen show={isLoading}/>
-        <HomeHeader profileData={profileData}/>
+        <LoadingScreen show={isLoading} />
+        <HomeHeader profileData={profileData} />
         <VStack
           className="mt-6 gap-6"
           style={{
@@ -97,17 +99,17 @@ export default function () {
         >
           <WorkResult reloadTrigger={workRefreshState === 'init'} onRefreshDone={() => setWorkRefreshState('finished')} />
           {intersectionUnique(profileData?.RoleIds || [], ['Leader', 'Manager', 'Admin']).length > 0 && <GroupResult reloadTrigger={groupRefreshState === 'init'} onRefreshDone={() => setGroupRefreshState('finished')} />}
-          <RankTable />
+          <RankTable reloadTrigger={rankRefreshState === 'init'} onRefreshDone={() => setRankRefreshState('finished')} />
           <ImportUserList reloadTrigger={importUserListRefreshState === 'init'} onRefreshDone={() => setImportUserListRefreshState('finished')} />
           <ReminderList reloadTrigger={reminderRefreshState === 'init'} onRefreshDone={() => setReminderRefreshState('finished')} />
           <EstCom />
         </VStack>
       </ScrollView>
       {Platform.OS === 'ios' && refreshing && (
-          <View style={styles.customIndicator}>
-            <AnimatedLoading />
-          </View>
-        )}
+        <View style={styles.customIndicator}>
+          <AnimatedLoading />
+        </View>
+      )}
     </View>
   );
 }
@@ -123,7 +125,7 @@ const HomeHeader = (props: any) => {
       }}
     >
       <HStack className="w-full py-3 gap-2 items-center">
-        <TouchableOpacity className="flex-1" onPress={() => router.navigate({pathname: "/detail-staff", params: {me: 1, username: profileData.UserName}})}>
+        <TouchableOpacity className="flex-1" onPress={() => router.navigate({ pathname: "/detail-staff", params: { me: 1, username: profileData.UserName } })}>
           <HStack className="flex-1 items-center gap-2">
             <Avatar size="md" className="bg-transparent">
               <AvatarImage
@@ -193,7 +195,7 @@ const WorkResult = (props: { reloadTrigger: boolean, onRefreshDone: () => void }
     FromDate: dayjs().startOf("month").format(DATE_FORMAT),
     ToDate: dayjs().endOf("month").format(DATE_FORMAT),
   });
-  
+
   const [data, setData] = useState<any>({});
   const [isLoading, setIsLoading] = useState(false);
   const { show: showToast } = useToast();
@@ -219,7 +221,7 @@ const WorkResult = (props: { reloadTrigger: boolean, onRefreshDone: () => void }
       setIsLoading(false);
       onRefreshDone();
     }).catch((error: any) => {
-      showToast({message: error.message});
+      showToast({ message: error.message });
     });
   }
 
@@ -249,7 +251,7 @@ const WorkResult = (props: { reloadTrigger: boolean, onRefreshDone: () => void }
               }
               onChange={(value) => {
                 const [from, to] = value?.split(' - ') || [];
-                setSearchParams({...searchParams, FromDate: from, ToDate: to})
+                setSearchParams({ ...searchParams, FromDate: from, ToDate: to })
               }}
             />
             <Button onPress={() => router.navigate("/(private)/(tabs)/jobs")} className="w-2/5" action="secondary">
@@ -258,12 +260,12 @@ const WorkResult = (props: { reloadTrigger: boolean, onRefreshDone: () => void }
           </HStack>
           <HStack>
             <TabButton
-              onPress={() => setSearchParams({...searchParams, RoleId: "Salesman"})}
+              onPress={() => setSearchParams({ ...searchParams, RoleId: "Salesman" })}
               active={searchParams.RoleId === "Salesman"}
               text={"Salesman"}
             />
             <TabButton
-              onPress={() => setSearchParams({...searchParams, RoleId: "Digman"})}
+              onPress={() => setSearchParams({ ...searchParams, RoleId: "Digman" })}
               active={searchParams.RoleId === "Digman"}
               text={"Digman"}
             />
@@ -274,13 +276,13 @@ const WorkResult = (props: { reloadTrigger: boolean, onRefreshDone: () => void }
             <WorkResultDigman data={data} />
           )}
         </VStack>
-        {isLoading && <Center className="absolute bottom-0 left-0 right-0 top-0"><AnimatedLoading/></Center>}
+        {isLoading && <Center className="absolute bottom-0 left-0 right-0 top-0"><AnimatedLoading /></Center>}
       </Container>
     </SectionContainer>
   );
 };
 
-const WorkResultSalesman = (props: {data: any}) => {
+const WorkResultSalesman = (props: { data: any }) => {
   const data = props.data || {};
   const missing = (data.KPI || 0) - (data.Actual || 0);
   const successPercent = data.KPI ? (data.Actual || 0) / (data.KPI || 0) * 100 : 0;
@@ -369,8 +371,8 @@ const WorkResultSalesman = (props: {data: any}) => {
               </Text>
               <Text className="text-xs">Thu nhập tạm tính</Text>
             </VStack>
-            
-              <SvgIcon name="info" variant="circleOutline" color="#00597F" />
+
+            <SvgIcon name="info" variant="circleOutline" color="#00597F" />
             <View></View>
           </HStack>
         </TouchableOpacity>
@@ -379,7 +381,7 @@ const WorkResultSalesman = (props: {data: any}) => {
   );
 };
 
-const WorkResultDigman = (props: {data: any}) => {
+const WorkResultDigman = (props: { data: any }) => {
   const data = props.data || {};
   const missing = (data.KPI || 0) - (data.Actual || 0);
   const successPercent = data.KPI ? (data.Actual || 0) / (data.KPI || 0) * 100 : 0;
@@ -518,7 +520,7 @@ const RankTable = (props: { reloadTrigger: boolean, onRefreshDone: () => void })
   const [data, setData] = useState<any>({});
   const [loading, setLoading] = useState(false);
 
-  const load  = () => {
+  const load = () => {
     setLoading(true);
     const processedParams = {
       RoleId: tabActive === "salesman" ? "Salesman" : "Digman",
@@ -534,7 +536,7 @@ const RankTable = (props: { reloadTrigger: boolean, onRefreshDone: () => void })
     getRankings(processedParams).then((data: any) => {
       setData(data.Data);
     }).catch((error: any) => {
-      showToast({message: error.message});
+      showToast({ message: error.message });
       setData([]);
     }).finally(() => {
       setLoading(false);
@@ -645,7 +647,7 @@ const RankTable = (props: { reloadTrigger: boolean, onRefreshDone: () => void })
               }
               onChange={(value) => {
                 const [from, to] = value?.split(' - ') || [];
-                setSearchParams({...searchParams, FromDate: from, ToDate: to})
+                setSearchParams({ ...searchParams, FromDate: from, ToDate: to })
               }}
             />
             <View className="w-[30%]" />
@@ -686,8 +688,8 @@ const RankTable = (props: { reloadTrigger: boolean, onRefreshDone: () => void })
               const bgColor = item.myrank
                 ? "#2AC6C5"
                 : item.rank % 2 == 1
-                ? "#F8F5F1"
-                : "transparent";
+                  ? "#F8F5F1"
+                  : "transparent";
               return (
                 <HStack
                   className="items-center flex-1"
@@ -695,7 +697,7 @@ const RankTable = (props: { reloadTrigger: boolean, onRefreshDone: () => void })
                     backgroundColor: bgColor,
                   }}
                 >
-                  <View className="px-1 w-6 items-center">
+                  <View className="px-1 w-8 items-center">
                     {item.rank == 1 && <SvgIcon name="top1" />}
                     {item.rank == 2 && <SvgIcon name="top2" />}
                     {item.rank == 3 && <SvgIcon name="top3" />}
@@ -726,7 +728,7 @@ const RankTable = (props: { reloadTrigger: boolean, onRefreshDone: () => void })
             }}
           />
         </VStack>
-        {loading && <Center className="absolute bottom-0 left-0 right-0 top-0"><AnimatedLoading/></Center>}
+        {loading && <Center className="absolute bottom-0 left-0 right-0 top-0"><AnimatedLoading /></Center>}
       </Container>
     </SectionContainer>
   );
@@ -811,7 +813,7 @@ const ImportUserList = (props: { reloadTrigger: boolean, onRefreshDone: () => vo
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
 
-  const load  = () => {
+  const load = () => {
     setLoading(true);
     getImportUsers().then((data: any) => {
       setData(data.Data);
@@ -856,7 +858,7 @@ const ImportUserList = (props: { reloadTrigger: boolean, onRefreshDone: () => vo
           </HStack>
         }
       />
-      {loading && <Center className="absolute bottom-0 left-0 right-0 top-0"><AnimatedLoading/></Center>}
+      {loading && <Center className="absolute bottom-0 left-0 right-0 top-0"><AnimatedLoading /></Center>}
     </View>
   );
 };
@@ -867,7 +869,7 @@ const ReminderList = (props: { reloadTrigger: boolean, onRefreshDone: () => void
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
 
-  const load  = () => {
+  const load = () => {
     setLoading(true);
     getReminders().then((data: any) => {
       setData(data.Data);
@@ -921,19 +923,19 @@ const GroupResult = (props: { reloadTrigger: boolean, onRefreshDone: () => void 
     FromDate: dayjs().startOf("month").format(DATE_FORMAT),
     ToDate: dayjs().endOf("month").format(DATE_FORMAT),
   });
-  
+
   const [data, setData] = useState<any>({});
   const [isLoading, setIsLoading] = useState(false);
   const { show: showToast } = useToast();
-  const [groupOptionData, setGroupOptionData] = useState<any>({loading: false});
+  const [groupOptionData, setGroupOptionData] = useState<any>({ loading: false });
 
   useEffect(() => {
-      setGroupOptionData({loading: true});
-      loadAllData({params: {}, fetchHandler: getGroups, listKey: 'lstGroup'}).then((data: any[]) => {
-        setGroupOptionData({options: data.map((item) => ({name: item.Name, value: item.Id})), loading: false});
-      }).catch(err => {
-        setGroupOptionData({loadError: err.message, loading: false});
-      })
+    setGroupOptionData({ loading: true });
+    loadAllData({ params: {}, fetchHandler: getGroups, listKey: 'lstGroup' }).then((data: any[]) => {
+      setGroupOptionData({ options: data.map((item) => ({ name: item.Name, value: item.Id })), loading: false });
+    }).catch(err => {
+      setGroupOptionData({ loadError: err.message, loading: false });
+    })
 
   }, [searchParams.GroupId])
 
@@ -954,7 +956,7 @@ const GroupResult = (props: { reloadTrigger: boolean, onRefreshDone: () => void 
     getGroupResult(processedParams).then((data: any) => {
       setData(data.Data);
     }).catch((error: any) => {
-      showToast({message: error.message});
+      showToast({ message: error.message });
     }).finally(() => {
       setIsLoading(false);
       onRefreshDone();
@@ -1009,7 +1011,7 @@ const GroupResult = (props: { reloadTrigger: boolean, onRefreshDone: () => void 
               }
               onChange={(value) => {
                 const [from, to] = value?.split(' - ') || [];
-                setSearchParams({...searchParams, FromDate: from, ToDate: to})
+                setSearchParams({ ...searchParams, FromDate: from, ToDate: to })
               }}
               activeContainerClassName={"border-0"}
               bgColor="#F0F0F1"
@@ -1026,7 +1028,7 @@ const GroupResult = (props: { reloadTrigger: boolean, onRefreshDone: () => void 
               inputBackgroundColor="#F0F0F1"
               placeholder="Chọn nhóm"
               onChange={(value) => {
-                setSearchParams({...searchParams, GroupId: value?.value})
+                setSearchParams({ ...searchParams, GroupId: value?.value })
               }}
             />
           </HStack>
@@ -1064,7 +1066,7 @@ const GroupResult = (props: { reloadTrigger: boolean, onRefreshDone: () => void 
               />
             </HStack>
             <HStack className="w-full gap-2">
-            <KpiBadge
+              <KpiBadge
                 color="#2AC6C5"
                 text="KPIs"
                 metric={numberFormat(data.DigmanKPI || 0)}
@@ -1082,7 +1084,7 @@ const GroupResult = (props: { reloadTrigger: boolean, onRefreshDone: () => void 
               />
             </HStack>
             <HStack className="w-full gap-2">
-            <KpiBadge
+              <KpiBadge
                 color="#EF6A85"
                 text="Còn thiếu"
                 metric={numberFormat(digmanMissing || 0)}
@@ -1100,7 +1102,7 @@ const GroupResult = (props: { reloadTrigger: boolean, onRefreshDone: () => void 
             </HStack>
           </VStack>
         </VStack>
-        {isLoading && <Center className="absolute bottom-0 left-0 right-0 top-0"><AnimatedLoading/></Center>}
+        {isLoading && <Center className="absolute bottom-0 left-0 right-0 top-0"><AnimatedLoading /></Center>}
       </Container>
     </SectionContainer>
   );

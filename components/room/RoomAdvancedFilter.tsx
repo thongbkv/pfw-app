@@ -3,7 +3,7 @@ import {
   // Image
 } from "../ui";
 import { users } from "@/api/sampleData";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import FormSelect from "../FormSelect";
 import FormSearchableSelect from "../FormSearchableSelect";
 import FormDateRange from "../FormDateRange";
@@ -37,12 +37,15 @@ import {
   currencyFormat,
   handleLoadBuildingsSelections,
   handleLoadStaffSelections,
+  handleLoadStreetsSelections,
   handleLoadUserSelections,
+  handleLoadWardsSelections,
   isPresent,
 } from "@/utils";
 import { getProperties } from "@/api/main/room";
 import useToast from "@/hooks/useToast";
 import { useProperties } from "@/hooks/useProperties";
+import { useAddressV2 } from "@/hooks/useAddressV2";
 
 export const RoomAdvancedFilter = (props: {
   isOpen: boolean;
@@ -58,13 +61,7 @@ export const RoomAdvancedFilter = (props: {
     submitSearchParams,
     searchParamTags: givenSearchParamTags,
   } = props;
-  const {
-    cities,
-    idToDistrict,
-    idToCity,
-    idToWard,
-    loading: addressLoading,
-  } = useAddress();
+
   const { show: showToast } = useToast();
   const [searchParams, setSearchParams] = useState<any>(givenSearchParams);
   const [searchParamTags, setSearchParamTags] =
@@ -73,6 +70,32 @@ export const RoomAdvancedFilter = (props: {
   const [furnitureOptions, setFurnitureOptions] = useState<any>([]);
   const [convenienceOptions, setConvenienceOptions] = useState<any>([]);
   const { group: groupedProperties, map: idToProperty } = useProperties();
+  const {
+    cities,
+    districts,
+    fetchDistricts,
+  } = useAddressV2();
+
+  useEffect(() => {
+    if (searchParams.CityId) {
+      fetchDistricts(searchParams.CityId);
+    }
+  }, [searchParams.CityId]);
+
+
+  const loadWardsSelections = useCallback((keyword?: string) => {
+    if (!searchParams.CityId) {
+      return Promise.resolve([]);
+    }
+    return handleLoadWardsSelections(keyword, searchParams.CityId, searchParams.DistrictId);
+  }, [searchParams.CityId, searchParams.DistrictId])
+
+  const loadStreetsSelections = useCallback((keyword?: string) => {
+    if (!searchParams.CityId) {
+      return Promise.resolve([]);
+    }
+    return handleLoadStreetsSelections(keyword, searchParams.CityId, searchParams.DistrictId);
+  }, [searchParams.CityId, searchParams.DistrictId])
 
   useEffect(() => {
     setCommonAmenityOptions(
@@ -165,9 +188,9 @@ export const RoomAdvancedFilter = (props: {
             value={
               searchParams.BuildingId
                 ? {
-                    value: searchParams.BuildingId,
-                    name: searchParams.BuildingName,
-                  }
+                  value: searchParams.BuildingId,
+                  name: searchParams.BuildingName,
+                }
                 : null
             }
             selectedBackgroundColor="white"
@@ -200,7 +223,7 @@ export const RoomAdvancedFilter = (props: {
             placeholder="Chọn quận/huyện"
             value={searchParams.DistrictId}
             clearable
-            selections={idToCity[searchParams.CityId]?.districts?.map(
+            selections={districts.map(
               (district: any) => ({
                 name: district.Name,
                 value: district.Id,
@@ -223,9 +246,7 @@ export const RoomAdvancedFilter = (props: {
             label="Phường/Xã"
             placeholder="Chọn phường/xã"
             value={searchParams.WardId}
-            selections={idToDistrict[searchParams.DistrictId]?.wards?.map(
-              (ward: any) => ({ name: ward.Name, value: ward.Id })
-            )}
+            loadSelections={loadWardsSelections}
             onChange={(selected) => {
               searchParams.StreetId = null;
               searchParamTags.StreetId = null;
@@ -239,9 +260,7 @@ export const RoomAdvancedFilter = (props: {
           <FormSearchableSelect
             label="Đường/Phố"
             value={searchParams.StreetId}
-            selections={idToDistrict[searchParams.DistrictId]?.streets?.map(
-              (street: any) => ({ name: street.Name, value: street.Id })
-            )}
+            loadSelections={loadStreetsSelections}
             clearable
             placeholder="Chọn đường/phố"
             selectedBackgroundColor="white"
@@ -399,7 +418,7 @@ export const RoomAdvancedFilter = (props: {
           selections={areaOptions}
           value={
             isPresent(searchParams.AcreageMax) ||
-            isPresent(searchParams.AcreageMin)
+              isPresent(searchParams.AcreageMin)
               ? [searchParams.AcreageMin, searchParams.AcreageMax].join("-")
               : null
           }

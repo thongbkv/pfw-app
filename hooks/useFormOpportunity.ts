@@ -83,6 +83,7 @@ const validate = (item: any = {}) => {
     "StatusId",
     "EstimatedPaymentDate",
     "UserName",
+    "SaleUserName",
     "TargetArea",
   ];
   if (["thatBai"].includes(opportunityLevelsMap[item.StageId]?.code)) {
@@ -141,6 +142,15 @@ const validateMatchCodePrice = (item: any = {}) => {
     "ApartmentPrice",
     "PaymentDateStr",
     "Amount",
+    "EstimatedPaymentDate",
+    "ContractMonths",
+    "DepositDate",
+    "ExpectedCommission",
+    "DepositMonths",
+    "DepositMethod",
+    "DepositEndDate",
+    "DepositStartDate",
+    "PlannedDate"
   ];
   result = requiredValidate(item, baseValidateFields);
   return result;

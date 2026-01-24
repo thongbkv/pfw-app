@@ -149,6 +149,13 @@ export default function RootLayout() {
             ...headerOptions,
           }}
         />
+        <Stack.Screen
+          name="building-map"
+          options={{
+            ...headerOptions,
+            headerTitle: 'Sơ đồ toà nhà',
+          }}
+        />
       </Stack>
     </AppProvider>
   );

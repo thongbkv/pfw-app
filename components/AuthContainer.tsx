@@ -35,12 +35,12 @@ const styles = StyleSheet.create({
   },
 });
 
-export default function AuthContainer(props: any & {loading?: boolean}) {
+export default function AuthContainer(props: any & { loading?: boolean }) {
   const insets = useSafeAreaInsets()
 
   return (
     <View style={styles.container}>
-      <LoadingScreen show={props.loading}/>
+      <LoadingScreen show={props.loading} />
 
       <ImageBackground
         source={require("/assets/images/background-login.png")}
@@ -59,7 +59,7 @@ export default function AuthContainer(props: any & {loading?: boolean}) {
             flex: 1,
             justifyContent: "flex-start",
             paddingTop: insets.top
-            }}
+          }}
             className="px-10 pt-10 pb-5 h-[100vh]"
           >
             <View className="items-center mt-[4%] p-0">
@@ -76,7 +76,7 @@ export default function AuthContainer(props: any & {loading?: boolean}) {
 
             <View style={styles.footer}>
               <Text className="mt-8 text-center text-text-extra">
-              © 2023-2025. Phongtot Corporation.
+                © 2023-{new Date().getFullYear()}. Phongtot Corporation.
               </Text>
             </View>
           </View>

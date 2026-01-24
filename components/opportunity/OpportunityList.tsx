@@ -124,7 +124,7 @@ export default function (props: any) {
     deleteOpportunity(id).then((respone: any) => {
       reload();
     }).catch((error: any) => {
-      showToast({message: error.message});
+      showToast({ message: error.message });
     }).finally(() => {
       setDeleting(false);
     });
@@ -135,7 +135,7 @@ export default function (props: any) {
     approveMatchCodePriceOpportunity(id).then((respone: any) => {
       reload();
     }).catch((error: any) => {
-      showToast({message: error.message});
+      showToast({ message: error.message });
     }).finally(() => {
       setApproving(false);
     });
@@ -166,7 +166,7 @@ export default function (props: any) {
                   clearable
                   leftSlot={<SvgIcon name="search" color={Colors.default.primary} />}
                   value={searchParams.Keyword}
-                  onBlur={({value}) => {
+                  onBlur={({ value }) => {
                     handleSearchChange("Keyword", value)
                   }}
                 />
@@ -320,6 +320,8 @@ const fields = [
   "ToPaymentDate",
   "FromCreatedDate",
   "ToCreatedDate",
+  "FromDepositDate",
+  "ToDepositDate",
   "PageIndex",
   "PageSize",
 ];
@@ -331,7 +333,10 @@ const serializeSearchParams = (params: { [key: string]: any }) => {
   Object.keys(params).forEach((key) => {
     if (fieldsSet.has(key) && (params[key] === 0 || params[key])) {
       let value = params[key];
-      if (key === "ToEstimatedPaymentDate" || key === "FromEstimatedPaymentDate" || key === "ToPaymentDate" || key === "FromPaymentDate" || key === "ToCreatedDate" || key === "FromCreatedDate") {
+      if (key === "ToEstimatedPaymentDate" || key === "FromEstimatedPaymentDate" ||
+        key === "ToPaymentDate" || key === "FromPaymentDate" ||
+        key === "ToCreatedDate" || key === "FromCreatedDate" ||
+        key === "ToDepositDate" || key === "FromDepositDate") {
         value = formatDate(params[key], {
           valueFormat: DATE_FORMAT,
           outputFormat: UPDATE_DATE_FORMAT,
@@ -358,7 +363,7 @@ const OppAdvancedFilter = (props: {
     submitSearchParams,
     searchParamTags: givenSearchParamTags,
   } = props;
-  
+
   const [searchParams, setSearchParams] = useState<any>(givenSearchParams);
   const [searchParamTags, setSearchParamTags] =
     useState<any>(givenSearchParamTags);
@@ -632,6 +637,7 @@ const filterOrdered = [
   "EstimatedPaymentDate",
   "PaymentDate",
   "CreatedDate",
+  "DepositDate",
   "ToCreatedDate",
 ];
 
@@ -660,6 +666,14 @@ const buildListFilterNames = (paramsData: any) => {
           listField: field,
           label: `Ngày tạo: ${paramsData[field]}`,
           field: ["FromCreatedDate", "ToCreatedDate"],
+        });
+      }
+    } else if (field === "DepositDate") {
+      if (paramsData[field]) {
+        result.push({
+          listField: field,
+          label: `Ngày cọc: ${paramsData[field]}`,
+          field: ["FromDepositDate", "ToDepositDate"],
         });
       }
     } else {
@@ -702,14 +716,14 @@ const Summary = (props: { data: any }) => {
       <HStack className="gap-2">
         <SummaryItem
           name="Hoa hồng dự kiến"
-          value={currencyFormat(data.AmountTotal) || ""}
+          value={currencyFormat(data.CommissionTotal) || ""}
           icon="estRevenueBig"
           color="#00597F"
           bgColor="#CCD6DA4D"
         />
         <SummaryItem
           name="Tiền thu thực tế"
-          value={currencyFormat(data.PriceTotal) || ""}
+          value={currencyFormat(data.AmountTotal) || ""}
           icon="revenueBig"
           color="#356DF1"
           bgColor="#EBF5FF"

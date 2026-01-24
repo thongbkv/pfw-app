@@ -14,7 +14,7 @@ import {
   Text,
   VStack,
 } from "../ui";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import FormSelect from "../FormSelect";
 import FormSearchableSelect from "../FormSearchableSelect";
 import { Colors } from "@/constants/Colors";
@@ -44,7 +44,9 @@ import {
   formatDate,
   handleLoadBuildingsSelections,
   handleLoadStaffSelections,
+  handleLoadStreetsSelections,
   handleLoadUserSelections,
+  handleLoadWardsSelections,
   isPresent,
   openLink,
 } from "@/utils";
@@ -54,6 +56,7 @@ import { getBuildings } from "@/api/main/building";
 import { useProperties } from "@/hooks/useProperties";
 import { DATE_FORMAT, UPDATE_DATE_FORMAT } from "@/constants/formats";
 import { ShareMenu } from "./BuildingDetail";
+import { useAddressV2 } from "@/hooks/useAddressV2";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({});
@@ -123,85 +126,91 @@ export default function (props: any) {
 
   return (
     <SafeContainer loading={loading && !reloading && !loadingMore}>
-      <ContentContainer refreshing={reloading} onRefresh={reload}>
-        <VStack className="gap-6">
-          <Container className="pt-0">
-            <VStack className="gap-6">
-              <VStack className="gap-2">
-                <FormSearchableSelect
-                  label={"Toà nhà"}
-                  loadSelections={handleLoadBuildingsSelections}
-                  clearable
-                  placeholder="Tìm theo tên tòa nhà, địa chỉ"
-                  onChange={(selected) => {
-                    searchParams.BuildingName = selected?.name;
-                    handleSearchChange("BuildingId", selected?.value)
-                  }}
-                  value={searchParams.BuildingId ? {
-                    name: searchParams.BuildingName,
-                    value: searchParams.BuildingId,
-                  } : null}
-                  selectedBackgroundColor="white"
-                  inputBackgroundColor="white"
-                />
-                <FormSelect
-                  label="Toà nhà có"
-                  clearable
-                  selections={BuildingFilterStatusOptions}
-                  value={searchParams.LeaseStatusId}
-                  placeholder="Chọn trạng thái toà nhà"
-                  onChange={(selected) => {
-                    handleSearchChange("LeaseStatusId", selected?.value)
-                  }}
-                  selectedBackgroundColor="white"
-                  inputBackgroundColor="white"
-                />
-                <FormSearchableSelect
-                  label="Người dùng"
-                  loadSelections={handleLoadUserSelections}
-                  defaultLoadSelection
-                  value={searchParams.UserName ? {
-                    name: searchParams.UserNameLabel || searchParams.UserName,
-                    value: searchParams.UserName,
-                  } : null}
-                  placeholder="Tìm theo họ tên, số điện thoại, tên đăng nhập"
-                  clearable
-                  onChange={(selected) => {
-                    searchParams.UserNameLabel = selected?.name;
-                    handleSearchChange("UserName", selected?.value)
-                  }}
-                  selectedBackgroundColor="white"
-                  inputBackgroundColor="white"
-                />
-                <FormSearchableSelect
-                  label="Nhân viên"
-                  loadSelections={handleLoadStaffSelections}
-                  defaultLoadSelection
-                  value={searchParams.Employee ? {
-                    name: searchParams.EmployeeLabel || searchParams.Employee,
-                    value: searchParams.Employee,
-                  } : null}
-                  placeholder="Tìm theo họ tên, tên đăng nhập"
-                  clearable
-                  onChange={(selected) => {
-                    searchParams.EmployeeLabel = selected?.name;
-                    handleSearchChange("Employee", selected?.value)
-                  }}
-                  selectedBackgroundColor="white"
-                  inputBackgroundColor="white"
-                />
-              </VStack>
-              <TouchableOpacity onPress={() => setShowAdvancedFilter(true)}>
-                <HStack className="gap-1">
-                  <SvgIcon
-                    name="advanceFilter"
-                    color={Colors.default.primary}
-                  />
-                  <Text className="underline text-primary-0 font-medium">
-                    Mở rộng điều kiện lọc
-                  </Text>
-                </HStack>
-              </TouchableOpacity>
+      <ContentContainer
+        refreshing={reloading}
+        onRefresh={reload}
+        stickyHeaderIndices={[1]}
+        className="pt-0"
+      >
+        <Container className="pt-6">
+          <VStack className="gap-2">
+            <FormSearchableSelect
+              label={"Toà nhà"}
+              loadSelections={handleLoadBuildingsSelections}
+              clearable
+              placeholder="Tìm theo tên tòa nhà, địa chỉ"
+              onChange={(selected) => {
+                searchParams.BuildingName = selected?.name;
+                handleSearchChange("BuildingId", selected?.value)
+              }}
+              value={searchParams.BuildingId ? {
+                name: searchParams.BuildingName,
+                value: searchParams.BuildingId,
+              } : null}
+              selectedBackgroundColor="white"
+              inputBackgroundColor="white"
+            />
+            <FormSelect
+              label="Toà nhà có"
+              clearable
+              selections={BuildingFilterStatusOptions}
+              value={searchParams.LeaseStatusId}
+              placeholder="Chọn trạng thái toà nhà"
+              onChange={(selected) => {
+                handleSearchChange("LeaseStatusId", selected?.value)
+              }}
+              selectedBackgroundColor="white"
+              inputBackgroundColor="white"
+            />
+            <FormSearchableSelect
+              label="Người dùng"
+              loadSelections={handleLoadUserSelections}
+              defaultLoadSelection
+              value={searchParams.UserName ? {
+                name: searchParams.UserNameLabel || searchParams.UserName,
+                value: searchParams.UserName,
+              } : null}
+              placeholder="Tìm theo họ tên, số điện thoại, tên đăng nhập"
+              clearable
+              onChange={(selected) => {
+                searchParams.UserNameLabel = selected?.name;
+                handleSearchChange("UserName", selected?.value)
+              }}
+              selectedBackgroundColor="white"
+              inputBackgroundColor="white"
+            />
+            <FormSearchableSelect
+              label="Nhân viên"
+              loadSelections={handleLoadStaffSelections}
+              defaultLoadSelection
+              value={searchParams.Employee ? {
+                name: searchParams.EmployeeLabel || searchParams.Employee,
+                value: searchParams.Employee,
+              } : null}
+              placeholder="Tìm theo họ tên, tên đăng nhập"
+              clearable
+              onChange={(selected) => {
+                searchParams.EmployeeLabel = selected?.name;
+                handleSearchChange("Employee", selected?.value)
+              }}
+              selectedBackgroundColor="white"
+              inputBackgroundColor="white"
+            />
+          </VStack>
+        </Container>
+        <Container className="pt-0 bg-[#F4F4F4] py-4">
+          <TouchableOpacity onPress={() => setShowAdvancedFilter(true)}>
+            <HStack className="gap-1">
+              <SvgIcon name="advanceFilter" color={Colors.default.primary} />
+              <Text className="underline text-primary-0 font-medium">
+                Mở rộng điều kiện lọc
+              </Text>
+            </HStack>
+          </TouchableOpacity>
+        </Container>
+        <Container className="pt-0 mb-6">
+          <VStack className="gap-3">
+            <VStack className="gap-2">
               <HStack className="flex-wrap gap-2">
                 {searchParamsTagList.map((tag, index) => (
                   <Box
@@ -221,52 +230,52 @@ export default function (props: any) {
                 ))}
               </HStack>
             </VStack>
-          </Container>
-          <BuildingAdvancedFilter
-            isOpen={showAdvancedFilter}
-            onClose={() => setShowAdvancedFilter(false)}
-            searchParams={searchParams}
-            searchParamTags={searchParamTags}
-            submitSearchParams={(
-              newSearchParams: any,
-              newSearchParamTags: any
-            ) => {
-              setSearchParams(newSearchParams);
-              setSearchParamTags(newSearchParamTags);
-              load({ params: serializeSearchParams(newSearchParams) });
-            }}
-          />
-          <ListItems
-            emptyMessage="Không có kết quả nào phù hợp với bộ lọc của bạn! Hãy thử điều chỉnh các tiêu chí lọc để cải thiện kết quả."
-            contentHeader={<BuildingSummary data={metaData} />}
-            data={data}
-            loading={loadingMore}
-            currentPage={currentPage}
-            loadMore={canLoadMore}
-            onPressLoadMore={loadMore}
-            itemRenderer={Item}
-            itemProps={{
-              onOpenMenu: (user: any) => setOpenMenuUser(user),
-            }}
-            header={
-              <HStack className="items-center gap-2">
-                <SvgIcon
-                  name="buildingFilled"
-                  width={24}
-                  height={24}
-                  color={Colors.default.primary}
-                />
-                <Text className="w-fit text-primary text-xl font-semibold items-center">
-                  Có{" "}
-                  <Text className="text-secondary  text-xl font-semibold">
-                    {metaData.TotalRecords}
-                  </Text>{" "}
-                  toà nhà
-                </Text>
-              </HStack>
-            }
-          />
-        </VStack>
+          </VStack>
+        </Container>
+        <BuildingAdvancedFilter
+          isOpen={showAdvancedFilter}
+          onClose={() => setShowAdvancedFilter(false)}
+          searchParams={searchParams}
+          searchParamTags={searchParamTags}
+          submitSearchParams={(
+            newSearchParams: any,
+            newSearchParamTags: any
+          ) => {
+            setSearchParams(newSearchParams);
+            setSearchParamTags(newSearchParamTags);
+            load({ params: serializeSearchParams(newSearchParams) });
+          }}
+        />
+        <ListItems
+          emptyMessage="Không có kết quả nào phù hợp với bộ lọc của bạn! Hãy thử điều chỉnh các tiêu chí lọc để cải thiện kết quả."
+          contentHeader={<BuildingSummary data={metaData} />}
+          data={data}
+          loading={loadingMore}
+          currentPage={currentPage}
+          loadMore={canLoadMore}
+          onPressLoadMore={loadMore}
+          itemRenderer={Item}
+          itemProps={{
+            onOpenMenu: (user: any) => setOpenMenuUser(user),
+          }}
+          header={
+            <HStack className="items-center gap-2">
+              <SvgIcon
+                name="buildingFilled"
+                width={24}
+                height={24}
+                color={Colors.default.primary}
+              />
+              <Text className="w-fit text-primary text-xl font-semibold items-center">
+                Có{" "}
+                <Text className="text-secondary  text-xl font-semibold">
+                  {metaData.TotalRecords}
+                </Text>{" "}
+                toà nhà
+              </Text>
+            </HStack>
+          }
+        />
       </ContentContainer>
     </SafeContainer>
   );
@@ -286,17 +295,39 @@ const BuildingAdvancedFilter = (props: {
     submitSearchParams,
     searchParamTags: givenSearchParamTags,
   } = props;
-  const {
-    cities,
-    idToDistrict,
-    idToCity,
-    loading: addressLoading,
-  } = useAddress();
+
   const [searchParams, setSearchParams] = useState<any>(givenSearchParams);
   const [commonAmenityOptions, setCommonAmenityOptions] = useState<any>([]);
   const { group: groupedProperties, map: idToProperty } = useProperties();
   const [searchParamTags, setSearchParamTags] =
-  useState<any>(givenSearchParamTags);
+    useState<any>(givenSearchParamTags);
+
+  const {
+    cities,
+    districts,
+    fetchDistricts,
+  } = useAddressV2();
+
+  useEffect(() => {
+    if (searchParams.CityId) {
+      fetchDistricts(searchParams.CityId);
+    }
+  }, [searchParams.CityId]);
+
+
+  const loadWardsSelections = useCallback((keyword?: string) => {
+    if (!searchParams.CityId) {
+      return Promise.resolve([]);
+    }
+    return handleLoadWardsSelections(keyword, searchParams.CityId, searchParams.DistrictId);
+  }, [searchParams.CityId, searchParams.DistrictId])
+
+  const loadStreetsSelections = useCallback((keyword?: string) => {
+    if (!searchParams.CityId) {
+      return Promise.resolve([]);
+    }
+    return handleLoadStreetsSelections(keyword, searchParams.CityId, searchParams.DistrictId);
+  }, [searchParams.CityId, searchParams.DistrictId])
 
 
   useEffect(() => {
@@ -455,7 +486,7 @@ const BuildingAdvancedFilter = (props: {
             placeholder="Chọn quận/huyện"
             value={searchParams.DistrictId}
             clearable
-            selections={idToCity[searchParams.CityId]?.districts?.map(
+            selections={districts.map(
               (district: any) => ({
                 name: district.Name,
                 value: district.Id,
@@ -477,9 +508,7 @@ const BuildingAdvancedFilter = (props: {
             label="Phường/Xã"
             placeholder="Chọn phường/xã"
             value={searchParams.WardId}
-            selections={idToDistrict[searchParams.DistrictId]?.wards?.map(
-              (ward: any) => ({ name: ward.Name, value: ward.Id })
-            )}
+            loadSelections={loadWardsSelections}
             onChange={(selected) => {
               searchParams.StreetId = null;
               searchParamTags.StreetId = null;
@@ -493,9 +522,7 @@ const BuildingAdvancedFilter = (props: {
           <FormSearchableSelect
             label="Đường/Phố"
             value={searchParams.StreetId}
-            selections={idToDistrict[searchParams.DistrictId]?.streets?.map(
-              (ward: any) => ({ name: ward.Name, value: ward.Id })
-            )}
+            loadSelections={loadStreetsSelections}
             clearable
             placeholder="Chọn đường/phố"
             selectedBackgroundColor="white"
@@ -562,7 +589,7 @@ const BuildingAdvancedFilter = (props: {
           clearable
           value={
             isPresent(searchParams.AcreageMax) ||
-            isPresent(searchParams.AcreageMin)
+              isPresent(searchParams.AcreageMin)
               ? [searchParams.AcreageMin, searchParams.AcreageMax].join("-")
               : null
           }
@@ -647,8 +674,8 @@ const BuildingAdvancedFilter = (props: {
 };
 
 export const PriceFilter = (props: {
-  onChange?: (value?: {from: number, to: number, pricePreset: string} | null) => void,
-  value?: {from: number, to: number, pricePreset: string} | null
+  onChange?: (value?: { from: number, to: number, pricePreset: string } | null) => void,
+  value?: { from: number, to: number, pricePreset: string } | null
 }) => {
   const { value, onChange } = props;
   const [data, setData] = useState<any>({
@@ -656,7 +683,7 @@ export const PriceFilter = (props: {
   });
 
   useEffect(() => {
-    setData({pricePreset: value?.pricePreset || 'all', to: value?.to, from: value?.from})
+    setData({ pricePreset: value?.pricePreset || 'all', to: value?.to, from: value?.from })
   }, [value?.to, value?.from, value?.pricePreset])
 
   const handleRangeSliderChange = (from: number, to: number) => {
@@ -666,7 +693,7 @@ export const PriceFilter = (props: {
       to,
     });
 
-    onChange?.({from: from, to: to, pricePreset: 'custom'})
+    onChange?.({ from: from, to: to, pricePreset: 'custom' })
   };
 
   const handleChangePreset = (value: string) => {
@@ -686,7 +713,7 @@ export const PriceFilter = (props: {
       newSearchParams.to = parseInt(to);
     }
 
-    onChange?.(newSearchParams.pricePreset === 'all' ? null : {from: newSearchParams.from, to: newSearchParams.to, pricePreset: newSearchParams.pricePreset})
+    onChange?.(newSearchParams.pricePreset === 'all' ? null : { from: newSearchParams.from, to: newSearchParams.to, pricePreset: newSearchParams.pricePreset })
 
     setData(newSearchParams);
   };
@@ -716,13 +743,13 @@ export const PriceFilter = (props: {
           leftSlot={<Text className="text-sm">Đến</Text>}
         />
       </HStack>
-      <SliderRange
-        min={0}
-        max={20000000}
-        from={data.from}
-        to={data.to}
-        onChange={handleRangeSliderChange}
-      /></>}
+        <SliderRange
+          min={0}
+          max={20000000}
+          from={data.from}
+          to={data.to}
+          onChange={handleRangeSliderChange}
+        /></>}
     </VStack>
   );
 };
@@ -838,9 +865,9 @@ export function BuildingSummary(props: any) {
 
   apartmentSummaryPercent.occupied = data.ApartmentTotal
     ? 100 -
-      apartmentSummaryPercent.vacant -
-      apartmentSummaryPercent.hold -
-      apartmentSummaryPercent.pendingVacancy
+    apartmentSummaryPercent.vacant -
+    apartmentSummaryPercent.hold -
+    apartmentSummaryPercent.pendingVacancy
     : 0;
 
   return (
@@ -910,13 +937,13 @@ function BuildingSummarySecondItem(props: {
               style={{ padding: 1, backgroundColor: "#E7EDEF" }}
             >
               <View className="absolute left-0 -ml-1 top-1 w-0 h-0 border-y-4 border-y-transparent border-r-4 border-r-[#E7EDEF]"></View>
-                <Text className="text-primary text-[12px] m-0 p-0 leading-0 ">
-                  {props.percent}
-                </Text>
-              </View>
+              <Text className="text-primary text-[12px] m-0 p-0 leading-0 ">
+                {props.percent}
+              </Text>
+            </View>
           </View>
         </HStack>
-        
+
       </HStack>
       <Text className="text-xs text-wrap">{props.title}</Text>
     </VStack>
@@ -925,7 +952,7 @@ function BuildingSummarySecondItem(props: {
 export const Item = (props: { item: any }) => {
   const item = props.item;
   const navigateToBuildingDetail = (params?: any) => {
-    router.navigate({ pathname: "/(private)/(tabs)/more/building-map", params: { id: item.Id, ...params } });
+    router.navigate({ pathname: "/(private)/building-map", params: { id: item.Id, ...params } });
   };
   const [openShare, setOpenShare] = useState(false);
 
@@ -941,12 +968,12 @@ export const Item = (props: { item: any }) => {
             </VStack>
           </TouchableOpacity>
           <VStack className="flex-1 gap-2">
-          <TouchableOpacity onPress={navigateToBuildingDetail}>
-              <Text className="text-sm font-medium text-primary-0">
+            <TouchableOpacity className="flex-1" onPress={navigateToBuildingDetail}>
+              <Text className="flex-1 text-sm font-medium text-primary-0">
                 {item.Name}
               </Text>
             </TouchableOpacity>
-            <Text className="text-sm">
+            <Text className="flex-1 text-sm">
               {item.Address}
             </Text>
             <HStack className="justify-between">
@@ -972,7 +999,7 @@ export const Item = (props: { item: any }) => {
             </HStack>
           </VStack>
           <TouchableOpacity onPress={() => setOpenShare(true)}>
-            <SvgIcon name="threeDot"/>
+            <SvgIcon name="threeDot" />
           </TouchableOpacity>
         </HStack>
         <XDivider />
@@ -1045,14 +1072,14 @@ export const Item = (props: { item: any }) => {
             <Text className="text-sm w-1/4 text-text-extra">Người dùng</Text>
             <HStack className="gap-2 flex-1">
               {item.Managers?.map((user: any) => (
-                <UserNavigate key={user.UserName} item={{name: user.FullName, value: user.UserName}}/>
+                <UserNavigate key={user.UserName} item={{ name: user.FullName, value: user.UserName }} />
               ))}
 
             </HStack>
           </HStack>
           <HStack className="gap-3 items-center justify-between">
             <Text className="text-sm w-1/4 text-text-extra">Nhân viên</Text>
-            {item.Employee && <UserNavigate type="staff" className="flex-1" item={{name: item.Employee.UserName, value: item.Employee.UserName}}/>}
+            {item.Employee && <UserNavigate type="staff" className="flex-1" item={{ name: item.Employee.UserName, value: item.Employee.UserName }} />}
           </HStack>
 
           <Button action="disabled" onPress={() => navigateToBuildingDetail()}>
@@ -1063,7 +1090,7 @@ export const Item = (props: { item: any }) => {
           </Button>
         </VStack>
       </VStack>
-      <ShareMenu isOpen={openShare} onClose={() => setOpenShare(false)} building={{websiteUrl: item.Url, name: item.Name, floorUrl: item.FloorUrl}}/>
+      <ShareMenu isOpen={openShare} onClose={() => setOpenShare(false)} building={{ websiteUrl: item.Url, name: item.Name, floorUrl: item.FloorUrl }} />
     </Box>
   );
 };

@@ -7,10 +7,11 @@ import { Href, useRouter } from "expo-router";
 import useToast from "@/hooks/useToast";
 import LoadingScreen from "../commons/LoadingScreen";
 import { RoomStatus } from "@/constants/room";
+import CustomTouchableOpacity from "../CustomTouchableOpacity";
 
 
 export function RoomItem(props: any) {
-  const { data } = props;
+  const { data, onOpenMenu } = props;
   const status = (RoomStatus as any)[data.status];
   const statusSelection = status ? {
     name: data.statusStr || status.name,
@@ -21,12 +22,16 @@ export function RoomItem(props: any) {
   const [showTransitionMenu, setShowTransitionMenu] = useState<any>();
   const router = useRouter();
   const { show: showToast } = useToast();
-  const [loading, setLoading]  = useState(false);
-  
+  const [loading, setLoading] = useState(false);
+
 
   const onChangeState = async (selected: any) => {
 
   };
+
+  const handleTitleClick = () => {
+    router.push({ pathname: "/detail-room", params: { id: data.id } });
+  }
 
   return (
     <View
@@ -38,21 +43,22 @@ export function RoomItem(props: any) {
         borderColor: status.color,
       }}
     >
-      <LoadingScreen show={loading}/>
-      <TouchableOpacity onPress={() => setShowMenu(true)}>
-        <HStack
-          className="p-3 justify-between items-center"
-          style={{
-            borderTopLeftRadius: 12,
-            borderTopRightRadius: 12,
-            backgroundColor: "#F8F7F6",
-          }}
-        >
+      <LoadingScreen show={loading} />
+      <HStack
+        className="p-3 justify-between items-center"
+        style={{
+          borderTopLeftRadius: 12,
+          borderTopRightRadius: 12,
+          backgroundColor: "#F8F7F6",
+        }}
+      >
+        <CustomTouchableOpacity className="flex-1" onPress={handleTitleClick}>
           <Text className="font-semibold">{data.name}</Text>
-
+        </CustomTouchableOpacity>
+        <CustomTouchableOpacity onPress={() => onOpenMenu(data)}>
           <SvgIcon name="threeDot" />
-        </HStack>
-      </TouchableOpacity>
+        </CustomTouchableOpacity>
+      </HStack>
 
       <VStack className="gap-2 p-3">
         <RoomStatusSelect onSelect={onChangeState} status={statusSelection} />
@@ -86,7 +92,7 @@ function RoomStatusSelect(props: {
   onSelect: (selected: string) => any;
 }) {
   const { status, onSelect } = props;
-  const items = status ? orderedStatuses[`${status.value}Statuses`].filter((s:string) => s !== status?.id)
+  const items = status ? orderedStatuses[`${status.value}Statuses`].filter((s: string) => s !== status?.id)
     .map((k: string) => ({
       name: RoomStatus[k].name,
       value: k,

@@ -18,18 +18,36 @@ import {
 import { Box } from "../box";
 import { measurePagePosition } from "@/utils";
 
+const roundToNext15Min = (date: Dayjs = dayjs()): Dayjs => {
+  const minutes = date.minute();
+  const seconds = date.second();
+  const milliseconds = date.millisecond();
+
+  if (minutes % 15 === 0 && seconds === 0 && milliseconds === 0) {
+    return date;
+  }
+
+  const minutesToAdd = 15 - (minutes % 15);
+
+  return date
+    .add(minutesToAdd, 'minute')
+    .set('second', 0)
+    .set('millisecond', 0);
+};
+
 const DateTimePickerModal = (props: any) => {
-  const { open, onClose, onPick, value } = props;
+  const { open, onClose, onPick, value, withCurrentTime } = props;
   const [openTimePicker, setOpenTimePicker] = useState(false);
   const [selectedDate, setSelectedDate] = useState(
     value?.length
       ? dayjs(value, DATETIME_FORMAT)
-      : dayjs()
-          .set("hour", 9)
-          .set("minute", 30)
-          .set("second", 0)
-          .set("millisecond", 0)
+      : withCurrentTime ? roundToNext15Min(dayjs()) : dayjs()
+        .set("hour", 9)
+        .set("minute", 30)
+        .set("second", 0)
+        .set("millisecond", 0)
   );
+
   const [selectedHour, setSelectedHour] = useState(
     selectedDate.hour().toString().padStart(2, "0")
   );

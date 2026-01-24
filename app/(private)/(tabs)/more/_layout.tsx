@@ -66,13 +66,6 @@ export default function BuildingLayout() {
         }}
       />
       <Stack.Screen
-        name="building-map"
-        options={{
-          ...headerOptions,
-          headerTitle: 'Sơ đồ toà nhà',
-        }}
-      />
-      <Stack.Screen
         name="report"
         options={{
           ...headerOptions,

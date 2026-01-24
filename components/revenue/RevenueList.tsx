@@ -2,7 +2,7 @@ import { revData, users } from "@/api/sampleData";
 import { Colors } from "@/constants/Colors";
 import { revMethods, revMethodsIdMap, revRange, revStatus, revStatusIdMap, revTypesIdMap } from "@/constants/rev";
 import useToast from "@/hooks/useToast";
-import { copyToClipboard, currencyFormat, handleLoadRevCodesSelections, handleLoadStaffSelections, handleLoadUserSelections } from "@/utils";
+import { copyToClipboard, currencyFormat, formatDate, handleLoadRevCodesSelections, handleLoadStaffSelections, handleLoadUserSelections } from "@/utils";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { TouchableOpacity, View } from "react-native";
@@ -30,6 +30,7 @@ import { useDataSync } from "@/hooks/useDataSync";
 import FormInput from "../FormInput";
 import { UserRoleIdMap, UserRoles } from "@/constants/user";
 import { useAppContext } from "@/lib/app/Provider";
+import { DATE_FORMAT, UPDATE_DATE_FORMAT } from "@/constants/formats";
 
 export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({});
@@ -47,7 +48,7 @@ export default function (props: any) {
     reloading,
     loadingMore,
   } = useListData(getRevenues, "BankNotes");
-  const {show: showToast} = useToast();
+  const { show: showToast } = useToast();
   const [deleting, setDeleting] = useState(false);
   const { profileData, isLoading } = useAppContext();
 
@@ -83,7 +84,7 @@ export default function (props: any) {
     deleteRevenue(id).then((respone: any) => {
       reload();
     }).catch((error: any) => {
-      showToast({message: error.message});
+      showToast({ message: error.message });
     }).finally(() => {
       setDeleting(false);
     });
@@ -119,7 +120,7 @@ export default function (props: any) {
                   clearable
                   leftSlot={<SvgIcon name="search" color={Colors.default.primary} />}
                   value={searchParams.Keyword}
-                  onBlur={({value}) => {
+                  onBlur={({ value }) => {
                     handleSearchChange("Keyword", value)
                   }}
                 />
@@ -192,18 +193,37 @@ export default function (props: any) {
                   onChange={(value) => {
                     if (value) {
                       const [from, to] = value.split(" - ");
-                      searchParams.FromDepositTime = from;
+                      searchParams.FromPaymentDate = from;
 
-                      // searchParams.FromDepositTime = formatDate(from, {valueFormat: DATE_FORMAT, outputFormat: UPDATE_DATE_FORMAT})
-                      handleSearchChange("ToDepositTime", to);
+                      searchParams.FromPaymentDate = formatDate(from, {
+                        valueFormat: DATE_FORMAT,
+                        outputFormat: UPDATE_DATE_FORMAT,
+                      });
+                      searchParams.ToPaymentDate = formatDate(to, {
+                        valueFormat: DATE_FORMAT,
+                        outputFormat: UPDATE_DATE_FORMAT,
+                      });
+                      handleSearchChange(
+                        "ToPaymentDate",
+                        searchParams.ToPaymentDate
+                      );
                     } else {
-                      searchParams.FromDepositTime = null;
-                      handleSearchChange("ToDepositTime", null);
+                      searchParams.FromPaymentDate = null;
+                      handleSearchChange("ToPaymentDate", null);
                     }
                   }}
                   value={
-                    searchParams.FromDepositTime && searchParams.ToDepositTime
-                      ? [searchParams.FromDepositTime, searchParams.ToDepositTime].join(" - ")
+                    searchParams.FromPaymentDate && searchParams.ToPaymentDate
+                      ? [
+                        formatDate(searchParams.FromPaymentDate, {
+                          valueFormat: UPDATE_DATE_FORMAT,
+                          outputFormat: DATE_FORMAT,
+                        }),
+                        formatDate(searchParams.ToPaymentDate, {
+                          valueFormat: UPDATE_DATE_FORMAT,
+                          outputFormat: DATE_FORMAT,
+                        }),
+                      ].join(" - ")
                       : null
                   }
                   clearable
@@ -317,7 +337,7 @@ const SummaryItem = (props: {
 const RevItem = (props: { item: any, handleDelete: (id: string) => void, profileData: any }) => {
   const { item, handleDelete, profileData } = props;
   const [openMenu, setOpenMenu] = useState(false);
-  const {show: showToast} = useToast()
+  const { show: showToast } = useToast()
 
   const isAdmin = profileData.RoleIds?.includes('Admin');
 
@@ -336,7 +356,7 @@ const RevItem = (props: { item: any, handleDelete: (id: string) => void, profile
               {item.Id}
             </Text>
             <HStack className="gap-6">
-              <TouchableOpacity onPress={() => copyToClipboard(item.Id).then(res => showToast({message: 'Đã copy', action: 'success'}))}>
+              <TouchableOpacity onPress={() => copyToClipboard(item.Id).then(res => showToast({ message: 'Đã copy', action: 'success' }))}>
                 <SvgIcon
                   name="copy"
                   width={20}
@@ -410,7 +430,7 @@ const RevItem = (props: { item: any, handleDelete: (id: string) => void, profile
           </HStack>
           <HStack className="items-center gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Người tạo</Text>
-            <UserNavigate className="flex-1" type="staff" item={{value: item.CreatedBy}}/>
+            <UserNavigate className="flex-1" type="staff" item={{ value: item.CreatedBy }} />
           </HStack>
           {revStatusIdMap[item.StatusId]?.code === "daKhop" && (
             <>
@@ -441,7 +461,7 @@ const RevItem = (props: { item: any, handleDelete: (id: string) => void, profile
               </HStack>
               <HStack className="items-center gap-3">
                 <Text className="w-1/3 text-text-extra text-sm">Nhân viên</Text>
-                <UserNavigate className="flex-1" type="staff" item={{value: item.SaleUserName}}/>
+                <UserNavigate className="flex-1" type="staff" item={{ value: item.SaleUserName }} />
               </HStack>
             </>
           )}
@@ -462,7 +482,7 @@ const RevMenu = (props: {
   const router = useRouter();
 
   const handlePress = (item: any) => {
-    if (item.to) router.navigate({pathname: item.to, params: item.params});
+    if (item.to) router.navigate({ pathname: item.to, params: item.params });
     if (item.action) {
       item.action.handle();
     }

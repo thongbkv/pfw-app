@@ -5,17 +5,24 @@ export const revStatus: any = {
     code: "chuaKhop",
     value: 1
   },
+  choDuyet: {
+    name: "Đã khớp - Chờ duyệt",
+    color: "#FF971A",
+    code: "choDuyet",
+    value: 2,
+  },
   daKhop: {
-    name: "Đã khớp",
+    name: "Đã khớp - Đã duyệt",
     color: "#356DF1",
     code: "daKhop",
-    value: 2
+    value: 3
   },
 };
 
 export const revStatusIdMap: any = {
   1: revStatus.chuaKhop,
-  2: revStatus.daKhop,
+  2: revStatus.choDuyet,
+  3: revStatus.daKhop,
 }
 
 export const revRange: any = [
@@ -47,11 +54,11 @@ export const revRange: any = [
 
 export const revMethods: any = [
   {
-    name: 'Ngân hàng - Techcombank',
+    name: 'Ngân hàng - Tpbank',
     value: 1
   },
   {
-    name: 'Ngân hàng - Vietcombank',
+    name: 'Ngân hàng - ACB',
     value: 2
   },
 ]

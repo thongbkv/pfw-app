@@ -36,7 +36,7 @@ import { router, useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { SectionList, TouchableOpacity, View } from "react-native";
 
-export const OpportunityTab = (props: {type?: string, item: any, triggerRefetch: any, onLoadDone: (data: any, type: string) => void}) => {
+export const OpportunityTab = (props: { type?: string, item: any, triggerRefetch: any, onLoadDone: (data: any, type: string) => void }) => {
   const { type, item, triggerRefetch, onLoadDone } = props;
   const [deleting, setDeleting] = useState(false);
   const [approving, setApproving] = useState(false);
@@ -96,7 +96,7 @@ export const OpportunityTab = (props: {type?: string, item: any, triggerRefetch:
     deleteOpportunity(id).then((respone: any) => {
       reload();
     }).catch((error: any) => {
-      showToast({message: error.message});
+      showToast({ message: error.message });
     }).finally(() => {
       setDeleting(false);
     });
@@ -107,7 +107,7 @@ export const OpportunityTab = (props: {type?: string, item: any, triggerRefetch:
     approveMatchCodePriceOpportunity(id).then((respone: any) => {
       reload();
     }).catch((error: any) => {
-      showToast({message: error.message});
+      showToast({ message: error.message });
     }).finally(() => {
       setApproving(false);
     });
@@ -135,7 +135,8 @@ export const OpportunityTab = (props: {type?: string, item: any, triggerRefetch:
           router.navigate({
             pathname: "/(private)/new-edit-opportunity",
             params,
-        })}}
+          })
+        }}
       >
         <ButtonText>Tạo cơ hội</ButtonText>
         <SvgIcon name="starAdd" color={"white"} />
@@ -159,7 +160,7 @@ export const OpportunityTab = (props: {type?: string, item: any, triggerRefetch:
         scrollEnabled={false}
         sections={data}
         renderItem={({ section, item, index, separators }) => (
-          <Item key={`opp-${index}`} disabledUser={type === 'user'} disabledStaff={type==='staff'} item={item} handleDelete={handleDelete} handleApprove={handleApprove} profileData={profileData} />
+          <Item key={`opp-${index}`} disabledUser={type === 'user'} disabledStaff={type === 'staff'} item={item} handleDelete={handleDelete} handleApprove={handleApprove} profileData={profileData} />
         )}
         SectionSeparatorComponent={({ leadingItem }) =>
           leadingItem && <View className="w-full h-6 bg-white" />
@@ -227,7 +228,7 @@ export const Item = (props: { item: any; disabledUser?: boolean, disabledStaff?:
               {opportunityLevelsMap[item.StageId]?.name}
             </Text>
           </HStack>
-          {opportunityPriceStatusMap[item.StatusId]?.code === "daKhop" ? (
+          {item.BankNoteId ? (
             <>
               <HStack className="items-center gap-3">
                 <Text className="w-1/3 text-text-extra text-sm">Phòng</Text>
@@ -267,7 +268,7 @@ export const Item = (props: { item: any; disabledUser?: boolean, disabledStaff?:
             </>
           ) : (
             <>
-              {item.levelOpportunity === "thatBai" && (
+              {opportunityLevelsMap[item.StageId]?.code === "thatBai" && (
                 <HStack className="items-center gap-3">
                   <Text className="w-1/3 text-text-extra text-sm">
                     Lý do thất bại
@@ -319,7 +320,7 @@ export const Item = (props: { item: any; disabledUser?: boolean, disabledStaff?:
 
           {!disabledStaff && <HStack className="items-center gap-3">
             <Text className="w-1/3 text-text-extra text-sm">Nhân viên</Text>
-            <UserNavigate className="flex-1" item={{ name: item.SaleUserName, value: item.SaleUserName }} />
+            <UserNavigate type="staff" className="flex-1" item={{ name: item.SaleUserName, value: item.SaleUserName }} />
           </HStack>}
         </VStack>
         <XDivider />
@@ -354,7 +355,7 @@ const OpportunityMenu = (props: {
   const router = useRouter();
 
   const handlePress = (item: any) => {
-    if (item.to) router.navigate({pathname: item.to, params: item.params});
+    if (item.to) router.navigate({ pathname: item.to, params: item.params });
     if (item.action) {
       item.action.handle();
     }
@@ -419,27 +420,23 @@ const OpportunityMenu = (props: {
     const statusCode = opportunityPriceStatusMap[item.StatusId]?.code;
     const levelCode = opportunityLevelsMap[item.StageId]?.code;
     if (statusCode === "chuaKhop" && (levelCode === "tiemNang" || levelCode === "daCoc")) {
-      return [itemsMap["detail-opportunity"], itemsMap["match-code-price"], itemsMap["edit-opportunity"], itemsMap["delete"]];
+      return [itemsMap["match-code-price"], itemsMap["edit-opportunity"], itemsMap["delete"]];
     }
 
     if (statusCode === "chuaKhop" && levelCode === "thatBai") {
       return [itemsMap["edit-opportunity"], itemsMap["delete"]];
     }
 
-    if (statusCode === "choDuyet" && ["tiemNang", "daCoc"].includes(levelCode) && intersectionUnique(roleCodes, ['Salesman', 'Digman', 'Leader', 'Manager']).length > 0) {
-      return [itemsMap["edit-code-price"], itemsMap["detail-opportunity"]];
+    if (statusCode === "choDuyet" && ["thanhCong", "boCoc"].includes(levelCode) && intersectionUnique(roleCodes, ['Admin']).length > 0) {
+      return [itemsMap["edit-code-price"], itemsMap["detail-opportunity"], itemsMap["approve"]];
     }
 
-    if (statusCode === "choDuyet" && ["tiemNang", "daCoc"].includes(levelCode) && intersectionUnique(roleCodes, ['Admin']).length > 0) {
-      return [itemsMap["edit-code-price"], itemsMap["detail-opportunity"], itemsMap["approve"]];
+    if (statusCode === "choDuyet" && ["thanhCong", "boCoc"].includes(levelCode) && intersectionUnique(roleCodes, ['Salesman', 'Digman', 'Leader', 'Manager']).length > 0) {
+      return [itemsMap["edit-code-price"], itemsMap["detail-opportunity"]];
     }
 
     if (statusCode === "daKhop" && ["thanhCong", "boCoc"].includes(levelCode)) {
       return [itemsMap["detail-opportunity"]];
-    }
-
-    if (statusCode === "daKhop" && levelCode === "tiemNang") {
-      return [itemsMap["edit-opportunity"], itemsMap["delete"]];
     }
 
     return [];

@@ -183,15 +183,15 @@ export default function (props: any) {
               label="Nhân viên"
               loadSelections={handleLoadStaffSelections}
               defaultLoadSelection
-              value={searchParams.Employee ? {
-                name: searchParams.EmployeeLabel || searchParams.Employee,
-                value: searchParams.Employee,
+              value={searchParams.EmployeeName ? {
+                name: searchParams.EmployeeLabel || searchParams.EmployeeName,
+                value: searchParams.EmployeeName,
               } : null}
               placeholder="Tìm theo họ tên, tên đăng nhập"
               clearable
               onChange={(selected) => {
                 searchParams.EmployeeLabel = selected?.name;
-                handleSearchChange("Employee", selected?.value)
+                handleSearchChange("EmployeeName", selected?.value)
               }}
               selectedBackgroundColor="white"
               inputBackgroundColor="white"
@@ -442,16 +442,16 @@ const BuildingAdvancedFilter = (props: {
           <FormSearchableSelect
             label="Nhân viên"
             loadSelections={handleLoadStaffSelections}
-            value={searchParams.Employee ? {
-              name: searchParams.EmployeeLabel || searchParams.Employee,
-              value: searchParams.Employee,
+            value={searchParams.EmployeeName ? {
+              name: searchParams.EmployeeLabel || searchParams.EmployeeName,
+              value: searchParams.EmployeeName,
             } : null}
             placeholder="Tìm theo họ tên, số điện thoại, tên đăng nhập"
             clearable
             onChange={(selected) => {
               const newSearchParams = {
                 ...searchParams,
-                Employee: selected?.value,
+                EmployeeName: selected?.value,
                 EmployeeLabel: selected?.name,
               };
               setSearchParams(newSearchParams);

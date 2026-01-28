@@ -378,7 +378,7 @@ export function intersectionUnique(a: any[], b: any[]) {
 export const handleLoadWardsSelections = (text?: string, cityId?: number, districtId?: number) => {
   return loadWards(text, cityId, districtId).then((response: any) => {
     return response.map((ward: any) => ({
-      name: `${ward.Name}`,
+      name: `${ward.FullName}`,
       value: ward.Id,
       data: ward
     }))
@@ -388,7 +388,7 @@ export const handleLoadWardsSelections = (text?: string, cityId?: number, distri
 export const handleLoadStreetsSelections = (text?: string, cityId?: number, districtId?: number) => {
   return loadStreets(text, cityId, districtId).then((response: any) => {
     return response.map((street: any) => ({
-      name: `${street.Name}`,
+      name: `${street.FullName}`,
       value: street.Id,
       data: street
     }))

@@ -38,6 +38,7 @@ export const AllRoleIdMapNames: any = {
   Leader: 'Leader',
   Manager: 'Manager',
   Admin: 'Admin',
+  Affiliate: 'Affiliate',
 }
 
 export const UserLevels: any = {

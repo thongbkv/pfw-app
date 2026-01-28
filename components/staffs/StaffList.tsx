@@ -52,27 +52,27 @@ export default function (props: any) {
   const [searchParams, setSearchParams] = useState<any>({});
   const [openMenuUser, setOpenMenuUser] = useState<any>();
   const router = useRouter();
-  const [officeOptionData, setOfficeOptionData] = useState<any>({loading: true});
-  const [groupOptionData, setGroupOptionData] = useState<any>({loading: false});
+  const [officeOptionData, setOfficeOptionData] = useState<any>({ loading: true });
+  const [groupOptionData, setGroupOptionData] = useState<any>({ loading: false });
 
   useEffect(() => {
-    loadAllData({params: {TypeId: 2}, fetchHandler: getGroups, listKey: 'lstGroup'}).then((data: any[]) => {
-      setOfficeOptionData({options: data.map((item) => ({name: item.Name, value: item.Id})), loading: false});
+    loadAllData({ params: { TypeId: 2 }, fetchHandler: getGroups, listKey: 'lstGroup' }).then((data: any[]) => {
+      setOfficeOptionData({ options: data.map((item) => ({ name: item.Name, value: item.Id })), loading: false });
     }).catch(err => {
-      setOfficeOptionData({loadError: err.message, loading: false});
+      setOfficeOptionData({ loadError: err.message, loading: false });
     })
   }, [])
 
   useEffect(() => {
     if (searchParams.OfficeId) {
-      setGroupOptionData({loading: true});
-      loadAllData({params: {ParentId: searchParams.OfficeId}, fetchHandler: getGroups, listKey: 'lstGroup'}).then((data: any[]) => {
-        setGroupOptionData({options: data.map((item) => ({name: item.Name, value: item.Id})), loading: false});
+      setGroupOptionData({ loading: true });
+      loadAllData({ params: { ParentId: searchParams.OfficeId }, fetchHandler: getGroups, listKey: 'lstGroup' }).then((data: any[]) => {
+        setGroupOptionData({ options: data.map((item) => ({ name: item.Name, value: item.Id })), loading: false });
       }).catch(err => {
-        setGroupOptionData({loadError: err.message, loading: false});
+        setGroupOptionData({ loadError: err.message, loading: false });
       })
     } else {
-      setGroupOptionData({loading: false});
+      setGroupOptionData({ loading: false });
     }
 
   }, [searchParams.OfficeId])
@@ -202,10 +202,10 @@ export default function (props: any) {
                       iconColor: StaffStatuses[key].color,
                     };
                   })}
-                  value={searchParams.IsActive ? 'hoatDong' : searchParams.IsActive === false ? "daKhoa" : null }
+                  value={searchParams.IsActive ? 'hoatDong' : searchParams.IsActive === false ? "daKhoa" : null}
                   placeholder="Chọn trạng thái"
                   clearable
-                  onChange={(selected) => handleSearchChange('IsActive', selected?.value === 'hoatDong' ? true : selected?.value === 'daKhoa' ? false : null )}
+                  onChange={(selected) => handleSearchChange('IsActive', selected?.value === 'hoatDong' ? true : selected?.value === 'daKhoa' ? false : null)}
                   selectedBackgroundColor="white"
                   inputBackgroundColor="white"
                 />
@@ -272,7 +272,7 @@ export default function (props: any) {
   );
 }
 
-const UserItem = (props: {item: any, onOpenMenu: (item: any) => void }) => {
+const UserItem = (props: { item: any, onOpenMenu: (item: any) => void }) => {
   const { onOpenMenu, item } = props;
   return (
     <Box className="rounded-xl border-[1.5px] p-2">
@@ -304,7 +304,7 @@ const UserItem = (props: {item: any, onOpenMenu: (item: any) => void }) => {
         <HStack className="gap-3">
           <Text className="w-1/3 text-text-extra text-sm">Vai trò</Text>
           <Text className="w-fit text-sm font-medium text-secondary-0 flex-1">
-            {(item.RoleIds || []).map((roleId: string, index: number) => AllRoleIdMapNames[roleId]).join(', ')}
+            {(item.RoleIds || []).map((roleId: string, index: number) => AllRoleIdMapNames[roleId] || roleId).join(', ')}
           </Text>
         </HStack>
         <HStack className="gap-3">
@@ -349,7 +349,7 @@ export const UserMenu = (props: {
   const { profileData } = useAppContext();
 
   const handlePress = (item: any) => {
-    if (item.to) router.navigate({pathname: item.to, params: item.params});
+    if (item.to) router.navigate({ pathname: item.to, params: item.params });
 
     if (item.action) {
       item.action.handle()
@@ -406,9 +406,9 @@ export const UserMenu = (props: {
         handle: () => {
           setLoading(true);
           blockUser(user?.UserName).then(res => {
-            showSuccess({message: 'Đã khoá thành công!'})
+            showSuccess({ message: 'Đã khoá thành công!' })
           }).catch(err => {
-            showToast({message: err.message})
+            showToast({ message: err.message })
           }).finally(() => {
             setLoading(false);
           })
@@ -422,9 +422,9 @@ export const UserMenu = (props: {
         handle: () => {
           setLoading(true);
           unblockUser(user?.UserName).then(res => {
-            showSuccess({message: 'Đã mở khoá thành công!'})
+            showSuccess({ message: 'Đã mở khoá thành công!' })
           }).catch(err => {
-            showToast({message: err.message})
+            showToast({ message: err.message })
           }).finally(() => {
             setLoading(false);
           })

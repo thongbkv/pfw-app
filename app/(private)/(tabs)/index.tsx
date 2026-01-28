@@ -560,13 +560,13 @@ const RankTable = (props: { reloadTrigger: boolean, onRefreshDone: () => void })
 
   // Transform rankings data
   const rankingsData = useMemo(() => {
-    if (!data.Rankings || !data.UserRanking) {
+    if (!data.Rankings) {
       return [];
     }
 
     const { Rankings, UserRanking, UserIndex } = data;
     const result: any[] = [];
-    const currentUserName = UserRanking.UserName;
+    const currentUserName = UserRanking?.UserName;
 
     // Format address helper
     const formatAddress = (item: any) => {
@@ -584,7 +584,7 @@ const RankTable = (props: { reloadTrigger: boolean, onRefreshDone: () => void })
 
     // Transform rankings (top 6)
     Rankings.forEach((item: any, index: number) => {
-      const isCurrentUser = item.UserName === currentUserName;
+      const isCurrentUser = !!currentUserName && item.UserName === currentUserName;
       result.push({
         rank: index + 1,
         name: item.FullName,
@@ -598,7 +598,7 @@ const RankTable = (props: { reloadTrigger: boolean, onRefreshDone: () => void })
     });
 
     // If user is not in Rankings, add UserRanking
-    if (!userAdded) {
+    if (!userAdded && UserRanking) {
       // If user is in top 7 or less, show top 7 (6 from Rankings + 1 UserRanking)
       if (UserIndex <= 7) {
         result.push({

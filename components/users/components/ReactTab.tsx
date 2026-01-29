@@ -9,7 +9,7 @@ import Carousel from "@/components/gallery/Carousel";
 import { StatusSelect } from "@/components/reminders/ReminderList";
 import { HStack, SvgIcon, VStack, Text, Box } from "@/components/ui";
 import { Colors } from "@/constants/Colors";
-import { opportunityLevels } from "@/constants/opportunity";
+import { opportunityLevels, opportunityPriceStatusMap } from "@/constants/opportunity";
 import { AllRoleIdMapNames, UserRoleIdMap, UserRoles, UserStatuses } from "@/constants/user";
 import useListData from "@/hooks/useListData";
 import { handleLoadStaffSelections, handleLoadUserSelections } from "@/utils";
@@ -17,6 +17,7 @@ import { router } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { SectionList, TouchableOpacity, View } from "react-native";
 import { ReactTypes, IdToReactType, EntityTypeMap } from "@/constants/react";
+import { revStatusIdMap } from "@/constants/rev";
 
 export const ReactTab = (props: { type: string, item: any, triggerRefetch: boolean, onLoadDone: (data: any, type: string) => void }) => {
   const [openCarousel, setOpenCarousel] = useState<any>(null);
@@ -244,8 +245,12 @@ export const Item = (props: { item: any; openCarousel: (data: any) => void, disa
     router.navigate({ pathname: "/(private)/new-edit-job", params: { id: item.EntityId } });
   }
 
-  const navigateToOpportunityEdit = () => {
-    router.navigate({ pathname: "/(private)/new-edit-opportunity", params: { id: item.EntityId } });
+  const navigateToOpportunityEdit = (mode: 'edit' | 'view') => {
+    if (mode === 'edit') {
+      router.navigate({ pathname: "/(private)/new-edit-opportunity", params: { id: item.EntityId } });
+    } else {
+      router.navigate({ pathname: "/(private)/detail-opportunity", params: { id: item.EntityId } });
+    }
   }
 
   const navigateToUserEdit = () => {
@@ -259,11 +264,19 @@ export const Item = (props: { item: any; openCarousel: (data: any) => void, disa
     if (item.TypeId && EntityTypeMap[item.TypeId] === 'job') {
       navigateToJobEdit()
     } else if (item.TypeId && EntityTypeMap[item.TypeId] === 'opportunity') {
-      navigateToOpportunityEdit()
+      const oppStatus = opportunityPriceStatusMap[item.BankNoteStatusId]
+      if (!oppStatus?.code || oppStatus?.code === 'chuaKhop') {
+        navigateToOpportunityEdit('edit')
+      } else {
+        navigateToOpportunityEdit('view')
+      }
     } else if (item.TypeId && EntityTypeMap[item.TypeId] === 'user') {
       navigateToUserEdit()
     } else if (item.TypeId && EntityTypeMap[item.TypeId] === 'bankNote') {
-      navigateToBankNoteEdit()
+      const revStatus = revStatusIdMap[item.BankNoteStatusId]
+      if (revStatus?.code === 'chuaKhop') {
+        navigateToBankNoteEdit()
+      }
     }
   }
 

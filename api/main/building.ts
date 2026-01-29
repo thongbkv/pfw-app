@@ -1,7 +1,7 @@
-import { doGet } from "./base";
+import { doGet, serializeParamsObject } from "./base";
 
 export const getBuildingSelections = ({params}: {params: {Keyword: string}}) => doGet(`Building/AutoComplete`, params);
-export const getBuildings = ({params}: {params: any}) => doGet(`Building/SearchBuilding`, {...params, PageSize: 10});
+export const getBuildings = ({params}: {params: any}) => doGet(`Building/SearchBuilding`, serializeParamsObject({...params, PageSize: 10}));
 
 export const getBuilding = (id: number | string, params?: any) => doGet(`Building/Detail?BuildingId=${id}`, params).then((response: any) => {
   const data = response.Data;

@@ -507,10 +507,14 @@ const BuildingAdvancedFilter = (props: {
           <FormSearchableSelect
             label="Phường/Xã"
             placeholder="Chọn phường/xã"
-            value={searchParams.WardId}
+            value={searchParams.WardId ? {
+              name: searchParams.WardName,
+              value: searchParams.WardId,
+            } : null}
             loadSelections={loadWardsSelections}
             onChange={(selected) => {
               searchParams.StreetId = null;
+              searchParams.WardName = selected?.name;
               searchParamTags.StreetId = null;
               handleSearchTagChange("WardId", selected?.name);
               handleSearchChange("WardId", selected?.value, selected?.name);
@@ -521,7 +525,10 @@ const BuildingAdvancedFilter = (props: {
           />
           <FormSearchableSelect
             label="Đường/Phố"
-            value={searchParams.StreetId}
+            value={searchParams.StreetId ? {
+              name: searchParams.StreetName,
+              value: searchParams.StreetId,
+            } : null}
             loadSelections={loadStreetsSelections}
             clearable
             placeholder="Chọn đường/phố"
@@ -529,7 +536,7 @@ const BuildingAdvancedFilter = (props: {
             inputBackgroundColor="white"
             onChange={(selected) => {
               handleSearchTagChange("StreetId", selected?.name);
-
+              searchParams.StreetName = selected?.name;
               handleSearchChange("StreetId", selected?.value, selected?.name);
             }}
           />

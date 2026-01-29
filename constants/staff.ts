@@ -32,6 +32,10 @@ export const StaffRoles: any = {
     name: "Admin",
     id: "admin",
   },
+  affiliate: {
+    name: "Affiliate",
+    id: "affiliate",
+  },
 }
 
 export const StaffRolesIdMap: any = {

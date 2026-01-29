@@ -45,7 +45,7 @@ export default function () {
     getUserDetail(username as string).then((res) => {
       setUserDetail(res);
     }).catch((err) => {
-      showToast({message: err.message});
+      showToast({ message: err.message });
     }).finally(() => {
       setIsLoading(false);
     });
@@ -57,7 +57,7 @@ export default function () {
       setUserDetail(res);
       setRefetching(false);
     }).catch((err) => {
-      showToast({message: err.message});
+      showToast({ message: err.message });
     }).finally(() => {
       setRefetching(false);
     });
@@ -115,7 +115,7 @@ export default function () {
                     </VStack>
                   </HStack>
                   <TouchableOpacity
-                    onPress={() => router.navigate({pathname: "/(private)/new-edit-staff", params: {username: user?.UserName}})}
+                    onPress={() => router.navigate({ pathname: "/(private)/new-edit-staff", params: { username: user?.UserName } })}
                   >
                     <SvgIcon name="edit" color={Colors.default.primary} />
                   </TouchableOpacity>
@@ -148,7 +148,8 @@ export default function () {
                   <HStack className="gap-3 items-center justify-between">
                     <Text className="text-sm text-text-extra">Quản lý bởi</Text>
                     <UserNavigate
-                      item={user?.Manager ?? { name: user.Manager, value: user.Manager }}
+                      type="staff"
+                      item={{ value: user.Manager }}
                       textClassName="font-medium"
                     />
                   </HStack>
@@ -293,8 +294,8 @@ const StickyHeader = (props: {
                     {item?.FullName ?? "--"} - {item?.UserName}
                   </Text>
                   <HStack className="items-center gap-1">
-                      {(item?.Roles || []).map((roleId: string, index: number) => <HStack key={index} className="items-center">
-                        <Text className="text-secondary-0 font-medium text-xs">{AllRoleIdMapNames[roleId] || roleId}</Text>
+                    {(item?.Roles || []).map((roleId: string, index: number) => <HStack key={index} className="items-center">
+                      <Text className="text-secondary-0 font-medium text-xs">{AllRoleIdMapNames[roleId] || roleId}</Text>
                       {index + 1 < (item?.Roles || []).length && <Dot />}
                     </HStack>)}
                   </HStack>
@@ -302,7 +303,7 @@ const StickyHeader = (props: {
                 </VStack>
               </HStack>
               <TouchableOpacity
-                onPress={() => router.navigate({pathname: "/(private)/new-edit-staff", params: {username: item?.UserName}})}
+                onPress={() => router.navigate({ pathname: "/(private)/new-edit-staff", params: { username: item?.UserName } })}
               >
                 <SvgIcon name="edit" color={Colors.default.primary} />
               </TouchableOpacity>

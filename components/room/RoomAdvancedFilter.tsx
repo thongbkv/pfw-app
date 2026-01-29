@@ -245,10 +245,14 @@ export const RoomAdvancedFilter = (props: {
           <FormSearchableSelect
             label="Phường/Xã"
             placeholder="Chọn phường/xã"
-            value={searchParams.WardId}
+            value={searchParams.WardId ? {
+              name: searchParams.WardName,
+              value: searchParams.WardId,
+            } : null}
             loadSelections={loadWardsSelections}
             onChange={(selected) => {
               searchParams.StreetId = null;
+              searchParams.WardName = selected?.name;
               searchParamTags.StreetId = null;
               handleSearchTagChange("WardId", selected?.name);
               handleSearchChange("WardId", selected?.value, selected?.name);
@@ -259,13 +263,17 @@ export const RoomAdvancedFilter = (props: {
           />
           <FormSearchableSelect
             label="Đường/Phố"
-            value={searchParams.StreetId}
+            value={searchParams.StreetId ? {
+              name: searchParams.StreetName,
+              value: searchParams.StreetId,
+            } : null}
             loadSelections={loadStreetsSelections}
             clearable
             placeholder="Chọn đường/phố"
             selectedBackgroundColor="white"
             inputBackgroundColor="white"
             onChange={(selected) => {
+              searchParams.StreetName = selected?.name;
               handleSearchTagChange("StreetId", selected?.name);
 
               handleSearchChange("StreetId", selected?.value, selected?.name);

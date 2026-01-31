@@ -12,6 +12,10 @@ export const StaffStatuses: any = {
 }
 
 export const StaffRoles: any = {
+  affiliate: {
+    name: "Affiliate",
+    id: "affiliate",
+  },
   salesman: {
     name: "Salesman",
     id: "salesman",
@@ -31,10 +35,6 @@ export const StaffRoles: any = {
   admin: {
     name: "Admin",
     id: "admin",
-  },
-  affiliate: {
-    name: "Affiliate",
-    id: "affiliate",
   },
 }
 

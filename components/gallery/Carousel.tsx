@@ -196,7 +196,7 @@ export default function Carousel(props: CarouselProps) {
         </ModalBody>
         <TouchableOpacity
           onPress={onClose}
-          className={`absolute bg-primary-0 rounded-sm backdrop-blur-sm`}
+          className={`absolute bg-primary-0 rounded-md backdrop-blur-sm`}
           style={{
             left: rightActionIcon
               ? headerPosition.leftButton.x
@@ -397,8 +397,8 @@ export const SaveMediaPermissionRequest = (props: any) => {
             <Text className="font-bold" style={{ textAlign: "center" }}>
               Quyền lưu trữ ảnh bị từ chối!
             </Text>
-             <Text>
-             Vui lòng cấp quyền lưu trữ trong Cài đặt để sử dụng tính năng lưu ảnh công việc vào thư viện ảnh điện thoại.
+            <Text>
+              Vui lòng cấp quyền lưu trữ trong Cài đặt để sử dụng tính năng lưu ảnh công việc vào thư viện ảnh điện thoại.
             </Text>
             <HStack className="justify-between gap-2">
               <Button action="disabled" className="" onPress={onClose}>

@@ -254,7 +254,7 @@ export default function (props: any) {
                   </Text>{" "}
                   nhân viên{" "}
                   <Text className="text-secondary  text-xl font-semibold">
-                    {metaData.TotalTeams}
+                    {metaData.TeamTotal}
                   </Text>{" "}
                   nhóm
                 </Text>

@@ -25,7 +25,7 @@ import { useLocalSearchParams } from "expo-router";
 import { TouchableOpacity } from "react-native";
 
 const appVersion = Constants.expoConfig?.version;
-export const InfoTab = (props: {type: 'user' | 'staff', item: any}) => {
+export const InfoTab = (props: { type: 'user' | 'staff', item: any }) => {
   const { signOut } = useSession();
   const params: any = useLocalSearchParams();
   const { item } = props;
@@ -92,13 +92,13 @@ export const InfoTab = (props: {type: 'user' | 'staff', item: any}) => {
               {props.type === 'user' && <HStack className="gap-3 items-center">
                 <Text className="flex-1 text-text-extra text-sm">Giai đoạn</Text>
                 <HStack className="flex-1">
-                  <Text className="px-2 py-1 w-fit text-sm font-medium bg-[#EBF5FF] rounded-lg" style={{color: UserLevels[UserLevelIdMap[item.StageId]]?.color }}>{item.StageStr}</Text>
+                  <Text className="px-2 py-1 w-fit text-sm font-medium bg-[#EBF5FF] rounded-lg" style={{ color: UserLevels[UserLevelIdMap[item.StageId]]?.color }}>{item.StageStr}</Text>
                 </HStack>
               </HStack>}
               {props.type === 'user' && <HStack className="gap-3 items-center">
                 <Text className="flex-1 text-text-extra text-sm">Trạng thái</Text>
                 <HStack className="flex-1">
-                  <Text className="px-2 py-1 w-fit text-sm font-medium bg-[#FFF7ED] rounded-lg" style={{color: UserStatuses[UserStatusIdMap[item.LastJobStatusId]]?.color }}>{item.LastJobStatusStr}</Text>
+                  <Text className="px-2 py-1 w-fit text-sm font-medium bg-[#FFF7ED] rounded-lg" style={{ color: UserStatuses[UserStatusIdMap[item.LastJobStatusId]]?.color }}>{item.LastJobStatusStr}</Text>
                 </HStack>
               </HStack>}
               <HStack className="gap-3">
@@ -126,7 +126,7 @@ export const InfoTab = (props: {type: 'user' | 'staff', item: any}) => {
                 <Text className="flex-1 text-text-extra text-sm">
                   Ngày hoạt động gần nhất
                 </Text>
-                <Text className=" flex-1 text-sm">{item.UpdatedDateStr}</Text>
+                <Text className=" flex-1 text-sm">{item.LastActivityDateStr}</Text>
               </HStack>
               <HStack className="gap-3">
                 <Text className="flex-1 text-text-extra text-sm">Ngày tạo</Text>
@@ -195,13 +195,13 @@ export const InfoTab = (props: {type: 'user' | 'staff', item: any}) => {
               <HStack>
                 <Text className="w-1/2 text-text-extra text-sm">Vai trò</Text>
                 {props.type === 'user' && <HStack className="gap-2 flex-wrap flex-1">
-                  {(item.Roles || []).map((roleId: string, index: number) => <Text key={index} style={{backgroundColor: UserRoles[UserRoleIdMap[roleId]]?.color}} className="w-fit text-sm px-2 py-1 rounded-lg text-white">
-                      {UserRoles[UserRoleIdMap[roleId]]?.name}
-                    </Text>)}
+                  {(item.Roles || []).map((roleId: string, index: number) => <Text key={index} style={{ backgroundColor: UserRoles[UserRoleIdMap[roleId]]?.color }} className="w-fit text-sm px-2 py-1 rounded-lg text-white">
+                    {UserRoles[UserRoleIdMap[roleId]]?.name}
+                  </Text>)}
                 </HStack>}
                 {props.type === 'staff' && <HStack className="gap-2 flex-wrap flex-1">
-                   <Text className="ml-1 flex-1 text-sm font-medium text-secondary-0">{(item.Roles || []).join(', ')}</Text>
-                  </HStack>}
+                  <Text className="ml-1 flex-1 text-sm font-medium text-secondary-0">{(item.Roles || []).join(', ')}</Text>
+                </HStack>}
               </HStack>
               <HStack className="gap-3">
                 <Text className="flex-1 text-text-extra text-sm">
@@ -250,18 +250,18 @@ export const InfoTab = (props: {type: 'user' | 'staff', item: any}) => {
         </AccordionItem>
       </Accordion>
 
-      {props.type === 'staff' && params.me &&<VStack className="gap-3">
+      {props.type === 'staff' && params.me && <VStack className="gap-3">
         <Text className="text-primary-0 font-medium">Về Phongtot.com</Text>
         <TouchableOpacity onPress={() => openLink("https://phongtot.com/")}>
           <HStack className="flex-1 justify-between items-center">
             <Text className="text-text-extra">Giới thiệu</Text>
-            <SvgIcon name="arrowRight" color={Colors.default.primary}/>
+            <SvgIcon name="arrowRight" color={Colors.default.primary} />
           </HStack>
         </TouchableOpacity>
         <TouchableOpacity>
           <HStack className="flex-1 justify-between items-center">
             <Text className="text-text-extra">Báo chí nói về Phòngtốt</Text>
-            <SvgIcon name="arrowRight" color={Colors.default.primary}/>
+            <SvgIcon name="arrowRight" color={Colors.default.primary} />
           </HStack>
         </TouchableOpacity>
         <TouchableOpacity
@@ -271,7 +271,7 @@ export const InfoTab = (props: {type: 'user' | 'staff', item: any}) => {
         >
           <HStack className="flex-1 justify-between items-center">
             <Text className="text-text-extra">Chia sẻ ứng dụng</Text>
-            <SvgIcon width={20} height={20} name="share"/>
+            <SvgIcon width={20} height={20} name="share" />
           </HStack>
         </TouchableOpacity>
         <TouchableOpacity>

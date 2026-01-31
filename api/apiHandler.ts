@@ -54,20 +54,27 @@ class ApiHandler {
       },
       (error) => {
         checkUnauthenticated(error);
-        console.log('API Error:', error.response?.data || error.data || error.message, error);
+        
+        let message = error.message || 'Có lỗi xảy ra';
+        let code = 'common';
 
-        if (error.response?.data) {
-          return Promise.reject({
-            code: error.response.data.ErrorCode || 'common',
-            message: error.response.data.Message || 'Có lỗi xảy ra'
-          })
-        } else {
-          return Promise.reject({
-            code: 'common',
-            message: error.message || 'Có lỗi xảy ra'
-          });
-
+        if (error.code === 'ECONNABORTED' || error.message?.includes('timeout')) {
+          message = 'Hết thời gian chờ, vui lòng thử lại';
+          code = 'TIMEOUT';
+        } else if (error.response?.status === 401) {
+          message = 'Phiên đăng nhập hết hạn';
+          code = 'UNAUTHORIZED';
+        } else if (error.response?.data) {
+          code = error.response.data.ErrorCode || 'common';
+          message = error.response.data.Message || 'Có lỗi xảy ra';
         }
+
+        console.log('API Error:', message, error);
+
+        return Promise.reject({
+          code,
+          message
+        });
       }
     );
   }

@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import {  useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import React from "react";
 import {
   VStack,
@@ -21,7 +21,7 @@ import useToast from "@/hooks/useToast";
 
 export default function ConfirmOtp() {
   const { signInByOTP } = useSession();
-  const params = useLocalSearchParams<{phone: string, type: string}>();
+  const params = useLocalSearchParams<{ phone: string, type: string }>();
   const [value, setValue] = useState("");
   const router = useRouter();
   const [otpWait, setOtpWait] = useState(0);
@@ -57,7 +57,7 @@ export default function ConfirmOtp() {
     sendLoginOTP(params.phone).then(response => {
       setOtpWait(100);
     }).catch(error => {
-      showToast({message: error.message});
+      showToast({ message: error.message });
     })
   }
 
@@ -65,7 +65,7 @@ export default function ConfirmOtp() {
     <AuthContainer loading={loading}>
       <View>
         <Box className="gap-1 mb-6">
-          <Heading size="2xl" className="color-primary font-mon-bold text-center">
+          <Heading size="2xl" className="text-primary font-mon-bold text-center">
             Nhập mã OTP
           </Heading>
           <Text className="text-center text-base-color">
@@ -77,7 +77,7 @@ export default function ConfirmOtp() {
         <VStack className="mx-auto gap-2">
           <VStack className="gap-2 pb-6">
             <VStack className="gap-6">
-              <OTPInput errorMessages={error} onChange={(value) => {setValue(value)}} />
+              <OTPInput errorMessages={error} onChange={(value) => { setValue(value) }} />
 
               <Button className="mt-1 py-4" disabled={!value.length} action={value.length ? "primary" : "disabled"} onPress={submit}>
                 <ButtonText>Xác nhận</ButtonText>

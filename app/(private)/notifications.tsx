@@ -76,7 +76,7 @@ export default function NotificationsScreen() {
         closeIconColor={Colors.default.primary}
         title={<Text className="font-medium text-primary-0">Bạn có 6 thông báo chưa đọc!</Text>}
         onClose={() => setOpenSheet(false)}
-        onActionPress={onMarkRead}/>
+        onActionPress={onMarkRead} />
     </SafeContainer>
   );
 }
@@ -103,7 +103,7 @@ function Footer(props: { hasMore: boolean }) {
               }}
             >
               <ButtonText>Xem thêm</ButtonText>
-              <SvgIcon name="dropdown" color={'white'}/>
+              <SvgIcon name="dropdown" color={'white'} />
             </Button>
           )}
 
@@ -132,13 +132,13 @@ function NotiList(props: {
       ListFooterComponent={props.footer}
       renderItem={({ item, index, separators }) => {
         return (
-          <TouchableOpacity key={index} className="w-full" onPress={() => {}}>
+          <TouchableOpacity key={index} className="w-full" onPress={() => { }}>
             <NotiItem item={item} active={false} />
           </TouchableOpacity>
         );
       }}
       renderSectionHeader={({ section: { title } }) => (
-        <Text className="px-3 pt-4 pb-3 font-mon-semibold text-primary bg-white">
+        <Text className="px-3 pt-4 pb-3 font-medium bg-white">
           {title}
         </Text>
       )}

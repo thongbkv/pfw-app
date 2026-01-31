@@ -89,6 +89,13 @@ export default function (props: any) {
     setSearchParams(newItem);
   };
 
+  const processSearchParams = (params: any) => {
+    if (params.TypeIds) {
+      params.TypeIds = params.TypeIds.map((item: number) => item.toString());
+    }
+    return params;
+  };
+
   const handleSubmitAdvancedFilter = (params: any) => {
     setSearchParams(params);
     load({ params: params });
@@ -921,7 +928,7 @@ export function BuildingSummary(props: any) {
 function BuildingSummaryFirstItem(props: { title: string; number: string }) {
   return (
     <VStack className="items-center flex-1">
-      <Text className="font-mon-bold text-lg text-primary">{props.number}</Text>
+      <Text className="font-semibold text-lg text-primary">{props.number}</Text>
       <Text className="text-xs">{props.title}</Text>
     </VStack>
   );
@@ -937,7 +944,7 @@ function BuildingSummarySecondItem(props: {
     <VStack className="items-center gap-1">
       <HStack className="relative ">
         <HStack className="font-medium items-center gap-1">
-          <Text style={{ color: props.color }}>{props.number}</Text>
+          <Text className="font-semibold" style={{ color: props.color }}>{props.number}</Text>
           <View>
             <View
               className="flex items-center  p-0 rounded relative"

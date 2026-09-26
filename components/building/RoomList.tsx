@@ -40,7 +40,7 @@ export function RoomItem(props: any) {
         flex: 1,
         borderWidth: 1.5,
         borderRadius: 12,
-        borderColor: status.color,
+        borderColor: status?.color,
       }}
     >
       <LoadingScreen show={loading} />
@@ -111,10 +111,10 @@ function RoomStatusSelect(props: {
           <HStack
             className="justify-between rounded-xl items-center p-2 w-full"
             style={{
-              backgroundColor: status.color,
+              backgroundColor: status?.color || '#FF971A',
             }}
           >
-            <Text className="text-sm text-white">{status.name}</Text>
+            <Text className="text-sm text-white">{status?.name}</Text>
             <SvgIcon name="dropdown" color={"white"} />
           </HStack>
         </Input>

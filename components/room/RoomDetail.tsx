@@ -842,7 +842,7 @@ export const ShareMenu = (props: {
   const handleShare = () => {
     setLoading(true);
     shareMediaList(
-      processedMediaData.map((i) => i.uri),
+      processedMediaData.map((item) => item.uri),
       {
         onDownloadDone: () => {
           setLoading(false);
@@ -970,7 +970,7 @@ export const ShareInfoSheet = (props: {
     if (!props.medias?.length) return;
     setLoading(true);
     shareMediaList(
-      props.medias.map((i) => i.uri),
+      props.medias.map((item) => item.uri),
       {
         onDownloadDone: () => {
           setLoading(false);

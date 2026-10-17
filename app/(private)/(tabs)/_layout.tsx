@@ -20,6 +20,10 @@ import { Colors } from "@/constants/Colors";
 import { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { Href, router, Tabs } from "expo-router";
 import {
+  Alert,
+  Image,
+  ImageSourcePropType,
+  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -177,7 +181,7 @@ const MoreActionSheet = (props: { isOpen: boolean; onClose: () => void }) => {
       isOpen={isOpen}
       onClose={onClose}
     >
-      <ScrollView className="h-[75vh]">
+      <ScrollView className="h-[75vh]" showsVerticalScrollIndicator={false}>
         <VStack className=" gap-4">
           {moreMenuData.map((group, index) => (
             <MenuGroupV2
@@ -193,9 +197,14 @@ const MoreActionSheet = (props: { isOpen: boolean; onClose: () => void }) => {
   );
 };
 
+type MoreMenuItem = { name: string } & (
+  | { icon: string; to: Href; image?: never; url?: never }
+  | { image: ImageSourcePropType; url: string; icon?: never; to?: never }
+);
+
 const moreMenuData: {
   title: string;
-  menus: { icon: string; name: string; to: Href }[];
+  menus: MoreMenuItem[];
 }[] = [
   {
     title: "Báo cáo",
@@ -247,17 +256,51 @@ const moreMenuData: {
       { icon: "groupUser", name: "Danh sách nhóm", to: "/(private)/(tabs)/more/group-list" },
     ],
   },
+  {
+    title: "Sản phẩm khác của Phòngtốt",
+    menus: [
+      {
+        name: "Phòngtốt",
+        image: require("@/assets/images/pfr-icon.png"),
+        url: "https://phongtot.com/appinstall/",
+      },
+      {
+        name: "Phòngtốt for Pro",
+        image: require("@/assets/images/pfp-icon.png"),
+        url: "https://phongtot.com/forpro/appinstall/",
+      },
+      {
+        name: "Phòngtốt for Host",
+        image: require("@/assets/images/pfh-icon.png"),
+        url: "https://phongtot.com/forhost/appinstall/",
+      },
+      {
+        name: "Phongtot.com",
+        image: require("@/assets/images/browser.png"),
+        url: "https://phongtot.com/",
+      },
+    ],
+  },
 ];
 
 const MenuGroupV2 = (props: {
   title: string;
-  menus: { icon: string; name: string; to: Href }[];
+  menus: MoreMenuItem[];
   onCloseMenu: () => void;
 }) => {
   const { title, menus, onCloseMenu } = props;
   const [isExpanded, setIsExpanded] = useState(true)
 
-  const handlePress = (menu: any) => {
+  const handlePress = async (menu: MoreMenuItem) => {
+    if (menu.url !== undefined) {
+      try {
+        await Linking.openURL(menu.url);
+        onCloseMenu();
+      } catch {
+        Alert.alert("Không thể mở liên kết", "Vui lòng thử lại sau.");
+      }
+      return;
+    }
     router.navigate(menu.to);
     onCloseMenu();
   };
@@ -306,12 +349,20 @@ const MenuGroupV2 = (props: {
                 onPress={() => handlePress(menu)}
               >
                 <HStack className="gap-1 items-center">
-                  <SvgIcon
-                    name={menu.icon}
-                    color={Colors.default.primary}
-                    width={32}
-                    height={32}
-                  />
+                  {menu.image !== undefined ? (
+                    <Image
+                      source={menu.image}
+                      style={{ width: 32, height: 36 }}
+                      resizeMode="contain"
+                    />
+                  ) : (
+                    <SvgIcon
+                      name={menu.icon}
+                      color={Colors.default.primary}
+                      width={32}
+                      height={32}
+                    />
+                  )}
                   <Text className="text-sm flex-1">{menu.name}</Text>
                 </HStack>
               </TouchableOpacity>

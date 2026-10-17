@@ -1,6 +1,7 @@
+import { requireNativeModule } from "expo-modules-core";
 import * as ExpoSharing from "expo-sharing";
 import * as FileSystem from "expo-file-system";
-import { Alert } from "react-native";
+import { Alert, Platform } from "react-native";
 
 export async function shareMediaList(
   uris: string[],
@@ -10,39 +11,62 @@ export async function shareMediaList(
   }
 ) {
   const downloadedUris: string[] = [];
+  const useTypedMediaProviders = Platform.OS === "ios";
 
   try {
-    const validUris = await Promise.all(
+    if (useTypedMediaProviders &&
+        (requireNativeModule("ExpoSharing").typedMediaProvidersVersion ?? 0) < 2) {
+      throw new Error("Vui lòng cập nhật ứng dụng để chia sẻ ảnh/video.");
+    }
+    if (!uris.length) throw new Error("Không có ảnh/video để chia sẻ");
+    // Wait for every download before cleanup, including when one download fails.
+    const results = await Promise.allSettled(
       uris.map(async (uri, index) => {
         if (uri.startsWith("http://") || uri.startsWith("https://")) {
           const fileName = `media_${Date.now()}_${index}_${uri
             .split("/")
             .pop()}`;
           const localUri = `${FileSystem.cacheDirectory}${fileName}`;
+          downloadedUris.push(localUri);
           const downloadRes = await FileSystem.downloadAsync(uri, localUri);
           if (downloadRes.status === 200) {
-            downloadedUris.push(localUri);
-            return downloadRes.uri;
+            const contentType = Object.entries(downloadRes.headers || {}).find(
+              ([key]) => key.toLowerCase() === "content-type"
+            )?.[1] || downloadRes.mimeType || "";
+            const extension = mediaExtension(uri, contentType);
+            let sharedUri = downloadRes.uri;
+            if (useTypedMediaProviders && extension) {
+              sharedUri = `${FileSystem.cacheDirectory}share_${Date.now()}_${index}.${extension}`;
+              downloadedUris.push(sharedUri);
+              await FileSystem.copyAsync({ from: downloadRes.uri, to: sharedUri });
+            }
+            return sharedUri;
           }
-          throw new Error(`Failed to download ${uri}`);
+          throw new Error(`Download failed (${downloadRes.status}), item ${index + 1}`);
         } else if (uri.startsWith("file://")) {
           const info = await FileSystem.getInfoAsync(uri);
           if (info.exists && info.isDirectory === false) {
             return uri;
           }
-          throw new Error(`File not found: ${uri}`);
+          throw new Error(`File not found, item ${index + 1}`);
         }
-        throw new Error(`Unsupported URI scheme: ${uri}`);
+        throw new Error(`Unsupported URI scheme, item ${index + 1}`);
       })
     );
 
+    const validUris = results.map((result) => {
+      if (result.status === "rejected") throw result.reason;
+      return result.value;
+    });
     options?.onDownloadDone?.();
 
-    await ExpoSharing.shareMultipleAsync(validUris, {
+    const sharingOptions = {
       ...(options?.mediaOptions || {}),
       mimeType:
         options?.mediaOptions?.mimeType || determineMixedMimeType(validUris),
-    });
+      ...(useTypedMediaProviders ? { useTypedMediaProviders: true } : {}),
+    };
+    await ExpoSharing.shareMultipleAsync(validUris, sharingOptions);
   } catch (error: any) {
     Alert.alert("Error", `Failed to share: ${error.message}`);
     options?.onDownloadDone?.();
@@ -50,9 +74,9 @@ export async function shareMediaList(
     await Promise.all(
       downloadedUris.map(async (localUri) => {
         try {
-          await FileSystem.deleteAsync(localUri);
+          await FileSystem.deleteAsync(localUri, { idempotent: true });
         } catch (error) {
-          console.warn(`Failed to delete ${localUri}: ${error}`);
+          console.warn("Failed to delete temporary sharing file");
         }
       })
     );
@@ -101,4 +125,23 @@ export interface SharingOptions {
   mimeType?: string;
   dialogTitle?: string;
   UTI?: string;
+}
+
+// The declared media Content-Type takes precedence; no byte conversion is done.
+function mediaExtension(uri: string, contentType = ""): string | undefined {
+  const types: Record<string, string> = {
+    "image/jpeg": "jpg", "image/png": "png", "image/gif": "gif",
+    "image/webp": "webp", "image/heic": "heic", "image/heif": "heif",
+    "image/tiff": "tiff", "image/bmp": "bmp", "image/avif": "avif",
+    "video/mp4": "mp4", "video/quicktime": "mov", "video/x-m4v": "m4v",
+    "video/webm": "webm", "video/3gpp": "3gp",
+  };
+  const declared = types[contentType.split(";")[0].trim().toLowerCase()];
+  if (declared) return declared;
+  const path = uri.split(/[?#]/)[0];
+  let name = path.substring(path.lastIndexOf("/") + 1);
+  try { name = decodeURIComponent(name); } catch { /* Use undecoded name. */ }
+  const extension = name.includes(".") ? name.split(".").pop()?.toLowerCase() : undefined;
+  return extension && [...imageExtensions, ...videoExtensions, "avif"].includes(extension)
+    ? extension : undefined;
 }

@@ -4,6 +4,11 @@ export const UserRoles: any = {
     color: "#2AC6C5",
     id: 'Everyone',
   },
+  nhaMoiGioi: {
+    name: "Nhà môi giới",
+    color: "#FF971A",
+    id: 'Agent'
+  },
   chuNha: {
     name: "Chủ nhà",
     color: "#00597F",
@@ -26,6 +31,7 @@ export const UserRoleIdMap: any = {
   Owner: 'chuNha',
   F1: 'chuDauTu',
   Management: 'quanLyToaNha',
+  Agent: 'nhaMoiGioi',
 }
 
 export const AllRoleIdMapNames: any = {
@@ -39,6 +45,7 @@ export const AllRoleIdMapNames: any = {
   Manager: 'Manager',
   Admin: 'Admin',
   Affiliate: 'Affiliate',
+  Agent: 'Nhà môi giới',
 }
 
 export const UserLevels: any = {
@@ -204,19 +211,14 @@ export const UserSources: any = {
     name: "Đăng ký qua PFRenter",
     id: 9
   },
+  pfpro: {
+    name: "Đăng ký qua PFPro",
+    id: 11
+  },
   f0f1: {
     name: "F0/F1 tạo",
     id: 10
   },
-}
-
-export const UserSourcesIdMap: any = {
-  1: 'dangKyTrenWeb',
-  2: 'goiHotline',
-  3: 'nhanHotline',
-  4: 'fb',
-  5: 'tuTimKiem',
-  6: 'gioiThieu',
 }
 
 export const ImportUserStatus: any = {

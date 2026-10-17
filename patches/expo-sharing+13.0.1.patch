@@ -1,11 +1,10 @@
 diff --git a/node_modules/expo-sharing/android/src/main/java/expo/modules/sharing/SharingModule.kt b/node_modules/expo-sharing/android/src/main/java/expo/modules/sharing/SharingModule.kt
-index 8ad453f..bc77ca9 100644
 --- a/node_modules/expo-sharing/android/src/main/java/expo/modules/sharing/SharingModule.kt
 +++ b/node_modules/expo-sharing/android/src/main/java/expo/modules/sharing/SharingModule.kt
-@@ -57,6 +57,45 @@ class SharingModule : Module() {
+@@ -57,6 +57,45 @@
        }
      }
- 
+
 +    // Hàm mới: gửi nhiều file
 +    AsyncFunction("shareMultipleAsync") { uris: List<String>, params: SharingOptions, promise: Promise ->
 +      if (pendingPromise != null) {
@@ -48,10 +47,10 @@ index 8ad453f..bc77ca9 100644
      OnActivityResult { _, (requestCode) ->
        if (requestCode == REQUEST_CODE && pendingPromise != null) {
          pendingPromise?.resolve(null)
-@@ -95,6 +134,14 @@ class SharingModule : Module() {
+@@ -95,6 +134,14 @@
        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
      }
- 
+
 +  // Hàm mới: tạo Intent cho nhiều file
 +  private fun createMultiSharingIntent(uris: List<Uri>, mimeType: String?) =
 +    Intent(Intent.ACTION_SEND_MULTIPLE).apply {
@@ -64,10 +63,9 @@ index 8ad453f..bc77ca9 100644
      private const val REQUEST_CODE = 8524
    }
 diff --git a/node_modules/expo-sharing/build/Sharing.d.ts b/node_modules/expo-sharing/build/Sharing.d.ts
-index b2a3f88..1fbbbc6 100644
 --- a/node_modules/expo-sharing/build/Sharing.d.ts
 +++ b/node_modules/expo-sharing/build/Sharing.d.ts
-@@ -28,4 +28,5 @@ export declare function isAvailableAsync(): Promise<boolean>;
+@@ -28,4 +28,5 @@
   * @param options A map of share options.
   */
  export declare function shareAsync(url: string, options?: SharingOptions): Promise<void>;
@@ -75,10 +73,9 @@ index b2a3f88..1fbbbc6 100644
  //# sourceMappingURL=Sharing.d.ts.map
 \ No newline at end of file
 diff --git a/node_modules/expo-sharing/build/Sharing.js b/node_modules/expo-sharing/build/Sharing.js
-index ac46e16..b415669 100644
 --- a/node_modules/expo-sharing/build/Sharing.js
 +++ b/node_modules/expo-sharing/build/Sharing.js
-@@ -26,4 +26,14 @@ export async function shareAsync(url, options = {}) {
+@@ -26,4 +26,14 @@
      }
      return await Sharing.shareAsync(url, options);
  }
@@ -93,15 +90,26 @@ index ac46e16..b415669 100644
 +    return await Sharing.shareMultipleAsync(urls, options);
 +}
  //# sourceMappingURL=Sharing.js.map
+\ No newline at end of file
 diff --git a/node_modules/expo-sharing/ios/SharingModule.swift b/node_modules/expo-sharing/ios/SharingModule.swift
-index 36e25f3..c1c075a 100644
 --- a/node_modules/expo-sharing/ios/SharingModule.swift
 +++ b/node_modules/expo-sharing/ios/SharingModule.swift
-@@ -47,6 +47,53 @@ public final class SharingModule: Module {
- 
+@@ -1,9 +1,11 @@
+ import ExpoModulesCore
++import UniformTypeIdentifiers
+
+ public final class SharingModule: Module {
+
+   public func definition() -> ModuleDefinition {
+     Name("ExpoSharing")
++    Constants(["typedMediaProvidersVersion": 2])
+
+     AsyncFunction("shareAsync") { (url: URL, options: SharingOptions, promise: Promise) in
+       let grantedPermissions = FileSystemUtilities.permissions(appContext, for: url)
+@@ -48,5 +50,86 @@
        currentViewcontroller.present(activityController, animated: true)
      }
-+    .runOnQueue(.main)
+     .runOnQueue(.main)
 +
 +        // Hàm mới: gửi nhiều file
 +    AsyncFunction("shareMultipleAsync") { (urls: [URL], options: SharingOptions, promise: Promise) in
@@ -113,8 +121,42 @@ index 36e25f3..c1c075a 100644
 +        }
 +      }
 +
-+      // Tạo UIActivityViewController với danh sách URL
-+      let activityController = UIActivityViewController(activityItems: urls, applicationActivities: nil)
++      let activityController: UIActivityViewController
++      if options.useTypedMediaProviders {
++        let providers = urls.enumerated().map { index, url in
++          let type = UTType(filenameExtension: url.pathExtension) ?? .data
++          let provider = NSItemProvider()
++          provider.suggestedName = url.lastPathComponent
++          if type.conforms(to: .image) {
++            // UIImage supplies the image representations expected by receiving apps.
++            // Decode lazily rather than retaining every decoded image in the share sheet.
++            provider.registerObject(ofClass: UIImage.self, visibility: .all) { completion in
++              guard let image = UIImage(contentsOfFile: url.path) else {
++                completion(nil, NSError(
++                  domain: "ExpoSharing", code: 1,
++                  userInfo: [NSLocalizedDescriptionKey: "Cannot decode shared image at index \(index)"]
++                ))
++                return nil
++              }
++              completion(image, nil)
++              return nil
++            }
++          } else {
++            // Export videos as typed files without loading them into memory.
++            provider.registerFileRepresentation(
++              forTypeIdentifier: type.identifier, fileOptions: [], visibility: .all
++            ) { completion in
++              completion(url, false, nil)
++              return nil
++            }
++          }
++          return provider
++        }
++        let configuration = UIActivityItemsConfiguration(itemProviders: providers)
++        activityController = UIActivityViewController(activityItemsConfiguration: configuration)
++      } else {
++        activityController = UIActivityViewController(activityItems: urls, applicationActivities: nil)
++      }
 +      activityController.title = options.dialogTitle
 +
 +      activityController.completionWithItemsHandler = { type, completed, _, _ in
@@ -148,6 +190,17 @@ index 36e25f3..c1c075a 100644
 +
 +      currentViewcontroller.present(activityController, animated: true)
 +    }
-     .runOnQueue(.main)
++    .runOnQueue(.main)
    }
  }
+diff --git a/node_modules/expo-sharing/ios/SharingOptions.swift b/node_modules/expo-sharing/ios/SharingOptions.swift
+--- a/node_modules/expo-sharing/ios/SharingOptions.swift
++++ b/node_modules/expo-sharing/ios/SharingOptions.swift
+@@ -1,6 +1,7 @@
+ import ExpoModulesCore
+
+ internal struct SharingOptions: Record {
++  @Field var useTypedMediaProviders: Bool = false
+   @Field var mimeType: String?
+   @Field var UTI: String?
+   @Field var dialogTitle: String?

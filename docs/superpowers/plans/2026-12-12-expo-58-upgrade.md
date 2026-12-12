@@ -47,6 +47,12 @@ Còn lại:
 
 `tsc` tăng chủ yếu do các gói `@gluestack-ui` cũ không khớp kiểu React 19 (`components/ui` và các nơi dùng Modal/Actionsheet). Bundle được không có nghĩa là chạy đúng.
 
+**Chạy thử trên Expo Go (lần 1):** lỗi `BackHandler.removeEventListener is not a function` ở `Modal`. Gluestack/react-native-aria bản cũ gọi API mà React Native đã bỏ. Đã nâng các gói `@gluestack-ui/*` lên bản fr2 dùng ở SDK 53 và ghim `interactions` 0.2.16, `hooks` 0.1.13, `react-native-aria` 0.1.7 qua `resolutions`. Export iOS, Android đạt; người dùng thử trên Android báo ổn (12/12/2026).
+
+**Chạy thử (lần 2, Android):** menu "Mở rộng" từ 2 cột thành 1 cột. Log cho thấy `components/ui/grid` tính đúng 2 cột nhưng ô vẫn rộng 100% (`flexBasis` không có tác dụng, chưa rõ vì sao). Menu đã bỏ `Grid`, dùng flex với ô rộng 48,8%.
+
+- [ ] `Grid` còn dùng ở `FormCheckbox`, `FormRadio`, `ListItems`, `job/Form`, `report`, bộ chọn ngày/tháng/năm. **Cần xem trên máy**; nếu cũng hỏng thì sửa trong `Grid` một lần.
+
 Còn lại:
 
 - [ ] **Chạy thử Gluestack trên máy** (modal, actionsheet, toast, select, menu). Kết quả quyết định có chuyển sang `@gluestack-ui/core` 3 hay không.

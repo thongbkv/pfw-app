@@ -327,19 +327,10 @@ const MenuGroupV2 = (props: {
         </HStack>
       </TouchableOpacity>
       {isExpanded && <View className="mt-0 pt-1 bg-white w-full">
-        <Grid
-          _extra={{
-            className: "grid-cols-2 ",
-          }}
-          className="gap-2"
-        >
+        {/* 2 cột cố định: Grid của components/ui đang xếp thành 1 cột sau khi lên SDK 53 */}
+        <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 7 }}>
           {menus.map((menu, index) => (
-            <GridItem
-              key={index}
-              _extra={{
-                className: "grid-cols-2",
-              }}
-            >
+            <View key={index} style={{ width: "48.8%" }}>
               <TouchableOpacity
                 className="px-3 py-2 items-center rounded-xl"
                 style={{ backgroundColor: "#E7EDEF" }}
@@ -363,9 +354,9 @@ const MenuGroupV2 = (props: {
                   <Text className="text-sm flex-1">{menu.name}</Text>
                 </HStack>
               </TouchableOpacity>
-            </GridItem>
+            </View>
           ))}
-        </Grid>
+        </View>
       </View>}
     </VStack>
   )

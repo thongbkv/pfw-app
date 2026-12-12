@@ -34,7 +34,7 @@ export function OTPInput({
   onChange,
 }: OTPInputProps) {
   const [values, setValues] = useState<string[]>(value ? value.split('') : []);
-  const refs: RefObject<TextInput>[] = Array.from(Array(length)).map(() =>
+  const refs: RefObject<TextInput | null>[] = Array.from(Array(length)).map(() =>
     useRef<TextInput>(null)
   );
 

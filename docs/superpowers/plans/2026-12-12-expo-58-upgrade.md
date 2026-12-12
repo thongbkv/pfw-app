@@ -1,6 +1,6 @@
 # Kế hoạch nâng Expo SDK 52 → 58 (phongtotfw)
 
-Ngày lập: 12/12/2026. Trạng thái: **đã duyệt, đang làm mốc 0.** Xem "Tiến độ triển khai" bên dưới.
+Ngày lập: 12/12/2026. Trạng thái: **đã duyệt, đã xong mốc 0 và phần mã của mốc 53, chưa chạy thử trên máy.** Xem "Tiến độ triển khai" bên dưới.
 Tham khảo: `../phongtotfr2/docs/superpowers/plans/2026-12-11-expo-58-upgrade.md` (đi từ 54; dự án này đi từ 52 nên có thêm hai mốc và nhiều việc hơn).
 
 ## Tiến độ triển khai
@@ -26,6 +26,30 @@ Baseline SDK 52:
 Còn lại:
 
 - [ ] Giữ một bản build SDK 52 cài trên máy để đối chiếu và thử cập nhật đè.
+
+### SDK 52 → 53: xong phần mã (12/12/2026), chưa chạy thử trên máy
+
+- `expo@53.0.27`, `react-native@0.79.6`, `react@19.0.0`, `expo-router@5.1.11`, TypeScript 5.8, Reanimated 3.17.
+- Patch: bỏ `expo-dev-menu` (upstream đã sửa). Bỏ `expo-media-library`, thay bằng `android.blockedPermissions` trong `app.json`. Tác dụng thật của patch là loại quyền `READ_MEDIA_*`; đã prebuild thử và xác nhận manifest vẫn loại 4 quyền này. **Không được bỏ `blockedPermissions`.**
+- Patch `expo-sharing` vẫn áp được trên 13.1.5 (đổi tên file). Chưa build native nên chưa biết có biên dịch được không.
+- `react-native-svg-transformer` lên 1.5.3 (bản 1.5.0 làm export thất bại).
+- `react-navigation`: để tự lên bản mới nhất thì `expo-router` không bundle được (thiếu `query-string`). Đã ghim bằng `resolutions` trong `package.json`, mỗi gói còn một bản. **Gỡ `resolutions` ở mốc 56.**
+- React 19 bỏ qua `defaultProps`: `components/ui/text` chuyển sang giá trị mặc định của prop, giữ giới hạn cỡ chữ.
+- `tsconfig.json`: bỏ `"module": "commonjs"` (không hợp với `expo/tsconfig.base` mới).
+- `FirebaseApp.configure()` vẫn được chèn vào AppDelegate khi prebuild.
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| Export iOS, Android | đạt |
+| Export web | lỗi `react-native-maps` như baseline |
+| `expo-doctor` | 17/18 (chỉ còn metadata gói) |
+| `tsc` | 70 lỗi (baseline 52) |
+
+`tsc` tăng chủ yếu do các gói `@gluestack-ui` cũ không khớp kiểu React 19 (`components/ui` và các nơi dùng Modal/Actionsheet). Bundle được không có nghĩa là chạy đúng.
+
+Còn lại:
+
+- [ ] **Chạy thử Gluestack trên máy** (modal, actionsheet, toast, select, menu). Kết quả quyết định có chuyển sang `@gluestack-ui/core` 3 hay không.
 
 ## 1. Hiện trạng
 
@@ -66,9 +90,9 @@ Build native ở hai điểm: **54** (trước đợt đổi Router, media) và 
 Mỗi mốc: `npx expo install expo@^NN --fix` → `npx expo-doctor` → `tsc` → `lint` → `export` → commit. Version do Expo CLI chọn, không chép tay từ fr2.
 
 ### 53 (React 19)
-- [ ] `@types/react` 19; sửa lỗi kiểu do React 19.
-- [ ] Metro bật `package.json exports` mặc định: kiểm tra axios, Firebase, SVG transformer.
-- [ ] Xóa `patches/expo-dev-menu+6.0.18.patch` (gắn với bản cũ); chỉ làm lại nếu lỗi simulator còn.
+- [ ] `@types/react` 19; sửa lỗi kiểu do React 19. (Đã sửa lỗi ngoài Gluestack.)
+- [x] Metro bật `package.json exports` mặc định: kiểm tra axios, Firebase, SVG transformer.
+- [x] Xóa `patches/expo-dev-menu+6.0.18.patch` (gắn với bản cũ); chỉ làm lại nếu lỗi simulator còn.
 - [ ] **Thử sớm Gluestack cũ trên React 19** (modal, actionsheet, toast, select, menu). Nếu hỏng, chuyển sang `@gluestack-ui/core` 3 như fr2 đã làm ở đợt SDK 54. Đây là phần khó ước lượng nhất: 39 thư mục trong `components/ui`.
 
 ### 54

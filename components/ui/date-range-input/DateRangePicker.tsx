@@ -93,7 +93,7 @@ export default function DateRangePicker (props: DateRangePickerProps) {
   const today = useMemo(() => dayjs(), []);
   const todayStr = useMemo(() => today.format(DATE_FORMAT), []);
   const scrollOffsetRef = useRef(0);
-  const flatlistRef = useRef<any>();
+  const flatlistRef = useRef<any>(null);
   const startDateObj = useMemo(
     () => (startDate ? dayjs(startDate, DATE_FORMAT) : null),
     [startDate]

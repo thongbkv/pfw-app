@@ -20,6 +20,9 @@ const Text = React.forwardRef<React.ElementRef<typeof RNText>, ITextProps>(
       sub,
       italic,
       highlight,
+      // React 19 bỏ qua defaultProps trên function component
+      allowFontScaling = true,
+      maxFontSizeMultiplier = MAX_FONT_SCALE,
       ...props
     },
     ref
@@ -37,6 +40,8 @@ const Text = React.forwardRef<React.ElementRef<typeof RNText>, ITextProps>(
           highlight,
           class: className,
         })}
+        allowFontScaling={allowFontScaling}
+        maxFontSizeMultiplier={maxFontSizeMultiplier}
         {...props}
         ref={ref}
       />
@@ -45,8 +50,5 @@ const Text = React.forwardRef<React.ElementRef<typeof RNText>, ITextProps>(
 );
 
 Text.displayName = 'Text';
-Text.defaultProps = Text.defaultProps || {};
-Text.defaultProps.allowFontScaling = true;
-Text.defaultProps.maxFontSizeMultiplier = MAX_FONT_SCALE;
 
 export { Text };

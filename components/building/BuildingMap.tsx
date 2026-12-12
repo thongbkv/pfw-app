@@ -15,7 +15,7 @@ export default function (props: any) {
   const params = useLocalSearchParams();
   const paramsRoomStatus = params.roomStatus as string;
   const [roomFilterY, setRoomFilterY] = useState(0);
-  const roomFilterRef = useRef<any>();
+  const roomFilterRef = useRef<any>(null);
   const stickyRef = createRef<any>();
   const headerHeight = useHeaderHeight();
   const [currentBuilding, setCurrentBuilding] = useState<Building>({});

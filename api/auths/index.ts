@@ -63,7 +63,7 @@ export const loginByPassword = (
   userName: string,
   password: string
 ): Promise<any> => {
-  return ssoApi.p`, {
+  return ssoApi.post(`User/Login`, {
     Username: userName,
     Password: password,
   });

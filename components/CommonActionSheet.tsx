@@ -21,7 +21,7 @@ export default function CommonActionSheet(props: CommonSheetProps & {
 
   return (
     <CommonSheet isOpen={isOpen} onClose={onClose}>
-      <VStack className="px-8 py-3 gap-3 w-full">
+      <VStack className="px-6 py-1 gap-3 w-full">
         <HStack className="justify-between items-center">
           {icon && <SvgIcon name={icon} />}
           {title}

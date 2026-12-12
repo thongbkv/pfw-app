@@ -207,10 +207,6 @@ const moreMenuData: {
   menus: MoreMenuItem[];
 }[] = [
   {
-    title: "Báo cáo",
-    menus: [{ icon: "report", name: "Báo cáo", to: "/(private)/(tabs)/more/report" }],
-  },
-  {
     title: "Người dùng",
     menus: [
       {
@@ -254,6 +250,7 @@ const moreMenuData: {
       { icon: "staff", name: "Danh sách nhân viên", to: "/(private)/(tabs)/more/staff-list" },
       { icon: "kpi", name: "DS Chỉ tiêu (KPIs)", to: "/(private)/(tabs)/more/kpi-list" },
       { icon: "groupUser", name: "Danh sách nhóm", to: "/(private)/(tabs)/more/group-list" },
+      { icon: "report", name: "Báo cáo", to: "/(private)/(tabs)/more/report" },
     ],
   },
   {

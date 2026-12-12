@@ -35,7 +35,6 @@ import FormCheckbox from "../FormCheckbox";
 import { createRef, useEffect, useMemo, useRef, useState } from "react";
 import { formatDateVi, measurePageY } from "@/utils";
 import { useHeaderHeight } from "@react-navigation/elements";
-import CommonActionSheet from "../CommonActionSheet";
 import CommonSheet from "../CommonSheet";
 import FormDate from "../FormDate";
 import dayjs, { Dayjs } from "dayjs";

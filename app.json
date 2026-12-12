@@ -2,7 +2,7 @@
   "expo": {
     "name": "Phòngtốt fW",
     "slug": "phongtotfw",
-    "version": "2.26.10171",
+    "version": "2.26.10181",
     "orientation": "portrait",
     "icon": "./assets/images/icon-1.png",
     "scheme": "myapp",
@@ -24,7 +24,7 @@
       "buildNumber": "1"
     },
     "android": {
-      "versionCode": 31,
+      "versionCode": 35,
       "googleServicesFile": "./google-services.json",
       "config": {
         "googleMaps": {

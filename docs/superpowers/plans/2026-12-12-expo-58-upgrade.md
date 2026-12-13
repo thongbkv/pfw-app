@@ -70,6 +70,14 @@ Còn lại:
 - Android: **build debug thành công**; APK không có quyền `READ_MEDIA_*`. Lưu ý: build trong thư mục dưới `/tmp` thì `reanimated` báo thiếu `libworklets.so`; build ở đường dẫn thường thì đạt.
 - [ ] Cài bản build lên máy và thử: chia sẻ Zalo, video, tràn viền, bản đồ.
 
+### SDK 54 → 55: xong phần mã (13/12/2026), chưa chạy thử
+
+- `expo@55`, `react-native@0.83.10`, `react@19.2.0`, `expo-router@55`, Maps 1.27.2, Reanimated 4.2.1.
+- Bỏ `newArchEnabled` (không còn trong schema), gỡ `expo-navigation-bar` (không dùng).
+- `ColorSchemeName` có thêm `unspecified`: sửa trong `gluestack-ui-provider`.
+- `expo-media-library` entry chính vẫn là API cũ ở bản này, xử lý ở mốc 56.
+- `expo-doctor` 20/20, `tsc` 70, export iOS/Android đạt. Prebuild thử: quyền `READ_MEDIA_*` vẫn bị loại, Firebase vẫn được chèn.
+
 ## 1. Hiện trạng
 
 | Hạng mục | Hiện tại | Đích |
@@ -123,8 +131,8 @@ Mỗi mốc: `npx expo install expo@^NN --fix` → `npx expo-doctor` → `tsc` �
 - [ ] **Development build iOS + Android, smoke test.** (Build đạt, chưa smoke test.)
 
 ### 55
-- [ ] Gỡ `expo-av`; bỏ `newArchEnabled` và cờ edge-to-edge không còn dùng.
-- [ ] Bỏ `expo-navigation-bar` nếu xác nhận không dùng (không thấy import trong mã app).
+- [x] Gỡ `expo-av`; bỏ `newArchEnabled` và cờ edge-to-edge không còn dùng.
+- [x] Bỏ `expo-navigation-bar` nếu xác nhận không dùng (không thấy import trong mã app).
 
 ### 56
 - [ ] Chạy codemod `sdk-56-expo-router-react-navigation-replace`, rồi review tay: `app/_layout.tsx`, `app/(private)/_layout.tsx`, `app/(private)/(tabs)/_layout.tsx`, `components/commons/ScreenHeader.tsx` (đang deep import types), `BuildingMap`, `report`, `StaffDetail`, `UserDetail` (`useHeaderHeight`). Gỡ `@react-navigation/*`.

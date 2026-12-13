@@ -7,7 +7,6 @@
     "icon": "./assets/images/icon-1.png",
     "scheme": "myapp",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "ios": {
       "googleServicesFile": "./GoogleService-Info.plist",
       "infoPlist": {
@@ -105,7 +104,8 @@
           "ios": [],
           "android": []
         }
-      ]
+      ],
+      "expo-image"
     ],
     "experiments": {
       "typedRoutes": true

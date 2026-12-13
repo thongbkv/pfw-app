@@ -130,7 +130,7 @@ const HomeHeader = (props: any) => {
             <Avatar size="md" className="bg-transparent">
               <AvatarImage
                 className="rounded-xl"
-                borderRadius={12}
+                style={{ borderRadius: 12 }}
                 source={profileData.Avatar ? {
                   uri: profileData.Avatar,
                 } : require('/assets/images/default-avatar.png')}

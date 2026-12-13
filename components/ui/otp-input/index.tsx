@@ -1,5 +1,5 @@
 import { useRef, useState, type RefObject } from "react";
-import { TextInput, View, StyleSheet } from "react-native";
+import { TextInput, View, StyleSheet, type TextInputInstance } from "react-native";
 
 interface OTPInputProps {
   length?: number;
@@ -34,8 +34,8 @@ export function OTPInput({
   onChange,
 }: OTPInputProps) {
   const [values, setValues] = useState<string[]>(value ? value.split('') : []);
-  const refs: RefObject<TextInput | null>[] = Array.from(Array(length)).map(() =>
-    useRef<TextInput>(null)
+  const refs: RefObject<TextInputInstance | null>[] = Array.from(Array(length)).map(() =>
+    useRef<TextInputInstance>(null)
   );
 
   const handleFocus = (index: number) => {

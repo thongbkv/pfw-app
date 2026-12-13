@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   View,
   ScrollView,
+  type ScrollViewInstance,
   TouchableOpacity,
   TouchableWithoutFeedback,
   Pressable,
@@ -65,7 +66,7 @@ export default function Carousel(props: CarouselProps) {
     onRightActionPress,
   } = props;
   const [currentIndex, setCurrentIndex] = useState(activeMediaIndex || 0);
-  const refScrollView = useRef<ScrollView>(null);
+  const refScrollView = useRef<ScrollViewInstance>(null);
   const [miniImageSize, setMiniImageSize] = useState<any>({ width: 50 });
   const [startTouchX, setStartTouchX] = useState(-1);
   const [videoPlaying, setVideoPlaying] = useState(false);

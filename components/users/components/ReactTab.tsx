@@ -153,7 +153,7 @@ export const ReactTab = (props: { type: string, item: any, triggerRefetch: boole
           )}
           ListFooterComponent={!reloading && !loading && canLoadMore ? (
             loadingMore ? <AnimatedLoading /> : <LoadMoreButton onPress={loadMore} />
-          ) : null}
+          ) : undefined}
         />
       )}
       {(loading || reloading) && <AnimatedLoading />}
@@ -351,7 +351,7 @@ export const Item = (props: { item: any; openCarousel: (data: any) => void, disa
                   onPress={hanClickAction}
                 />
               </CustomTouchableOpacity>
-            ) : null}
+            ) : undefined}
           </HStack>
           {schema.fields.map((field: string, index: number) => (
             <AttributeRow

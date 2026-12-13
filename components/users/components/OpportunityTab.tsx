@@ -170,7 +170,7 @@ export const OpportunityTab = (props: { type?: string, item: any, triggerRefetch
         )}
         ListFooterComponent={!reloading && !loading && canLoadMore ? (
           loadingMore ? <AnimatedLoading /> : <LoadMoreButton onPress={loadMore} />
-        ) : null}
+        ) : undefined}
       />)}
       {(loading || reloading || deleting || approving) && <AnimatedLoading />}
     </VStack>

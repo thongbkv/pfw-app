@@ -14,9 +14,6 @@
       "distribution": "internal"
     },
     "production": {
-      "ios": {
-        "image": "macos-sequoia-15.6-xcode-26.1"
-      },
       "env": {
         "NODE_OPTIONS": "--max-old-space-size=4096"
       }

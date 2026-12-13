@@ -2,7 +2,6 @@ import {
   NativeScrollEvent,
   NativeSyntheticEvent,
   SectionList,
-  SectionListScrollParams,
   TouchableOpacity,
   View,
   ViewProps,
@@ -99,7 +98,7 @@ export default function BuildingDetail(props: BuildingDetailProps) {
           sectionIndex: index,
           itemIndex: 1,
           viewOffset: 250,
-        } as SectionListScrollParams);
+        } as Parameters<LevelList["scrollToLocation"]>[0]);
       }
     },
   };

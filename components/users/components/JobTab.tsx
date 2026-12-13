@@ -161,7 +161,7 @@ export const JobTab = (props: {type?: string, item: any, triggerRefetch: any, is
         )}
         ListFooterComponent={!reloading && !loading && canLoadMore ? (
           loadingMore ? <AnimatedLoading /> : <LoadMoreButton onPress={loadMore} />
-        ) : null}
+        ) : undefined}
       />)}
       {(loading || reloading) && <AnimatedLoading />}
       {openCarousel && (

@@ -15,9 +15,6 @@
         "NSLocationWhenInUseUsageDescription": "Để bạn có thể chấm công online, tạo công việc cần định vị.",
         "ITSAppUsesNonExemptEncryption": false
       },
-      "config": {
-        "googleMapsApiKey": "AIzaSyAM6U4h9TE2zlExoVpJTDGiZsFC87-Nn0M"
-      },
       "supportsTablet": true,
       "bundleIdentifier": "com.phongtot.forwork",
       "buildNumber": "1"
@@ -25,11 +22,6 @@
     "android": {
       "versionCode": 35,
       "googleServicesFile": "./google-services.json",
-      "config": {
-        "googleMaps": {
-          "apiKey": "AIzaSyDCoecAD-hACuoeeC9X8S0buWGOU9r-QPE"
-        }
-      },
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/icon-1.png",
         "backgroundColor": "#ffffff"
@@ -49,6 +41,13 @@
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
+      [
+        "react-native-maps",
+        {
+          "iosGoogleMapsApiKey": "AIzaSyAM6U4h9TE2zlExoVpJTDGiZsFC87-Nn0M",
+          "androidGoogleMapsApiKey": "AIzaSyDCoecAD-hACuoeeC9X8S0buWGOU9r-QPE"
+        }
+      ],
       "expo-router",
       [
         "expo-splash-screen",
@@ -78,7 +77,6 @@
             "buildReactNativeFromSource": true
           },
           "android": {
-            "targetSdkVersion": 35,
             "useLegacyPackaging": false
           }
         }

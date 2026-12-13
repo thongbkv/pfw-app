@@ -1,6 +1,6 @@
 # Kế hoạch nâng Expo SDK 52 → 58 (phongtotfw)
 
-Ngày lập: 12/12/2026. Trạng thái: **đã duyệt, đã xong mốc 0 và phần mã của mốc 53, chưa chạy thử trên máy.** Xem "Tiến độ triển khai" bên dưới.
+Ngày lập: 12/12/2026. Trạng thái: **mã đã lên SDK 58, Android build được; chưa chạy thử bản build, chưa biên dịch iOS.** Xem "Tiến độ triển khai" bên dưới.
 Tham khảo: `../phongtotfr2/docs/superpowers/plans/2026-12-11-expo-58-upgrade.md` (đi từ 54; dự án này đi từ 52 nên có thêm hai mốc và nhiều việc hơn).
 
 ## Tiến độ triển khai
@@ -91,6 +91,16 @@ Còn lại:
 - `expo@57`, `react-native@0.86.3`, `expo-router@57`, Reanimated 4.5.1. Không phải sửa mã.
 - `tsc` 70, export iOS/Android đạt. `expo-doctor` chỉ còn cảnh báo phiên bản Xcode.
 
+### SDK 57 → 58: phần mã xong, Android build được (13/12/2026), chưa chạy thử
+
+- `expo@58.1.3`, `react@19.3.0`, `react-native@0.88.2`, `expo-router@58.1.0`, Maps 1.29.11.
+- Tab bar tự viết: dùng `emitter` và `navigateToTab`.
+- Kiểu ref mới (`ScrollViewInstance`, `TextInputInstance`) và vài lỗi kiểu khác. `tsc` 75: 1 lỗi import có sẵn ở `ReactTab`, còn lại là kiểu Gluestack và file ví dụ.
+- Firebase 24.0.0 + patch AppDelegate của fr2. Google Maps chuyển sang config plugin. `app.config.js` đưa tên app về NFD. Bỏ ghim image Xcode 26.1 trong `eas.json` và `targetSdkVersion: 35`.
+- `expo-doctor` 20/20, export iOS/Android đạt. Prebuild: có `SceneDelegate`, Firebase và Maps được chèn, quyền `READ_MEDIA_*` vẫn bị loại.
+- Android: build debug x86_64 thành công.
+- iOS **chưa biên dịch** (quyết định 13/12: chưa build lúc này). **Phải build ít nhất một lần trước khi phát hành** (EAS hoặc Xcode ≥ 26.4).
+
 ## 1. Hiện trạng
 
 | Hạng mục | Hiện tại | Đích |
@@ -156,14 +166,14 @@ Mỗi mốc: `npx expo install expo@^NN --fix` → `npx expo-doctor` → `tsc` �
 - [x] fr2 không phải sửa mã; chỉ cài và kiểm tra.
 
 ### 58
-- [ ] Tab bar tự viết: props không còn `navigation`, dùng `emitter` + `navigateToTab` (**không sửa thì bấm tab sẽ crash**).
-- [ ] Strict TypeScript API: kiểu ref (`ScrollViewInstance`, `TextInputInstance`...), chú ý `otp-input`. Không dùng `any` để che.
-- [ ] `ios.config.googleMapsApiKey` → config plugin của `react-native-maps` (truyền cả hai key). Kiểm tra `export` web vì Maps 1.29 làm hỏng web ở fr2.
-- [ ] Firebase iOS: chép cách vá `patches/@react-native-firebase+app+24.0.0.patch` của fr2; thiếu nó thì `FirebaseApp.configure()` không được chèn mà chỉ cảnh báo.
-- [ ] Tên `Phòngtốt fW` có dấu: fr2 gặp EAS không tìm thấy target; áp `name.normalize('NFD')` (cần chuyển sang `app.config.js`).
-- [ ] `eas.json`: bỏ ghim image `macos-sequoia-15.6-xcode-26.1`.
+- [x] Tab bar tự viết: props không còn `navigation`, dùng `emitter` + `navigateToTab` (**không sửa thì bấm tab sẽ crash**).
+- [x] Strict TypeScript API: kiểu ref (`ScrollViewInstance`, `TextInputInstance`...), chú ý `otp-input`. Không dùng `any` để che.
+- [x] `ios.config.googleMapsApiKey` → config plugin của `react-native-maps` (truyền cả hai key). Kiểm tra `export` web vì Maps 1.29 làm hỏng web ở fr2.
+- [x] Firebase iOS: chép cách vá `patches/@react-native-firebase+app+24.0.0.patch` của fr2; thiếu nó thì `FirebaseApp.configure()` không được chèn mà chỉ cảnh báo.
+- [x] Tên `Phòngtốt fW` có dấu: fr2 gặp EAS không tìm thấy target; áp `name.normalize('NFD')` (cần chuyển sang `app.config.js`).
+- [x] `eas.json`: bỏ ghim image `macos-sequoia-15.6-xcode-26.1`.
 - [ ] `expo-build-properties`: bỏ/nâng `targetSdkVersion: 35`. R8 bật mặc định: test bản release Android.
-- [ ] Bản đồ: nếu có `pointerEvents` đặt trực tiếp trên `MapView` thì chuyển ra `View` bọc ngoài (fr2 bị đơ bản đồ).
+- [x] Bản đồ: nếu có `pointerEvents` đặt trực tiếp trên `MapView` thì chuyển ra `View` bọc ngoài (fr2 bị đơ bản đồ).
 - [ ] **Development build + bản release/preview cả hai nền tảng.**
 
 ## 5. Chia sẻ nhiều ảnh/video

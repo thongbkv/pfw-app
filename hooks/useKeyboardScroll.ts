@@ -1,14 +1,14 @@
 import { useRef, useEffect, useState } from 'react';
 import {
-  ScrollView,
-  TextInput,
+  type ScrollViewInstance,
+  type TextInputInstance,
   Keyboard,
   Dimensions,
 } from 'react-native';
 
 export const useKeyboardScroll = () => {
-  const scrollViewRef = useRef<ScrollView>(null);
-  const inputRefs = useRef<Record<string, TextInput>>({});
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
+  const inputRefs = useRef<Record<string, TextInputInstance>>({});
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   const [scrollOffsetData, setScrollOffsetData] = useState({offset: 0});
 
@@ -27,7 +27,7 @@ export const useKeyboardScroll = () => {
     return () => keyboardDidShowListener.remove();
   }, []);
 
-  const scrollToInput = (input: TextInput, keyboardHeight: number) => {
+  const scrollToInput = (input: TextInputInstance, keyboardHeight: number) => {
     input.measureInWindow((x, y, width, height) => {
       const screenHeight = Dimensions.get('window').height;
       const inputBottom = y + height;
@@ -51,7 +51,7 @@ export const useKeyboardScroll = () => {
       // }
     };
 
-  const registerInputRef = (id: string) => (ref: TextInput | null) => {
+  const registerInputRef = (id: string) => (ref: TextInputInstance | null) => {
     if (ref) inputRefs.current[id] = ref;
   };
 

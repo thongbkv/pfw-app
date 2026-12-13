@@ -77,7 +77,7 @@ export default function TabLayout() {
 }
 
 const TabBar = (props: BottomTabBarProps) => {
-  const { state, descriptors, navigation } = props;
+  const { state, descriptors, emitter, navigateToTab } = props;
   const [openMenu, setOpenMenu] = useState(false);
   return (
     <HStack
@@ -93,7 +93,8 @@ const TabBar = (props: BottomTabBarProps) => {
           <TabBarItem
             key={route.name}
             route={route}
-            navigation={navigation}
+            emitter={emitter}
+            navigateToTab={navigateToTab}
             options={descriptors[route.key].options}
             onOpenMenu={() => setOpenMenu(true)}
             isFocused={state.routes[state.index].name === route.name}
@@ -108,15 +109,16 @@ const TabBar = (props: BottomTabBarProps) => {
 const TabBarItem = (props: {
   options: any;
   route: any;
-  navigation: any;
+  emitter: BottomTabBarProps["emitter"];
+  navigateToTab: BottomTabBarProps["navigateToTab"];
   isFocused: boolean;
   onOpenMenu: () => void;
 }) => {
-  const { isFocused, route, options, navigation, onOpenMenu } = props;
+  const { isFocused, route, options, emitter, navigateToTab, onOpenMenu } = props;
   const { markOutdated } = useDataSync();
 
   const onPress = () => {
-    const event = navigation.emit({
+    const event = emitter.emit({
       type: "tabPress",
       target: route.key,
       canPreventDefault: true,
@@ -126,7 +128,7 @@ const TabBarItem = (props: {
       if (route.name === "more") {
         onOpenMenu();
       } else if (!isFocused) {
-        navigation.navigate(route.name, route.params);
+        navigateToTab(route.key);
       } else {
         if (route.name === 'users') {
           markOutdated('user-list')
@@ -140,7 +142,7 @@ const TabBarItem = (props: {
   };
 
   const onLongPress = () => {
-    navigation.emit({
+    emitter.emit({
       type: "tabLongPress",
       target: route.key,
     });

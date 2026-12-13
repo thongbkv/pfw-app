@@ -8,7 +8,6 @@ import {
   Pressable,
   StyleSheet,
   Dimensions,
-  Platform,
 } from "react-native";
 import {
   Image,
@@ -140,13 +139,10 @@ export default function Carousel(props: CarouselProps) {
             {!disabledControl && (
               <TouchableOpacity
                 onPress={handlePrev}
-                style={{
-                  height: Platform.OS === 'ios' ? '70%' : 450,
-                  bottom: Platform.OS === 'ios' ? undefined : 0
-                }}
-                className="absolute transform items-center -translate-y-1/2 left-0 pr-7 z-50 "
+                style={styles.navButton}
+                className="absolute items-center justify-center left-0 pr-7 z-50"
               >
-                <Center className="bg-white rounded p-1 ml-4 my-auto">
+                <Center className="bg-white rounded p-1 ml-4">
                   <SvgIcon name="arrowLeft" color="white" />
                 </Center>
               </TouchableOpacity>
@@ -171,13 +167,10 @@ export default function Carousel(props: CarouselProps) {
             {!disabledControl && (
               <TouchableOpacity
                 onPress={handleNext}
-                style={{
-                  height: Platform.OS === 'ios' ? '70%' : 450,
-                  bottom: Platform.OS === 'ios' ? undefined : 0
-                }}
-                className="absolute transform -translate-y-1/2 right-0 z-50 pl-7"
+                style={styles.navButton}
+                className="absolute items-center justify-center right-0 pl-7 z-50"
               >
-                <Center className="bg-white rounded p-1 mr-4 my-auto">
+                <Center className="bg-white rounded p-1 mr-4">
                   <SvgIcon name="arrowRight" color="white" />
                 </Center>
               </TouchableOpacity>
@@ -340,6 +333,11 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     alignSelf: "stretch",
+  },
+  // Vùng chạm cao 70%, cách đều trên dưới để mũi tên nằm ngang tâm với nút play
+  navButton: {
+    top: "15%",
+    height: "70%",
   },
   buttons: {
     padding: 10,

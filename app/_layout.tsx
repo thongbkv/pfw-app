@@ -15,10 +15,6 @@ import * as Font from 'expo-font';
 
 SplashScreen.preventAutoHideAsync();
 
-export const unstable_settings = {
-  initialRouteName: "/home",
-};
-
 export default function RootLayout() {
   const [appIsReady, setAppIsReady] = useState(false);
 

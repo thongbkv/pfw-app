@@ -1,5 +1,4 @@
 import React, {
-  useEffect,
   useState,
   createContext,
   useContext,
@@ -214,7 +213,9 @@ const Grid = forwardRef<React.ElementRef<typeof View>, IGridProps>(
           }}
           {...props}
         >
-          {childrenWithProps}
+          {/* Chỉ vẽ các ô sau khi đã đo chiều rộng: đổi flexBasis từ "auto" sau khi
+              đã vẽ không làm bố cục tính lại, các ô sẽ dồn thành 1 cột */}
+          {calculatedWidth !== null && childrenWithProps}
         </View>
       </GridContext.Provider>
     );
@@ -251,10 +252,6 @@ type IGridItemProps = ViewProps &
 
 const GridItem = forwardRef<React.ElementRef<typeof View>, IGridItemProps>(
   ({ className, _extra, ...props }, ref) => {
-    const [flexBasisValue, setFlexBasisValue] = useState<
-      number | string | null
-    >('auto');
-
     const {
       calculatedWidth,
       numColumns,
@@ -270,48 +267,38 @@ const GridItem = forwardRef<React.ElementRef<typeof View>, IGridItemProps>(
         generateResponsiveColSpans({ gridItemClassName: gridItemClass })
       ) ?? 1;
 
-    useEffect(() => {
-      if (
-        !flexDirection?.includes('column') &&
-        calculatedWidth &&
-        numColumns > 0 &&
-        responsiveColSpan > 0
-      ) {
-        // find out in which row of itemsPerRow the current item's index is
-        const row = Object.keys(itemsPerRow).find((key) => {
-          return itemsPerRow[key].includes(props?.index);
-        });
+    // Tính ngay khi render (không qua state) để ô có kích thước đúng từ lần vẽ đầu
+    let flexBasisValue = 'auto';
+    if (
+      !flexDirection?.includes('column') &&
+      calculatedWidth &&
+      numColumns > 0 &&
+      responsiveColSpan > 0
+    ) {
+      // find out in which row of itemsPerRow the current item's index is
+      const row = Object.keys(itemsPerRow).find((key) => {
+        return itemsPerRow[key].includes(props?.index);
+      });
 
-        const rowColsCount = itemsPerRow[row as string]?.length;
+      const rowColsCount = itemsPerRow[row as string]?.length;
 
-        const space = columnGap || gap || 0;
+      const space = columnGap || gap || 0;
 
-        const gutterOffset =
-          space *
-          (rowColsCount === 1 && responsiveColSpan < numColumns
-            ? 2
-            : rowColsCount - 1);
+      const gutterOffset =
+        space *
+        (rowColsCount === 1 && responsiveColSpan < numColumns
+          ? 2
+          : rowColsCount - 1);
 
-        const flexBasisVal =
-          Math.min(
-            (((calculatedWidth - gutterOffset) * responsiveColSpan) /
-              numColumns /
-              calculatedWidth) *
-              100,
-            100
-          ) + '%';
-
-          setFlexBasisValue(flexBasisVal);
-      }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [
-      calculatedWidth,
-      responsiveColSpan,
-      numColumns,
-      columnGap,
-      gap,
-      flexDirection,
-    ]);
+      flexBasisValue =
+        Math.min(
+          (((calculatedWidth - gutterOffset) * responsiveColSpan) /
+            numColumns /
+            calculatedWidth) *
+            100,
+          100
+        ) + '%';
+    }
 
     return (
       <View

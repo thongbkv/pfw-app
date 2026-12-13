@@ -127,7 +127,6 @@ export default function RevenueForm() {
               isRequired
               label="Giá trị tiền thu"
               value={item.Amount}
-              className="flex-1"
               type="number"
               bgColor="white"
               onChange={(value) => handleChange("Amount", value)}
@@ -145,7 +144,6 @@ export default function RevenueForm() {
               label="Ghi chú tiền thu"
               bgColor="white"
               value={item.Content}
-              className="flex-1"
               onChange={(value) => handleChange("Content", value)}
             />
           </VStack>

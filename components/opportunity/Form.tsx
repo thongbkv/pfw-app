@@ -288,7 +288,6 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
                       isRequired
                       label="Giá trị tiền thu"
                       value={item.Amount}
-                      className="flex-1"
                       isDisabled={isViewing}
                       type="number"
                       rightSlot={
@@ -368,7 +367,6 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
                     isRequired
                     label="Giá trị phòng"
                     value={item.ApartmentPrice}
-                    className="flex-1"
                     isDisabled={isViewing}
                     type="number"
                     onChange={(value) => handleChange("ApartmentPrice", value)}
@@ -398,7 +396,6 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
                               : "Số tháng ký HĐ dự kiến"
                           }
                           value={item.ContractMonths?.toString()}
-                          className="flex-1"
                           isDisabled={isViewing}
                           type="text"
                           inputMode="decimal"
@@ -458,7 +455,6 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
                                 isRequired
                                 label="Số tháng cọc"
                                 value={item.DepositMonths?.toString()}
-                                className="flex-1"
                                 isDisabled={isViewing}
                                 type="text"
                                 inputMode="decimal"
@@ -564,7 +560,6 @@ export default function OpportunityForm(props: { mode: "edit" | "detail" }) {
                           isRequired
                           label="Hoa hồng dự kiến"
                           value={item.ExpectedCommission}
-                          className="flex-1"
                           isDisabled={isViewing}
                           type="number"
                           onChange={(value) =>

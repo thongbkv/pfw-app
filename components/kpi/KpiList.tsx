@@ -122,7 +122,6 @@ export default function (props: any) {
             <VStack className="gap-6">
               <Button
                 action="secondary"
-                className="flex-1"
                 onPress={() => router.navigate("/(private)/new-edit-kpi")}
               >
                 <ButtonText>Đặt KPI</ButtonText>

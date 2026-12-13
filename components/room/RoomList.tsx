@@ -38,6 +38,7 @@ import { RoomAdvancedFilter } from "./RoomAdvancedFilter";
 import useToast from "@/hooks/useToast";
 import LoadingScreen from "../commons/LoadingScreen";
 import { ShareMenu } from "./RoomDetail";
+import { getRoomMedias } from "./utils";
 import FormCheckbox from "../FormCheckbox";
 import { useAddressV2 } from "@/hooks/useAddressV2";
 
@@ -381,6 +382,11 @@ const Item = (props: any) => {
   const apartment = data.Apartment || {};
   const promotion = data.Promotion || {};
   const building = data.Building || {};
+  // Chia sẻ dùng dữ liệu đầy đủ từ getRoom; `medias` phía trên chỉ để hiện ảnh đại diện
+  const shareMedias = useMemo(
+    () => getRoomMedias(apartment),
+    [apartment.MediaJson, apartment.VideoUrls]
+  );
 
   const levelText = useMemo(() => {
     if (item.FloorNumber === -1) {
@@ -412,7 +418,7 @@ const Item = (props: any) => {
     <Box className="rounded-xl border-[1.5px] p-2">
       <LoadingScreen show={loading} mode="dark" />
       <ShareMenu
-        medias={medias}
+        medias={shareMedias}
         building={building}
         promotion={promotion}
         room={apartment}

@@ -181,7 +181,6 @@ export default function (props: any) {
                   type="month"
                   value={searchParams.month}
                   onChange={(value) => handleSearchChange("month", value)}
-                  className="flex-1"
                   label="Thời gian"
                   displayFormat="[Tháng] MM/YYYY"
                   bgColor="white"
@@ -419,7 +418,6 @@ const CheckInTab = (props: { data: any; month: string }) => {
     <VStack className="gap-6">
       <Button
         action="secondary"
-        className="flex-1"
         onPress={() => router.navigate("/(private)/new-checkin")}
       >
         <ButtonText>Chấm công</ButtonText>

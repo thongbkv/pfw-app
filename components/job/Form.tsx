@@ -442,7 +442,6 @@ export default function JobForm(props: { type: "job" | "reminder" }) {
                           iconColor: UserStatuses[key].color,
                           color: UserStatuses[key].color,
                         }))}
-                        className="flex-1"
                         value={item.AfterStatusId}
                         placeholder="Chọn trạng thái"
                         onChange={(selected) => {

@@ -40,6 +40,7 @@ import { RoomStatus, RoomStatusMap, specialOptionsMap } from "@/constants/room";
 import { useProperties } from "@/hooks/useProperties";
 import { saveImages } from "../gallery";
 import { shareMediaList } from "@/utils/share";
+import { getRoomMedias } from "./utils";
 import CommonSheet from "../CommonSheet";
 import LoadingScreen from "../commons/LoadingScreen";
 import { useAppContext } from "@/lib/app/Provider";
@@ -151,18 +152,10 @@ export default function () {
       .finally(() => setLoading(false));
   }, [params.id]);
 
-  const medias = useMemo(() => {
-    const videos = (apartment.VideoUrls || []).map((video: string) => ({
-      MediaUrl: video,
-      // DisplayOrder: 99999,
-      type: 'video',
-    }));
-
-    return [
-      ...JSON.parse(apartment.MediaJson || "[]"),
-      ...videos,
-    ];
-  }, [apartment.MediaJson, apartment.VideoUrls]);
+  const medias = useMemo(
+    () => getRoomMedias(apartment),
+    [apartment.MediaJson, apartment.VideoUrls]
+  );
 
   const furnitureMap = useMemo(() => {
     const result: any = {};

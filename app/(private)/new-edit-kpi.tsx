@@ -169,7 +169,6 @@ export default function NewKpi() {
               isRequired
               label="KPI Digman"
               value={item.DigmanKPI}
-              className="flex-1"
               type="number"
               placeholder="Nhập KPI"
               inputContainerClassName='relative'
@@ -182,7 +181,6 @@ export default function NewKpi() {
               isRequired
               label="KPI Salesman"
               value={item.SalesmanKPI}
-              className="flex-1"
               type="number"
               placeholder="Nhập KPI"
               bgColor="white"

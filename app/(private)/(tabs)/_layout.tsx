@@ -1,3 +1,4 @@
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   Accordion,
   AccordionContent,
@@ -79,11 +80,13 @@ export default function TabLayout() {
 const TabBar = (props: BottomTabBarProps) => {
   const { state, descriptors, emitter, navigateToTab } = props;
   const [openMenu, setOpenMenu] = useState(false);
+  const insets = useSafeAreaInsets();
   return (
     <HStack
       style={{
         backgroundColor: "white",
-        paddingBottom: Platform.OS === "ios" ? 26 : 8,
+        // Android vẽ tràn viền (edge-to-edge): chừa thêm phần thanh điều hướng của máy
+        paddingBottom: Platform.OS === "ios" ? 26 : insets.bottom + 8,
         boxShadow: "0px -2px 4px 0px #0000000D",
       }}
       className="justify-between px-4 pt-3"

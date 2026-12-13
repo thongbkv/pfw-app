@@ -241,3 +241,13 @@ export const serializeSearchParams = (params: { [key: string]: any }) => {
 
   return result;
 };
+
+// Ảnh nằm trong MediaJson, video nằm riêng ở VideoUrls: mọi nơi chia sẻ/tải về phải gộp cả hai
+export function getRoomMedias(apartment: any): any[] {
+  const videos = (apartment?.VideoUrls || []).map((video: string) => ({
+    MediaUrl: video,
+    type: "video",
+  }));
+
+  return [...JSON.parse(apartment?.MediaJson || "[]"), ...videos];
+}

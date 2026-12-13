@@ -393,7 +393,6 @@ const RadioFieldWithSelect = () => {
                 name: `${user.FullName} - ${user.UserName}`,
                 value: user.UserName,
               }))}
-              className="flex-1"
               placeholder="Tìm theo họ tên, tên đăng nhập, số điện thoại"
               clearable
             />
@@ -420,7 +419,6 @@ const RadioFieldWithSelect = () => {
                 name: group.name,
                 value: group.id,
               }))}
-              className="flex-1"
               placeholder="Tìm theo tên nhóm"
               clearable
               onChange={handleSelect}
@@ -449,7 +447,6 @@ const RadioFieldWithSelect = () => {
                 name: office.name,
                 value: office.id,
               }))}
-              className="flex-1"
               placeholder="Tìm theo tên văn phòng"
               onChange={handleSelect}
               clearable

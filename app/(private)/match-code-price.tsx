@@ -207,7 +207,6 @@ export default function MatchCodePrice() {
                   isRequired
                   label="Giá trị tiền thu"
                   value={item.Amount}
-                  className="flex-1"
                   isDisabled
                   type="number"
                   rightSlot={
@@ -218,7 +217,6 @@ export default function MatchCodePrice() {
                   isRequired
                   label="Ngày thu tiền thực tế"
                   value={item.PaymentDateStr}
-                  className="flex-1"
                   isDisabled
                   type="text"
                   rightSlot={
@@ -263,7 +261,6 @@ export default function MatchCodePrice() {
                   isRequired
                   label="Giá trị phòng"
                   value={item.ApartmentPrice}
-                  className="flex-1"
                   type="number"
                   onChange={(value) => handleChange("ApartmentPrice", value)}
                   rightSlot={
@@ -281,7 +278,6 @@ export default function MatchCodePrice() {
                       : "Số tháng ký HĐ dự kiến"
                   }
                   value={item.ContractMonths?.toString()}
-                  className="flex-1"
                   type="text"
                   inputMode="decimal"
                   keyboardType="numeric"
@@ -332,7 +328,6 @@ export default function MatchCodePrice() {
                   isRequired
                   label="Số tháng cọc"
                   value={item.DepositMonths?.toString()}
-                  className="flex-1"
                   type="text"
                   inputMode="decimal"
                   keyboardType="numeric"
@@ -423,7 +418,6 @@ export default function MatchCodePrice() {
                   isRequired
                   label="Hoa hồng dự kiến"
                   value={item.ExpectedCommission}
-                  className="flex-1"
                   type="number"
                   onChange={(value) =>
                     handleChange("ExpectedCommission", value)

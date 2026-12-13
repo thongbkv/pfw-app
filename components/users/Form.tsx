@@ -408,7 +408,6 @@ export default function UserForm(props: { type: "user" | "staff" }) {
                                 handleChange("BuildingIds", item.BuildingIds);
                               }}
                               loadSelections={handleLoadBuildingsSelections}
-                              className="flex-1"
                               placeholder="Tìm tòa nhà theo tên, địa chỉ"
                               clearable
                             />
@@ -739,7 +738,7 @@ export default function UserForm(props: { type: "user" | "staff" }) {
                         ) : (
                           <Button
                             variant="outline"
-                            className="flex-1 py-3"
+                            className="py-3"
                             onPress={() => setShowActionSheet(true)}
                           >
                             <ButtonText className="font-medium">

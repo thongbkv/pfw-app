@@ -3,7 +3,7 @@ import { Stack } from "expo-router";
 import { headerOptions } from "../../_layout";
 
 export const unstable_settings = {
-  initialRouteName: "building-list",
+  anchor: "building-list",
 };
 
 export default function BuildingLayout() {

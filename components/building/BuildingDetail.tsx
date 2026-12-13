@@ -28,6 +28,7 @@ import MenuSheet from "../MenuSheet";
 import useToast from "@/hooks/useToast";
 import { getRoom } from "@/api/main/room";
 import { ShareMenu as RoomShareMenu } from "../room/RoomDetail";
+import { getRoomMedias } from "../room/utils";
 
 
 const ContentWrapper = forwardRef((props: ViewProps, ref: any) => {
@@ -81,7 +82,7 @@ export default function BuildingDetail(props: BuildingDetailProps) {
   const building = roomData.Building || {};
   const [isOpenRoomShare, setIsOpenRoomShare] = useState(false);
   const medias = useMemo(
-    () => JSON.parse(apartment.MediaJson || "[]").concat(apartment.VideoUrls || []),
+    () => getRoomMedias(apartment),
     [apartment.MediaJson, apartment.VideoUrls]
   );
 

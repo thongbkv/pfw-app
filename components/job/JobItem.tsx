@@ -172,7 +172,7 @@ export const JobItem = (props: { item: any; openCarousel: (data: any) => void, d
             {!!item.User && <VStack className="gap-1 flex-1">
               <UserNavigate item={{name: `${item.User.FullName} - ${item.User.PhoneNumber}`, value: item.User.UserName}}/>
 
-              <HStack>
+              <HStack className="gap-1 flex-wrap">
                 {userRoles?.map((role: any, index: number) => (
                   <Text
                     key={index}

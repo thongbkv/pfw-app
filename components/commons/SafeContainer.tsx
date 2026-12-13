@@ -1,6 +1,11 @@
 import { SafeAreaView, View, ViewProps } from "react-native";
 import LoadingScreen from "./LoadingScreen";
 import { twMerge } from "tailwind-merge";
+import { cssInterop } from "nativewind";
+
+// NativeWind chỉ tự nhận className cho SafeAreaView của react-native-safe-area-context.
+// Thiếu dòng này thì flex-1 bị bỏ qua, khung giãn theo nội dung và đáy trôi xuống dưới tab bar
+cssInterop(SafeAreaView, { className: "style" });
 
 export default function SafeContainer(
   props: ViewProps & { loading?: boolean }

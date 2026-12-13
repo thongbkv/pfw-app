@@ -100,7 +100,7 @@ export default function FormRadio(props: FormInputProps) {
                   style={containerItemStyle}
                   className="mb-2"
                 >
-                  <Radio disabled={selection.disabled} key={index} className="flex-1" value={selection.value}>
+                  <Radio disabled={selection.disabled} key={index} value={selection.value}>
                     <RadioIndicator>
                       <RadioIcon as={CircleIcon} />
                     </RadioIndicator>

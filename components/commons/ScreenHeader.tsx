@@ -1,7 +1,7 @@
 import { Text, HStack, SvgIcon, VStack, SvgIconButton } from "../ui";
-import { getHeaderTitle } from "@react-navigation/elements";
-import { NativeStackHeaderProps } from '@react-navigation/native-stack'
-import { BottomTabHeaderProps } from '@react-navigation/bottom-tabs'
+import { getHeaderTitle } from "expo-router/react-navigation";
+import type { NativeStackHeaderProps } from "expo-router"
+import { BottomTabHeaderProps } from "expo-router/js-tabs"
 import { TouchableOpacity, View } from "react-native";
 import { useNavigation, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

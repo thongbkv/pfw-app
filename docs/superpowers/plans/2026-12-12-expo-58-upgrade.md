@@ -78,6 +78,14 @@ Còn lại:
 - `expo-media-library` entry chính vẫn là API cũ ở bản này, xử lý ở mốc 56.
 - `expo-doctor` 20/20, `tsc` 70, export iOS/Android đạt. Prebuild thử: quyền `READ_MEDIA_*` vẫn bị loại, Firebase vẫn được chèn.
 
+### SDK 55 → 56: xong phần mã (13/12/2026), chưa chạy thử
+
+- `expo@56`, `react-native@0.85.3`, `expo-router@56`, TypeScript 6.
+- Codemod `sdk-56-expo-router-react-navigation-replace` + sửa tay 2 type `native-stack`; gỡ `@react-navigation/*`.
+- `expo-media-library` chuyển sang `/legacy`.
+- `tsc` 70, export iOS/Android đạt, prebuild thử đạt. `expo-doctor` chỉ còn cảnh báo Hermes (hết ở 57).
+- **Xcode máy này là 26.2; từ SDK 56 build iOS cần ≥ 26.4** (theo ghi nhận của fr2).
+
 ## 1. Hiện trạng
 
 | Hạng mục | Hiện tại | Đích |
@@ -135,9 +143,9 @@ Mỗi mốc: `npx expo install expo@^NN --fix` → `npx expo-doctor` → `tsc` �
 - [x] Bỏ `expo-navigation-bar` nếu xác nhận không dùng (không thấy import trong mã app).
 
 ### 56
-- [ ] Chạy codemod `sdk-56-expo-router-react-navigation-replace`, rồi review tay: `app/_layout.tsx`, `app/(private)/_layout.tsx`, `app/(private)/(tabs)/_layout.tsx`, `components/commons/ScreenHeader.tsx` (đang deep import types), `BuildingMap`, `report`, `StaffDetail`, `UserDetail` (`useHeaderHeight`). Gỡ `@react-navigation/*`.
-- [ ] `expo-media-library`: API cũ **throw lúc chạy dù typecheck đạt** → dùng `expo-media-library/legacy`. Kiểm tra bản mới đã có `granularPermissions` chưa để bỏ patch, và xác nhận quyền trong manifest giữ như hiện tại.
-- [ ] TypeScript 6; `StyleSheet.absoluteFillObject` → `absoluteFill`.
+- [x] Chạy codemod `sdk-56-expo-router-react-navigation-replace`, rồi review tay: `app/_layout.tsx`, `app/(private)/_layout.tsx`, `app/(private)/(tabs)/_layout.tsx`, `components/commons/ScreenHeader.tsx` (đang deep import types), `BuildingMap`, `report`, `StaffDetail`, `UserDetail` (`useHeaderHeight`). Gỡ `@react-navigation/*`.
+- [x] `expo-media-library`: API cũ **throw lúc chạy dù typecheck đạt** → dùng `expo-media-library/legacy`. Kiểm tra bản mới đã có `granularPermissions` chưa để bỏ patch, và xác nhận quyền trong manifest giữ như hiện tại.
+- [x] TypeScript 6; `StyleSheet.absoluteFillObject` → `absoluteFill`.
 
 ### 57
 - [ ] fr2 không phải sửa mã; chỉ cài và kiểm tra.

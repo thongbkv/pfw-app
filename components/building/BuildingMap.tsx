@@ -3,7 +3,7 @@ import ContentContainer from "../ContentContainer";
 import BuildingDetail from "./BuildingDetail";
 import StickyBuildingFilter from "./StickyBuildingFilter";
 import { createRef, useEffect, useRef, useState } from "react";
-import { useHeaderHeight } from "@react-navigation/elements";
+import { useHeaderHeight } from "expo-router/react-navigation";
 import React from "react";
 import { Building, BuildingLevel } from "@/types";
 import { useLocalSearchParams, useNavigation } from "expo-router";

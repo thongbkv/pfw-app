@@ -6,7 +6,7 @@ import LoadingScreen from "@/components/commons/LoadingScreen";
 import { AppProvider } from "@/lib/app/Provider";
 import ScreenHeader from "@/components/commons/ScreenHeader";
 import { Colors } from "@/constants/Colors";
-import { NativeStackNavigationOptions } from "@react-navigation/native-stack";
+import type { NativeStackNavigationOptions } from "expo-router";
 
 export default function RootLayout() {
   const { session, isLoading } = useSession();

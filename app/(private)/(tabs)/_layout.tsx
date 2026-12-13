@@ -17,7 +17,7 @@ import {
   Text,
 } from "@/components/ui";
 import { Colors } from "@/constants/Colors";
-import { BottomTabBarProps } from "@react-navigation/bottom-tabs";
+import { BottomTabBarProps } from "expo-router/js-tabs";
 import { Href, router, Tabs } from "expo-router";
 import {
   Alert,
@@ -378,7 +378,7 @@ const MenuGroup = (props: {
       <AccordionItem value="a" className="p-0 bg-transparent gap-2">
         <AccordionHeader>
           <AccordionTrigger className="p-0">
-            {({ isExpanded }) => {
+            {({ isExpanded }: { isExpanded: boolean }) => {
               return (
                 <HStack className="items-center justify-between">
                   <AccordionTitleText className="text-base text-primary-0 font-medium">

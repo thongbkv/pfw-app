@@ -29,7 +29,7 @@ export default function CommonAccordion (props: CommonAccordionProps) {
     <AccordionItem value="a" className="p-0 bg-transparent">
       <AccordionHeader>
         <AccordionTrigger className="p-0">
-          {({ isExpanded }) => {
+          {({ isExpanded }: { isExpanded: boolean }) => {
             return (
               <HStack
                 style={{

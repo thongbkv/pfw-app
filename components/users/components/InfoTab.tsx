@@ -53,7 +53,7 @@ export const InfoTab = (props: { type: 'user' | 'staff', item: any }) => {
         <AccordionItem value="a">
           <AccordionHeader>
             <AccordionTrigger className="p-0">
-              {({ isExpanded }) => {
+              {({ isExpanded }: { isExpanded: boolean }) => {
                 return (
                   <HStack className="gap-1">
                     <SvgIcon
@@ -148,7 +148,7 @@ export const InfoTab = (props: { type: 'user' | 'staff', item: any }) => {
         <AccordionItem value="a">
           <AccordionHeader>
             <AccordionTrigger className="p-0">
-              {({ isExpanded }) => {
+              {({ isExpanded }: { isExpanded: boolean }) => {
                 return (
                   <HStack className="gap-1">
                     <SvgIcon

@@ -3,7 +3,7 @@ import { Colors } from "@/constants/Colors";
 import { UserLevelIdMap, UserLevels, UserRoleIdMap, UserRoles, UserStatuses, UserStatusIdMap } from "@/constants/user";
 import useToast from "@/hooks/useToast";
 import { callNumber, copyToClipboard, measurePageY } from "@/utils";
-import { useHeaderHeight } from "@react-navigation/elements";
+import { useHeaderHeight } from "expo-router/react-navigation";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import { createRef, useEffect, useRef, useState } from "react";

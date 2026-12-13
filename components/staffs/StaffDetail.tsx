@@ -26,7 +26,7 @@ import TabsComponent from "../users/components/TabsComponent";
 import { router, useLocalSearchParams } from "expo-router";
 import UserNavigate from "../commons/UserNavigate";
 import useToast from "@/hooks/useToast";
-import { useHeaderHeight } from "@react-navigation/elements";
+import { useHeaderHeight } from "expo-router/react-navigation";
 import { useUserDetail } from "@/hooks/useReactQuery";
 import { getUserDetail } from "@/api/main/user";
 

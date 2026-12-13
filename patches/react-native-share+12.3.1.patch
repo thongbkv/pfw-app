@@ -1,0 +1,142 @@
+diff --git a/node_modules/react-native-share/ios/RNShare.mm b/node_modules/react-native-share/ios/RNShare.mm
+--- a/node_modules/react-native-share/ios/RNShare.mm
++++ b/node_modules/react-native-share/ios/RNShare.mm
+@@ -1,4 +1,5 @@
+ #import <MessageUI/MessageUI.h>
++#import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
+ #import "RNShare.h"
+ // import RCTConvert
+ #import <React/RCTConvert.h>
+@@ -30,6 +31,46 @@
+ #import "RNShareSpec.h"
+ #endif
+ 
++
++// Port of PFWork's expo-sharing typed-media patch. Opt-in for local room media.
++static NSArray<NSItemProvider *> *PFWMediaProviders(NSArray *items, NSError **error)
++{
++    NSMutableArray<NSItemProvider *> *providers = [NSMutableArray array];
++    for (id item in items) {
++        if (![item isKindOfClass:[NSURL class]] || ![(NSURL *)item isFileURL]) {
++            *error = [NSError errorWithDomain:@"RNShare" code:1 userInfo:@{
++                NSLocalizedDescriptionKey: @"Typed media sharing requires local file URLs"
++            }];
++            return nil;
++        }
++        NSURL *url = item;
++        UTType *type = [UTType typeWithFilenameExtension:url.pathExtension] ?: UTTypeData;
++        NSItemProvider *provider = [[NSItemProvider alloc] init];
++        provider.suggestedName = url.lastPathComponent;
++        if ([type conformsToType:UTTypeImage]) {
++            // Decode on demand; do not retain all full-size photos in the share sheet.
++            [provider registerObjectOfClass:[UIImage class] visibility:NSItemProviderRepresentationVisibilityAll
++                loadHandler:^NSProgress * _Nullable(void (^completion)(__kindof id<NSItemProviderWriting> _Nullable, NSError * _Nullable)) {
++                    UIImage *image = [UIImage imageWithContentsOfFile:url.path];
++                    NSError *decodeError = image ? nil : [NSError errorWithDomain:@"RNShare" code:2
++                        userInfo:@{NSLocalizedDescriptionKey: @"Cannot decode shared image"}];
++                    completion(image, decodeError);
++                    return nil;
++                }];
++        } else {
++            // Expose videos with their media UTI, without reading them into memory.
++            [provider registerFileRepresentationForTypeIdentifier:type.identifier fileOptions:0
++                visibility:NSItemProviderRepresentationVisibilityAll
++                loadHandler:^NSProgress * _Nullable(void (^completion)(NSURL * _Nullable, BOOL, NSError * _Nullable)) {
++                    completion(url, NO, nil);
++                    return nil;
++                }];
++        }
++        [providers addObject:provider];
++    }
++    return providers;
++}
++
+ @implementation RNShare
+ 
+ RCTPromiseRejectBlock rejectBlock;
+@@ -85,6 +126,7 @@
+ - (NSDictionary *)constantsToExport
+ {
+   return @{
++    @"typedMediaProvidersVersion": @2,
+     @"FACEBOOK": @"facebook",
+     @"FACEBOOKSTORIES": @"facebookstories",
+     @"TWITTER": @"twitter",
+@@ -346,7 +388,19 @@
+                         resolve:(RCTPromiseResolveBlock)resolve
+                          reject:(RCTPromiseRejectBlock)reject
+ {
+-    UIActivityViewController *shareController = [[UIActivityViewController alloc] initWithActivityItems:items applicationActivities:nil];
++    UIActivityViewController *shareController;
++    if ([RCTConvert BOOL:options[@"useTypedMediaProviders"]]) {
++        NSError *error = nil;
++        NSArray<NSItemProvider *> *providers = PFWMediaProviders(items, &error);
++        if (!providers) {
++            reject(@"invalid_media", error.localizedDescription, error);
++            return;
++        }
++        UIActivityItemsConfiguration *configuration = [[UIActivityItemsConfiguration alloc] initWithItemProviders:providers];
++        shareController = [[UIActivityViewController alloc] initWithActivityItemsConfiguration:configuration];
++    } else {
++        shareController = [[UIActivityViewController alloc] initWithActivityItems:items applicationActivities:nil];
++    }
+ 
+     BOOL disableOverlay = [RCTConvert BOOL:options[@"disableOverlay"]];
+     if (@available(iOS 15.0, *)) {
+diff --git a/node_modules/react-native-share/src/types.ts b/node_modules/react-native-share/src/types.ts
+--- a/node_modules/react-native-share/src/types.ts
++++ b/node_modules/react-native-share/src/types.ts
+@@ -95,6 +95,8 @@
+   | FacebookStoriesShareSingleOptions;
+ 
+ export interface ShareOptions {
++  /** iOS: PFWork-compatible typed image/video providers for local file URLs. */
++  useTypedMediaProviders?: boolean;
+   message?: string;
+   title?: string;
+   url?: string;
+diff --git a/node_modules/react-native-share/lib/typescript/types.d.ts b/node_modules/react-native-share/lib/typescript/types.d.ts
+--- a/node_modules/react-native-share/lib/typescript/types.d.ts
++++ b/node_modules/react-native-share/lib/typescript/types.d.ts
+@@ -90,6 +90,8 @@
+ }
+ export type ShareSingleOptions = BaseShareSingleOptions | InstagramStoriesShareSingleOptions | FacebookStoriesShareSingleOptions;
+ export interface ShareOptions {
++  /** iOS: PFWork-compatible typed image/video providers for local file URLs. */
++  useTypedMediaProviders?: boolean;
+     message?: string;
+     title?: string;
+     url?: string;
+diff --git a/node_modules/react-native-share/src/codegenSpec/NativeRNShare.ts b/node_modules/react-native-share/src/codegenSpec/NativeRNShare.ts
+--- a/node_modules/react-native-share/src/codegenSpec/NativeRNShare.ts
++++ b/node_modules/react-native-share/src/codegenSpec/NativeRNShare.ts
+@@ -3,6 +3,7 @@
+ 
+ export interface Spec extends TurboModule {
+   readonly getConstants: () => {
++    typedMediaProvidersVersion?: number;
+     FACEBOOK?: string;
+     FACEBOOKSTORIES?: string;
+     TWITTER?: string;
+diff --git a/node_modules/react-native-share/lib/typescript/codegenSpec/NativeRNShare.d.ts b/node_modules/react-native-share/lib/typescript/codegenSpec/NativeRNShare.d.ts
+--- a/node_modules/react-native-share/lib/typescript/codegenSpec/NativeRNShare.d.ts
++++ b/node_modules/react-native-share/lib/typescript/codegenSpec/NativeRNShare.d.ts
+@@ -1,6 +1,7 @@
+ import type { TurboModule } from 'react-native';
+ export interface Spec extends TurboModule {
+     readonly getConstants: () => {
++    typedMediaProvidersVersion?: number;
+         FACEBOOK?: string;
+         FACEBOOKSTORIES?: string;
+         TWITTER?: string;
+diff --git a/node_modules/react-native-share/RNShare.podspec b/node_modules/react-native-share/RNShare.podspec
+--- a/node_modules/react-native-share/RNShare.podspec
++++ b/node_modules/react-native-share/RNShare.podspec
+@@ -15,6 +15,7 @@
+   s.source_files  = "ios/**/*.{h,m,mm}"
+ 
+   s.ios.weak_framework = 'LinkPresentation'
++  s.ios.frameworks = 'UniformTypeIdentifiers'
+ 
+   if defined?(install_modules_dependencies()) != nil
+     install_modules_dependencies(s)

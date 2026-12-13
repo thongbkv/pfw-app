@@ -1,5 +1,5 @@
 import * as MediaLibrary from "expo-media-library";
-import * as FileSystem from "expo-file-system";
+import * as FileSystem from "expo-file-system/legacy";
 import { Alert } from "react-native";
 
 const downloadMedias = async (urls: string | string[]) => {

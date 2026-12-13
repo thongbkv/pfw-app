@@ -29,13 +29,8 @@ import {
 } from "@/components/ui";
 import React from "react";
 import { measureSize } from "@/utils";
-import {
-  Audio,
-  InterruptionModeAndroid,
-  InterruptionModeIOS,
-  ResizeMode,
-  Video,
-} from "expo-av";
+import { useEvent } from "expo";
+import { useVideoPlayer, VideoView as ExpoVideoView } from "expo-video";
 import { Colors } from "@/constants/Colors";
 import { headerPosition } from "../commons/ScreenHeader";
 import * as ImagePicker from "expo-image-picker";
@@ -72,7 +67,6 @@ export default function Carousel(props: CarouselProps) {
   const [currentIndex, setCurrentIndex] = useState(activeMediaIndex || 0);
   const refScrollView = useRef<ScrollView>(null);
   const [miniImageSize, setMiniImageSize] = useState<any>({ width: 50 });
-  const video = useRef(null);
   const [startTouchX, setStartTouchX] = useState(-1);
   const [videoPlaying, setVideoPlaying] = useState(false);
 
@@ -291,20 +285,30 @@ type VideoProps = {
 };
 
 export const VideoView = (props: VideoProps) => {
-  const { onUpdateVideoStatus } = props;
-  const video = useRef<any>(null);
+  const { source, shouldPlay, onUpdateVideoStatus } = props;
   const width = Dimensions.get("window").width;
-  const [status, setStatus] = useState<any>({});
+  const player = useVideoPlayer(source.uri, (instance) => {
+    instance.loop = true;
+    if (shouldPlay) instance.play();
+  });
+  const { isPlaying } = useEvent(player, "playingChange", {
+    isPlaying: player.playing,
+  });
+  const { error } = useEvent(player, "statusChange", { status: player.status });
+
+  useEffect(() => {
+    onUpdateVideoStatus?.({ isPlaying });
+  }, [isPlaying]);
+
+  useEffect(() => {
+    if (error) console.log("Error:", error.message);
+  }, [error]);
 
   return (
     <View style={styles.videoViewcontainer} className="relative">
-      {!status.isPlaying && (
+      {!isPlaying && (
         <TouchableOpacity
-          onPress={() =>
-            status.isPlaying
-              ? video.current.pauseAsync()
-              : video.current.playAsync()
-          }
+          onPress={() => player.play()}
           className="absolute top-1/2 left-1/2 z-50 transform -translate-x-1/2 -translate-y-1/2 rounded-md p-1"
         >
           <SvgIcon
@@ -315,20 +319,11 @@ export const VideoView = (props: VideoProps) => {
           />
         </TouchableOpacity>
       )}
-      <Video
-        ref={video}
-        onPlaybackStatusUpdate={(status) => {
-          setStatus(() => status);
-          onUpdateVideoStatus?.(status);
-        }}
-        onError={(error) => console.log("Error:", error)}
+      <ExpoVideoView
+        player={player}
         style={{ width: width, height: "100%" }}
-        source={props.source}
-        useNativeControls
-        onLoad={(status) => console.log(status.isLoaded)}
-        resizeMode={ResizeMode.CONTAIN}
-        isLooping
-        shouldPlay={props.shouldPlay}
+        nativeControls
+        contentFit="contain"
       />
     </View>
   );
@@ -361,7 +356,7 @@ export const VideoThumbnail = ({
   source: any;
   isPlaying?: boolean;
 }) => {
-  const video = useRef<any>(null);
+  const player = useVideoPlayer(source.uri);
   return (
     <View style={styles.videoViewcontainer} className="relative">
       <Center className="absolute top-1/2 left-1/2 z-50 transform -translate-x-1/2 -translate-y-1/2 rounded-md p-1">
@@ -372,15 +367,16 @@ export const VideoThumbnail = ({
           color={Colors.default.secondary}
         />
       </Center>
-      <Video
-        ref={video}
-        style={{ width: "100%", height: "100%" }}
-        source={source}
-        useNativeControls={false}
-        shouldPlay={false}
-        onError={(error) => console.log("Error:", error)}
-        resizeMode={ResizeMode.COVER}
-      />
+      {/* textureView để bo góc được trên Android; bọc pointerEvents để chạm lọt xuống nút bên ngoài */}
+      <View pointerEvents="none" style={{ width: "100%", height: "100%" }}>
+        <ExpoVideoView
+          player={player}
+          style={{ width: "100%", height: "100%" }}
+          nativeControls={false}
+          contentFit="cover"
+          surfaceType="textureView"
+        />
+      </View>
     </View>
   );
 };

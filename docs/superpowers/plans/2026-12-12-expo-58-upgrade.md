@@ -57,6 +57,19 @@ Còn lại:
 
 - [ ] **Chạy thử Gluestack trên máy** (modal, actionsheet, toast, select, menu). Kết quả quyết định có chuyển sang `@gluestack-ui/core` 3 hay không.
 
+### SDK 53 → 54: đã build được cả hai nền tảng (13/12/2026), chưa chạy bản build
+
+- `expo@54`, `react-native@0.81.5`, `react@19.1.0`, `expo-router@6`, Reanimated 4.1 + `react-native-worklets`, NativeWind 4.2. `expo-doctor` 18/18.
+- Gỡ `resolutions` của `react-navigation` (router 6 dùng bản mới).
+- `expo-av` → `expo-video` trong `components/gallery/Carousel.tsx`.
+- `expo-file-system` khai báo trong `package.json`, import `/legacy`.
+- Chia sẻ media: patch `expo-sharing` **không còn áp được dù `patch-package` vẫn báo ✔**. Đã chuyển sang `react-native-share@12.3.1` + patch của fr2. Android không xóa file tạm ngay sau khi chia sẻ.
+- Máy này: gem `json` 3.2.0 làm `pod install` lỗi `unknown keyword: quirks_mode`.
+- Export iOS, Android đạt.
+- iOS: build đầu lỗi `include of non-modular header` (`react-native-maps` với `useFrameworks: static`). Thêm `ios.buildReactNativeFromSource: true` vào `app.json` → **build giả lập thành công** (Xcode 26.2). Chưa chạy app.
+- Android: **build debug thành công**; APK không có quyền `READ_MEDIA_*`. Lưu ý: build trong thư mục dưới `/tmp` thì `reanimated` báo thiếu `libworklets.so`; build ở đường dẫn thường thì đạt.
+- [ ] Cài bản build lên máy và thử: chia sẻ Zalo, video, tràn viền, bản đồ.
+
 ## 1. Hiện trạng
 
 | Hạng mục | Hiện tại | Đích |
@@ -102,12 +115,12 @@ Mỗi mốc: `npx expo install expo@^NN --fix` → `npx expo-doctor` → `tsc` �
 - [ ] **Thử sớm Gluestack cũ trên React 19** (modal, actionsheet, toast, select, menu). Nếu hỏng, chuyển sang `@gluestack-ui/core` 3 như fr2 đã làm ở đợt SDK 54. Đây là phần khó ước lượng nhất: 39 thư mục trong `components/ui`.
 
 ### 54
-- [ ] Reanimated 4 + `react-native-worklets`; nâng NativeWind lên 4.2.x cho tương thích.
-- [ ] `expo-file-system`: chuyển import ở `utils/share.ts`, `components/gallery/index.ts` sang `expo-file-system/legacy`.
+- [x] Reanimated 4 + `react-native-worklets`; nâng NativeWind lên 4.2.x cho tương thích.
+- [x] `expo-file-system`: chuyển import ở `utils/share.ts`, `components/gallery/index.ts` sang `expo-file-system/legacy`.
 - [ ] Android edge-to-edge: rà header, tab bar, actionsheet, bàn phím (`softwareKeyboardLayoutMode: pan`).
-- [ ] `expo-av` → `expo-video` trong `components/gallery/Carousel.tsx` (`Video`, `VideoThumbnail`, trạng thái phát). Tham khảo `packages/shared/components/gallery/Carousel.tsx` của fr2.
-- [ ] Quyết định phần chia sẻ media (mục 5).
-- [ ] **Development build iOS + Android, smoke test.**
+- [x] `expo-av` → `expo-video` trong `components/gallery/Carousel.tsx` (`Video`, `VideoThumbnail`, trạng thái phát). Tham khảo `packages/shared/components/gallery/Carousel.tsx` của fr2.
+- [x] Quyết định phần chia sẻ media (mục 5).
+- [ ] **Development build iOS + Android, smoke test.** (Build đạt, chưa smoke test.)
 
 ### 55
 - [ ] Gỡ `expo-av`; bỏ `newArchEnabled` và cờ edge-to-edge không còn dùng.

@@ -75,7 +75,8 @@
         "expo-build-properties",
         {
           "ios": {
-            "useFrameworks": "static"
+            "useFrameworks": "static",
+            "buildReactNativeFromSource": true
           },
           "android": {
             "targetSdkVersion": 35,
@@ -92,6 +93,17 @@
           "android": {
             "googleServicesFile": "./google-services.json"
           }
+        }
+      ],
+      "expo-font",
+      "expo-secure-store",
+      "expo-web-browser",
+      "expo-video",
+      [
+        "react-native-share",
+        {
+          "ios": [],
+          "android": []
         }
       ]
     ],

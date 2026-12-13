@@ -1,7 +1,5 @@
-import { requireNativeModule } from "expo-modules-core";
-import * as ExpoSharing from "expo-sharing";
-import * as FileSystem from "expo-file-system";
-import { Alert, Platform } from "react-native";
+import * as FileSystem from "expo-file-system/legacy";
+import { Alert, Platform, TurboModuleRegistry } from "react-native";
 
 export async function shareMediaList(
   uris: string[],
@@ -14,10 +12,15 @@ export async function shareMediaList(
   const useTypedMediaProviders = Platform.OS === "ios";
 
   try {
-    if (useTypedMediaProviders &&
-        (requireNativeModule("ExpoSharing").typedMediaProvidersVersion ?? 0) < 2) {
+    // Import khi cần: bản app không có RNShare (Expo Go, bản cũ) vẫn mở được màn hình.
+    const nativeShare = TurboModuleRegistry.get("RNShare") as {
+      getConstants?: () => { typedMediaProvidersVersion?: number };
+    } | null;
+    if (!nativeShare || (useTypedMediaProviders &&
+        (nativeShare.getConstants?.().typedMediaProvidersVersion ?? 0) < 2)) {
       throw new Error("Vui lòng cập nhật ứng dụng để chia sẻ ảnh/video.");
     }
+    const { default: Share } = await import("react-native-share");
     if (!uris.length) throw new Error("Không có ảnh/video để chia sẻ");
     // Wait for every download before cleanup, including when one download fails.
     const results = await Promise.allSettled(
@@ -60,19 +63,20 @@ export async function shareMediaList(
     });
     options?.onDownloadDone?.();
 
-    const sharingOptions = {
-      ...(options?.mediaOptions || {}),
-      mimeType:
-        options?.mediaOptions?.mimeType || determineMixedMimeType(validUris),
+    await Share.open({
+      urls: validUris,
+      title: options?.mediaOptions?.dialogTitle,
+      type: options?.mediaOptions?.mimeType || determineMixedMimeType(validUris),
+      failOnCancel: false,
       ...(useTypedMediaProviders ? { useTypedMediaProviders: true } : {}),
-    };
-    await ExpoSharing.shareMultipleAsync(validUris, sharingOptions);
+    });
   } catch (error: any) {
     Alert.alert("Error", `Failed to share: ${error.message}`);
     options?.onDownloadDone?.();
   } finally {
+    // Android có thể trả về trước khi app nhận đọc xong file, nên để hệ điều hành tự dọn cache.
     await Promise.all(
-      downloadedUris.map(async (localUri) => {
+      (Platform.OS === "ios" ? downloadedUris : []).map(async (localUri) => {
         try {
           await FileSystem.deleteAsync(localUri, { idempotent: true });
         } catch (error) {

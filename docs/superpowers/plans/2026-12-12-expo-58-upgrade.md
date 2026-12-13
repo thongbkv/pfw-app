@@ -86,6 +86,11 @@ Còn lại:
 - `tsc` 70, export iOS/Android đạt, prebuild thử đạt. `expo-doctor` chỉ còn cảnh báo Hermes (hết ở 57).
 - **Xcode máy này là 26.2; từ SDK 56 build iOS cần ≥ 26.4** (theo ghi nhận của fr2).
 
+### SDK 56 → 57: xong phần mã (13/12/2026), chưa chạy thử
+
+- `expo@57`, `react-native@0.86.3`, `expo-router@57`, Reanimated 4.5.1. Không phải sửa mã.
+- `tsc` 70, export iOS/Android đạt. `expo-doctor` chỉ còn cảnh báo phiên bản Xcode.
+
 ## 1. Hiện trạng
 
 | Hạng mục | Hiện tại | Đích |
@@ -148,7 +153,7 @@ Mỗi mốc: `npx expo install expo@^NN --fix` → `npx expo-doctor` → `tsc` �
 - [x] TypeScript 6; `StyleSheet.absoluteFillObject` → `absoluteFill`.
 
 ### 57
-- [ ] fr2 không phải sửa mã; chỉ cài và kiểm tra.
+- [x] fr2 không phải sửa mã; chỉ cài và kiểm tra.
 
 ### 58
 - [ ] Tab bar tự viết: props không còn `navigation`, dùng `emitter` + `navigateToTab` (**không sửa thì bấm tab sẽ crash**).

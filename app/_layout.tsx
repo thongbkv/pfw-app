@@ -10,6 +10,7 @@ import 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SessionProvider } from '@/lib/session/Provider';
 import { ReactQueryProvider } from '@/lib/react-query';
+import { AppUpdateModal } from '@/components/AppUpdateModal';
 import Entypo from '@expo/vector-icons/Entypo';
 import * as Font from 'expo-font';
 
@@ -54,6 +55,7 @@ export default function RootLayout() {
           <ThemeProvider value={DefaultTheme}>
             <SessionProvider>
               <Slot />
+              <AppUpdateModal />
             </SessionProvider>
             <StatusBar style="auto" />
           </ThemeProvider>

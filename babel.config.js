@@ -13,6 +13,13 @@ module.exports = function(api) {
                 "@": "./",
                 "tailwind.config": "./tailwind.config.js"
             }
-        }]]
+        }]],
+
+        env: {
+            // Bỏ console.log khi build production, giữ lại error và warn.
+            production: {
+                plugins: [["transform-remove-console", { exclude: ["error", "warn"] }]]
+            }
+        }
     };
 };
